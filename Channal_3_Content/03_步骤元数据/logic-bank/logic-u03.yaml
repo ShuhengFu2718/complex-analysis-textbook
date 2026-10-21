@@ -1,0 +1,70 @@
+unitId: logic-u03
+exercises:
+  - id: logic-u03-e01
+    type: choice
+    stem: 下列推理形式中，哪些是有效的？（多选）
+    options:
+      - 由 A → B 与 A，推出 B。
+      - 由 A → B 与 B，推出 A。
+      - 由 A → B 与 ¬B，推出 ¬A。
+      - 由 A → B 与 ¬A，推出 ¬B。
+    answer: [0, 2]
+    match: set-equal
+    knowledgePoint: 有效推理规则与谬误的区分
+    commonError: 把肯定后件、否定前件这两种谬误误当成有效规则
+  - id: logic-u03-e02
+    type: judge
+    stem: 判断：一个论证有效，则它的结论一定为真。
+    answer: false
+    match: set-equal
+    knowledgePoint: 有效性与真实性的区别
+    commonError: 混淆“有效”（前提真则结论真）与“结论事实为真”，忽略前提可能为假
+  - id: logic-u03-e03
+    type: truth-table
+    stem: 检验“否定后件”是否有效：填写 (A → B) ∧ ¬B 与 ¬A 两列在四种赋值下的真值。
+    rows: [A, B, "A → B", "¬B", "(A → B) ∧ ¬B", "¬A"]
+    answer: [[true, true, true, false, false, false], [true, false, false, true, false, false], [false, true, true, false, false, true], [false, false, true, true, true, true]]
+    match: grid-equal
+    knowledgePoint: 用真值表检验论证有效性
+    commonError: 误判 A 假、B 真一行前提为真，从而错误地认为该行构成反例
+  - id: logic-u03-e04
+    type: fill
+    stem: 论证“如果下雨，地面就湿；地面是湿的；所以下雨了”属于哪一种谬误？填入谬误名称的简称（“肯定后件”或“否定前件”）。
+    answer: 肯定后件
+    match: in-closed-set
+    knowledgePoint: 常见谬误的识别
+    commonError: 把“由后件真推前件真”的肯定后件误判为有效推理
+  - id: logic-u03-e05
+    type: match
+    stem: 将下列论证形式与它的性质配对。
+    pairFirst:
+      - 由 A → B 与 A，推出 B
+      - 由 A → B 与 B，推出 A
+      - 由 A ∨ B 与 ¬A，推出 B
+    pairSecond:
+      - 有效（肯定前件）
+      - 无效（肯定后件）
+      - 有效（析取三段论）
+    answer: ["由 A → B 与 A，推出 B → 有效（肯定前件）", "由 A → B 与 B，推出 A → 无效（肯定后件）", "由 A ∨ B 与 ¬A，推出 B → 有效（析取三段论）"]
+    match: set-equal
+    knowledgePoint: 推理规则与谬误的分类
+    commonError: 把肯定后件与肯定前件混淆，只看字母顺序而不看前件后件的位置
+  - id: logic-u03-e06
+    type: choice
+    stem: 论证“所有猫是动物，所有狗是动物，所以所有猫是狗”属于哪种谬误？（单选）
+    options:
+      - 肯定后件
+      - 否定前件
+      - 中项不周延
+      - 循环论证
+    answer: [2]
+    match: set-equal
+    knowledgePoint: 中项不周延谬误
+    commonError: 只凭结论荒谬就乱选，未看出两个前提共用的“动物”未被穷尽
+  - id: logic-u03-e07
+    type: order
+    stem: 将论证“如果现在不复习，就会考砸；如果考砸，就要补考”的推理步骤按假言三段论的正确顺序排列。
+    answer: ["A → B", "B → C", "A → C"]
+    match: seq-equal
+    knowledgePoint: 假言三段论的结论形式
+    commonError: 直接把结论写成 C（“要补考”），忽略了应推出蕴含式 A → C

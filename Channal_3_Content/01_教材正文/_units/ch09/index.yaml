@@ -1,0 +1,68 @@
+chapterKey: ch09
+title: 整函数的应用
+segment: analysis
+order: 9
+units:
+  - unitId: ch09-u01
+    order: 1
+    title: 整函数的增长阶与最大模原理回顾
+    objectives:
+      - 回顾最大模原理与 Liouville 定理及其推论
+      - 掌握最大模函数 M(r) 与整函数增长阶 ρ 的定义
+      - 会计算多项式、e^z、e^{z^k} 等典型整函数的阶
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch09-laurent-expansion]
+  - unitId: ch09-u02
+    order: 2
+    title: Jensen 公式
+    objectives:
+      - 掌握 Jensen 公式的精确陈述与各项含义
+      - 理解用 Blaschke 因子除掉零点的证明思想
+      - 会用 Jensen 公式估计零点数目与模增长的关系
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch09-jensen]
+  - unitId: ch09-u03
+    order: 3
+    title: 无穷乘积与 Weierstrass 乘积定理
+    objectives:
+      - 掌握 Weierstrass 初等因子 E_p 的定义与估计
+      - 理解无穷乘积收敛与收敛因子的作用
+      - 会陈述 Weierstrass 乘积定理并构造给定零点的整函数
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch09-weierstrass]
+  - unitId: ch09-u04
+    order: 4
+    title: Hadamard 因子分解定理
+    objectives:
+      - 掌握典型乘积、亏格与零点收敛指数的定义
+      - 掌握 Hadamard 因子分解定理的陈述与适用条件
+      - 会用 sin 的乘积展开导出 ∑1/n^2=π^2/6
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch09-hadamard]
+  - unitId: ch09-u05
+    order: 5
+    title: 整函数的零点分布与增长
+    objectives:
+      - 掌握零点计数函数 n(r) 与积分计数函数 N(r)
+      - 会证明并运用 Jensen 不等式 N(r)≤logM(r)-log|f(0)|
+      - 理解 λ≤ρ 以及非整数阶时 λ=ρ 的精确关系
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch09-zero-distribution]
+  - unitId: ch09-u06
+    order: 6
+    title: Mittag-Leffler 定理与亚纯函数部分分式
+    objectives:
+      - 掌握亚纯函数主部与 Mittag-Leffler 定理的陈述
+      - 理解与 Weierstrass 乘积定理的对偶（极点—部分分式）
+      - 会推导 πcotπz 与 1/sin^2πz 的部分分式展开
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch09-mittag-leffler]
+  - unitId: ch09-u07
+    order: 7
+    title: 应用：Gamma 函数的 Weierstrass 乘积形式
+    objectives:
+      - 掌握 Gamma 函数的 Weierstrass 乘积形式
+      - 会从乘积形式导出函数方程与余元公式
+      - 会计算 Γ(1)、Γ(1/2)、Γ'(1)=-γ 等典型值
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch09-gamma-product]

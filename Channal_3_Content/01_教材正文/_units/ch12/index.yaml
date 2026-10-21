@@ -1,0 +1,59 @@
+chapterKey: ch12
+title: 椭圆函数引论
+segment: analysis
+order: 12
+units:
+  - unitId: ch12-u01
+    order: 1
+    title: 双周期函数与椭圆函数的定义
+    objectives:
+      - 会定义周期格、基本平行四边形与椭圆函数
+      - 会证明双周期全纯函数必为常数，并说明周期性的严格性来源
+      - 会说明 ℂ/Λ 的紧性以及椭圆函数与椭圆曲线的对应
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch12-elliptic-def]
+  - unitId: ch12-u02
+    order: 2
+    title: 椭圆函数版 Liouville 定理
+    objectives:
+      - 会陈述并说明椭圆函数版 Liouville 定理与零点极点配平原理
+      - 会用留数定理给出配平原理的证明
+      - 会说明 m 阶单极点椭圆函数空间的维数公式与 Abel 定理
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch12-liouville]
+  - unitId: ch12-u03
+    order: 3
+    title: Weierstrass ℘ 函数的构造与周期奇偶
+    objectives:
+      - 会写出 ℘ 的级数定义并说明减去归一化常数的必要性
+      - 会证明 ℘ 的双周期性与偶性
+      - 会说明 g₂、g₃ 作为模不变量的意义
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch12-weierstrass-periodic]
+  - unitId: ch12-u04
+    order: 4
+    title: ℘ 的代数微分方程与极点阶
+    objectives:
+      - 会证明 Weierstrass 代数微分方程并说明其代数几何含义
+      - 会说明 ℘ 在格点处有二阶极点以及与留数的关系
+      - 会说明方程解的唯一性与椭圆曲线投影的 2 对 1 性质
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch12-weierstrass-ode]
+  - unitId: ch12-u05
+    order: 5
+    title: ℘ 的解析性、亚纯性与导数
+    objectives:
+      - 会用一致收敛说明 ℘ 在格点外解析、在全平面亚纯
+      - 会说明形式导数与逐项导数一致的全等式及其垃圾值机制
+      - 会说明数值计算中快速下降公式的必要性
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch12-weierstrass-analytic]
+  - unitId: ch12-u06
+    order: 6
+    title: 加法定理、椭圆积分与 Eisenstein 级数
+    objectives:
+      - 会陈述加法定理并说明其几何来源
+      - 会说明代数微分方程如何给出椭圆积分的反演
+      - 会说明 Eisenstein 级数与模变换的权重 4 与 6
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch12-addition, ch12-eisenstein]

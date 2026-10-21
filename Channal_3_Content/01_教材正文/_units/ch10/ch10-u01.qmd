@@ -1,0 +1,143 @@
+# Fourier 变换的定义与基本性质
+
+## 引入
+
+前面我们把留数技术用于计算实积分。本章换一个方向：把复分析用于 **Fourier 分析**。Fourier 变换把一个函数（信号）分解成不同频率的复指数波，是物理、工程与数论中最通用的工具之一。
+
+一个自然的问题是：Fourier 变换的深层性质为什么需要复分析？答案是——**频率变量可以延拓为复变量**。一旦允许频率取复值，Fourier 变换就变成整函数，反演、衰减估计、求和公式、乃至 Zeta 函数的函数方程都可以用围道积分与解析延拓来推导。
+
+本单元先立地基：定义合适的函数空间、定义 Fourier 变换、并建立它的代数性质（微分、乘法、平移、伸缩）。
+
+直观图景：$\hat f(\xi)$ 测量 $f$ 中频率 $\xi$ 的成分大小；$|f|$ 在时域的"扩散程度"与 $|\hat f|$ 在频域的"扩散程度"互补，这是不确定性原理的雏形。
+
+## 严格陈述
+
+**定义 1（适度衰减）** 连续函数 $f:\mathbb R\to\mathbb C$ 称为**适度衰减**的，若存在 $A>0$ 使
+$$|f(x)|\le\frac{A}{1+x^2}\qquad(x\in\mathbb R).$$
+
+**定义 2（Schwartz 空间 $\mathcal S$）** 光滑函数 $f\in C^\infty(\mathbb R)$ 属于 Schwartz 空间 $\mathcal S$，若对任意非负整数 $k,\ell$，
+$$\sup_{x\in\mathbb R}|x|^k|f^{(\ell)}(x)|<\infty.$$
+即 $f$ 及其一切导数都快速衰减。
+
+**定义 3（Fourier 变换与共轭变换）** 对适度衰减的 $f$，定义其 **Fourier 变换**
+$$\hat f(\xi)=\int_{-\infty}^{\infty}f(x)e^{-2\pi i x\xi}\,dx,$$
+以及**共轭 Fourier 变换**
+$$f^\vee(x)=\int_{-\infty}^{\infty}f(\xi)e^{2\pi i x\xi}\,d\xi.$$
+
+**定理 1（$\mathcal S$ 到自身）** 若 $f\in\mathcal S$，则 $\hat f\in\mathcal S$，且映射 $f\mapsto\hat f$ 是 $\mathcal S$ 上的一一对应，其逆映射由 $f^\vee$ 给出。
+
+**命题 1（基本性质）** 设 $f,g\in\mathcal S$，$\xi\in\mathbb R$，$h\in\mathbb R$。
+1. （线性）$\widehat{af+bg}=a\hat f+b\hat g$。
+2. （平移）$\widehat{f(x-h)}(\xi)=e^{-2\pi i h\xi}\hat f(\xi)$。
+3. （调制）$\widehat{e^{2\pi i hx}f(x)}(\xi)=\hat f(\xi-h)$。
+4. （伸缩）对 $a>0$，$\widehat{f(ax)}(\xi)=\dfrac1a\hat f\!\left(\dfrac{\xi}{a}\right)$。
+5. （微分）$\widehat{f'}(\xi)=2\pi i\xi\,\hat f(\xi)$。
+6. （乘 $x$）$\widehat{xf}(\xi)=\dfrac{i}{2\pi}\dfrac{d}{d\xi}\hat f(\xi)$。
+
+**命题 2（Gauss 函数）** 设 $f(x)=e^{-\pi x^2}$，则
+$$\hat f(\xi)=e^{-\pi\xi^2}.$$
+即 Gauss 函数是 Fourier 变换的特征函数。
+
+## 讲解与推理
+
+**第一，为什么用 $e^{-2\pi i x\xi}$。** 因子 $2\pi$ 使 Gauss 函数成为特征函数（命题 2），也使后续的反演公式与 Parseval 恒等式不必携带额外常数。这是"频率以圈为单位"的约定。
+
+**第二，为什么需要 Schwartz 空间。** 若只假设 $f\in L^1$，则 $\hat f$ 有界连续，但不一定可微、不一定衰减，反演公式也可能失效。Schwartz 空间通过"任意阶导数快速衰减"保证：$\hat f$ 可以被任意次求导、并且自身快速衰减，从而使后续所有围道操作合法。这是本单元与后续各单元的技术前提。
+
+**第三，性质 5 的推导（分部积分）。** 对 $f\in\mathcal S$，
+$$\widehat{f'}(\xi)=\int_{-\infty}^{\infty}f'(x)e^{-2\pi i x\xi}\,dx.$$
+分部积分，边界项因 $f$ 衰减而消失：
+$$=\Big[f(x)e^{-2\pi i x\xi}\Big]_{-\infty}^{\infty}-\int_{-\infty}^{\infty}f(x)(-2\pi i\xi)e^{-2\pi i x\xi}\,dx=2\pi i\xi\,\hat f(\xi).$$
+这就是"微分 $\leftrightarrow$ 乘 $2\pi i\xi$"的对偶，是整个理论的引擎。
+
+**第四，性质 6 的推导（积分号下求导）。**
+$$\widehat{xf}(\xi)=\int_{-\infty}^{\infty}xf(x)e^{-2\pi i x\xi}\,dx=\frac{i}{2\pi}\frac{d}{d\xi}\int_{-\infty}^{\infty}f(x)e^{-2\pi i x\xi}\,dx=\frac{i}{2\pi}\frac{d}{d\xi}\hat f(\xi),$$
+其中求导与积分交换由 $xf(x)\in\mathcal S$ 保证。
+
+**第五，性质 4 的推导（变量替换）。** 令 $y=ax$，
+$$\widehat{f(ax)}(\xi)=\int_{-\infty}^{\infty}f(ax)e^{-2\pi i x\xi}\,dx=\frac1a\int_{-\infty}^{\infty}f(y)e^{-2\pi i y\xi/a}\,dy=\frac1a\hat f\!\left(\frac{\xi}{a}\right).$$
+物理含义：**时域压缩（$a$ 大）对应频域展宽**。
+
+**第六，命题 2 的证明。** 设 $f(x)=e^{-\pi x^2}$。先算
+$$\hat f(0)=\int_{-\infty}^{\infty}e^{-\pi x^2}\,dx=1$$
+（Gauss 积分）。由 $f'(x)=-2\pi x f(x)$，两边取 Fourier 变换，用性质 5 与 6：
+$$2\pi i\xi\,\hat f(\xi)=-2\pi\cdot\frac{i}{2\pi}\frac{d}{d\xi}\hat f(\xi)=-i\frac{d}{d\xi}\hat f(\xi).$$
+整理得
+$$\frac{d}{d\xi}\hat f(\xi)=-2\pi\xi\,\hat f(\xi),$$
+与 $f'=-2\pi xf$ 同型。结合初值 $\hat f(0)=1$，解此一阶线性方程得 $\hat f(\xi)=e^{-\pi\xi^2}$。
+
+**第七，常见误解。**
+- **把正变换与逆变换的符号写反**：正变换用 $e^{-2\pi i x\xi}$，逆变换用 $e^{+2\pi i x\xi}$，符号不能互换。
+- **漏掉 $2\pi$**：性质 5 中是 $2\pi i\xi$ 而非 $i\xi$；若换用别的约定，公式常数会改变，必须前后一致。
+- **以为 $\hat f$ 一定可积**：$f\in L^1$ 时 $\hat f$ 连续有界，但一般不属于 $L^1$；只有 $f\in\mathcal S$ 才能保证 $\hat f\in\mathcal S$。
+- **以为 Fourier 变换在 $L^1$ 上总可逆**：可逆性需要额外条件，Schwartz 空间是最干净的框架。
+
+**第八，** 约定为什么必须前后一致。定义 $\hat f(\xi)=\int f(x)e^{-2\pi ix\xi}dx$ 与 $f^\vee(x)=\int\hat f(\xi)e^{2\pi ix\xi}d\xi$ 之间只差一个符号，而这一个符号决定了 $\hat{\hat f}(x)=f(-x)$ 而不是 $f(x)$。在物理文献里，另一种常见约定是 $\hat f(\omega)=\int f(t)e^{-i\omega t}dt$，此时反演要带因子 $\frac1{2\pi}$。**两种约定在数学上完全等价**，但混用会造成系统性错误——最典型的症状是"反演后多出一个 $2\pi$"或"结果被复共轭了"。实用建议：写下公式时同时写下约定，并在整章的推导中只用同一套。
+
+**第九，** 为什么 Schwartz 空间是"自然"的而不是"够用"的。$\mathcal S$ 的定义是"一切导数都快速衰减"，即对任意 $m,n$ 有 $|x^m f^{(n)}(x)|\le C_{m,n}$。这个定义精确地对应 Fourier 变换的行为：$\widehat{x^m f^{(n)}}(\xi)=\left(-\frac1{2\pi}\right)^m(i\xi)^n\hat f(\xi)$，于是"快速衰减"在变换下被映射为"乘任意多项式仍是 Schwartz"。**这使得 Fourier 变换成为 $\mathcal S$ 上的自同构，且与微分、乘坐标这些操作交换**——正是这些交换律让偏微分方程能被解。
+
+**第十，** 物理上的读法。Fourier 变换把"在空间上做事情"换成"在频率上做事情"。具体地说：微分变成乘 $-4\pi^2\xi^2$，卷积变成乘积，平移变成乘相位因子 $e^{-2\pi i x_0\xi}$。**这三个对应关系合起来就是"用频率空间解题"的全部理由**——偏微分方程在频率空间变成常微分方程，边界条件变成代数条件，周期条件变成离散频率。
+
+## 示例
+
+**例 1（计算型：Gauss 函数的变换）** 计算 $f(x)=e^{-\pi x^2}$ 的 Fourier 变换。
+
+解答：由命题 2 直接得 $\hat f(\xi)=e^{-\pi\xi^2}$。为体现方法，再用配方法独立验证。把指数配方：
+$$-\pi x^2-2\pi i x\xi=-\pi(x+i\xi)^2-\pi\xi^2.$$
+代入积分：
+$$\hat f(\xi)=\int_{-\infty}^{\infty}e^{-\pi(x+i\xi)^2}e^{-\pi\xi^2}\,dx=e^{-\pi\xi^2}\int_{-\infty}^{\infty}e^{-\pi(x+i\xi)^2}\,dx.$$
+由围道平移（被积函数在带形内全纯且快速衰减），
+$$\int_{-\infty}^{\infty}e^{-\pi(x+i\xi)^2}\,dx=\int_{-\infty}^{\infty}e^{-\pi x^2}\,dx=1.$$
+故 $\hat f(\xi)=e^{-\pi\xi^2}$，与命题 2 一致。
+
+**例 2（计算型：矩形函数与 sinc）** 计算 $f=\chi_{[-1,1]}$（在 $[-1,1]$ 上取 $1$，其余取 $0$）的 Fourier 变换。
+
+解答：直接积分
+$$\hat f(\xi)=\int_{-1}^{1}e^{-2\pi i x\xi}\,dx=\left[\frac{e^{-2\pi i x\xi}}{-2\pi i\xi}\right]_{-1}^{1}=\frac{e^{-2\pi i\xi}-e^{2\pi i\xi}}{-2\pi i\xi}=\frac{\sin 2\pi\xi}{\pi\xi}.$$
+注意 $\hat f$ 是 sinc 型函数：$\xi\to0$ 时趋于 $2$（等于 $f$ 的积分），随 $|\xi|$ 增大以 $1/|\xi|$ 衰减。这与"紧支函数的变换可延拓为整函数"（下一单元）呼应：$\hat f$ 处处光滑可延拓。
+
+**例 3（概念辨析型：$\mathcal S$ 与 $L^1$ 的差别）** 函数 $f(x)=\dfrac{1}{1+x^2}$ 属于 $\mathcal S$ 吗？其变换有何特点？
+
+解答：$f\in L^1$ 且适度衰减，但 $f$ **不属于** $\mathcal S$。原因不在衰减速度（$f$ 及其导数都衰减），而在于 $f$ 在 $\pm i$ 有极点：其变换
+$$\hat f(\xi)=\pi e^{-2\pi|\xi|}$$
+在 $\xi=0$ 处出现"折点"，不是 $C^\infty$。这正是"$\mathcal S$ 之外光滑性会丢失"的典型：$f$ 光滑但不属于 $\mathcal S$，其变换出现不可微点。**要点：$\mathcal S$ 的封闭性是双向的——$f\in\mathcal S$ 保证 $\hat f\in\mathcal S$；一旦 $f$ 越出 $\mathcal S$，$\hat f$ 的光滑性或衰减性就可能缺失。**
+
+**例 4（应用型：热核的变换）** 设热核 $H_t(x)=\dfrac{1}{\sqrt{4\pi t}}e^{-x^2/(4t)}$（$t>0$），求 $\widehat{H_t}$。
+
+解答：由伸缩性质与命题 2。把 $H_t$ 写成 Gauss 函数的伸缩形式：$e^{-x^2/(4t)}=e^{-\pi(ax)^2}$，其中 $a=\dfrac{1}{\sqrt{4\pi t}}$。记 $g(x)=e^{-\pi x^2}$，$\hat g(\xi)=e^{-\pi\xi^2}$。由性质 4，
+$$\widehat{e^{-x^2/(4t)}}(\xi)=\frac1a\hat g\!\left(\frac{\xi}{a}\right)=\sqrt{4\pi t}\,e^{-\pi(\sqrt{4\pi t}\,\xi)^2}=\sqrt{4\pi t}\,e^{-4\pi^2 t\xi^2}.$$
+乘以系数 $1/\sqrt{4\pi t}$ 得
+$$\widehat{H_t}(\xi)=e^{-4\pi^2 t\xi^2}.$$
+"Gauss 的变换还是 Gauss"这一结论，是后续用 Fourier 变换解热方程的关键。
+
+## 要点小结
+
+对照本单元的学习目标：
+
+1. **函数空间**：$\mathcal S$ 由"一切导数快速衰减"刻画，是 Fourier 变换最自然的框架；适度衰减已足以定义 $\hat f$。
+2. **定义与约定**：$\hat f(\xi)=\int f(x)e^{-2\pi i x\xi}dx$，$f^\vee(x)=\int f(\xi)e^{2\pi i x\xi}d\xi$；约定必须前后一致。
+3. **基本性质**：线性、平移（乘 $e^{-2\pi i h\xi}$）、调制（移频）、伸缩（系数 $1/a$）、微分（乘 $2\pi i\xi$）、乘 $x$（求导）。微分与乘法的对偶是核心引擎。
+4. **Gauss 函数**：$e^{-\pi x^2}$ 是 Fourier 变换的特征函数，$\widehat{e^{-\pi x^2}}=e^{-\pi\xi^2}$；由此得热核变换 $\widehat{H_t}(\xi)=e^{-4\pi^2 t\xi^2}$。
+
+下一单元给出 Fourier 反演公式与 Parseval 恒等式，把变换变成可逆的等距工具。
+
+## 习题与练习
+
+下面的练习不给出答案，请先独立完成，再对照要点自查。
+
+**练习 1（计算）** 按 $\hat f(\xi)=\int f(x)e^{-2\pi ix\xi}dx$ 的约定，计算 $f(x)=e^{-x^2}$ 的 Fourier 变换；再用 $f^\vee$ 验证 $\hat{\hat f}(x)=f(-x)$ 在此处给出什么。
+
+**练习 2（计算）** 验证 $\widehat{f'}(\xi)=2\pi i\xi\hat f(\xi)$ 与 $\widehat{xf}(\xi)=-\frac1{2\pi}\hat f'(\xi)$，并说明它们与 $\mathcal S$ 定义的关系。
+
+**练习 3（辨析）** 说明为什么"约定必须前后一致"：比较 $e^{-2\pi ix\xi}$ 与 $e^{-i\omega t}$ 两套约定下反演公式的差异，并指出混用的典型症状。
+
+**练习 4（辨析）** 解释微分、卷积、平移三者分别在频率空间变成什么；说明为什么这三点足以支撑"用频率空间解偏微分方程"。
+
+**练习 5（应用）** 一个信号 $f$ 的频谱 $\hat f$ 已知，求空间域中 $f''$ 的频谱，以及 $f$ 平移 $x_0$ 后的频谱（只写结论形式）。
+
+**自查要点**
+- 约定的符号决定反演是 $f(x)$ 还是 $f(-x)$，混用的典型症状是"多出 $2\pi$"或"结果被复共轭"。
+- $\mathcal S$ 稳定的原因是 Fourier 变换把 $x^m f^{(n)}$ 变成多项式乘 $\hat f$。
+- 微分 $\to$ 乘频率、卷积 $\to$ 乘积、平移 $\to$ 乘相位。
+- 频率空间把偏微分方程降为常微分方程，边界条件变代数条件。
+- 做任何频域计算前，先把约定写下来。

@@ -1,0 +1,167 @@
+# Zeta 零点与素数分布
+
+## 引入
+
+前面六个单元我们建成了 $\zeta$ 函数的完整结构：定义、Euler 乘积、解析延拓、函数方程与特殊值。现在到了收获的时刻——回答最初的问题：**素数是怎么分布的，$\zeta$ 的零点在其中扮演什么角色？**
+
+结论可以用一句话概括：**$\zeta$ 的零点位置精确编码了素数计数函数的误差**。具体地，若记
+$$\pi(x)=\#\{p\le x:p\ \text{为素数}\},\qquad \psi(x)=\sum_{n\le x}\Lambda(n),$$
+其中 $\Lambda$ 是 von Mangoldt 函数，则有**显式公式**
+$$\psi(x)=x-\sum_\rho\frac{x^\rho}{\rho}-\log(2\pi)-\frac12\log\!\left(1-x^{-2}\right),$$
+求和遍历 $\zeta$ 的所有非平凡零点 $\rho$。这个公式把"素数计数"这一算术问题，完全翻译成了"$\zeta$ 的零点求和"这一解析问题。
+
+由此：
+- 若已知所有零点都在临界线 $\operatorname{Re}s=1/2$ 上（**Riemann 假设**），则误差项最小，素数分布最"规矩"；
+- 无论 Riemann 假设是否成立，只要证明 $\zeta$ 在 $\operatorname{Re}s=1$ 上无零点，就足以推出**素数定理** $\pi(x)\sim x/\log x$。
+
+几何直观：零点 $\rho=\beta+i\gamma$ 的实部 $\beta$ 决定相应误差项的"振幅" $x^\beta$；虚部 $\gamma$ 决定振荡频率。零点越靠左（$\beta$ 越小），误差越小。Riemann 假设断言所有非平凡零点都取最小的可能实部 $\beta=1/2$。
+
+## 严格陈述
+
+**定义 1（临界带与临界线）** 由 Euler 乘积，$\zeta(s)\neq0$（$\operatorname{Re}s>1$）；由函数方程，$\zeta$ 在 $\operatorname{Re}s<0$ 的零点恰为负偶整数（平凡零点）。故一切非平凡零点都落在**临界带**
+$$0<\operatorname{Re}s<1$$
+内。直线 $\operatorname{Re}s=1/2$ 称为**临界线**。
+
+**定理 1（零点的四重对称性）** 若 $\rho$ 是 $\zeta$ 的非平凡零点，则 $\bar\rho$、$1-\rho$、$1-\bar\rho$ 也都是非平凡零点。特别地，零点关于实轴与临界线 $\operatorname{Re}s=1/2$ 对称。
+
+**假设 1（Riemann 假设）** $\zeta$ 的所有非平凡零点 $\rho$ 都满足
+$$\operatorname{Re}\rho=\frac12.$$
+
+**定理 2（显式公式，von Mangoldt）** 对 $x>1$（避开素数幂），
+$$\psi(x)=x-\sum_\rho\frac{x^\rho}{\rho}-\log(2\pi)-\frac12\log\!\left(1-x^{-2}\right),$$
+其中 $\psi(x)=\sum_{n\le x}\Lambda(n)$，$\Lambda(n)=\log p$ 若 $n=p^k$，否则为 $0$；求和按 $|\operatorname{Im}\rho|$ 递增，对称配对求和。
+
+**定理 3（素数定理）** 
+$$\pi(x)\sim\frac{x}{\log x}\qquad(x\to\infty),$$
+等价地 $\psi(x)\sim x$。其充分条件是 $\zeta$ 在直线 $\operatorname{Re}s=1$ 上无零点。
+
+**命题 1（零点与误差的定量联系）** 若 $\zeta$ 在区域 $\operatorname{Re}s\ge\theta$（$\theta<1$）上无零点，则
+$$\psi(x)=x+O\!\left(x^{\theta}(\log x)^2\right),\qquad \pi(x)=\operatorname{li}(x)+O\!\left(x^{\theta}\log x\right).$$
+Riemann 假设（$\theta=1/2$）给出误差 $O(x^{1/2}\log^2x)$。
+
+## 讲解与推理
+
+**第一，为什么非平凡零点都在临界带内。** 三块拼图：
+- $\operatorname{Re}s>1$：Euler 乘积 $\Rightarrow$ 无零点；
+- $\operatorname{Re}s<0$：函数方程中 $\sin(\pi s/2)$ 给出负偶整数零点，而其余因子无零点（$\Gamma$ 无零点，$\zeta(1-s)$ 在 $\operatorname{Re}(1-s)>1$ 无零点）；
+- 边界线 $\operatorname{Re}s=1$：需要额外论证（见第三点）说明无零点。故剩下的零点只能在 $0\le\operatorname{Re}s\le1$ 内，排除边界后即临界带 $0<\operatorname{Re}s<1$。
+
+**第二，四重对称性。** 
+- **实轴对称**：$\zeta(\bar s)=\overline{\zeta(s)}$（因为 Euler 乘积中 $p^{-\bar s}=\overline{p^{-s}}$，系数全为实数，取共轭保持方程）。故 $\zeta(\rho)=0\Rightarrow\zeta(\bar\rho)=0$。
+- **临界线对称**：由函数方程 $\xi(s)=\xi(1-s)$，$\xi$ 的零点集合在 $s\mapsto1-s$ 下不变，而 $\xi$ 的零点（除 $s=0,1$ 的抵消点外）恰是 $\zeta$ 的非平凡零点。故 $\rho$ 是零点 $\Leftrightarrow$ $1-\rho$ 是零点。
+
+两者结合，每个零点一般给出四个零点 $\rho,\bar\rho,1-\rho,1-\bar\rho$（除非落在实轴或临界线上，此时数量减半）。**这说明"零点成四重对称分布"，也解释了为什么临界线如此特殊：它是唯一在 $s\mapsto1-s$ 下不变的竖直直线。**
+
+**第三，为什么 $\operatorname{Re}s=1$ 上无零点（关键一步）。** 这是素数定理的核心输入，有一个漂亮的"三行"证明。考虑
+$$\log\zeta(\sigma+it)=\sum_p\sum_{k\ge1}\frac{p^{-k(\sigma+it)}}{k}.$$
+取实部：
+$$\operatorname{Re}\log\zeta(\sigma+it)=\sum_p\sum_{k\ge1}\frac{p^{-k\sigma}\cos(kt\log p)}{k}.$$
+利用不等式 $3+4\cos\theta+\cos2\theta=2(1+\cos\theta)^2\ge0$，得
+$$3\log\zeta(\sigma)+4\operatorname{Re}\log\zeta(\sigma+it)+\operatorname{Re}\log\zeta(\sigma+2it)\ge0.$$
+即
+$$\left|\zeta(\sigma)^3\zeta(\sigma+it)^4\zeta(\sigma+2it)\right|\ge1.$$
+若 $\zeta$ 在 $1+it_0$ 处有零点，则当 $\sigma\to1^+$ 时，$\zeta(\sigma)\sim\frac{1}{\sigma-1}$（一阶极点），$\zeta(\sigma+it_0)$ 一阶趋于零，$\zeta(\sigma+2it_0)$ 有界。于是左端 $\sim\frac{1}{(\sigma-1)^3}\cdot(\sigma-1)^4\cdot O(1)=O(\sigma-1)\to0$，与"$\ge1$"矛盾。故 $\operatorname{Re}s=1$ 上无零点。**这个证明把"零点与极点不能同时太强"这一直观，量化成了不等式。**
+
+**第四，显式公式的来源（思路）。** 显式公式是"用留数/围道积分把 $\psi$ 反演出来"的结果。对 $\psi$ 的 Mellin 型积分 $\int\frac{-\zeta'(s)}{\zeta(s)}\frac{x^s}{s}ds$ 沿竖直围道做位移，围道移动过程中被积函数的极点被"扫过"，每个极点贡献一项：
+- $s=1$ 的极点贡献 $x$（主项，来自 $\zeta$ 的极点）；
+- $\zeta$ 的零点 $\rho$ 贡献 $-x^\rho/\rho$（因为 $-\zeta'/\zeta$ 在零点有简单极点）；
+- $s=0$ 的极点与 $s=-2n$ 的平凡零点贡献 $\log(2\pi)$ 与 $\frac12\log(1-x^{-2})$。
+
+这就是显式公式。**它的结构完全对应 $\zeta$ 的极点—零点结构：极点给主项，零点给误差项。**
+
+**第五，Riemann 假设为什么重要。** 由显式公式，误差项是 $\sum_\rho x^\rho/\rho$，其量级由 $\max_\rho\operatorname{Re}\rho$ 决定。若所有 $\rho$ 满足 $\operatorname{Re}\rho=\frac12$，则误差 $\approx x^{1/2}$，相对于主项 $x$ 极小；若存在零点偏离临界线，误差相应增大。因此：
+
+$$\text{Riemann 假设}\iff \psi(x)=x+O\!\left(x^{1/2}\log^2x\right)\iff \text{素数分布最"均匀"}.$$
+
+**第六，已证明的零点区域（历史进展）。** 
+- 1896 年：$\operatorname{Re}s=1$ 上无零点 $\Rightarrow$ 素数定理；
+- de la Vallée Poussin：存在无零点区域 $\operatorname{Re}s\ge1-\frac{c}{\log(|\operatorname{Im}s|+2)}$；
+- 目前：已验证前 $10^{13}$ 量级的零点都在临界线上（数值），但理论证明仍遥遥无期。
+
+这说明"局部无零点区域"已经足以给出强结论，而完整 Riemann 假设是更强的（尚未证明的）陈述。
+
+**第七，常见误解。**
+
+- **以为 Riemann 假设已证明**：它仍是未解猜想。数值验证与理论证明是两回事。
+- **以为零点都在临界线上是"显然的"**：恰恰相反，临界带内零点位置没有任何初等规律。
+- **把平凡零点与临界带混淆**：平凡零点在 $\operatorname{Re}s<0$ 的负偶整数，临界带指 $0<\operatorname{Re}s<1$。
+- **以为素数定理等价于 Riemann 假设**：素数定理只需要 $\operatorname{Re}s=1$ 上无零点（已证明）；Riemann 假设是更强的误差估计。
+- **以为显式公式只是"形式上的"**：它是精确恒等式，主项与误差项都来自具体极点，是素数计数与零点位置的精确字典。
+
+**第八，** 显式公式的每一项从哪来。定理 2 的
+$$\psi(x)=x-\sum_\rho\frac{x^\rho}{\rho}-\log(2\pi)-\frac12\log\!\left(1-x^{-2}\right)$$
+不是凭空写下的。$x$ 这一项来自 $\zeta$ 在 $s=1$ 的简单极点（极点贡献 $x^{s_0}\log x$ 型的主项）；$-\sum_\rho x^\rho/\rho$ 逐个零点贡献，每一对对称零点 $\rho$ 与 $1-\rho$ 合起来给出一个余弦振荡；$-\log(2\pi)$ 与 $-\frac12\log(1-x^{-2})$ 来自 $\Gamma$ 因子与偶零点的常规部分。**理解这个公式的方式是：把 $\psi$ 看作"一个极点加一堆零点"所产生的谱分解**，主项是背景，零点项是涨落。
+
+**第九，** 为什么素数定理只需要 $\operatorname{Re}s=1$ 上无零点。定理 3 说 $\pi(x)\sim x/\log x$，其充分条件是 $\zeta$ 在直线 $\operatorname{Re}s=1$ 上无零点。原因是：显式公式的误差项由零点的实部控制——若所有零点的实部都不超过 $\theta$，误差就是 $O(x^\theta\log^2x)$。要把误差压到 $o(x)$，只需 $\theta<1$，也就是排除掉 $\operatorname{Re}s>1$ 上的零点；而 $\operatorname{Re}s>1$ 上无零点已由 Euler 乘积无条件给出（上一单元）。**素数定理因此比 Riemann 假设容易得多**：它只要求"再往左推一点"，不需要知道零点的精确位置。
+
+**第十，** 零点的物理图像。显式公式把 $\psi(x)-x$ 写成零点的余弦和，每个零点 $\rho=\beta+i\gamma$ 贡献一个振幅约 $x^\beta/\gamma$、频率为 $\gamma$ 的振荡。于是素数分布的不规则起伏，是**一族不同频率、不同衰减率的振荡的叠加**——这正是"频谱决定时域结构"的复分析版本。零点虚部给频率，实部给衰减率；Riemann 假设说所有这些振荡的衰减率都恰好是 $x^{1/2}$，即全部具有同一包络。
+
+**物理直觉。** 本章的显式公式是复分析里最像"谱分解"的定理：主项 $x$ 是一条平滑的背景，零点项是叠加在上面的涨落，$\log(2\pi)$ 之类的常数项是被完全扣除掉的"零点平均贡献"。物理里处理涨落的标准套路——减去背景、提取本征频率、用衰减率定标——在这里一字不差。而 Riemann 假设之所以难，正因为它问的是"所有本征频率的衰减率是否恰好相同"，这在物理上往往是**只有在高度对称的系统里才成立的**强条件。
+
+## 示例
+
+**例 1（计算型：平凡零点与临界带）** 列举 $\zeta$ 在 $\operatorname{Re}s\le0$ 的全部零点，并说明为什么没有其他零点落在 $\operatorname{Re}s\le0$。
+
+解答：由函数方程，$\operatorname{Re}s\le0$ 内的零点只能来自 $\sin(\pi s/2)$，即 $s=0,-2,-4,\dots$。其中 $s=0$ 处 $\zeta(0)=-1/2\neq0$（不是零点），故零点为 $s=-2,-4,-6,\dots$，即 $s=-2n$（$n\ge1$）。
+
+其他因子在 $\operatorname{Re}s\le0$ 上均不为零：$2^s\pi^{s-1}\neq0$；$\Gamma(1-s)$ 无零点；当 $\operatorname{Re}s\le0$ 时 $\operatorname{Re}(1-s)\ge1$，$\zeta(1-s)\neq0$（除 $1-s=1$ 即 $s=0$，此时另论）。故 $\operatorname{Re}s\le0$ 的零点全部是平凡零点。**这说明"负半平面的零点结构是初等的"，全部困难集中在临界带。**
+
+**例 2（计算型：由无零点区域估计误差）** 已知 $\zeta$ 在 $\operatorname{Re}s\ge1-\frac{c}{\log(|\operatorname{Im}s|+2)}$ 上无零点。说明由此得到的 $\psi(x)-x$ 误差形式。
+
+解答：设 $\beta=\sup\{\operatorname{Re}\rho\}$ 为所有非平凡零点实部的上确界。由所给无零点区域，对每个零点 $\rho$ 有 $\operatorname{Re}\rho\le1-\frac{c}{\log(|\operatorname{Im}\rho|+2)}$。代入显式公式的误差项估计（需要把零点按虚部截断并计数，零点计数满足 $N(T)=O(T\log T)$），得
+$$\psi(x)=x+O\!\left(x\exp\!\left(-c'\sqrt{\log x}\right)\right).$$
+这是 de la Vallée Poussin 型的经典误差，比 $x/\log x$ 强、比 $x^{1/2+\varepsilon}$ 弱。**它说明：无零点区域越宽，误差估计越强；Riemann 假设对应"最宽的可能区域"。**
+
+**例 3（概念辨析型：素数定理 vs Riemann 假设）** 判断："既然素数定理已证明，那么 Riemann 假设也已被证明。"
+
+解答：**错误。** 素数定理 $\pi(x)\sim x/\log x$ 的证明只需要 $\zeta$ 在直线 $\operatorname{Re}s=1$ 上无零点（1896 年由 Hadamard 与 de la Vallée Poussin 独立证明）。它给出的是主项 $\psi(x)\sim x$。
+
+Riemann 假设是对**误差项**的更强断言：$\psi(x)-x=O(x^{1/2}\log^2x)$。素数定理允许误差比 $x^{1/2}\log^2x$ 大得多（例如 $O(xe^{-c\sqrt{\log x}})$）。两者强度不同：素数定理只用到"$\operatorname{Re}s=1$ 无零点"，Riemann 假设要求"$\operatorname{Re}s>1/2$ 无零点"。
+
+辨析要点：**"主项"与"误差项"是两件独立的事。** 显式公式明确显示主项来自 $s=1$ 的极点，误差项来自零点实部，二者互不决定。
+
+**例 4（应用型：零点虚部与素数分布的振荡）** 说明为什么零点虚部 $\gamma$ 会在素数分布中产生"振荡"。
+
+解答：显式公式中每个零点对贡献 $-x^\rho/\rho$。写 $\rho=\beta+i\gamma$，则
+$$\frac{x^\rho}{\rho}=\frac{x^\beta e^{i\gamma\log x}}{\rho}.$$
+把共轭对 $\rho,\bar\rho$ 合并，得到形如
+$$-2\,\frac{x^\beta}{|\rho|}\cos(\gamma\log x-\arg\rho)$$
+的实项。因此 $\psi(x)-x$ 是若干个"频率为 $\gamma$"（对 $\log x$ 而言）的振荡之和，振幅为 $x^\beta/|\rho|$。
+
+- 虚部 $\gamma$ 越大，振荡在 $\log x$ 尺度上越快；
+- 实部 $\beta$ 越小，振幅 $x^\beta$ 越被压制。
+
+数值上，最小的 $|\gamma|\approx14.1347$（第一个非平凡零点），它对应的振荡是素数分布中最"显著"的波动。**这正是"用零点谱读素数分布"的定量图像：零点虚部 = 谱线频率，实部 = 谱线宽度/阻尼。**
+
+## 要点小结
+
+对照本单元的学习目标，应掌握以下要点：
+
+1. **零点结构**：非平凡零点全在临界带 $0<\operatorname{Re}s<1$ 内；平凡零点为 $s=-2,-4,-6,\dots$；零点满足四重对称 $\rho,\bar\rho,1-\rho,1-\bar\rho$。
+2. **Riemann 假设**：断言全部非平凡零点满足 $\operatorname{Re}\rho=1/2$，等价于素数计数误差 $O(x^{1/2}\log^2x)$；目前仍未证明。
+3. **显式公式**：$\psi(x)=x-\sum_\rho x^\rho/\rho-\log(2\pi)-\frac12\log(1-x^{-2})$，把素数计数与零点求和精确对应；主项来自 $s=1$ 极点，误差来自零点。
+4. **素数定理**：$\pi(x)\sim x/\log x$，只需 $\operatorname{Re}s=1$ 无零点；其证明用到不等式 $3+4\cos\theta+\cos2\theta\ge0$。
+5. **物理式图像**：零点虚部给振荡频率、实部给振幅衰减，素数分布是"零点谱的合成"。
+
+**本章至此收束。** 我们从 $\Gamma$ 的积分定义出发，建立了函数方程与反射公式，引入 Beta 函数与其关系式，然后转向数论：$\zeta$ 的定义与 Euler 乘积、解析延拓、函数方程与特殊值，最终落到零点与素数分布。贯穿全章的主线是：**局部解析信息（极点、零点、函数方程）承载整体算术/物理信息**。$\Gamma$ 与 $\zeta$ 正是这条主线最深刻的两个载体。
+
+## 习题与练习
+
+下面的练习不给出答案，请先独立完成，再对照要点自查。
+
+**练习 1（计算）** 写出 $\psi(x)=\sum_{n\le x}\Lambda(n)$ 在 $x=10$ 时的值（列出 $2,3,4,5,7,8,9$ 各贡献多少）。
+
+**练习 2（计算）** 由显式公式的零点项，说明一对对称零点 $\rho$ 与 $1-\rho$ 合起来给出的振荡项的频率与包络分别是什么。
+
+**练习 3（辨析）** 解释为什么"$\zeta$ 在 $\operatorname{Re}s=1$ 上无零点"足以推出素数定理，而"所有零点都在临界线"是远更强的条件。
+
+**练习 4（辨析）** 指出平凡零点 $s=-2,-4,-6,\dots$ 来自函数方程中的哪个因子，并解释它们为什么全部落在 $\operatorname{Re}s<0$。
+
+**练习 5（应用）** 用显式公式的谱分解图像解释：若能证明所有非平凡零点的实部都等于 $\frac12$，则素数计数误差项的包络是什么形状？给出 $O$ 数量级。
+
+**自查要点**
+- 显式公式是"一个极点 + 一堆零点"的谱分解：主项来自 $s=1$ 的极点，涨落来自零点。
+- 素数定理只需把零点的实部从 $1$ 往下推一点，不需知道精确位置。
+- 零点虚部给频率、实部给衰减率，$\psi(x)-x$ 是这些振荡的叠加。
+- 平凡零点来自 $\sin(\pi s/2)$，非平凡零点必在临界带内。
+- Riemann 假设断言所有振荡具有同一包络 $x^{1/2}$，对应 $O(x^{1/2}\log^2x)$ 的误差。

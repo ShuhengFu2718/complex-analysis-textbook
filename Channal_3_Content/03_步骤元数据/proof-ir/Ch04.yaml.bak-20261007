@@ -1,0 +1,435 @@
+# =====================================================================
+# Proof IR · 第 4 章　Cauchy 积分公式及其推论
+# ---------------------------------------------------------------------
+# step id 与 Chapters/Ch04.lean 中的 `-- @step:` 注释一一对应。
+# =====================================================================
+
+chapter: 4
+chapter_key: ch04
+title: "Cauchy 积分公式及其推论"
+entry_layer: L3
+source:
+  textbook: "01_教材正文/Ch04_Cauchy积分公式及其推论.qmd"
+  statements: "02_形式化实现/Statements/Ch04.lean"
+  proofs: "02_形式化实现/Chapters/Ch04.lean"
+  lean_toolchain: "v4.34.1"
+
+layers:
+  L1:
+    name: 纸笔层
+    audience: 全体学生
+    enabled: true
+    description: >-
+      只给出命题、当前目标与候选引理；学生用自然语言说明下一步，
+      或从 S4 生成的选项中选出关键引理。无需安装任何工具。
+    answer_form: 选择 / 一句话
+    grading: 选项匹配或人工
+  L2:
+    name: 受控自然语言层（Verbose Lean 中文短语）
+    audience: 选学
+    enabled: true
+    description: "用固定句式引用定义与已证引理，写出证明骨架。"
+    answer_form: 中文短语
+    grading: 人工
+  L3:
+    name: Lean 填空层
+    audience: 选学（C 层）
+    enabled: true
+    description: >-
+      在 {.lean} 骨架中填入 tactic 名或引理名；本地 `lake build`
+      或网页 IDE 即时由编译器校验。
+    answer_form: 代码片段
+    grading: 编译器
+  L4:
+    name: 从零构造层
+    audience: 拔高
+    enabled: true
+    description: 仅给命题，学生独立写出完整 Lean 证明。
+    answer_form: 完整 Lean 证明
+    grading: 编译器
+
+theorems:
+
+  # ── 定理 4.1：Cauchy 积分公式 ─────────────────────────────────────
+  - id: ch04-cauchy-formula
+    label: "定理 4.1"
+    statement: "f z = (1 / (2 * Real.pi * I)) • ∮ ζ in C(z₀ R), f ζ / (ζ - z)"
+    lean_name: "Ch04.cauchy_integral_formula"
+    difficulty: 3
+    depends: [ch03-cauchy-disk]
+    steps:
+      - id: ch04-cauchy-formula-01
+        kind: 引用
+        lemma: "Complex.circleIntegral_div_sub_of_differentiable_on_off_countable（Chapters 编译用 div 形式；smul 形式亦存在于 Mathlib）"
+        intent: "挖洞圆环：用 Cauchy 定理把外圆积分转移到内圆，利用 f 在挖洞后区域上解析"
+        difficulty: 3
+        # ch03-cauchy-disk-05＝圆盘 Cauchy 定理桥接步（2026-10-07 拆分后唯一语义）
+        depends: [ch03-cauchy-disk-05]
+        hints:
+          - "在 z 处挖去一个小圆，外圆与内圆之间的环形区域上 f 解析"
+          - "由 Cauchy 定理，外圆积分等于内圆积分"
+          - "内圆上参数化 ζ = z + εe^{iθ}，积分化简为 2πi·f(z)"
+        distractors:
+          - "直接对 f(z) 用 FTC（f 未必有原函数）"
+          - "忘记挖洞，直接在外圆上求值（z 不在围道上）"
+          - "忽略可数个奇点的条件"
+      - id: ch04-cauchy-formula-02
+        kind: 计算
+        lemma: "field_simp, ring"
+        intent: "由积分等式 ∮ f ζ/(ζ-z) = 2πi·f(z) 解出 f(z)"
+        difficulty: 2
+        depends: [ch04-cauchy-formula-01]
+        hints:
+          - "等式两边同时除以 2πi"
+          - "注意 •（标量乘）与 *（域乘）在 ℂ 上的等价性"
+          - "field_simp 清分母后 ring 收尾"
+        distractors:
+          - "忘记除以 2πi"
+          - "把 • 当作普通乘法处理（需确认类型类实例）"
+    layers:
+      L1: "问『挖洞圆环的关键想法』；选项：挖洞转移积分 / 直接参数化 / 用 FTC"
+      L2: "用『挖洞 → Cauchy 定理 → 内圆趋于 z』句式补全。"
+      L3: "填桥接行 `have h := Complex.circleIntegral_div_sub_of_differentiable_on_off_countable hs hz hc (fun x hx => …)` 并 `rw [h, smul_eq_mul, …]` 解出 f(z)（对齐 Chapters 两步证明）；关联：关卡 C1 考其种子积分 ∮dζ/(ζ−z₀)=2πi。"
+      L4: "独立证明 Cauchy 积分公式。"
+    exit_check:
+      is_L1_self_contained: true
+      L1: "能说明『挖洞 + Cauchy 定理 + 内圆极限』三步思路即通过。"
+      L2: "能用三个规范句式复述证明，并指认每句对应哪个 step。"
+      L3: "C1 编译通过，且能说明 `circleIntegral` 系列引理的参数含义（习题 4.24）。"
+      L4: "独立给出与 `Chapters/Ch04.lean` 同构的证明（一条 `have` 引理桥接 + `rw` 解出 f(z)）。"
+
+  # ── 定理 4.2：高阶导数公式 ────────────────────────────────────────
+  - id: ch04-higher-deriv
+    label: "定理 4.2"
+    statement: "iteratedDeriv n f z = (n! / (2 * Real.pi * I)) • ∮ ζ in C(z₀ R), f ζ / (ζ - z) ^ (n + 1)"
+    lean_name: "Ch04.higher_deriv_formula"
+    difficulty: 3
+    depends: [ch04-cauchy-formula]
+    steps:
+      - id: ch04-higher-deriv-03
+        kind: 计算
+        lemma: "含参积分求导定理（一致收敛保证积分号内求导合法）"
+        intent: "对 Cauchy 公式关于 z 求 n 阶导数，被积函数对 z 逐次求导产生 (ζ-z)^{-(n+1)} 因子"
+        difficulty: 3
+        depends: [ch04-cauchy-formula-01]
+        hints:
+          - "Cauchy 公式右端是含参积分，参数 z 出现在分母 (ζ-z) 中"
+          - "逐次求导：d/dz (ζ-z)^{-1} = (ζ-z)^{-2}，n 阶后得 (n!)(ζ-z)^{-(n+1)}"
+          - "一致收敛保证积分号内求导合法（由 Weierstrass M-判别法）"
+        distractors:
+          - "直接对 f 求导而不通过积分表示（循环论证）"
+          - "求导时漏掉 n! 因子"
+          - "忽略一致收敛条件，随意交换积分与求导"
+    layers:
+      L1: "问『对 Cauchy 公式求导时被积函数如何变化』；选项：分母指数+1 乘 n! / 分母不变 / 分母指数-1"
+      L2: "用『含参积分逐次求导 → 分母指数递增 → n! 因子』句式补全。"
+      L3: "填 `exact ComplexToolkit.Hole`（statement-only）。"
+      L4: "独立证明高阶导数公式（需含参积分求导定理）。"
+    exit_check:
+      is_L1_self_contained: true
+      L1: "能写出求导后分母变为 (ζ-z)^(n+1) 并解释 n! 来源即通过。"
+      L2: "能补全句型并说出合法性由一致收敛保证。"
+      # L3/L4 缓开（statement-only）
+
+  # ── 定理 4.3：Cauchy 估计 ────────────────────────────────────────
+  - id: ch04-cauchy-estimate
+    label: "定理 4.3"
+    statement: "‖iteratedDeriv n f z₀‖ ≤ n! * M / R ^ n"
+    lean_name: "Ch04.cauchy_estimate"
+    difficulty: 2
+    depends: [ch04-higher-deriv]
+    steps:
+      - id: ch04-cauchy-estimate-07
+        kind: 计算
+        lemma: "Complex.norm_iteratedDeriv_le_of_forall_mem_sphere_norm_le"
+        intent: "用高阶导数公式 + ML 不等式：|f^{(n)}(z₀)| ≤ n!·M/Rⁿ，其中 M 是 |f| 在圆周上的上界"
+        difficulty: 2
+        depends: [ch04-higher-deriv-03, ch03-ml-est-01]
+        hints:
+          - "高阶导数公式给出 f^{(n)}(z₀) 的积分表示"
+          - "对积分用 ML 估计：|∫| ≤ 2πR · max|f(ζ)|/R^{n+1} = 2πM/Rⁿ"
+          - "化简后得 n!·M/Rⁿ"
+        distractors:
+          - "ML 估计中忘记乘以圆周长 2πR"
+          - "R 的幂次写错（应为 Rⁿ 而非 R^{n+1}）"
+          - "漏掉 n! 因子"
+    layers:
+      L1: "问『Cauchy 估计中 R 的幂次』；选项：n / n+1 / n-1 / 2n"
+      L2: "用『高阶导数积分表示 + ML 估计 + 化简』句式补全。"
+      L3: "填 `exact Complex.norm_iteratedDeriv_le_of_forall_mem_sphere_norm_le n hR (hd.diffContOnCl_ball subset_rfl) hbound`（对齐 Chapters 编译行：n 在首、需 DiffContOnCl）。"
+      L4: "独立证明 Cauchy 估计。"
+    exit_check:
+      is_L1_self_contained: true
+      L1: "给定 ‖f‖ ≤ M 与 R，能写出 |f⁽ⁿ⁾(z₀)| ≤ n!M/Rⁿ 并指出 n! 与 Rⁿ 的来源。"
+      L2: "能补全句型并复述两个因子的来历。"
+      L3: "编译通过，且能对出 n!、M、Rⁿ 与定理陈述的对应（习题 4.25）。"
+      L4: "独立完成证明（对齐 `Chapters/Ch04.lean` 的 `diffContOnCl` 桥接）。"
+
+  # ── 定理 4.4：Liouville 定理 ─────────────────────────────────────
+  - id: ch04-liouville
+    label: "定理 4.4"
+    statement: "Differentiable ℂ f → (∃ M, ∀ z, ‖f z‖ ≤ M) → ∃ c, ∀ z, f z = c"
+    lean_name: "Ch04.liouville"
+    difficulty: 2
+    depends: [ch04-cauchy-estimate]
+    steps:
+      - id: ch04-liouville-04
+        kind: 引用
+        lemma: "Differentiable.exists_const_forall_eq_of_bounded"
+        intent: "有界整函数是常数：令 R→∞，Cauchy 估计给出 f'(z) ≤ M/R → 0，故 f' ≡ 0"
+        difficulty: 2
+        depends: [ch04-cauchy-estimate-07]
+        hints:
+          - "整函数：在整个 ℂ 上解析"
+          - "对 f 用 Cauchy 估计 n=1：|f'(z)| ≤ M/R，令 R→∞ 得 f'(z)=0"
+          - "导数恒为零 ⇒ 函数为常数"
+        distractors:
+          - "用 Cauchy 积分公式直接代入（无法处理无穷大圆）"
+          - "忘记取 R→∞ 的极限"
+          - "把有界条件误用为局部有界"
+    layers:
+      L1: "问『Liouville 定理的核心推导』；选项：Cauchy 估计令 R→∞ / Cauchy 公式直接代入 / 反证法"
+      L2: "用『Cauchy 估计 n=1 + R→∞ → f'≡0 → f 常数』句式补全。"
+      L3: "填 `obtain ⟨M, hM⟩ := hbdd` 与 `exact Differentiable.exists_const_forall_eq_of_bounded hf (isBounded_iff_forall_norm_le.2 ⟨M, Set.forall_mem_range.2 fun z => hM z⟩)`（对齐 Chapters 桥接行）。"
+      L4: "独立证明 Liouville 定理。"
+    exit_check:
+      is_L1_self_contained: true
+      L1: "能说明『令 R→∞ 使 Cauchy 估计给出 f′≡0』即通过。"
+      L2: "能补全句型并指出 M 为全局常数是关键。"
+      L3: "编译通过，并说明『有界整函数是常数』在形式化中对应该引理（习题 4.26）。"
+      L4: "独立完成证明。"
+
+  # ── 定理 4.5：代数基本定理 ──────────────────────────────────────
+  - id: ch04-fta
+    label: "定理 4.5"
+    statement: "0 < n → a n ≠ 0 → ∃ z, ∑ i, a i * z ^ i = 0"
+    lean_name: "Ch04.fundamental_theorem_algebra"
+    difficulty: 3
+    depends: [ch04-liouville]
+    steps:
+      - id: ch04-fta-05
+        kind: 构造
+        lemma: "liouville"
+        intent: "反证法：假设 P(z) 无零点，则 1/P 是有界整函数，由 Liouville 得 1/P 为常数，矛盾"
+        difficulty: 3
+        depends: [ch04-liouville-04]
+        hints:
+          - "假设 P(z) ≠ 0 对所有 z ∈ ℂ 成立"
+          - "当 |z|→∞ 时 |P(z)|→∞（首项主导），故 1/P 有界"
+          - "1/P 是整函数（P 无零点），由 Liouville 得 1/P 为常数 ⇒ P 为常数，与 n>0 矛盾"
+        distractors:
+          - "直接用因式分解（需要先知道有根）"
+          - "忘记验证 1/P 有界（仅验证了无零点）"
+          - "用实数版本的中间值定理（不适用于复数）"
+    layers:
+      L1: "问『代数基本定理的反证法思路』；选项：1/P 有界整函数 / P 有界 / P' 有界"
+      L2: "用『假设无零点 → 1/P 有界整函数 → Liouville → 矛盾』句式补全。"
+      L3: "填 `sorry`（待 Mathlib 桥接后替换为 `Complex.exists_root` 或类似）。"
+      L4: "独立证明代数基本定理（反证法 + Liouville）。"
+    exit_check:
+      is_L1_self_contained: true
+      L1: "能完整复述反证法四步逻辑链（无零点→整函数→有界→Liouville 矛盾）即通过。"
+      L2: "三空全对，且能说出每个空对应证明的哪一步。"
+      # L3/L4 缓开（规范证明待回填）
+
+  # ── 定理 4.6：最大模原理（圆盘版） ──────────────────────────────
+  - id: ch04-max-mod
+    label: "定理 4.6（圆盘版）"
+    statement: "‖f z₀‖ ≤ ⨆ (z ∈ sphere z₀ R), ‖f z‖"
+    lean_name: "Ch04.maximum_modulus"
+    difficulty: 2
+    depends: [ch04-cauchy-formula]
+    steps:
+      - id: ch04-max-mod-06
+        kind: 引用
+        lemma: "Complex.norm_le_of_forall_mem_frontier_norm_le"
+        intent: "闭圆盘上的最大值在边界上：若 f 在内部某点取最大值，则 f 为常数"
+        difficulty: 2
+        depends: [ch04-cauchy-formula-01]
+        hints:
+          - "若 |f(z₀)| 为最大值，由 Cauchy 公式 f(z₀) 是边界值的平均"
+          - "平均值不可能严格大于所有被平均值，除非所有值相等"
+          - "故 |f(z₀)| ≤ max_{|z-z₀|=R} |f(z)|"
+        distractors:
+          - "用 Cauchy 估计直接推出（Cauchy 估计给出导数界，不直接给出模界）"
+          - "忘记闭圆盘与开圆盘的区别"
+          - "把最大值原理与最小模原理混淆"
+    layers:
+      L1: "问『最大模原理的结论』；选项：最大值在边界上 / 最大值在中心 / 处处相等"
+      L2: "用『Cauchy 公式 → 平均值论证 → 最大值在边界』句式补全。"
+      L3: "填 `exact Complex.norm_le_of_forall_mem_frontier_norm_le hU hd`（注：引理首参为 IsBounded，直填 hR hd 不匹配；规范证明待回填后以编译为准）。"
+      L4: "独立证明最大模原理圆盘版。"
+    exit_check:
+      is_L1_self_contained: true
+      L1: "能用『平均值论证』说明最大值不能在内部取到即通过。"
+      L2: "能补全圆盘版句型『Cauchy 公式 → 平均值论证 → 最大值在边界』并指认对应 step。"
+      # L3/L4 缓开（规范证明待回填）
+
+  # ── 定理 4.6（区域版）：最大模原理 ──────────────────────────────
+  - id: ch04-max-mod-region
+    label: "定理 4.6（区域版）"
+    statement: "IsConnected Ω → DifferentiableOn ℂ f Ω → (∀ z ∈ Ω, ‖f z‖ ≤ ‖f z₀‖) → ∃ c, ∀ z ∈ Ω, f z = c"
+    lean_name: "Ch04.maximum_modulus_region"
+    difficulty: 3
+    depends: [ch04-max-mod]
+    steps:
+      - id: ch04-max-mod-region-08
+        kind: 构造
+        lemma: "maximum_modulus + IsConnected"
+        intent: "由圆盘版 + 连通性推出 f 为常数：若 |f| 在某点取最大值，则该点附近 |f| 恒等于最大值，由连通性延拓到全区域"
+        difficulty: 3
+        depends: [ch04-max-mod-06]
+        hints:
+          - "设 z₀ 为 |f| 的最大值点，令 S = {z ∈ Ω : |f(z)| = |f(z₀)|}"
+          - "由圆盘版，S 包含 z₀ 的一个开邻域（若 f 非常数，边界值必严格大于内部值）"
+          - "S 既是开的又是闭的，Ω 连通 ⇒ S = Ω"
+        distractors:
+          - "直接用圆盘版（仅适用于圆盘，一般区域需连通性论证）"
+          - "忽略连通性条件（非连通区域上结论不成立）"
+          - "把区域版与圆盘版视为两个独立定理"
+    layers:
+      L1: "问『区域版比圆盘版多什么条件』；选项：连通性 / 有界性 / 单连通性"
+      L2: "用『圆盘版 + 最大值集的开闭性 + 连通性』句式补全。"
+      L3: "填 `sorry`（待 Mathlib 桥接后替换）。"
+      L4: "独立证明最大模原理区域版。"
+    exit_check:
+      is_L1_self_contained: true
+      L1: "能说明『用连通性把局部常数延拓为全局常数』即通过。"
+      L2: "能补全区域版句型『圆盘版 + 最大值集的开闭性 + 连通性』并指认对应 step。"
+      # L3/L4 缓开（规范证明待回填）
+
+  # ── 定理 4.7：Morera 定理 ────────────────────────────────────────
+  - id: ch04-morera
+    label: "定理 4.7"
+    statement: "ContinuousOn f Ω → (∀ z w, range (boundaryRect z w) ⊆ Ω → contourIntegral (boundaryRect z w) f = 0) → DifferentiableOn ℂ f Ω"
+    lean_name: "Ch04.morera"
+    difficulty: 4
+    depends: [ch04-cauchy-formula]
+    steps:
+      - id: ch04-morera-09
+        kind: 构造
+        lemma: "ComplexToolkit.morera_rectangle（2026-10-07 勘误：原名多写一段 Morera 命名空间）"
+        intent: "由矩形围道积分为零推出原函数存在，再推出全纯：用矩形 Goursat 的逆向思路"
+        difficulty: 4
+        depends: [ch03-goursat-rect-04]
+        hints:
+          - "固定基点 z₀，定义 F(z) = ∫_{z₀}^{z} f（沿矩形路径）"
+          - "由围道积分为零保证 F 与路径无关（良定义）"
+          - "证明 F 全纯且 F' = f，故 f 全纯"
+        distractors:
+          - "直接用 Cauchy 定理（Morera 是 Cauchy 的逆）"
+          - "忽略矩形围道的条件（一般围道需要更多拓扑）"
+          - "忘记验证 F 与路径无关"
+    layers:
+      L1: "问『Morera 定理与 Cauchy 定理的关系』；选项：逆定理 / 等价 / 无关"
+      L2: "用『构造原函数 F + 路径无关 + F'=f』句式补全。"
+      L3: "填 `exact ComplexToolkit.morera_rectangle Ω hΩ f hcont hint`。"
+      L4: "独立证明 Morera 定理（需自研 ComplexToolkit.Morera）。"
+    exit_check:
+      is_L1_self_contained: true
+      L1: "能说明『Morera 是 Cauchy 的逆，通过构造原函数证明』即通过。"
+      L2: "能补全句型。"
+      L3: "能读懂演示并指出 `boundaryRect` 的作用。"
+      L4: "缓开（依赖 ComplexToolkit.Morera 完整自研证明）。"
+
+  # ── 定理 4.8：一致收敛保持全纯性 ────────────────────────────────
+  - id: ch04-uniform-conv
+    label: "定理 4.8"
+    statement: "TendstoUniformlyOn f_seq f atTop Ω → (∀ n, DifferentiableOn ℂ (f_seq n) Ω) → DifferentiableOn ℂ f Ω"
+    lean_name: "Ch04.uniform_convergence_holomorphic"
+    difficulty: 4
+    depends: [ch04-morera]
+    steps:
+      - id: ch04-uniform-conv-10
+        kind: 引用
+        lemma: "Morera + 一致收敛下积分与极限交换"
+        intent: "用 Morera + 一致收敛下积分与极限交换：对任意矩形围道，∫ f = lim ∫ f_n = 0"
+        difficulty: 4
+        depends: [ch04-morera-09]
+        hints:
+          - "一致收敛保证 f 连续（一致极限保持连续性）"
+          - "对任意矩形围道，∫_Γ f_n = 0（f_n 全纯 + Cauchy）"
+          - "一致收敛下积分与极限交换：∫_Γ f = lim ∫_Γ f_n = 0"
+          - "由 Morera 得 f 全纯"
+        distractors:
+          - "逐点收敛不足以交换积分与极限（需要一致收敛）"
+          - "直接对 f_n 求导取极限（导数的一致收敛需要额外条件）"
+          - "忘记验证 f 的连续性"
+    layers:
+      L1: "问『一致收敛保持全纯性的关键引理』；选项：Morera + 积分交换 / Cauchy 公式 / ML 估计"
+      L2: "用『一致收敛 → 积分交换 → 围道积分为零 → Morera』句式补全。"
+      L3: "填 `exact ComplexToolkit.Hole`（statement-only）。"
+      L4: "独立证明一致收敛保持全纯性（需一致收敛积分交换引理）。"
+    exit_check:
+      is_L1_self_contained: true
+      L1: "能说明『一致收敛允许积分与极限交换，配合 Morera 即得』即通过。"
+      L2: "能补全句型并解释逐点收敛为何不够。"
+      # L3/L4 缓开（statement-only）
+
+  # ── 定理 4.9：含参积分的全纯性 ──────────────────────────────────
+  - id: ch04-parametric-int
+    label: "定理 4.9"
+    statement: "Differentiable ℂ (fun z => ∫ x, f z x ∂MeasureSpace.volume)"
+    lean_name: "Ch04.parametric_integral_holomorphic"
+    difficulty: 4
+    depends: [ch04-cauchy-formula]
+    steps:
+      - id: ch04-parametric-int-11
+        kind: 引用
+        lemma: "Cauchy 积分表示 + 控制收敛"
+        intent: "用 Cauchy 积分表示 + 控制收敛：对 f(z,·) 用 Cauchy 公式交换积分与导数"
+        difficulty: 4
+        depends: [ch04-cauchy-formula-01]
+        hints:
+          - "控制收敛定理保证积分号内求导合法（dominating function g）"
+          - "对 f(z,x) 关于 z 用 Cauchy 积分公式，交换积分次序"
+          - "由 Cauchy 公式的积分表示推出 F(z) 全纯"
+        distractors:
+          - "没有控制收敛条件就交换积分与极限"
+          - "用实数版本的 Leibniz 积分法则（需复数版本）"
+          - "忘记验证 f(z,·) 对每个 z 可积"
+    layers:
+      L1: "问『含参积分全纯性的关键条件』；选项：控制收敛 / 逐点收敛 / 一致收敛"
+      L2: "用『Cauchy 积分表示 + 控制收敛 + 交换积分次序』句式补全。"
+      L3: "填 `exact ComplexToolkit.Hole`（statement-only）。"
+      L4: "独立证明含参积分全纯性（需 Bochner 积分与控制收敛）。"
+    exit_check:
+      is_L1_self_contained: true
+      L1: "能说明『控制收敛保证积分号内求导合法』即通过。"
+      L2: "能补全句型并指出三个条件各管什么。"
+      # L3/L4 缓开（statement-only）
+
+  # ── 定理 4.10：Schwarz 反射原理 ────────────────────────────────
+  - id: ch04-schwarz-reflect
+    label: "定理 4.10"
+    statement: "∃ F, (∀ z ∈ Ω ∩ {0 ≤ z.im}, F z = f z) ∧ (∀ z ∈ Ω ∩ {z.im < 0}, F z = conj (f (conj z))) ∧ DifferentiableOn ℂ F Ω"
+    lean_name: "Ch04.schwarz_reflection"
+    difficulty: 4
+    depends: [ch04-morera]
+    steps:
+      - id: ch04-schwarz-reflect-12
+        kind: 构造
+        lemma: "Morera + 共轭保调和性"
+        intent: "构造延拓 F：上半平面用 f，下半平面用 f(conj(z)) 的共轭，用 Morera 验证全纯"
+        difficulty: 4
+        depends: [ch04-morera-09]
+        hints:
+          - "定义 F(z) = f(z)（上半平面），F(z) = conj(f(conj(z)))（下半平面）"
+          - "在实轴上由 f(x) ∈ ℝ 保证 F 连续"
+          - "对任意矩形围道，分情况讨论：完全在上/下半平面、跨越实轴"
+          - "跨越实轴时利用共轭的对称性和 f 在实轴上的实值性"
+          - "由 Morera 得 F 全纯"
+        distractors:
+          - "直接用幂级数延拓（需要先知道幂级数表示）"
+          - "忽略实轴上的连续性验证"
+          - "忘记利用 f 在实轴上的实值条件"
+    layers:
+      L1: "问『Schwarz 反射的延拓公式』；选项：F(z)=conj(f(conj z)) / F(z)=f(conj z) / F(z)=conj(f(z))"
+      L2: "用『构造 F + 验证连续性 + Morera 验证全纯』句式补全。"
+      L3: "填 `exact ComplexToolkit.Hole`（statement-only）。"
+      L4: "独立证明 Schwarz 反射原理（需 Morera + 共轭保调和性）。"
+    exit_check:
+      is_L1_self_contained: true
+      L1: "能写出延拓公式并说明『用 Morera 验证围道积分为零』即通过。"
+      L2: "能补全句型并解释实值条件用在哪。"
+      # L3/L4 缓开（statement-only）

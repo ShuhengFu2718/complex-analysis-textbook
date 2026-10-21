@@ -1,0 +1,186 @@
+# 题库（quiz-bank）：Ch11 · 渐近方法
+# schema 对应 design.md §2.3.2；stepId 必须存在于 proof-ir（加载器校验对齐）。
+# 防泄露分层：answer/candidates/reference/blanks/l2check 仅服务端内存持有，永不下发。
+chapter_key: ch11
+steps:
+  # ---------------- Stirling 公式 ----------------
+  - stepId: ch11-stirling-01
+    title: 关卡：Stirling 公式
+    skeleton: |
+      open Filter Real Topology Asymptotics
+      open scoped Topology
+      -- 阶乘与其主导渐近等价。
+      example : ((fun n : ℕ => (n.factorial : ℝ)) ~[atTop] fun n : ℕ =>
+          Real.sqrt (2 * (n : ℝ) * Real.pi) * ((n : ℝ) / Real.exp 1) ^ n) := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 填入给出阶乘渐近等价的引理
+        match: exact
+        answer: "exact Stirling.factorial_isEquivalent_stirling"
+    reference:
+      code: |
+        open Filter Real Topology Asymptotics
+        open scoped Topology
+        example : ((fun n : ℕ => (n.factorial : ℝ)) ~[atTop] fun n : ℕ =>
+            Real.sqrt (2 * (n : ℝ) * Real.pi) * ((n : ℝ) / Real.exp 1) ^ n) := by
+          exact Stirling.factorial_isEquivalent_stirling
+      walkthrough:
+        - "先估计 log n! 的主项 n log n − n，再取指数还原。"
+        - "Wallis 乘积公式给出 √(2πn) 这个因子。"
+    blanks:
+      - layer: L1
+        slotKey: stirling-main
+        prompt: 判断：n! 的主导渐近是 √(2πn)(n/e)^n。
+        answer: "√(2πn)(n/e)^n"
+      - layer: L2
+        slotKey: stirling-sketch
+        prompt: 用一句话说明 Stirling 公式的证明思路。
+        answer: "先取对数估计阶乘，再用 Wallis 乘积定出常数"
+    l2check:
+      type: keywords
+      mustInclude: ["Wallis"]
+      mustExclude: []
+
+  - stepId: ch11-stirling-02
+    title: 关卡：Stirling 序列的极限
+    skeleton: |
+      open Filter Real Topology Asymptotics
+      open scoped Topology
+      -- Stirling 序列趋于 √π。
+      example : Tendsto Stirling.stirlingSeq atTop (𝓝 (Real.sqrt Real.pi)) := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 填入给出 Stirling 序列极限的引理
+        match: exact
+        answer: "exact Stirling.tendsto_stirlingSeq_sqrt_pi"
+    reference:
+      code: |
+        open Filter Real Topology Asymptotics
+        open scoped Topology
+        example : Tendsto Stirling.stirlingSeq atTop (𝓝 (Real.sqrt Real.pi)) := by
+          exact Stirling.tendsto_stirlingSeq_sqrt_pi
+      walkthrough:
+        - "序列把比值归一化到趋于 1。"
+        - "极限值由 Wallis 乘积公式确定。"
+    blanks:
+      - layer: L1
+        slotKey: stirling-limit
+        prompt: 判断：Stirling 序列的极限是 √π。
+        answer: "√π"
+      - layer: L2
+        slotKey: stirling-limit-why
+        prompt: 用一句话说明极限值从哪里来。
+        answer: "由 Wallis 乘积公式确定"
+    l2check:
+      type: keywords
+      mustInclude: ["Wallis"]
+      mustExclude: []
+
+  - stepId: ch11-stirling-03
+    title: 关卡：Stirling 序列的下界
+    skeleton: |
+      open Filter Real Topology Asymptotics
+      open scoped Topology
+      -- 从下方逼近 √π。
+      example {n : ℕ} (hn : n ≠ 0) : Real.sqrt Real.pi ≤ Stirling.stirlingSeq n := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 填入给出 Stirling 下界的引理（需排除 n = 0）
+        match: exact
+        answer: "exact Stirling.sqrt_pi_le_stirlingSeq hn"
+    reference:
+      code: |
+        open Filter Real Topology Asymptotics
+        open scoped Topology
+        example {n : ℕ} (hn : n ≠ 0) : Real.sqrt Real.pi ≤ Stirling.stirlingSeq n := by
+          exact Stirling.sqrt_pi_le_stirlingSeq hn
+      walkthrough:
+        - "序列在 n 上单调不增，极限给出下界。"
+        - "n = 0 时序列取 0，不等式不成立。"
+    blanks:
+      - layer: L1
+        slotKey: stirling-lower
+        prompt: 判断：Stirling 序列从下方逼近 √π。
+        answer: "从下方逼近"
+      - layer: L2
+        slotKey: stirling-lower-why
+        prompt: 用一句话说明下界的来源。
+        answer: "序列单调不增且极限为 √π，故逐项不小于极限"
+    l2check:
+      type: keywords
+      mustInclude: ["单调"]
+      mustExclude: []
+
+  - stepId: ch11-stirling-04
+    title: 关卡：Stirling 极限的存在性
+    skeleton: |
+      open Filter Real Topology Asymptotics
+      open scoped Topology
+      -- 极限存在且为正，从而可以取对数。
+      example : ∃ a : ℝ, 0 < a ∧ Tendsto Stirling.stirlingSeq atTop (𝓝 a) := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 填入给出极限存在且为正的引理
+        match: exact
+        answer: "exact Stirling.stirlingSeq_has_pos_limit_a"
+    reference:
+      code: |
+        open Filter Real Topology Asymptotics
+        open scoped Topology
+        example : ∃ a : ℝ, 0 < a ∧ Tendsto Stirling.stirlingSeq atTop (𝓝 a) := by
+          exact Stirling.stirlingSeq_has_pos_limit_a
+      walkthrough:
+        - "单调有界保证极限存在。"
+        - "正性保证 log 有定义，这是「取对数求渐近」的前提。"
+    blanks:
+      - layer: L1
+        slotKey: stirling-limit-pos
+        prompt: 判断：Stirling 序列的极限存在且为正数。
+        answer: "存在且为正"
+      - layer: L2
+        slotKey: stirling-limit-pos-why
+        prompt: 用一句话说明正性为什么重要。
+        answer: "正性保证可以取对数，是取对数求渐近的前提"
+    l2check:
+      type: keywords
+      mustInclude: ["对数"]
+      mustExclude: []
+
+  # ---------------- Gauss 积分 ----------------
+  - stepId: ch11-gaussian-01
+    title: 关卡：Gauss 积分
+    skeleton: |
+      open Filter Real Topology MeasureTheory
+      -- 高斯峰下的面积。
+      example (b : ℝ) (hb : 0 < b) : ∫ x : ℝ, Real.exp (-b * x ^ 2) = Real.sqrt (Real.pi / b) := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 填入给出高斯积分精确值的引理
+        match: exact
+        answer: "exact integral_gaussian b"
+    reference:
+      code: |
+        open Filter Real Topology MeasureTheory
+        example (b : ℝ) (hb : 0 < b) : ∫ x : ℝ, Real.exp (-b * x ^ 2) = Real.sqrt (Real.pi / b) := by
+          exact integral_gaussian b
+      walkthrough:
+        - "先算 b = 1 的情形 ∫ e^{−x²} dx = √π。"
+        - "配方给出一般 b 的情形；这是 Laplace 方法的原型。"
+    blanks:
+      - layer: L1
+        slotKey: gaussian-value
+        prompt: 判断：∫ e^{−bx²} dx 的精确值是 √(π/b)。
+        answer: "√(π/b)"
+      - layer: L2
+        slotKey: gaussian-why
+        prompt: 用一句话说明高斯积分与 Laplace 方法的关系。
+        answer: "高斯峰是局部极值主导的原型"
+    l2check:
+      type: keywords
+      mustInclude: ["Laplace"]
+      mustExclude: []

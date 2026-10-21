@@ -1,0 +1,126 @@
+# Channel 3 · 章节任务清单 · ch13　Theta 函数及其应用
+#
+# 本文件是本章「一个学习任务 + 若干证明任务」的唯一事实源。
+# 字段与校验规则见 00_生产规范/章节任务清单规范.md。
+# proofTasks[].stepId 必须命中 proof-ir，entryId 必须命中 proof-ir 条目，unitId 必须命中教材单元索引。
+
+chapterKey: ch13
+title: Theta 函数及其应用
+studyTask:
+  taskId: ch13-study
+  title: 本章教材精读
+  summary: 从 Jacobi theta 函数的定义与收敛性出发，建立周期性与模变换律，再经乘积公式与 Jacobi 恒等式获得代数核心，最后用生成函数导出二平方和与四平方和的表示数公式，并说明其在环面热核与配分函数中的物理角色。
+  unitIds:
+    - ch13-u01
+    - ch13-u02
+    - ch13-u03
+    - ch13-u04
+    - ch13-u05
+    - ch13-u06
+proofTasks:
+  - order: 1
+    stepId: ch13-series-01
+    entryId: ch13-theta-def
+    unitId: ch13-u01
+    title: 说明 theta 级数在上半平面绝对收敛，并可整理成自然数的展开
+    difficulty: 3
+    layer: L3
+  - order: 2
+    stepId: ch13-analytic-02
+    entryId: ch13-theta-def
+    unitId: ch13-u01
+    title: 说明 theta 函数在上半平面逐项可微，因而是全纯函数
+    difficulty: 4
+    layer: L3
+  - order: 3
+    stepId: ch13-continuous-03
+    entryId: ch13-theta-def
+    unitId: ch13-u01
+    title: 说明 theta 函数在上半平面连续，为模变换的陈述准备好前提
+    difficulty: 2
+    layer: L3
+  - order: 4
+    stepId: ch13-periodic-04
+    entryId: ch13-theta-periodic
+    unitId: ch13-u02
+    title: 确认 theta 函数在平移 2 后取值不变
+    difficulty: 2
+    layer: L3
+  - order: 5
+    stepId: ch13-modular-T-05
+    entryId: ch13-theta-transform
+    unitId: ch13-u02
+    title: 说明 theta 函数在平移生成元 T 的平方作用下不变
+    difficulty: 4
+    layer: L3
+  - order: 6
+    stepId: ch13-modular-S-06
+    entryId: ch13-theta-transform
+    unitId: ch13-u02
+    title: 说明 theta 函数在反演生成元 S 作用下带平方根因子变换
+    difficulty: 5
+    layer: L3
+  - order: 7
+    stepId: ch13-product-01
+    entryId: ch13-theta-product
+    unitId: ch13-u03
+    title: 说明 theta 函数的乘积展开及其成立的条件
+    difficulty: 5
+    noQuiz: true
+    layer: L1
+  - order: 8
+    stepId: ch13-product-02
+    entryId: ch13-theta-product
+    unitId: ch13-u03
+    title: 说明由乘积公式导出的 Jacobi 恒等式族
+    difficulty: 5
+    noQuiz: true
+    layer: L1
+  - order: 9
+    stepId: ch13-generating-01
+    entryId: ch13-theta-generating
+    unitId: ch13-u04
+    title: 说明 theta 函数的系数如何编码二平方和的表示数
+    difficulty: 4
+    noQuiz: true
+    layer: L1
+  - order: 10
+    stepId: ch13-generating-02
+    entryId: ch13-theta-generating
+    unitId: ch13-u04
+    title: 说明 r₂(n) 的显式公式及其与因子和的关系
+    difficulty: 4
+    noQuiz: true
+    layer: L1
+  - order: 11
+    stepId: ch13-four-squares-01
+    entryId: ch13-theta-four-squares
+    unitId: ch13-u05
+    title: 说明 θ⁴ 的系数编码四平方和的表示数
+    difficulty: 4
+    noQuiz: true
+    layer: L2
+  - order: 12
+    stepId: ch13-four-squares-02
+    entryId: ch13-theta-four-squares
+    unitId: ch13-u05
+    title: 说明 Jacobi 四平方定理的显式形式及其几何来源
+    difficulty: 5
+    noQuiz: true
+    layer: L2
+  - order: 13
+    stepId: ch13-physics-01
+    entryId: ch13-theta-physics
+    unitId: ch13-u06
+    title: 说明环面上的配分函数与热核如何由 theta 函数给出
+    difficulty: 4
+    noQuiz: true
+    layer: L2
+  - order: 14
+    stepId: ch13-physics-02
+    entryId: ch13-theta-physics
+    unitId: ch13-u06
+    title: 说明模变换如何把低温与高温区域互换，从而给出指数抑制的低温行为
+    difficulty: 5
+    noQuiz: true
+    layer: L2

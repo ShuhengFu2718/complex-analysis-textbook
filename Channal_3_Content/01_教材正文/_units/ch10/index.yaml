@@ -1,0 +1,59 @@
+chapterKey: ch10
+title: 复分析的应用：Fourier 分析
+segment: analysis
+order: 10
+units:
+  - unitId: ch10-u01
+    order: 1
+    title: Fourier 变换的定义与基本性质
+    objectives:
+      - 掌握 Schwartz 空间的刻画与 Fourier 变换的定义与约定
+      - 会用分部积分与变量替换推导微分、乘法、平移、伸缩等基本性质
+      - 会计算 Gauss 函数与矩形函数的 Fourier 变换
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch10-fourier-def]
+  - unitId: ch10-u02
+    order: 2
+    title: Fourier 变换的反演与 Parseval 恒等式
+    objectives:
+      - 掌握乘法公式并用乘子法证明 Fourier 反演公式
+      - 掌握 Parseval 恒等式与 Plancherel 等距
+      - 会用 Parseval 恒等式计算难以直接求值的积分
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch10-fourier-inversion]
+  - unitId: ch10-u03
+    order: 3
+    title: Paley–Wiener 定理
+    objectives:
+      - 理解紧支函数的 Fourier 变换可延拓为整函数
+      - 掌握 Paley–Wiener 定理的陈述与围道移位证明
+      - 会判断整函数的指数型增长并联系带限信号采样
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch10-paley-wiener]
+  - unitId: ch10-u04
+    order: 4
+    title: Poisson 求和公式
+    objectives:
+      - 掌握 Poisson 求和公式的陈述与周期化证明
+      - 会由求和公式导出 Gauss 求和恒等式
+      - 理解求和公式与采样定理、倒格子求和的联系
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch10-poisson-summation]
+  - unitId: ch10-u05
+    order: 5
+    title: Theta 函数与 Zeta 函数方程
+    objectives:
+      - 掌握 Theta 函数的定义与模变换
+      - 会用 Poisson 求和与积分表示导出 Zeta 函数的函数方程
+      - 会由函数方程计算 Zeta 函数的特殊值并理解解析延拓
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch10-theta-modular, ch10-zeta-funeq]
+  - unitId: ch10-u06
+    order: 6
+    title: 用复分析方法解热方程与 Laplace 方程
+    objectives:
+      - 会用 Fourier 变换把热方程化为频率空间的常微分方程并求出热核
+      - 会用 Poisson 核求解上半平面与圆盘的 Dirichlet 问题
+      - 理解核函数的解析性质与"调和即全纯之实部"的统一图像
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch10-heat-equation]

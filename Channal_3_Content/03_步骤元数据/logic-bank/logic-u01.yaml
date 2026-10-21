@@ -1,0 +1,70 @@
+unitId: logic-u01
+exercises:
+  - id: logic-u01-e01
+    type: choice
+    stem: 下列语句中，哪些是命题？（多选）
+    options:
+      - 3 是奇数。
+      - 请把门关上。
+      - 2 + 2 = 5。
+      - x 大于 3。
+    answer: [0, 2]
+    match: set-equal
+    knowledgePoint: 命题的定义（有确定真假的陈述句）
+    commonError: 误以为只有真句子才是命题，把假命题“2+2=5”排除；或把含自由变元的开语句“x 大于 3”当成命题
+  - id: logic-u01-e02
+    type: judge
+    stem: 判断：只有为真的陈述句才叫做命题。
+    answer: false
+    match: set-equal
+    knowledgePoint: 命题的定义
+    commonError: 把“命题”与“真命题”混为一谈，忽略假命题也是命题
+  - id: logic-u01-e03
+    type: fill
+    stem: 设 P 表示“今天下雨”，Q 表示“地面潮湿”。语句“今天没下雨，但地面潮湿”用联结词写作（用 ¬、∧、∨ 表示，如“¬P”不要写成“非P”）。
+    answer: ¬P ∧ Q
+    match: normalized-equal
+    knowledgePoint: 自然语言翻译为联结词结构式
+    commonError: 把语气词“但”当成析取或否定，误写成 ¬(P ∧ Q) 或 ¬P ∨ Q
+  - id: logic-u01-e04
+    type: truth-table
+    stem: 填写蕴含式 P → Q 的真值表（每行依次填入 P、Q 与 P → Q 的真值）。
+    rows: [P, Q, "P → Q"]
+    answer: [[true, true, true], [true, false, false], [false, true, true], [false, false, true]]
+    match: grid-equal
+    knowledgePoint: 蕴含联结词的真值（前件假时整体为真）
+    commonError: 把 P 为假的两行填成假，忽略了前件为假时蕴含为真（空真）
+  - id: logic-u01-e05
+    type: match
+    stem: 将下列日常表述与它对应的逻辑联结词配对。
+    pairFirst:
+      - 不但下雨而且刮风
+      - 只有下雨，地面才会湿
+      - 除非下雨，否则地面不湿
+    pairSecond:
+      - P ∧ Q
+      - Q → P
+      - ¬P → Q
+    answer: ["不但下雨而且刮风 → P ∧ Q", "只有下雨，地面才会湿 → Q → P", "除非下雨，否则地面不湿 → ¬P → Q"]
+    match: set-equal
+    knowledgePoint: 自然语言与逻辑联结词的对应关系
+    commonError: 把“只有 P 才 Q”误译为 P → Q（方向弄反），或把“除非 P 否则 Q”误译
+  - id: logic-u01-e06
+    type: choice
+    stem: 已知 P 为真、Q 为假，下列哪几个复合命题的真值为真？（多选）
+    options:
+      - ¬P ∧ Q
+      - P ∨ Q
+      - P → Q
+      - Q → P
+    answer: [1, 3]
+    match: set-equal
+    knowledgePoint: 复合命题真值计算与运算优先级
+    commonError: 把 P → Q 在 P 真 Q 假时误判为真，或忽略 Q → P 在 Q 假时为真
+  - id: logic-u01-e07
+    type: order
+    stem: 按联结词的结合优先顺序，从最先结合到最后结合排列下列联结词。
+    answer: ["¬", "∧", "∨", "→", "↔"]
+    match: seq-equal
+    knowledgePoint: 联结词优先级
+    commonError: 把蕴含 → 的优先级排到合取 ∧ 之前，导致结构式读错

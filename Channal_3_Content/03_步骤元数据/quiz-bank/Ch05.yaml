@@ -1,0 +1,1000 @@
+# Ch05 题库候选同步：全部登记题均为真实数学题面、单洞、规范定理引用。
+# 原有 stepId/题库结构保留；六个旧抽象命题模板已替换为核验过的实际 Taylor/孤立零点/恒等证明。
+# answer/reference/blanks.answer/l2check 仍按服务器隔离规则处理。
+chapter_key: ch05
+steps:
+- stepId: ch05-power-series-analytic-01
+  title: 关卡：收敛假设给出较小圆盘上的形式幂级数
+  skeleton: |
+    open Complex Metric Set Filter MeasureTheory
+    open scoped Topology BigOperators NNReal ENNReal
+
+    example {a : ℕ → ℂ} {c : ℂ} {R q : ℝ} (hq : 0 < q) (hqR : q < R)
+        (hsum : ∀ z ∈ ball c R, Summable fun n => a n * (z - c) ^ n) :
+        HasFPowerSeriesOnBall (fun z => ∑' n, a n * (z - c) ^ n)
+          (FormalMultilinearSeries.ofScalars ℂ a) c (ENNReal.ofReal q) := by
+      ⟦HOLE:1⟧
+  holes:
+  - key: '1'
+    prompt: 填写规范已证定理的实际引用行，保留全部所需假设。
+    answer: exact ComplexToolkit.power_series_on_smaller_ball hq hqR hsum
+    match: exact
+  reference:
+    code: |
+      open Complex Metric Set Filter MeasureTheory
+      open scoped Topology BigOperators NNReal ENNReal
+
+      example {a : ℕ → ℂ} {c : ℂ} {R q : ℝ} (hq : 0 < q) (hqR : q < R)
+          (hsum : ∀ z ∈ ball c R, Summable fun n => a n * (z - c) ^ n) :
+          HasFPowerSeriesOnBall (fun z => ∑' n, a n * (z - c) ^ n)
+            (FormalMultilinearSeries.ofScalars ℂ a) c (ENNReal.ofReal q) := by
+        exact ComplexToolkit.power_series_on_smaller_ball hq hqR hsum
+    walkthrough:
+    - 先取 0<q<R，以收敛控制 FormalMultilinearSeries.ofScalars 的半径。
+    - 结论包含实际 HasSum，不把幂级数结论另加为假设。
+  blanks:
+  - layer: L1
+    slotKey: why-analytic
+    prompt: 幂级数为什么在收敛圆盘内自动无穷次可微？
+    answer: 一致收敛（Weierstrass M-判别法）保证逐项求导合法；导数级数系数降阶乘、幂次减一，收敛半径仍为 R。
+  - layer: L2
+    slotKey: chain
+    prompt: 用规范句式补全幂级数解析性的三步链路。
+    answer: 圆盘内收敛 → FormalMultilinearSeries.ofScalars → 半径控制 → 较小圆盘上的 HasFPowerSeriesOnBall。
+  l2check:
+    type: keywords
+    mustInclude:
+    - 收敛
+    - ofScalars
+    - 半径
+    mustExclude: []
+- stepId: ch05-power-series-analytic-02
+  title: 关卡：收敛圆盘内的实际解析性
+  skeleton: |
+    open Complex Metric Set Filter MeasureTheory
+    open scoped Topology BigOperators NNReal ENNReal
+
+    example {a : ℕ → ℂ} {c : ℂ} {R : ℝ}
+        (hsum : ∀ z ∈ ball c R, Summable fun n => a n * (z - c) ^ n) :
+        AnalyticOnNhd ℂ (fun z => ∑' n, a n * (z - c) ^ n) (ball c R) := by
+      ⟦HOLE:1⟧
+  holes:
+  - key: '1'
+    prompt: 填写规范已证定理的实际引用行，保留全部所需假设。
+    answer: exact ComplexToolkit.power_series_analyticOnNhd hsum
+    match: exact
+  reference:
+    code: |
+      open Complex Metric Set Filter MeasureTheory
+      open scoped Topology BigOperators NNReal ENNReal
+
+      example {a : ℕ → ℂ} {c : ℂ} {R : ℝ}
+          (hsum : ∀ z ∈ ball c R, Summable fun n => a n * (z - c) ^ n) :
+          AnalyticOnNhd ℂ (fun z => ∑' n, a n * (z - c) ^ n) (ball c R) := by
+        exact ComplexToolkit.power_series_analyticOnNhd hsum
+    walkthrough:
+    - 直接使用由圆盘内收敛已证明的 AnalyticOnNhd。
+    - 本题的函数是原系数级数，不是抽象命题 P。
+  blanks:
+  - layer: L1
+    slotKey: ref-use
+    prompt: 引用 analyticAt 时，它直接给出什么结论？
+    answer: analyticAt 推出 DifferentiableAt（全纯/复可微）。
+  - layer: L2
+    slotKey: chain
+    prompt: 用规范句式补全：构造级数后下一步由哪条引理得全纯？
+    answer: analyticAt 推出 DifferentiableAt（全纯）。
+  l2check:
+    type: keywords
+    mustInclude:
+    - analyticAt
+    - DifferentiableAt
+    - 全纯
+    mustExclude:
+    - Cauchy
+- stepId: ch05-power-series-analytic-03
+  title: 关卡：圆盘内任意阶导数的逐项公式
+  skeleton: |
+    open Complex Metric Set Filter MeasureTheory
+    open scoped Topology BigOperators NNReal ENNReal
+
+    example {a : ℕ → ℂ} {z₀ : ℂ} {R : ℝ} (hR : 0 < R)
+        (hsum : ∀ z ∈ ball z₀ R, Summable fun n => a n * (z - z₀) ^ n)
+        (k : ℕ) (z : ℂ) (hz : z ∈ ball z₀ R) :
+        iteratedDeriv k (fun w => ∑' n, a n * (w - z₀) ^ n) z =
+          ∑' n, (n.descFactorial k : ℂ) * a n * (z - z₀) ^ (n - k) := by
+      ⟦HOLE:1⟧
+  holes:
+  - key: '1'
+    prompt: 填写规范已证定理的实际引用行，保留全部所需假设。
+    answer: exact (ComplexToolkit.power_series_analytic_local hR hsum).2 k z hz
+    match: exact
+  reference:
+    code: |
+      open Complex Metric Set Filter MeasureTheory
+      open scoped Topology BigOperators NNReal ENNReal
+
+      example {a : ℕ → ℂ} {z₀ : ℂ} {R : ℝ} (hR : 0 < R)
+          (hsum : ∀ z ∈ ball z₀ R, Summable fun n => a n * (z - z₀) ^ n)
+          (k : ℕ) (z : ℂ) (hz : z ∈ ball z₀ R) :
+          iteratedDeriv k (fun w => ∑' n, a n * (w - z₀) ^ n) z =
+            ∑' n, (n.descFactorial k : ℂ) * a n * (z - z₀) ^ (n - k) := by
+        exact (ComplexToolkit.power_series_analytic_local hR hsum).2 k z hz
+    walkthrough:
+    - 先取得规范定理的第二个合取结论，再传入 k、z 和 hz。
+    - 必须保留 hz；圆盘外和边界的 totalized tsum/deriv 不受该定理控制。
+  blanks:
+  - layer: L1
+    slotKey: deriv-form
+    prompt: 逐项求导后，系数与幂次分别如何变化？
+    answer: 系数乘 n.descFactorial k（降阶乘），幂次由 (z-z₀)^n 变为 (z-z₀)^{n-k}。 等式的适用点必须位于收敛开圆盘内。
+  - layer: L2
+    slotKey: chain
+    prompt: 用规范句式补全：第三步用 iteratedDeriv 得什么？
+    answer: iteratedDeriv k 给出 k 阶逐项导数公式（系数降阶乘、幂次减 k）。
+  l2check:
+    type: keywords
+    mustInclude:
+    - iteratedDeriv
+    - descFactorial
+    - 幂次
+    mustExclude: []
+- stepId: ch05-analytic-iff-taylor-01
+  title: 关卡：实际全纯与局部 Taylor 等价
+  skeleton: |
+    open Complex Metric Set Filter MeasureTheory
+    open scoped Topology BigOperators NNReal ENNReal
+
+    private theorem ch05TeachingTaylorEquiv
+        {f : ℂ → ℂ} {Ω : Set ℂ} (hΩ : IsOpen Ω) :
+        AnalyticOn ℂ f Ω ↔
+        (∀ z₀ ∈ Ω, ∃ R > 0, ∀ z ∈ ball z₀ R,
+          HasSum (fun n => (iteratedDeriv n f z₀ / Nat.factorial n : ℂ) * (z - z₀) ^ n) (f z)) := by
+      -- @step:ch05-analytic-iff-taylor-01 用 Mathlib 的 analyticAt_iff_hasFPowerSeriesOnBall
+      -- @step:ch05-analytic-iff-taylor-02 (⇒) 全纯 ⇒ 局部 Taylor：Complex.hasSum_taylorSeries_on_ball
+      -- @step:ch05-analytic-iff-taylor-03 (⇐) 局部 Taylor ⇒ 全纯：hasFPowerSeriesAt_iff' + coeff_ofScalars
+      constructor
+      · intro hf z₀ hz₀
+        obtain ⟨R, hR, hRsub⟩ := Metric.isOpen_iff.mp hΩ z₀ hz₀
+        refine ⟨R, hR, fun z hz => ?_⟩
+        have hd : DifferentiableOn ℂ f (ball z₀ R) := (hf.mono hRsub).differentiableOn
+        have H := Complex.hasSum_taylorSeries_on_ball hd hz
+        convert H using 2 with k
+        rw [smul_eq_mul, smul_eq_mul]; ring
+      · intro h
+        rw [hΩ.analyticOn_iff_analyticOnNhd]
+        intro z₀ hz₀
+        obtain ⟨R, hR, hRsum⟩ := h z₀ hz₀
+        have hp : HasFPowerSeriesAt f
+            (FormalMultilinearSeries.ofScalars ℂ (fun n => iteratedDeriv n f z₀ / Nat.factorial n)) z₀ := by
+          rw [hasFPowerSeriesAt_iff']
+          filter_upwards [Metric.ball_mem_nhds z₀ hR] with z hz
+          have := hRsum z hz
+          convert this using 2 with k
+          rw [FormalMultilinearSeries.coeff_ofScalars, smul_eq_mul]
+          ring
+        exact hp.analyticAt
+
+    example
+        {f : ℂ → ℂ} {Ω : Set ℂ} (hΩ : IsOpen Ω) :
+        AnalyticOn ℂ f Ω ↔
+        (∀ z₀ ∈ Ω, ∃ R > 0, ∀ z ∈ ball z₀ R,
+          HasSum (fun n => (iteratedDeriv n f z₀ / Nat.factorial n : ℂ) * (z - z₀) ^ n) (f z)) := by
+      ⟦HOLE:1⟧
+  holes:
+  - key: '1'
+    prompt: 填写规范已证定理的实际引用行，保留全部所需假设。
+    answer: exact ch05TeachingTaylorEquiv hΩ
+    match: exact
+  reference:
+    code: |
+      open Complex Metric Set Filter MeasureTheory
+      open scoped Topology BigOperators NNReal ENNReal
+
+      private theorem ch05TeachingTaylorEquiv
+          {f : ℂ → ℂ} {Ω : Set ℂ} (hΩ : IsOpen Ω) :
+          AnalyticOn ℂ f Ω ↔
+          (∀ z₀ ∈ Ω, ∃ R > 0, ∀ z ∈ ball z₀ R,
+            HasSum (fun n => (iteratedDeriv n f z₀ / Nat.factorial n : ℂ) * (z - z₀) ^ n) (f z)) := by
+        -- @step:ch05-analytic-iff-taylor-01 用 Mathlib 的 analyticAt_iff_hasFPowerSeriesOnBall
+        -- @step:ch05-analytic-iff-taylor-02 (⇒) 全纯 ⇒ 局部 Taylor：Complex.hasSum_taylorSeries_on_ball
+        -- @step:ch05-analytic-iff-taylor-03 (⇐) 局部 Taylor ⇒ 全纯：hasFPowerSeriesAt_iff' + coeff_ofScalars
+        constructor
+        · intro hf z₀ hz₀
+          obtain ⟨R, hR, hRsub⟩ := Metric.isOpen_iff.mp hΩ z₀ hz₀
+          refine ⟨R, hR, fun z hz => ?_⟩
+          have hd : DifferentiableOn ℂ f (ball z₀ R) := (hf.mono hRsub).differentiableOn
+          have H := Complex.hasSum_taylorSeries_on_ball hd hz
+          convert H using 2 with k
+          rw [smul_eq_mul, smul_eq_mul]; ring
+        · intro h
+          rw [hΩ.analyticOn_iff_analyticOnNhd]
+          intro z₀ hz₀
+          obtain ⟨R, hR, hRsum⟩ := h z₀ hz₀
+          have hp : HasFPowerSeriesAt f
+              (FormalMultilinearSeries.ofScalars ℂ (fun n => iteratedDeriv n f z₀ / Nat.factorial n)) z₀ := by
+            rw [hasFPowerSeriesAt_iff']
+            filter_upwards [Metric.ball_mem_nhds z₀ hR] with z hz
+            have := hRsum z hz
+            convert this using 2 with k
+            rw [FormalMultilinearSeries.coeff_ofScalars, smul_eq_mul]
+            ring
+          exact hp.analyticAt
+
+      example
+          {f : ℂ → ℂ} {Ω : Set ℂ} (hΩ : IsOpen Ω) :
+          AnalyticOn ℂ f Ω ↔
+          (∀ z₀ ∈ Ω, ∃ R > 0, ∀ z ∈ ball z₀ R,
+            HasSum (fun n => (iteratedDeriv n f z₀ / Nat.factorial n : ℂ) * (z - z₀) ^ n) (f z)) := by
+        exact ch05TeachingTaylorEquiv hΩ
+    walkthrough:
+    - 上方辅助引理复制已验 Taylor 规范证明的实际 Mathlib 桥接，完整证明两个方向。
+    - 本题的等价两侧分别为解析性与实际系数 HasSum。
+  blanks:
+  - layer: L1
+    slotKey: actual-assumptions
+    prompt: 说明此数学结论需要的实际假设。
+    answer: 本题的等价两侧分别为解析性与实际系数 HasSum。
+  - layer: L2
+    slotKey: actual-proof-route
+    prompt: 复述真实 Mathlib/规范证明桥接路线。
+    answer: 上方辅助引理复制已验 Taylor 规范证明的实际 Mathlib 桥接，完整证明两个方向。；本题的等价两侧分别为解析性与实际系数 HasSum。
+  l2check:
+    type: keywords
+    mustInclude:
+    - Taylor
+    - HasSum
+    mustExclude: []
+- stepId: ch05-analytic-iff-taylor-02
+  title: 关卡：从全纯构造实际 Taylor 展开
+  skeleton: |
+    open Complex Metric Set Filter MeasureTheory
+    open scoped Topology BigOperators NNReal ENNReal
+
+    private theorem ch05TeachingTaylorForward
+        {f : ℂ → ℂ} {Ω : Set ℂ} (hΩ : IsOpen Ω) :
+        AnalyticOn ℂ f Ω ↔
+        (∀ z₀ ∈ Ω, ∃ R > 0, ∀ z ∈ ball z₀ R,
+          HasSum (fun n => (iteratedDeriv n f z₀ / Nat.factorial n : ℂ) * (z - z₀) ^ n) (f z)) := by
+      -- @step:ch05-analytic-iff-taylor-01 用 Mathlib 的 analyticAt_iff_hasFPowerSeriesOnBall
+      -- @step:ch05-analytic-iff-taylor-02 (⇒) 全纯 ⇒ 局部 Taylor：Complex.hasSum_taylorSeries_on_ball
+      -- @step:ch05-analytic-iff-taylor-03 (⇐) 局部 Taylor ⇒ 全纯：hasFPowerSeriesAt_iff' + coeff_ofScalars
+      constructor
+      · intro hf z₀ hz₀
+        obtain ⟨R, hR, hRsub⟩ := Metric.isOpen_iff.mp hΩ z₀ hz₀
+        refine ⟨R, hR, fun z hz => ?_⟩
+        have hd : DifferentiableOn ℂ f (ball z₀ R) := (hf.mono hRsub).differentiableOn
+        have H := Complex.hasSum_taylorSeries_on_ball hd hz
+        convert H using 2 with k
+        rw [smul_eq_mul, smul_eq_mul]; ring
+      · intro h
+        rw [hΩ.analyticOn_iff_analyticOnNhd]
+        intro z₀ hz₀
+        obtain ⟨R, hR, hRsum⟩ := h z₀ hz₀
+        have hp : HasFPowerSeriesAt f
+            (FormalMultilinearSeries.ofScalars ℂ (fun n => iteratedDeriv n f z₀ / Nat.factorial n)) z₀ := by
+          rw [hasFPowerSeriesAt_iff']
+          filter_upwards [Metric.ball_mem_nhds z₀ hR] with z hz
+          have := hRsum z hz
+          convert this using 2 with k
+          rw [FormalMultilinearSeries.coeff_ofScalars, smul_eq_mul]
+          ring
+        exact hp.analyticAt
+
+    example {f : ℂ → ℂ} {Ω : Set ℂ} (hΩ : IsOpen Ω) (hf : AnalyticOn ℂ f Ω)
+        (z₀ : ℂ) (hz₀ : z₀ ∈ Ω) :
+        ∃ R > 0, ∀ z ∈ ball z₀ R,
+          HasSum (fun n => (iteratedDeriv n f z₀ / Nat.factorial n : ℂ) * (z - z₀) ^ n) (f z) := by
+      ⟦HOLE:1⟧
+  holes:
+  - key: '1'
+    prompt: 填写规范已证定理的实际引用行，保留全部所需假设。
+    answer: exact (ch05TeachingTaylorForward hΩ).mp hf z₀ hz₀
+    match: exact
+  reference:
+    code: |
+      open Complex Metric Set Filter MeasureTheory
+      open scoped Topology BigOperators NNReal ENNReal
+
+      private theorem ch05TeachingTaylorForward
+          {f : ℂ → ℂ} {Ω : Set ℂ} (hΩ : IsOpen Ω) :
+          AnalyticOn ℂ f Ω ↔
+          (∀ z₀ ∈ Ω, ∃ R > 0, ∀ z ∈ ball z₀ R,
+            HasSum (fun n => (iteratedDeriv n f z₀ / Nat.factorial n : ℂ) * (z - z₀) ^ n) (f z)) := by
+        -- @step:ch05-analytic-iff-taylor-01 用 Mathlib 的 analyticAt_iff_hasFPowerSeriesOnBall
+        -- @step:ch05-analytic-iff-taylor-02 (⇒) 全纯 ⇒ 局部 Taylor：Complex.hasSum_taylorSeries_on_ball
+        -- @step:ch05-analytic-iff-taylor-03 (⇐) 局部 Taylor ⇒ 全纯：hasFPowerSeriesAt_iff' + coeff_ofScalars
+        constructor
+        · intro hf z₀ hz₀
+          obtain ⟨R, hR, hRsub⟩ := Metric.isOpen_iff.mp hΩ z₀ hz₀
+          refine ⟨R, hR, fun z hz => ?_⟩
+          have hd : DifferentiableOn ℂ f (ball z₀ R) := (hf.mono hRsub).differentiableOn
+          have H := Complex.hasSum_taylorSeries_on_ball hd hz
+          convert H using 2 with k
+          rw [smul_eq_mul, smul_eq_mul]; ring
+        · intro h
+          rw [hΩ.analyticOn_iff_analyticOnNhd]
+          intro z₀ hz₀
+          obtain ⟨R, hR, hRsum⟩ := h z₀ hz₀
+          have hp : HasFPowerSeriesAt f
+              (FormalMultilinearSeries.ofScalars ℂ (fun n => iteratedDeriv n f z₀ / Nat.factorial n)) z₀ := by
+            rw [hasFPowerSeriesAt_iff']
+            filter_upwards [Metric.ball_mem_nhds z₀ hR] with z hz
+            have := hRsum z hz
+            convert this using 2 with k
+            rw [FormalMultilinearSeries.coeff_ofScalars, smul_eq_mul]
+            ring
+          exact hp.analyticAt
+
+      example {f : ℂ → ℂ} {Ω : Set ℂ} (hΩ : IsOpen Ω) (hf : AnalyticOn ℂ f Ω)
+          (z₀ : ℂ) (hz₀ : z₀ ∈ Ω) :
+          ∃ R > 0, ∀ z ∈ ball z₀ R,
+            HasSum (fun n => (iteratedDeriv n f z₀ / Nat.factorial n : ℂ) * (z - z₀) ^ n) (f z) := by
+        exact (ch05TeachingTaylorForward hΩ).mp hf z₀ hz₀
+    walkthrough:
+    - 先从真实等价定理取正向，再传入原函数的解析性、中心与区域内点证明。
+    - Taylor 系数为 iteratedDeriv n f z₀ / n!；结论是圆盘每点的 HasSum。
+  blanks:
+  - layer: L1
+    slotKey: actual-assumptions
+    prompt: 说明此数学结论需要的实际假设。
+    answer: Taylor 系数为 iteratedDeriv n f z₀ / n!；结论是圆盘每点的 HasSum。
+  - layer: L2
+    slotKey: actual-proof-route
+    prompt: 复述真实 Mathlib/规范证明桥接路线。
+    answer: 先从真实等价定理取正向，再传入原函数的解析性、中心与区域内点证明。；Taylor 系数为 iteratedDeriv n f z₀ / n!；结论是圆盘每点的 HasSum。
+  l2check:
+    type: keywords
+    mustInclude:
+    - Taylor
+    - HasSum
+    mustExclude: []
+- stepId: ch05-analytic-iff-taylor-03
+  title: 关卡：局部实际 Taylor 展开推出全纯
+  skeleton: |
+    open Complex Metric Set Filter MeasureTheory
+    open scoped Topology BigOperators NNReal ENNReal
+
+    private theorem ch05TeachingTaylorReverse
+        {f : ℂ → ℂ} {Ω : Set ℂ} (hΩ : IsOpen Ω) :
+        AnalyticOn ℂ f Ω ↔
+        (∀ z₀ ∈ Ω, ∃ R > 0, ∀ z ∈ ball z₀ R,
+          HasSum (fun n => (iteratedDeriv n f z₀ / Nat.factorial n : ℂ) * (z - z₀) ^ n) (f z)) := by
+      -- @step:ch05-analytic-iff-taylor-01 用 Mathlib 的 analyticAt_iff_hasFPowerSeriesOnBall
+      -- @step:ch05-analytic-iff-taylor-02 (⇒) 全纯 ⇒ 局部 Taylor：Complex.hasSum_taylorSeries_on_ball
+      -- @step:ch05-analytic-iff-taylor-03 (⇐) 局部 Taylor ⇒ 全纯：hasFPowerSeriesAt_iff' + coeff_ofScalars
+      constructor
+      · intro hf z₀ hz₀
+        obtain ⟨R, hR, hRsub⟩ := Metric.isOpen_iff.mp hΩ z₀ hz₀
+        refine ⟨R, hR, fun z hz => ?_⟩
+        have hd : DifferentiableOn ℂ f (ball z₀ R) := (hf.mono hRsub).differentiableOn
+        have H := Complex.hasSum_taylorSeries_on_ball hd hz
+        convert H using 2 with k
+        rw [smul_eq_mul, smul_eq_mul]; ring
+      · intro h
+        rw [hΩ.analyticOn_iff_analyticOnNhd]
+        intro z₀ hz₀
+        obtain ⟨R, hR, hRsum⟩ := h z₀ hz₀
+        have hp : HasFPowerSeriesAt f
+            (FormalMultilinearSeries.ofScalars ℂ (fun n => iteratedDeriv n f z₀ / Nat.factorial n)) z₀ := by
+          rw [hasFPowerSeriesAt_iff']
+          filter_upwards [Metric.ball_mem_nhds z₀ hR] with z hz
+          have := hRsum z hz
+          convert this using 2 with k
+          rw [FormalMultilinearSeries.coeff_ofScalars, smul_eq_mul]
+          ring
+        exact hp.analyticAt
+
+    example {f : ℂ → ℂ} {Ω : Set ℂ} (hΩ : IsOpen Ω)
+        (ht : ∀ z₀ ∈ Ω, ∃ R > 0, ∀ z ∈ ball z₀ R,
+          HasSum (fun n => (iteratedDeriv n f z₀ / Nat.factorial n : ℂ) * (z - z₀) ^ n) (f z)) :
+        AnalyticOn ℂ f Ω := by
+      ⟦HOLE:1⟧
+  holes:
+  - key: '1'
+    prompt: 填写规范已证定理的实际引用行，保留全部所需假设。
+    answer: exact (ch05TeachingTaylorReverse hΩ).mpr ht
+    match: exact
+  reference:
+    code: |
+      open Complex Metric Set Filter MeasureTheory
+      open scoped Topology BigOperators NNReal ENNReal
+
+      private theorem ch05TeachingTaylorReverse
+          {f : ℂ → ℂ} {Ω : Set ℂ} (hΩ : IsOpen Ω) :
+          AnalyticOn ℂ f Ω ↔
+          (∀ z₀ ∈ Ω, ∃ R > 0, ∀ z ∈ ball z₀ R,
+            HasSum (fun n => (iteratedDeriv n f z₀ / Nat.factorial n : ℂ) * (z - z₀) ^ n) (f z)) := by
+        -- @step:ch05-analytic-iff-taylor-01 用 Mathlib 的 analyticAt_iff_hasFPowerSeriesOnBall
+        -- @step:ch05-analytic-iff-taylor-02 (⇒) 全纯 ⇒ 局部 Taylor：Complex.hasSum_taylorSeries_on_ball
+        -- @step:ch05-analytic-iff-taylor-03 (⇐) 局部 Taylor ⇒ 全纯：hasFPowerSeriesAt_iff' + coeff_ofScalars
+        constructor
+        · intro hf z₀ hz₀
+          obtain ⟨R, hR, hRsub⟩ := Metric.isOpen_iff.mp hΩ z₀ hz₀
+          refine ⟨R, hR, fun z hz => ?_⟩
+          have hd : DifferentiableOn ℂ f (ball z₀ R) := (hf.mono hRsub).differentiableOn
+          have H := Complex.hasSum_taylorSeries_on_ball hd hz
+          convert H using 2 with k
+          rw [smul_eq_mul, smul_eq_mul]; ring
+        · intro h
+          rw [hΩ.analyticOn_iff_analyticOnNhd]
+          intro z₀ hz₀
+          obtain ⟨R, hR, hRsum⟩ := h z₀ hz₀
+          have hp : HasFPowerSeriesAt f
+              (FormalMultilinearSeries.ofScalars ℂ (fun n => iteratedDeriv n f z₀ / Nat.factorial n)) z₀ := by
+            rw [hasFPowerSeriesAt_iff']
+            filter_upwards [Metric.ball_mem_nhds z₀ hR] with z hz
+            have := hRsum z hz
+            convert this using 2 with k
+            rw [FormalMultilinearSeries.coeff_ofScalars, smul_eq_mul]
+            ring
+          exact hp.analyticAt
+
+      example {f : ℂ → ℂ} {Ω : Set ℂ} (hΩ : IsOpen Ω)
+          (ht : ∀ z₀ ∈ Ω, ∃ R > 0, ∀ z ∈ ball z₀ R,
+            HasSum (fun n => (iteratedDeriv n f z₀ / Nat.factorial n : ℂ) * (z - z₀) ^ n) (f z)) :
+          AnalyticOn ℂ f Ω := by
+        exact (ch05TeachingTaylorReverse hΩ).mpr ht
+    walkthrough:
+    - 逐中心的局部 Taylor HasSum 通过 ofScalars 和 HasFPowerSeriesAt 得解析性。
+    - 给出的 ht 是实际幂级数展开，不是目标 AnalyticOn 自身。
+  blanks:
+  - layer: L1
+    slotKey: actual-assumptions
+    prompt: 说明此数学结论需要的实际假设。
+    answer: 给出的 ht 是实际幂级数展开，不是目标 AnalyticOn 自身。
+  - layer: L2
+    slotKey: actual-proof-route
+    prompt: 复述真实 Mathlib/规范证明桥接路线。
+    answer: 逐中心的局部 Taylor HasSum 通过 ofScalars 和 HasFPowerSeriesAt 得解析性。；给出的 ht 是实际幂级数展开，不是目标 AnalyticOn 自身。
+  l2check:
+    type: keywords
+    mustInclude:
+    - Taylor
+    - HasSum
+    mustExclude: []
+- stepId: ch05-isolated-zeros-01
+  title: 关卡：连通区域内的孤立零点
+  skeleton: |
+    open Complex Metric Set Filter MeasureTheory
+    open scoped Topology BigOperators NNReal ENNReal
+
+    private theorem ch05TeachingIsolatedZeros
+        {f : ℂ → ℂ} {Ω : Set ℂ} (hΩ : IsOpen Ω) (hconn : IsPreconnected Ω)
+        (hf : AnalyticOn ℂ f Ω) (h_nonzero : ∃ z ∈ Ω, f z ≠ 0)
+        (z₀ : ℂ) (hz₀_mem : z₀ ∈ Ω) (hz₀ : f z₀ = 0) :
+        ∃ r > 0, ball z₀ r ⊆ Ω ∧ ∀ z ∈ ball z₀ r, z ≠ z₀ → f z ≠ 0 := by
+      -- @step:ch05-isolated-zeros-01 用 Mathlib 的孤立零点二分引理
+      -- 由 h_nonzero 知 f 不恒为零，故零点孤立
+      -- @step:ch05-isolated-zeros-02 提取因子 (z-z₀)^m g(z)，g(z₀)≠0
+      have hf' : AnalyticOnNhd ℂ f Ω := (hΩ.analyticOn_iff_analyticOnNhd).mp hf
+      have hz₀_at : AnalyticAt ℂ f z₀ := hf' z₀ hz₀_mem
+      rcases hz₀_at.eventually_eq_zero_or_eventually_ne_zero with hzero | hne
+      · obtain ⟨z, hz_mem, hz_ne⟩ := h_nonzero
+        exact absurd (AnalyticOnNhd.eqOn_zero_of_preconnected_of_eventuallyEq_zero hf' hconn hz₀_mem hzero hz_mem) hz_ne
+      · rw [eventually_nhdsWithin_iff] at hne
+        rw [Metric.eventually_nhds_iff] at hne
+        obtain ⟨r, hrpos, hr⟩ := hne
+        obtain ⟨r', hr'pos, hr'sub⟩ := Metric.isOpen_iff.mp hΩ z₀ hz₀_mem
+        refine ⟨min r r', lt_min hrpos hr'pos, ?_, ?_⟩
+        · exact (Metric.ball_subset_ball (min_le_right _ _)).trans hr'sub
+        · intro z hz hzne
+          exact hr (lt_of_lt_of_le (Metric.mem_ball.mp hz) (min_le_left _ _)) hzne
+
+    example
+        {f : ℂ → ℂ} {Ω : Set ℂ} (hΩ : IsOpen Ω) (hconn : IsPreconnected Ω)
+        (hf : AnalyticOn ℂ f Ω) (h_nonzero : ∃ z ∈ Ω, f z ≠ 0)
+        (z₀ : ℂ) (hz₀_mem : z₀ ∈ Ω) (hz₀ : f z₀ = 0) :
+        ∃ r > 0, ball z₀ r ⊆ Ω ∧ ∀ z ∈ ball z₀ r, z ≠ z₀ → f z ≠ 0 := by
+      ⟦HOLE:1⟧
+  holes:
+  - key: '1'
+    prompt: 填写规范已证定理的实际引用行，保留全部所需假设。
+    answer: exact ch05TeachingIsolatedZeros hΩ hconn hf h_nonzero z₀ hz₀_mem hz₀
+    match: exact
+  reference:
+    code: |
+      open Complex Metric Set Filter MeasureTheory
+      open scoped Topology BigOperators NNReal ENNReal
+
+      private theorem ch05TeachingIsolatedZeros
+          {f : ℂ → ℂ} {Ω : Set ℂ} (hΩ : IsOpen Ω) (hconn : IsPreconnected Ω)
+          (hf : AnalyticOn ℂ f Ω) (h_nonzero : ∃ z ∈ Ω, f z ≠ 0)
+          (z₀ : ℂ) (hz₀_mem : z₀ ∈ Ω) (hz₀ : f z₀ = 0) :
+          ∃ r > 0, ball z₀ r ⊆ Ω ∧ ∀ z ∈ ball z₀ r, z ≠ z₀ → f z ≠ 0 := by
+        -- @step:ch05-isolated-zeros-01 用 Mathlib 的孤立零点二分引理
+        -- 由 h_nonzero 知 f 不恒为零，故零点孤立
+        -- @step:ch05-isolated-zeros-02 提取因子 (z-z₀)^m g(z)，g(z₀)≠0
+        have hf' : AnalyticOnNhd ℂ f Ω := (hΩ.analyticOn_iff_analyticOnNhd).mp hf
+        have hz₀_at : AnalyticAt ℂ f z₀ := hf' z₀ hz₀_mem
+        rcases hz₀_at.eventually_eq_zero_or_eventually_ne_zero with hzero | hne
+        · obtain ⟨z, hz_mem, hz_ne⟩ := h_nonzero
+          exact absurd (AnalyticOnNhd.eqOn_zero_of_preconnected_of_eventuallyEq_zero hf' hconn hz₀_mem hzero hz_mem) hz_ne
+        · rw [eventually_nhdsWithin_iff] at hne
+          rw [Metric.eventually_nhds_iff] at hne
+          obtain ⟨r, hrpos, hr⟩ := hne
+          obtain ⟨r', hr'pos, hr'sub⟩ := Metric.isOpen_iff.mp hΩ z₀ hz₀_mem
+          refine ⟨min r r', lt_min hrpos hr'pos, ?_, ?_⟩
+          · exact (Metric.ball_subset_ball (min_le_right _ _)).trans hr'sub
+          · intro z hz hzne
+            exact hr (lt_of_lt_of_le (Metric.mem_ball.mp hz) (min_le_left _ _)) hzne
+
+      example
+          {f : ℂ → ℂ} {Ω : Set ℂ} (hΩ : IsOpen Ω) (hconn : IsPreconnected Ω)
+          (hf : AnalyticOn ℂ f Ω) (h_nonzero : ∃ z ∈ Ω, f z ≠ 0)
+          (z₀ : ℂ) (hz₀_mem : z₀ ∈ Ω) (hz₀ : f z₀ = 0) :
+          ∃ r > 0, ball z₀ r ⊆ Ω ∧ ∀ z ∈ ball z₀ r, z ≠ z₀ → f z ≠ 0 := by
+        exact ch05TeachingIsolatedZeros hΩ hconn hf h_nonzero z₀ hz₀_mem hz₀
+    walkthrough:
+    - 规范孤立零点证明使用恒零/去心非零二分及连通恒等定理排除恒零分支。
+    - 保留 IsPreconnected Ω、区域内非零点及 f(z₀)=0，不能只用另一分支的非零点。
+  blanks:
+  - layer: L1
+    slotKey: actual-assumptions
+    prompt: 说明此数学结论需要的实际假设。
+    answer: 保留 IsPreconnected Ω、区域内非零点及 f(z₀)=0，不能只用另一分支的非零点。
+  - layer: L2
+    slotKey: actual-proof-route
+    prompt: 复述真实 Mathlib/规范证明桥接路线。
+    answer: 规范孤立零点证明使用恒零/去心非零二分及连通恒等定理排除恒零分支。；保留 IsPreconnected Ω、区域内非零点及 f(z₀)=0，不能只用另一分支的非零点。
+  l2check:
+    type: keywords
+    mustInclude:
+    - 非零
+    - 连通
+    mustExclude: []
+- stepId: ch05-isolated-zeros-02
+  title: 关卡：真实解析因子与正零点阶
+  skeleton: |
+    open Complex Metric Set Filter MeasureTheory
+    open scoped Topology BigOperators NNReal ENNReal
+
+    example
+        {f : ℂ → ℂ} {Ω : Set ℂ} (hΩ : IsOpen Ω) (hconn : IsPreconnected Ω) (hf : AnalyticOn ℂ f Ω)
+        (z₀ : ℂ) (hz₀_mem : z₀ ∈ Ω) (hz₀ : f z₀ = 0) (h_nonzero : ∃ z ∈ Ω, f z ≠ 0) :
+        ∃ (m : ℕ) (g : ℂ → ℂ), 0 < m ∧
+          (∃ r > 0, ball z₀ r ⊆ Ω ∧
+            (∀ z ∈ ball z₀ r, f z = (z - z₀) ^ m * g z) ∧
+            AnalyticOn ℂ g (ball z₀ r) ∧
+            g z₀ ≠ 0) := by
+      ⟦HOLE:1⟧
+  holes:
+  - key: '1'
+    prompt: 填写规范已证定理的实际引用行，保留全部所需假设。
+    answer: exact ComplexToolkit.order_of_zero_connected hΩ hconn hf z₀ hz₀_mem hz₀ h_nonzero
+    match: exact
+  reference:
+    code: |
+      open Complex Metric Set Filter MeasureTheory
+      open scoped Topology BigOperators NNReal ENNReal
+
+      example
+          {f : ℂ → ℂ} {Ω : Set ℂ} (hΩ : IsOpen Ω) (hconn : IsPreconnected Ω) (hf : AnalyticOn ℂ f Ω)
+          (z₀ : ℂ) (hz₀_mem : z₀ ∈ Ω) (hz₀ : f z₀ = 0) (h_nonzero : ∃ z ∈ Ω, f z ≠ 0) :
+          ∃ (m : ℕ) (g : ℂ → ℂ), 0 < m ∧
+            (∃ r > 0, ball z₀ r ⊆ Ω ∧
+              (∀ z ∈ ball z₀ r, f z = (z - z₀) ^ m * g z) ∧
+              AnalyticOn ℂ g (ball z₀ r) ∧
+              g z₀ ≠ 0) := by
+        exact ComplexToolkit.order_of_zero_connected hΩ hconn hf z₀ hz₀_mem hz₀ h_nonzero
+    walkthrough:
+    - 实际解析因子提取给 f=(z−z₀)^m g、m>0 和 g(z₀)≠0。
+    - 由非零解析剩余因子的连续性，零点附近不会出现其他零点。
+  blanks:
+  - layer: L1
+    slotKey: actual-assumptions
+    prompt: 说明此数学结论需要的实际假设。
+    answer: 由非零解析剩余因子的连续性，零点附近不会出现其他零点。
+  - layer: L2
+    slotKey: actual-proof-route
+    prompt: 复述真实 Mathlib/规范证明桥接路线。
+    answer: 实际解析因子提取给 f=(z−z₀)^m g、m>0 和 g(z₀)≠0。；由非零解析剩余因子的连续性，零点附近不会出现其他零点。
+  l2check:
+    type: keywords
+    mustInclude:
+    - 非零
+    - 解析
+    mustExclude: []
+- stepId: ch05-identity-thm-01
+  title: 关卡：内部聚点与实际恒等定理
+  skeleton: |
+    open Complex Metric Set Filter MeasureTheory
+    open scoped Topology BigOperators NNReal ENNReal
+
+    private theorem ch05TeachingIdentity
+        {f g : ℂ → ℂ} {Ω : Set ℂ} (hΩ : IsOpen Ω) (hconn : IsPreconnected Ω)
+        (hf : AnalyticOn ℂ f Ω) (hg : AnalyticOn ℂ g Ω)
+        (s : Set ℂ) (hs : s ⊆ Ω) (hs_acc : ∃ z₀ ∈ Ω, ∃ᶠ z in 𝓝[≠] z₀, z ∈ s)
+        (heq : EqOn f g s) :
+        EqOn f g Ω := by
+      -- @step:ch05-identity-thm-01 用 Mathlib 的 eqOn_of_preconnected
+      -- 令 h = f - g，则 h 在 Ω 上全纯，在 s 上为零
+      -- @step:ch05-identity-thm-02 全纯函数之差全纯
+      -- 由聚点假设 s 在 Ω 中有聚点
+      obtain ⟨z₀, hz₀_mem, hacc⟩ := hs_acc
+      have hf' : AnalyticOnNhd ℂ f Ω := (hΩ.analyticOn_iff_analyticOnNhd).mp hf
+      have hg' : AnalyticOnNhd ℂ g Ω := (hΩ.analyticOn_iff_analyticOnNhd).mp hg
+      exact AnalyticOnNhd.eqOn_of_preconnected_of_frequently_eq hf' hg' hconn hz₀_mem
+        (hacc.mono fun z hz => heq hz)
+
+    example
+        {f g : ℂ → ℂ} {Ω : Set ℂ} (hΩ : IsOpen Ω) (hconn : IsPreconnected Ω)
+        (hf : AnalyticOn ℂ f Ω) (hg : AnalyticOn ℂ g Ω)
+        (s : Set ℂ) (hs : s ⊆ Ω) (hs_acc : ∃ z₀ ∈ Ω, ∃ᶠ z in 𝓝[≠] z₀, z ∈ s)
+        (heq : EqOn f g s) :
+        EqOn f g Ω := by
+      ⟦HOLE:1⟧
+  holes:
+  - key: '1'
+    prompt: 填写规范已证定理的实际引用行，保留全部所需假设。
+    answer: exact ch05TeachingIdentity hΩ hconn hf hg s hs hs_acc heq
+    match: exact
+  reference:
+    code: |
+      open Complex Metric Set Filter MeasureTheory
+      open scoped Topology BigOperators NNReal ENNReal
+
+      private theorem ch05TeachingIdentity
+          {f g : ℂ → ℂ} {Ω : Set ℂ} (hΩ : IsOpen Ω) (hconn : IsPreconnected Ω)
+          (hf : AnalyticOn ℂ f Ω) (hg : AnalyticOn ℂ g Ω)
+          (s : Set ℂ) (hs : s ⊆ Ω) (hs_acc : ∃ z₀ ∈ Ω, ∃ᶠ z in 𝓝[≠] z₀, z ∈ s)
+          (heq : EqOn f g s) :
+          EqOn f g Ω := by
+        -- @step:ch05-identity-thm-01 用 Mathlib 的 eqOn_of_preconnected
+        -- 令 h = f - g，则 h 在 Ω 上全纯，在 s 上为零
+        -- @step:ch05-identity-thm-02 全纯函数之差全纯
+        -- 由聚点假设 s 在 Ω 中有聚点
+        obtain ⟨z₀, hz₀_mem, hacc⟩ := hs_acc
+        have hf' : AnalyticOnNhd ℂ f Ω := (hΩ.analyticOn_iff_analyticOnNhd).mp hf
+        have hg' : AnalyticOnNhd ℂ g Ω := (hΩ.analyticOn_iff_analyticOnNhd).mp hg
+        exact AnalyticOnNhd.eqOn_of_preconnected_of_frequently_eq hf' hg' hconn hz₀_mem
+          (hacc.mono fun z hz => heq hz)
+
+      example
+          {f g : ℂ → ℂ} {Ω : Set ℂ} (hΩ : IsOpen Ω) (hconn : IsPreconnected Ω)
+          (hf : AnalyticOn ℂ f Ω) (hg : AnalyticOn ℂ g Ω)
+          (s : Set ℂ) (hs : s ⊆ Ω) (hs_acc : ∃ z₀ ∈ Ω, ∃ᶠ z in 𝓝[≠] z₀, z ∈ s)
+          (heq : EqOn f g s) :
+          EqOn f g Ω := by
+        exact ch05TeachingIdentity hΩ hconn hf hg s hs hs_acc heq
+    walkthrough:
+    - 内部聚点的去心邻域 Frequently 与 EqOn 得到频繁相等。
+    - 将开区域上的 AnalyticOn 转为 AnalyticOnNhd，再应用连通恒等定理。
+  blanks:
+  - layer: L1
+    slotKey: actual-assumptions
+    prompt: 说明此数学结论需要的实际假设。
+    answer: 将开区域上的 AnalyticOn 转为 AnalyticOnNhd，再应用连通恒等定理。
+  - layer: L2
+    slotKey: actual-proof-route
+    prompt: 复述真实 Mathlib/规范证明桥接路线。
+    answer: 内部聚点的去心邻域 Frequently 与 EqOn 得到频繁相等。；将开区域上的 AnalyticOn 转为 AnalyticOnNhd，再应用连通恒等定理。
+  l2check:
+    type: keywords
+    mustInclude:
+    - 内部聚点
+    - 连通
+    mustExclude: []
+- stepId: ch05-power-series-integral-01
+  title: 关卡：有限 C¹ 曲线上的逐项围道积分
+  skeleton: |
+    open Complex Metric Set Filter MeasureTheory
+    open scoped Topology BigOperators NNReal ENNReal
+
+    example
+        {a : ℕ → ℂ} {z₀ : ℂ} {R : ℝ} (hR : 0 < R)
+        (hsum : ∀ z ∈ ball z₀ R, Summable fun n => a n * (z - z₀) ^ n)
+        {γ : ℝ → ℂ} (hγ : ContDiffOn ℝ 1 γ Set.univ) {s t : ℝ}
+        (hγ_range : ∀ x ∈ Set.uIcc s t, γ x ∈ ball z₀ R) :
+        (∫ x in s..t, (∑' n, a n * (γ x - z₀) ^ n) * deriv γ x) =
+          ∑' n, a n * ∫ x in s..t, (γ x - z₀) ^ n * deriv γ x := by
+      ⟦HOLE:1⟧
+  holes:
+  - key: '1'
+    prompt: 填写规范已证定理的实际引用行，保留全部所需假设。
+    answer: exact ComplexToolkit.power_series_curve_integral hR hsum (contDiffOn_univ.mp hγ) hγ_range
+    match: exact
+  reference:
+    code: |
+      open Complex Metric Set Filter MeasureTheory
+      open scoped Topology BigOperators NNReal ENNReal
+
+      example
+          {a : ℕ → ℂ} {z₀ : ℂ} {R : ℝ} (hR : 0 < R)
+          (hsum : ∀ z ∈ ball z₀ R, Summable fun n => a n * (z - z₀) ^ n)
+          {γ : ℝ → ℂ} (hγ : ContDiffOn ℝ 1 γ Set.univ) {s t : ℝ}
+          (hγ_range : ∀ x ∈ Set.uIcc s t, γ x ∈ ball z₀ R) :
+          (∫ x in s..t, (∑' n, a n * (γ x - z₀) ^ n) * deriv γ x) =
+            ∑' n, a n * ∫ x in s..t, (γ x - z₀) ^ n * deriv γ x := by
+        exact ComplexToolkit.power_series_curve_integral hR hsum (contDiffOn_univ.mp hγ) hγ_range
+    walkthrough:
+    - 积分区间 s..t 有限，像集位于圆盘；围道积分含 deriv γ x。
+    - 紧集上的较大半径与有界 γ′ 给出绝对可和控制，再交换求和与积分。
+  blanks:
+  - layer: L2
+    slotKey: actual-proof-route
+    prompt: 说明该引用行使用的实际数学假设与证明路线。
+    answer: 积分区间 s..t 有限，像集位于圆盘；围道积分含 deriv γ x。；紧集上的较大半径与有界 γ′ 给出绝对可和控制，再交换求和与积分。
+- stepId: ch05-laurent-exp-01
+  title: 关卡：Laurent 存在与紧集一致收敛
+  skeleton: |
+    open Complex Metric Set Filter MeasureTheory
+    open scoped Topology BigOperators NNReal ENNReal
+
+    example
+        {f : ℂ → ℂ} {z₀ : ℂ} {r R : ℝ} (hr : 0 ≤ r) (hR : r < R)
+        (hf : AnalyticOn ℂ f {z | r < dist z z₀ ∧ dist z z₀ < R}) :
+        ∃ a : ℤ → ℂ,
+          (∀ z ∈ {z | r < dist z z₀ ∧ dist z z₀ < R},
+            HasSum (fun n : ℕ => a n * (z - z₀) ^ n +
+                    a (-(n + 1)) * (z - z₀) ^ (-(n + 1) : ℤ)) (f z)) ∧
+          (∀ K : Set ℂ, K ⊆ {z | r < dist z z₀ ∧ dist z z₀ < R} → IsCompact K →
+            TendstoUniformlyOn (fun N : ℕ => fun z =>
+              (Finset.sum (Finset.range N) fun n => a n * (z - z₀) ^ n) +
+              (Finset.sum (Finset.range N) fun n =>
+                a (-(n + 1)) * (z - z₀) ^ (-(n + 1) : ℤ))) f Filter.atTop K) := by
+      ⟦HOLE:1⟧
+  holes:
+  - key: '1'
+    prompt: 填写规范已证定理的实际引用行，保留全部所需假设。
+    answer: exact ComplexToolkit.laurent_expansion hr hR hf
+    match: exact
+  reference:
+    code: |
+      open Complex Metric Set Filter MeasureTheory
+      open scoped Topology BigOperators NNReal ENNReal
+
+      example
+          {f : ℂ → ℂ} {z₀ : ℂ} {r R : ℝ} (hr : 0 ≤ r) (hR : r < R)
+          (hf : AnalyticOn ℂ f {z | r < dist z z₀ ∧ dist z z₀ < R}) :
+          ∃ a : ℤ → ℂ,
+            (∀ z ∈ {z | r < dist z z₀ ∧ dist z z₀ < R},
+              HasSum (fun n : ℕ => a n * (z - z₀) ^ n +
+                      a (-(n + 1)) * (z - z₀) ^ (-(n + 1) : ℤ)) (f z)) ∧
+            (∀ K : Set ℂ, K ⊆ {z | r < dist z z₀ ∧ dist z z₀ < R} → IsCompact K →
+              TendstoUniformlyOn (fun N : ℕ => fun z =>
+                (Finset.sum (Finset.range N) fun n => a n * (z - z₀) ^ n) +
+                (Finset.sum (Finset.range N) fun n =>
+                  a (-(n + 1)) * (z - z₀) ^ (-(n + 1) : ℤ))) f Filter.atTop K) := by
+        exact ComplexToolkit.laurent_expansion hr hR hf
+    walkthrough:
+    - 内外圆 Cauchy 变换分别给正幂和负幂级数。
+    - 同一固定圆定义系数，半径独立性与两个绝对可和主控列给紧集一致收敛。
+  blanks:
+  - layer: L2
+    slotKey: actual-proof-route
+    prompt: 说明该引用行使用的实际数学假设与证明路线。
+    answer: 内外圆 Cauchy 变换分别给正幂和负幂级数。；同一固定圆定义系数，半径独立性与两个绝对可和主控列给紧集一致收敛。
+- stepId: ch05-laurent-coeff-01
+  title: 关卡：全整数 Laurent 圆周系数公式
+  skeleton: |
+    open Complex Metric Set Filter MeasureTheory
+    open scoped Topology BigOperators NNReal ENNReal
+
+    example
+        {f : ℂ → ℂ} {z₀ : ℂ} {r R : ℝ} (hr : 0 ≤ r) (hR : r < R)
+        (hf : AnalyticOn ℂ f {z | r < dist z z₀ ∧ dist z z₀ < R})
+        (a : ℤ → ℂ)
+        (ha : ∀ z ∈ {z | r < dist z z₀ ∧ dist z z₀ < R},
+          HasSum (fun n : ℕ => a n * (z - z₀) ^ n +
+                  a (-(n + 1)) * (z - z₀) ^ (-(n + 1) : ℤ)) (f z))
+        (n : ℤ) {ρ : ℝ} (hrρ : r < ρ) (hρR : ρ < R) :
+        a n = (2 * Real.pi * I)⁻¹ *
+          circleIntegral (fun ζ => f ζ / (ζ - z₀) ^ (n + 1 : ℤ)) z₀ ρ := by
+      ⟦HOLE:1⟧
+  holes:
+  - key: '1'
+    prompt: 填写规范已证定理的实际引用行，保留全部所需假设。
+    answer: exact ComplexToolkit.laurent_coeff_formula hr hR hf a ha n hrρ hρR
+    match: exact
+  reference:
+    code: |
+      open Complex Metric Set Filter MeasureTheory
+      open scoped Topology BigOperators NNReal ENNReal
+
+      example
+          {f : ℂ → ℂ} {z₀ : ℂ} {r R : ℝ} (hr : 0 ≤ r) (hR : r < R)
+          (hf : AnalyticOn ℂ f {z | r < dist z z₀ ∧ dist z z₀ < R})
+          (a : ℤ → ℂ)
+          (ha : ∀ z ∈ {z | r < dist z z₀ ∧ dist z z₀ < R},
+            HasSum (fun n : ℕ => a n * (z - z₀) ^ n +
+                    a (-(n + 1)) * (z - z₀) ^ (-(n + 1) : ℤ)) (f z))
+          (n : ℤ) {ρ : ℝ} (hrρ : r < ρ) (hρR : ρ < R) :
+          a n = (2 * Real.pi * I)⁻¹ *
+            circleIntegral (fun ζ => f ζ / (ζ - z₀) ^ (n + 1 : ℤ)) z₀ ρ := by
+        exact ComplexToolkit.laurent_coeff_formula hr hR hf a ha n hrρ hρR
+    walkthrough:
+    - 即使只给配对 HasSum，+ρ 与 −ρ 的求和项也能分离并控制两侧系数。
+    - 逐项圆周积分只保留幂次 −1 的一项，因此公式覆盖所有 n:ℤ。
+  blanks:
+  - layer: L2
+    slotKey: actual-proof-route
+    prompt: 说明该引用行使用的实际数学假设与证明路线。
+    answer: 即使只给配对 HasSum，+ρ 与 −ρ 的求和项也能分离并控制两侧系数。；逐项圆周积分只保留幂次 −1 的一项，因此公式覆盖所有 n:ℤ。
+- stepId: ch05-laurent-unique-01
+  title: 关卡：同一环域上的 Laurent 系数唯一
+  skeleton: |
+    open Complex Metric Set Filter MeasureTheory
+    open scoped Topology BigOperators NNReal ENNReal
+
+    example
+        {f : ℂ → ℂ} {z₀ : ℂ} {r R : ℝ} (hr : 0 ≤ r) (hR : r < R)
+        (hf : AnalyticOn ℂ f {z | r < dist z z₀ ∧ dist z z₀ < R})
+        {a b : ℤ → ℂ}
+        (ha : ∀ z ∈ {z | r < dist z z₀ ∧ dist z z₀ < R},
+          HasSum (fun n : ℕ => a n * (z - z₀) ^ n +
+                  a (-(n + 1)) * (z - z₀) ^ (-(n + 1) : ℤ)) (f z))
+        (hb : ∀ z ∈ {z | r < dist z z₀ ∧ dist z z₀ < R},
+          HasSum (fun n : ℕ => b n * (z - z₀) ^ n +
+                  b (-(n + 1)) * (z - z₀) ^ (-(n + 1) : ℤ)) (f z)) :
+        a = b := by
+      ⟦HOLE:1⟧
+  holes:
+  - key: '1'
+    prompt: 填写规范已证定理的实际引用行，保留全部所需假设。
+    answer: exact ComplexToolkit.laurent_unique hr hR hf ha hb
+    match: exact
+  reference:
+    code: |
+      open Complex Metric Set Filter MeasureTheory
+      open scoped Topology BigOperators NNReal ENNReal
+
+      example
+          {f : ℂ → ℂ} {z₀ : ℂ} {r R : ℝ} (hr : 0 ≤ r) (hR : r < R)
+          (hf : AnalyticOn ℂ f {z | r < dist z z₀ ∧ dist z z₀ < R})
+          {a b : ℤ → ℂ}
+          (ha : ∀ z ∈ {z | r < dist z z₀ ∧ dist z z₀ < R},
+            HasSum (fun n : ℕ => a n * (z - z₀) ^ n +
+                    a (-(n + 1)) * (z - z₀) ^ (-(n + 1) : ℤ)) (f z))
+          (hb : ∀ z ∈ {z | r < dist z z₀ ∧ dist z z₀ < R},
+            HasSum (fun n : ℕ => b n * (z - z₀) ^ n +
+                    b (-(n + 1)) * (z - z₀) ^ (-(n + 1) : ℤ)) (f z)) :
+          a = b := by
+        exact ComplexToolkit.laurent_unique hr hR hf ha hb
+    walkthrough:
+    - 在同一环域选择中间半径；a 与 b 的系数公式右边相同。
+    - 不能用不同环域的不同展开作为唯一性的反例。
+  blanks:
+  - layer: L2
+    slotKey: actual-proof-route
+    prompt: 说明该引用行使用的实际数学假设与证明路线。
+    answer: 在同一环域选择中间半径；a 与 b 的系数公式右边相同。；不能用不同环域的不同展开作为唯一性的反例。
+- stepId: ch05-singularity-class-01
+  title: 关卡：负幂支集的三分分类
+  skeleton: |
+    open Complex Metric Set Filter MeasureTheory
+    open scoped Topology BigOperators NNReal ENNReal
+
+    example
+        {f : ℂ → ℂ} {z₀ : ℂ} {r : ℝ} (hr : 0 < r)
+        (hf : AnalyticOn ℂ f {z | 0 < dist z z₀ ∧ dist z z₀ < r}) :
+        ∃ a : ℤ → ℂ,
+          (∀ z ∈ {z | 0 < dist z z₀ ∧ dist z z₀ < r},
+            HasSum (fun n : ℕ => a n * (z - z₀) ^ n +
+                    a (-(n + 1)) * (z - z₀) ^ (-(n + 1) : ℤ)) (f z)) ∧
+          ((∀ n < 0, a n = 0) ∨
+           (∃ m : ℕ, 0 < m ∧ a (-(m : ℤ)) ≠ 0 ∧
+             ∀ n < -(m : ℤ), a n = 0) ∨
+           (Set.Infinite {n : ℤ | n < 0 ∧ a n ≠ 0})) := by
+      ⟦HOLE:1⟧
+  holes:
+  - key: '1'
+    prompt: 填写规范已证定理的实际引用行，保留全部所需假设。
+    answer: exact ComplexToolkit.isolated_singularity_classification hr hf
+    match: exact
+  reference:
+    code: |
+      open Complex Metric Set Filter MeasureTheory
+      open scoped Topology BigOperators NNReal ENNReal
+
+      example
+          {f : ℂ → ℂ} {z₀ : ℂ} {r : ℝ} (hr : 0 < r)
+          (hf : AnalyticOn ℂ f {z | 0 < dist z z₀ ∧ dist z z₀ < r}) :
+          ∃ a : ℤ → ℂ,
+            (∀ z ∈ {z | 0 < dist z z₀ ∧ dist z z₀ < r},
+              HasSum (fun n : ℕ => a n * (z - z₀) ^ n +
+                      a (-(n + 1)) * (z - z₀) ^ (-(n + 1) : ℤ)) (f z)) ∧
+            ((∀ n < 0, a n = 0) ∨
+             (∃ m : ℕ, 0 < m ∧ a (-(m : ℤ)) ≠ 0 ∧
+               ∀ n < -(m : ℤ), a n = 0) ∨
+             (Set.Infinite {n : ℤ | n < 0 ∧ a n ≠ 0})) := by
+        exact ComplexToolkit.isolated_singularity_classification hr hf
+    walkthrough:
+    - 先实际构造 Laurent 展开，再对负幂非零支集作空、有限非空、无限分类。
+    - 主部三分本身不推出稠密性；另已用 ComplexToolkit.essential_singularity_dense_image 的倒数补值与系数估计证明实际无限负支集的稠密性。
+  blanks:
+  - layer: L2
+    slotKey: actual-proof-route
+    prompt: 说明该引用行使用的实际数学假设与证明路线。
+    answer: 先实际构造 Laurent 展开，再对负幂非零支集作空、有限非空、无限分类。；主部三分本身不推出稠密性；另已用 ComplexToolkit.essential_singularity_dense_image 的倒数补值与系数估计证明实际无限负支集的稠密性。
+- stepId: ch05-order-zero-01
+  title: 关卡：连通区域内的正零点阶
+  skeleton: |
+    open Complex Metric Set Filter MeasureTheory
+    open scoped Topology BigOperators NNReal ENNReal
+
+    example
+        {f : ℂ → ℂ} {Ω : Set ℂ} (hΩ : IsOpen Ω) (hconn : IsPreconnected Ω) (hf : AnalyticOn ℂ f Ω)
+        (z₀ : ℂ) (hz₀_mem : z₀ ∈ Ω) (hz₀ : f z₀ = 0) (h_nonzero : ∃ z ∈ Ω, f z ≠ 0) :
+        ∃ (m : ℕ) (g : ℂ → ℂ), 0 < m ∧
+          (∃ r > 0, ball z₀ r ⊆ Ω ∧
+            (∀ z ∈ ball z₀ r, f z = (z - z₀) ^ m * g z) ∧
+            AnalyticOn ℂ g (ball z₀ r) ∧
+            g z₀ ≠ 0) := by
+      ⟦HOLE:1⟧
+  holes:
+  - key: '1'
+    prompt: 填写规范已证定理的实际引用行，保留全部所需假设。
+    answer: exact ComplexToolkit.order_of_zero_connected hΩ hconn hf z₀ hz₀_mem hz₀ h_nonzero
+    match: exact
+  reference:
+    code: |
+      open Complex Metric Set Filter MeasureTheory
+      open scoped Topology BigOperators NNReal ENNReal
+
+      example
+          {f : ℂ → ℂ} {Ω : Set ℂ} (hΩ : IsOpen Ω) (hconn : IsPreconnected Ω) (hf : AnalyticOn ℂ f Ω)
+          (z₀ : ℂ) (hz₀_mem : z₀ ∈ Ω) (hz₀ : f z₀ = 0) (h_nonzero : ∃ z ∈ Ω, f z ≠ 0) :
+          ∃ (m : ℕ) (g : ℂ → ℂ), 0 < m ∧
+            (∃ r > 0, ball z₀ r ⊆ Ω ∧
+              (∀ z ∈ ball z₀ r, f z = (z - z₀) ^ m * g z) ∧
+              AnalyticOn ℂ g (ball z₀ r) ∧
+              g z₀ ≠ 0) := by
+        exact ComplexToolkit.order_of_zero_connected hΩ hconn hf z₀ hz₀_mem hz₀ h_nonzero
+    walkthrough:
+    - IsPreconnected Ω 将一个非零点传播为排除局部恒零的证据。
+    - f(z₀)=0 与解析局部因子提取共同推出 m>0、g(z₀)≠0。
+    - IsPreconnected Ω 必须保留；不连通区域中的非零点可能位于另一连通分支。
+  blanks:
+  - layer: L2
+    slotKey: actual-proof-route
+    prompt: 说明该引用行使用的实际数学假设与证明路线。
+    answer: IsPreconnected Ω 将一个非零点传播为排除局部恒零的证据。；f(z₀)=0 与解析局部因子提取共同推出 m>0、g(z₀)≠0。；IsPreconnected Ω 必须保留；不连通区域中的非零点可能位于另一连通分支。
+- stepId: ch05-order-pole-01
+  title: 关卡：增长界与真正的极点阶
+  skeleton: |
+    open Complex Metric Set Filter MeasureTheory
+    open scoped Topology BigOperators NNReal ENNReal
+
+    example
+        {f : ℂ → ℂ} {z₀ : ℂ} {r : ℝ} (hr : 0 < r)
+        (hf : AnalyticOn ℂ f {z | 0 < dist z z₀ ∧ dist z z₀ < r})
+        (h_pole : ∃ M > 0, ∀ z ∈ {z | 0 < dist z z₀ ∧ dist z z₀ < r},
+          ‖f z‖ ≤ M / ‖z - z₀‖ ^ M)
+        (h_infty : Filter.Tendsto (fun z => ‖f z‖) (𝓝[≠] z₀) Filter.atTop) :
+        ∃ (m : ℕ) (a : ℤ → ℂ), 0 < m ∧
+          (∀ z ∈ {z | 0 < dist z z₀ ∧ dist z z₀ < r},
+            HasSum (fun n : ℕ => a n * (z - z₀) ^ n +
+              a (-(n + 1)) * (z - z₀) ^ (-(n + 1) : ℤ)) (f z)) ∧
+          a (-(m : ℤ)) ≠ 0 ∧ ∀ n < -(m : ℤ), a n = 0 := by
+      ⟦HOLE:1⟧
+  holes:
+  - key: '1'
+    prompt: 填写规范已证定理的实际引用行，保留全部所需假设。
+    answer: exact ComplexToolkit.order_of_pole_nonremovable hr hf h_pole h_infty
+    match: exact
+  reference:
+    code: |
+      open Complex Metric Set Filter MeasureTheory
+      open scoped Topology BigOperators NNReal ENNReal
+
+      example
+          {f : ℂ → ℂ} {z₀ : ℂ} {r : ℝ} (hr : 0 < r)
+          (hf : AnalyticOn ℂ f {z | 0 < dist z z₀ ∧ dist z z₀ < r})
+          (h_pole : ∃ M > 0, ∀ z ∈ {z | 0 < dist z z₀ ∧ dist z z₀ < r},
+            ‖f z‖ ≤ M / ‖z - z₀‖ ^ M)
+          (h_infty : Filter.Tendsto (fun z => ‖f z‖) (𝓝[≠] z₀) Filter.atTop) :
+          ∃ (m : ℕ) (a : ℤ → ℂ), 0 < m ∧
+            (∀ z ∈ {z | 0 < dist z z₀ ∧ dist z z₀ < r},
+              HasSum (fun n : ℕ => a n * (z - z₀) ^ n +
+                a (-(n + 1)) * (z - z₀) ^ (-(n + 1) : ℤ)) (f z)) ∧
+            a (-(m : ℤ)) ≠ 0 ∧ ∀ n < -(m : ℤ), a n = 0 := by
+        exact ComplexToolkit.order_of_pole_nonremovable hr hf h_pole h_infty
+    walkthrough:
+    - 圆周系数估计 ‖a₋ₖ‖≤Mρ^(k−M) 在 k>M 时令 ρ→0 得零。
+    - h_infty 排除所有负幂系数都为零的可去情形；增长上界本身也允许 f=0。
+  blanks:
+  - layer: L2
+    slotKey: actual-proof-route
+    prompt: 说明该引用行使用的实际数学假设与证明路线。
+    answer: 圆周系数估计 ‖a₋ₖ‖≤Mρ^(k−M) 在 k>M 时令 ρ→0 得零。；h_infty 排除所有负幂系数都为零的可去情形；增长上界本身也允许 f=0。

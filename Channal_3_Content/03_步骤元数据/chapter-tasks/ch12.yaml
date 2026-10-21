@@ -1,0 +1,142 @@
+# Channel 3 · 章节任务清单 · ch12　椭圆函数引论
+#
+# 本文件是本章「一个学习任务 + 若干证明任务」的唯一事实源。
+# 字段与校验规则见 00_生产规范/章节任务清单规范.md。
+# proofTasks[].stepId 必须命中 proof-ir，entryId 必须命中 proof-ir 条目，unitId 必须命中教材单元索引。
+
+chapterKey: ch12
+title: 椭圆函数引论
+studyTask:
+  taskId: ch12-study
+  title: 本章教材精读
+  summary: >-
+    从双周期函数与周期格出发，建立椭圆函数版 Liouville 定理与零点极点配平原理，再以 Weierstrass ℘ 函数为载体给出周期奇偶性、代数微分方程、解析性与加法定理，最终落到椭圆积分反演与 Eisenstein
+    级数的模性质。
+  unitIds:
+    - ch12-u01
+    - ch12-u02
+    - ch12-u03
+    - ch12-u04
+    - ch12-u05
+    - ch12-u06
+proofTasks:
+  - order: 1
+    stepId: ch12-elliptic-01
+    entryId: ch12-elliptic-def
+    unitId: ch12-u01
+    title: 说明两个实线性无关的周期如何把 ℂ 压成一个紧致平行四边形，从而迫使全…
+    difficulty: 3
+    noQuiz: true
+    layer: L1
+  - order: 2
+    stepId: ch12-elliptic-02
+    entryId: ch12-elliptic-def
+    unitId: ch12-u01
+    title: 说明基本平行四边形、格点与"把 ℂ 折叠到紧集"这一核心几何图像
+    difficulty: 3
+    noQuiz: true
+    layer: L1
+  - order: 3
+    stepId: ch12-liouville-01
+    entryId: ch12-liouville
+    unitId: ch12-u02
+    title: 说明"无单极点"版本的 Liouville 定理及其证明要点
+    difficulty: 4
+    noQuiz: true
+    layer: L1
+  - order: 4
+    stepId: ch12-liouville-02
+    entryId: ch12-liouville
+    unitId: ch12-u02
+    title: 说明椭圆函数上零点数与极点数（计重）相等的算术原理
+    difficulty: 4
+    noQuiz: true
+    layer: L1
+  - order: 5
+    stepId: ch12-periodic-01
+    entryId: ch12-weierstrass-periodic
+    unitId: ch12-u03
+    title: 说明 ℘ 沿格点平移不变，这是它成为椭圆函数的定义性性质
+    difficulty: 3
+    layer: L3
+  - order: 6
+    stepId: ch12-parity-02
+    entryId: ch12-weierstrass-periodic
+    unitId: ch12-u03
+    title: 说明 ℘(−z) = ℘(z)，即 ℘ 只依赖 z²
+    difficulty: 2
+    layer: L3
+  - order: 7
+    stepId: ch12-deriv-periodic-03
+    entryId: ch12-weierstrass-periodic
+    unitId: ch12-u03
+    title: 说明 ℘′ 沿格点平移同样不变，因此 ℘′ 也是椭圆函数
+    difficulty: 3
+    layer: L3
+  - order: 8
+    stepId: ch12-ode-04
+    entryId: ch12-weierstrass-ode
+    unitId: ch12-u04
+    title: 说明 ℘ 满足一条固定的代数微分方程，从而 ℘′ 可以用 ℘ 的多项式…
+    difficulty: 5
+    layer: L3
+  - order: 9
+    stepId: ch12-pole-05
+    entryId: ch12-weierstrass-ode
+    unitId: ch12-u04
+    title: 说明 ℘ 在每个格点处恰有二阶极点，这决定了 ℘ 的零点与极点配平结构
+    difficulty: 4
+    layer: L3
+  - order: 10
+    stepId: ch12-analytic-06
+    entryId: ch12-weierstrass-analytic
+    unitId: ch12-u05
+    title: 说明 ℘ 在格点之外解析，是逐项求导合法性的前提
+    difficulty: 4
+    layer: L3
+  - order: 11
+    stepId: ch12-meromorphic-07
+    entryId: ch12-weierstrass-analytic
+    unitId: ch12-u05
+    title: 说明 ℘ 是整平面上的亚纯函数，即只有格点处是极点
+    difficulty: 3
+    layer: L2
+  - order: 12
+    stepId: ch12-deriv-08
+    entryId: ch12-weierstrass-analytic
+    unitId: ch12-u05
+    title: 说明形式导数 deriv ℘ 与逐项定义的 ℘′ 恒等，从而可用形式导…
+    difficulty: 3
+    layer: L2
+  - order: 13
+    stepId: ch12-addition-01
+    entryId: ch12-addition
+    unitId: ch12-u06
+    title: 说明 ℘ 的加法定理及其代数结构
+    difficulty: 5
+    noQuiz: true
+    layer: L1
+  - order: 14
+    stepId: ch12-addition-02
+    entryId: ch12-addition
+    unitId: ch12-u06
+    title: 说明椭圆积分的逆函数是 ℘，从而椭圆积分是 ℘ 的"反函数"
+    difficulty: 5
+    noQuiz: true
+    layer: L2
+  - order: 15
+    stepId: ch12-eisenstein-01
+    entryId: ch12-eisenstein
+    unitId: ch12-u06
+    title: 说明 Eisenstein 级数的定义、绝对收敛性与格点求和的合法性
+    difficulty: 4
+    noQuiz: true
+    layer: L2
+  - order: 16
+    stepId: ch12-eisenstein-02
+    entryId: ch12-eisenstein
+    unitId: ch12-u06
+    title: 说明 g₂、g₃ 在换基下按权重 4 与 6 变换，以及由此得到的模的…
+    difficulty: 5
+    noQuiz: true
+    layer: L2

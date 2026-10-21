@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400" role="img">
+  <title>实积分计算中的半圆围道：实轴段与上半圆组成逆时针闭合围道</title>
+  <defs>
+    <marker id="arw-0011-a" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L7,3 L0,6 Z" style="fill: var(--viz-axis)"/>
+    </marker>
+    <marker id="arw-0011-o" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L7,3 L0,6 Z" style="fill: var(--viz-object)"/>
+    </marker>
+    <marker id="arw-0011-e" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L7,3 L0,6 Z" style="fill: var(--viz-emphasis)"/>
+    </marker>
+  </defs>
+
+  <g style="stroke: var(--viz-grid); stroke-width: 1; stroke-dasharray: 3 5">
+    <line x1="60" y1="30" x2="60" y2="370"/>
+    <line x1="120" y1="30" x2="120" y2="370"/>
+    <line x1="180" y1="30" x2="180" y2="370"/>
+    <line x1="240" y1="30" x2="240" y2="370"/>
+    <line x1="300" y1="30" x2="300" y2="370"/>
+    <line x1="360" y1="30" x2="360" y2="370"/>
+    <line x1="420" y1="30" x2="420" y2="370"/>
+    <line x1="480" y1="30" x2="480" y2="370"/>
+    <line x1="540" y1="30" x2="540" y2="370"/>
+    <line x1="600" y1="30" x2="600" y2="370"/>
+    <line x1="60" y1="30" x2="600" y2="30"/>
+    <line x1="60" y1="85" x2="600" y2="85"/>
+    <line x1="60" y1="140" x2="600" y2="140"/>
+    <line x1="60" y1="195" x2="600" y2="195"/>
+    <line x1="60" y1="250" x2="600" y2="250"/>
+    <line x1="60" y1="305" x2="600" y2="305"/>
+    <line x1="60" y1="360" x2="600" y2="360"/>
+  </g>
+
+  <path d="M 130 250 A 190 190 0 0 1 510 250 L 130 250 Z" style="fill: var(--viz-region); fill-opacity: 0.4; stroke: none"/>
+
+  <line x1="70" y1="250" x2="600" y2="250" style="stroke: var(--viz-axis); stroke-width: 1.6" marker-end="url(#arw-0011-a)"/>
+  <line x1="320" y1="365" x2="320" y2="45" style="stroke: var(--viz-axis); stroke-width: 1.6" marker-end="url(#arw-0011-a)"/>
+
+  <line x1="130" y1="250" x2="500" y2="250" style="stroke: var(--viz-object); stroke-width: 2.6" marker-end="url(#arw-0011-o)"/>
+  <path d="M 510 250 A 190 190 0 0 0 140 250" style="fill: none; stroke: var(--viz-object); stroke-width: 2.6" marker-end="url(#arw-0011-o)"/>
+
+  <line x1="384" y1="164" x2="396" y2="176" style="stroke: var(--viz-emphasis); stroke-width: 2.6"/>
+  <line x1="396" y1="164" x2="384" y2="176" style="stroke: var(--viz-emphasis); stroke-width: 2.6"/>
+  <line x1="244" y1="144" x2="256" y2="156" style="stroke: var(--viz-emphasis); stroke-width: 2.6"/>
+  <line x1="256" y1="144" x2="244" y2="156" style="stroke: var(--viz-emphasis); stroke-width: 2.6"/>
+
+  <circle cx="320" cy="250" r="4" style="fill: var(--viz-axis)"/>
+
+  <text x="140" y="272" style="fill: var(--viz-object); font-size: 13px; font-family: sans-serif; text-anchor: middle">−R</text>
+  <text x="500" y="272" style="fill: var(--viz-object); font-size: 13px; font-family: sans-serif; text-anchor: middle">R</text>
+  <text x="402" y="164" style="fill: var(--viz-emphasis); font-size: 13px; font-family: sans-serif">zₖ（上半平面极点）</text>
+  <text x="436" y="108" style="fill: var(--viz-object); font-size: 15px; font-family: sans-serif">C_R</text>
+  <text x="196" y="292" style="fill: var(--viz-object); font-size: 13px; font-family: sans-serif">实轴段：∫ f(x) dx（−R → R）</text>
+  <text x="86" y="390" style="fill: var(--viz-emphasis); font-size: 13px; font-family: sans-serif">上半圆围道：实轴段 + 上半圆 C_R，整体逆时针</text>
+</svg>

@@ -1,0 +1,146 @@
+# Channel 3 · 章节任务清单 · ch09　整函数
+#
+# 本文件是本章「一个学习任务 + 若干证明任务」的唯一事实源。
+# 字段与校验规则见 00_生产规范/章节任务清单规范.md。
+# proofTasks[].stepId 必须命中 proof-ir，entryId 必须命中 proof-ir 条目，unitId 必须命中教材单元索引。
+
+chapterKey: ch09
+title: 整函数
+studyTask:
+  taskId: ch09-study
+  title: 本章教材精读
+  summary: 从 Laurent 展开出发，说明零点的分布与增长，用 Weierstrass 初等因子与 Mittag–Leffler 主部构造整函数与亚纯函数。
+  unitIds:
+    - ch09-u01
+    - ch09-u02
+    - ch09-u03
+    - ch09-u04
+    - ch09-u05
+    - ch09-u06
+    - ch09-u07
+proofTasks:
+  - order: 1
+    stepId: ch09-laurent-expansion-01
+    entryId: ch09-laurent-expansion
+    unitId: ch09-u01
+    title: 说明全纯函数在环域上必有 Laurent 展开，且部分和一致收敛
+    difficulty: 3
+    layer: L3
+  - order: 2
+    stepId: ch09-laurent-expansion-02
+    entryId: ch09-laurent-expansion
+    unitId: ch09-u01
+    title: 说明 Laurent 展开的系数由函数唯一决定
+    difficulty: 3
+    layer: L3
+  - order: 3
+    stepId: ch09-laurent-expansion-03
+    entryId: ch09-laurent-expansion
+    unitId: ch09-u01
+    title: 确认 Laurent 系数可以用圆周积分算出
+    difficulty: 3
+    layer: L2
+  - order: 4
+    stepId: ch09-jensen-01
+    entryId: ch09-jensen
+    unitId: ch09-u02
+    title: 说明 Jensen 公式证明的代数内核：log|f| 是调和函数
+    difficulty: 4
+    noQuiz: true
+    layer: L2
+  - order: 5
+    stepId: ch09-jensen-02
+    entryId: ch09-jensen
+    unitId: ch09-u02
+    title: 说明 Jensen 公式证明中用 Blaschke 因子逐个除零点的做法
+    difficulty: 5
+    noQuiz: true
+    layer: L2
+  - order: 6
+    stepId: ch09-weierstrass-01
+    entryId: ch09-weierstrass
+    unitId: ch09-u03
+    title: 确认初等因子在单位圆上只以 w = 1 为零点
+    difficulty: 3
+    layer: L1
+  - order: 7
+    stepId: ch09-weierstrass-02
+    entryId: ch09-weierstrass
+    unitId: ch09-u03
+    title: 确认初等因子在指定零点处确实取零
+    difficulty: 2
+    layer: L2
+  - order: 8
+    stepId: ch09-weierstrass-03
+    entryId: ch09-weierstrass
+    unitId: ch09-u03
+    title: 说明收敛因子的作用是压住乘积在单位圆上的增长
+    difficulty: 4
+    layer: L2
+  - order: 9
+    stepId: ch09-hadamard-01
+    entryId: ch09-hadamard
+    unitId: ch09-u04
+    title: 说明阶 ρ 如何约束零点密度，进而决定用多大的收敛因子
+    difficulty: 5
+    noQuiz: true
+    layer: L1
+  - order: 10
+    stepId: ch09-hadamard-02
+    entryId: ch09-hadamard
+    unitId: ch09-u04
+    title: 说明分解中 e^{P(z)} 的次数为何被阶卡住
+    difficulty: 5
+    noQuiz: true
+    layer: L1
+  - order: 11
+    stepId: ch09-zero-distribution-01
+    entryId: ch09-zero-distribution
+    unitId: ch09-u05
+    title: 说明整函数的零点不会在紧集上聚集
+    difficulty: 3
+    layer: L3
+  - order: 12
+    stepId: ch09-zero-distribution-02
+    entryId: ch09-zero-distribution
+    unitId: ch09-u05
+    title: 说明解析函数因子分解中零点的次数恰等于零点的阶
+    difficulty: 4
+    layer: L3
+  - order: 13
+    stepId: ch09-zero-distribution-03
+    entryId: ch09-zero-distribution
+    unitId: ch09-u05
+    title: 说明在零点附近函数可写成 (z − z₀)^m 乘一个处处非零的解析函数
+    difficulty: 4
+    layer: L3
+  - order: 14
+    stepId: ch09-mittag-leffler-01
+    entryId: ch09-mittag-leffler
+    unitId: ch09-u06
+    title: 说明减去主部多项式后余项具有可控的高阶零点
+    difficulty: 4
+    layer: L3
+  - order: 15
+    stepId: ch09-mittag-leffler-02
+    entryId: ch09-mittag-leffler
+    unitId: ch09-u06
+    title: 说明多减一项时余项的阶升高一阶，收敛性随之改善
+    difficulty: 4
+    layer: L3
+  - order: 16
+    stepId: ch09-gamma-product-01
+    entryId: ch09-gamma-product
+    unitId: ch09-u07
+    title: 说明 Gamma 乘积形式的各部分分别承担什么角色
+    difficulty: 4
+    noQuiz: true
+    layer: L1
+  - order: 17
+    stepId: ch09-gamma-product-02
+    entryId: ch09-gamma-product
+    unitId: ch09-u07
+    title: 说明 Euler 常数如何由归一化条件定出
+    difficulty: 4
+    noQuiz: true
+    layer: L1

@@ -1,0 +1,440 @@
+# 题库（quiz-bank）：Ch00 · Lean 4 与形式化数学入门
+# schema 对应 design.md §2.3.2；stepId 必须存在于 proof-ir（加载器校验对齐）。
+# 防泄露分层：answer/match/candidates/reference/blanks/l2check 仅服务端内存持有，永不下发。
+# 挖空位占位符 ⟦HOLE:key⟧ 与 Lean 语法无冲突；完整定理题面由 proof-ir 内容生产维护。
+# 本章 layers.L2 章级 enabled=false：不登记 l2check、不登记 layer:L2 槽位（L1 与骨架不受影响）。
+chapter_key: ch00
+steps:
+  # ── 定理 0.1 ──
+  - stepId: ch00-add-comm-01
+    title: 关卡：加法交换律用哪把板斧
+    skeleton: |
+      -- 加法交换律（对应真实定理 Ch00.add_comm_c）：目标是 ℂ 上的环恒等式，
+      -- 在 := by 后填入一步判定该恒等式的板斧。
+      example (z w : ℂ) : z + w = w + z := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 一步判定 ℂ 上环恒等式的板斧（直接等效写法皆可）
+        match: candidates
+        candidates: ["ring", "exact add_comm z w"]
+    reference:
+      code: |
+        example (z w : ℂ) : z + w = w + z := by ring
+      walkthrough:
+        - "目标 z + w = w + z 是纯等式，不含除法与分母，变量类型为 ℂ。"
+        - "ℂ 是一个环，交换律是环恒等式，ring 在环层面一步判定。"
+        - "也可走双路径 exact add_comm z w；两条路径均合法。"
+    blanks:
+      - layer: L1
+        slotKey: which-hammer
+        prompt: 判定 ℂ 上 z + w = w + z 该用哪把板斧？
+        answer: "ring。交换律是复数环上的恒等式，交给 ring 一步判定；exact add_comm z w 这条双路径也成立。"
+
+  # ── 定理 0.2 ──
+  - stepId: ch00-mul-distrib-01
+    title: 关卡：分配律在环层面判定
+    skeleton: |
+      -- 乘法对加法的分配律（对应真实定理 Ch00.mul_add_c）：目标只含 + 与 *，
+      -- 在 := by 后填入一步判定的板斧。
+      example (z w u : ℂ) : (z + w) * u = z * u + w * u := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 一步判定环公理恒等式的板斧（精确匹配）
+        answer: "ring"
+        match: exact
+    reference:
+      code: |
+        example (z w u : ℂ) : (z + w) * u = z * u + w * u := by ring
+      walkthrough:
+        - "目标只含 + 与 *，是乘法对加法的分配律。"
+        - "分配律是任意环的公理，ℂ 已注册为域（必为环）。"
+        - "ring 在环层面直接判定，无需 apply Complex.ext 拆 re/im。"
+    blanks:
+      - layer: L1
+        slotKey: which-hammer
+        prompt: 判定 (z + w) * u = z * u + w * u 该用哪把板斧？
+        answer: "ring。分配律是任意环的公理，ring 在环层面直接判定，无需展开 re/im。"
+
+  # ── 定理 0.3 · step 1：ext 拆分 ──
+  - stepId: ch00-mul-conj-01
+    title: 关卡：用 Complex.ext 拆成实部虚部
+    skeleton: |
+      -- z * star z 的相等拆分（对应真实定理 Ch00.mul_conj_eq_normSq）：
+      -- 给定实部、虚部两条相等，在 := by 后填入由它们得到 z = w 的证明。
+      example (z w : ℂ) (hr : z.re = w.re) (hi : z.im = w.im) : z = w := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 把复数相等拆为实部、虚部并分别用 hr、hi 闭合（等效写法皆可）
+        match: candidates
+        candidates: ["apply Complex.ext <;> assumption", "exact Complex.ext hr hi"]
+    reference:
+      code: |
+        example (z w : ℂ) (hr : z.re = w.re) (hi : z.im = w.im) : z = w := by
+          apply Complex.ext <;> assumption
+      walkthrough:
+        - "目标形如 z = w，两端都是 ℂ；Complex.ext 把复数相等拆成实部、虚部两个目标。"
+        - "apply Complex.ext 后两个目标分别是 z.re = w.re 与 z.im = w.im。"
+        - "假设 hr、hi 的类型恰好是这两个目标，assumption 即可分别闭合；也可直接用项 Complex.ext hr hi。"
+    blanks:
+      - layer: L1
+        slotKey: which-lemma
+        prompt: 要把 z = w 拆成实部、虚部两个目标，该用哪个引理？
+        answer: "Complex.ext。apply Complex.ext 后得到 z.re = w.re 与 z.im = w.im 两个目标，分别用 hr、hi 闭合。"
+
+  # ── 定理 0.3 · step 2：实部分支 ──
+  - stepId: ch00-mul-conj-02
+    title: 关卡：实部分支展开后 ring 收尾
+    skeleton: |
+      -- 实部分支（对应 Ch00.mul_conj_eq_normSq 的 re 子目标）：
+      -- 在 := by 后填入展开实部并闭合的证明。
+      example (z : ℂ) : (z * star z).re = Complex.normSq z := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 展开 mul_re/共轭/normSq 后由 ring 闭合（精确匹配，单行）
+        answer: "simp only [Complex.mul_re, Complex.star_def, Complex.conj_re, Complex.conj_im, Complex.normSq_apply, Complex.ofReal_re]; ring"
+        match: exact
+    reference:
+      code: |
+        example (z : ℂ) : (z * star z).re = Complex.normSq z := by
+          simp only [Complex.mul_re, Complex.star_def, Complex.conj_re, Complex.conj_im,
+            Complex.normSq_apply, Complex.ofReal_re]
+          ring
+      walkthrough:
+        - "先用 simp only 展开 Complex.mul_re、Complex.star_def、Complex.conj_re、Complex.conj_im、Complex.normSq_apply、Complex.ofReal_re。"
+        - "剩余目标是 z.re、z.im 的实数多项式等式：z.re² + z.im² = normSq z。"
+        - "该多项式等式由 ring 一步收尾。"
+    blanks:
+      - layer: L1
+        slotKey: real-branch
+        prompt: 实部分支：把 (z * star z).re 展开后应交给谁收尾？
+        answer: "先用 simp only 展开 Complex.mul_re、Complex.star_def、Complex.conj_re、Complex.conj_im、Complex.normSq_apply、Complex.ofReal_re，得到 z.re²+z.im² 的实多项式，再由 ring 收尾。"
+
+  # ── 定理 0.3 · step 3：虚部分支 ──
+  - stepId: ch00-mul-conj-03
+    title: 关卡：虚部分支交叉项相消
+    skeleton: |
+      -- 虚部分支（对应 Ch00.mul_conj_eq_normSq 的 im 子目标）：
+      -- 在 := by 后填入展开虚部并闭合的证明。
+      example (z : ℂ) : (z * star z).im = 0 := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 展开 mul_im 后交叉项相消为 0，由 ring 闭合（精确匹配，单行）
+        answer: "simp only [Complex.mul_im, Complex.star_def, Complex.conj_re, Complex.conj_im, Complex.ofReal_im]; ring"
+        match: exact
+    reference:
+      code: |
+        example (z : ℂ) : (z * star z).im = 0 := by
+          simp only [Complex.mul_im, Complex.star_def, Complex.conj_re, Complex.conj_im,
+            Complex.ofReal_im]
+          ring
+      walkthrough:
+        - "先用 simp only 展开 Complex.mul_im、Complex.star_def、Complex.conj_re、Complex.conj_im、Complex.ofReal_im。"
+        - "mul_im 给出 z.re * (-z.im) + z.im * z.re，交叉项相消；右端虚部经 ofReal_im 化为 0。"
+        - "剩余目标由 ring 一步收尾。"
+    blanks:
+      - layer: L1
+        slotKey: imag-branch
+        prompt: 虚部分支：展开 (z * star z).im 后交叉项会怎样？由谁收尾？
+        answer: "simp only 展开 Complex.mul_im、Complex.star_def、Complex.conj_re、Complex.conj_im、Complex.ofReal_im 后，交叉项 z.re*(-z.im)+z.im*z.re 相消为 0，由 ring 收尾。"
+
+  # ── 定理 0.4 ──
+  - stepId: ch00-ext-crit-01
+    title: 关卡：复数相等判据
+    skeleton: |
+      -- 复数相等判据（对应真实定理 Ch00.ext_criterion）：
+      -- 给定实部、虚部两条相等，在 := by 后填入得到 z = w 的证明。
+      example (z w : ℂ) (hr : z.re = w.re) (hi : z.im = w.im) : z = w := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 拆为实部、虚部并用 hr、hi 闭合（等效写法皆可）
+        match: candidates
+        candidates: ["apply Complex.ext <;> assumption", "exact Complex.ext hr hi"]
+    reference:
+      code: |
+        example (z w : ℂ) (hr : z.re = w.re) (hi : z.im = w.im) : z = w := by
+          apply Complex.ext
+          · exact hr
+          · exact hi
+      walkthrough:
+        - "apply Complex.ext 后目标从 1 个变为 z.re = w.re、z.im = w.im 两个。"
+        - "两条假设 hr、hi 的类型恰是这两个目标。"
+        - "分别 exact hr、exact hi 即可（或 apply Complex.ext <;> assumption）。"
+    blanks:
+      - layer: L1
+        slotKey: ext-criterion
+        prompt: 给定 z.re = w.re 与 z.im = w.im，用哪个引理得到 z = w？
+        answer: "Complex.ext。apply Complex.ext 拆成两个目标，hr、hi 的类型恰好匹配，分别 exact。"
+
+  # ── 定理 0.5 ──
+  - stepId: ch00-normsq-add-01
+    title: 关卡：叠加强度的干涉分解
+    skeleton: |
+      -- normSq(z+w) 的干涉分解（对应真实定理 Ch00.normSq_add）：
+      -- 在 := by 后填入展开为实多项式并闭合的证明。
+      example (z w : ℂ) :
+          Complex.normSq (z + w) =
+            Complex.normSq z + Complex.normSq w + 2 * (z.re * w.re + z.im * w.im) := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 展开 normSq/add_re/add_im 后由 ring 闭合（精确匹配，单行）
+        answer: "simp only [Complex.normSq_apply, Complex.add_re, Complex.add_im]; ring"
+        match: exact
+    reference:
+      code: |
+        example (z w : ℂ) :
+            Complex.normSq (z + w) =
+              Complex.normSq z + Complex.normSq w + 2 * (z.re * w.re + z.im * w.im) := by
+          simp only [Complex.normSq_apply, Complex.add_re, Complex.add_im]
+          ring
+      walkthrough:
+        - "normSq_apply 把 normSq u 变为 u.re² + u.im²；add_re/add_im 把和的实虚部拆开。"
+        - "两边都展开成 z.re、z.im、w.re、w.im 的实数多项式。"
+        - "ring 一次判定该多项式恒等式。"
+    blanks:
+      - layer: L1
+        slotKey: interference
+        prompt: 叠加强度分解：把 normSq(z+w) 展开成实多项式需要哪些引理、最后交给谁？
+        answer: "simp only 用 Complex.normSq_apply、Complex.add_re、Complex.add_im 展开为 z.re、z.im、w.re、w.im 的实多项式，再由 ring 一次判定。"
+
+  # ── 练习 0.6：norm_num ──
+  - stepId: ch00-norm-num-01
+    title: 关卡：norm_num 验模
+    skeleton: |
+      -- norm_num 验模（对应 Chapters/Ch00 的 |3+4i|² 例子）：
+      -- 在 := by 后填入数值计算并闭合的证明。
+      example : Complex.normSq (3 + 4 * Complex.I) = 25 := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 数值计算 normSq(3+4i)=25，需显式带上相关 ℂ 引理（精确匹配，单行）
+        answer: "norm_num [Complex.normSq_apply, Complex.add_re, Complex.add_im, Complex.mul_re, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im]"
+        match: exact
+    reference:
+      code: |
+        example : Complex.normSq (3 + 4 * Complex.I) = 25 := by
+          norm_num [Complex.normSq_apply, Complex.add_re, Complex.add_im, Complex.mul_re,
+            Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im]
+      walkthrough:
+        - "Re(3+4i)=3、Im(3+4i)=4，normSq = 3² + 4² = 25。"
+        - "norm_num 做数值计算，但需显式带上 normSq_apply、add_re/add_im、mul_re/mul_im、ofReal_re/im、I_re/I_im。"
+        - "仅写 norm_num 而不带这些引理无法闭合该 ℂ 目标。"
+    blanks:
+      - layer: L1
+        slotKey: norm-num
+        prompt: 计算 Complex.normSq(3 + 4i) 该用哪把板斧？
+        answer: "norm_num。代入 Re=3、Im=4，normSq=3²+4²=25；需显式带上 Complex.normSq_apply、add_re、add_im、mul_re、mul_im、ofReal_re/im、I_re/I_im。"
+
+  # ── 练习 0.7：field_simp ──
+  - stepId: ch00-field-simp-01
+    title: 关卡：化简含分母的分式
+    skeleton: |
+      -- 分式化简（对应 Chapters/Ch00 的清分母例子）：
+      -- 在 := by 后填入清分母并闭合的证明。
+      example (z w : ℂ) (hz : z ≠ 0) : (z + w) / z = 1 + w / z := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 用 hz 授权清分母（直接等效写法皆可）
+        match: candidates
+        candidates: ["field_simp [hz]", "field_simp"]
+    reference:
+      code: |
+        example (z w : ℂ) (hz : z ≠ 0) : (z + w) / z = 1 + w / z := by field_simp [hz]
+      walkthrough:
+        - "field_simp 用假设 hz : z ≠ 0 授权通分、清除分母。"
+        - "清分母后目标不再含 /，环运算自动闭合（必要时 ring 合并）。"
+    blanks:
+      - layer: L1
+        slotKey: clear-denom
+        prompt: 把分式 (z + w)/z 化为整式先做什么、再交给谁？
+        answer: "field_simp 用假设 hz:z≠0 授权清分母，清掉 / 后目标闭合（必要时 ring 合并）。"
+
+  # ── 练习 0.8：linarith ──
+  - stepId: ch00-linarith-01
+    title: 关卡：解实数线性等式组
+    skeleton: |
+      -- 实数线性等式组（对应 Chapters/Ch00 的自动线性消元例子）：
+      -- 在 := by 后填入自动线性消元的板斧。
+      example (x y : ℝ) (h1 : x + y = 3) (h2 : x = 1) : y = 2 := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 自动线性消元的板斧（显式带上假设的写法皆可）
+        match: candidates
+        candidates: ["linarith", "linarith [h1, h2]"]
+    reference:
+      code: |
+        example (x y : ℝ) (h1 : x + y = 3) (h2 : x = 1) : y = 2 := by linarith
+      walkthrough:
+        - "把 x = 1 代入 x + y = 3 即得 y = 2。"
+        - "linarith 自动做这种线性消元；显式写 linarith [h1, h2] 亦可。"
+    blanks:
+      - layer: L1
+        slotKey: linear-arith
+        prompt: 实数线性等式组 x+y=3、x=1 求 y=2 交给哪把板斧？
+        answer: "linarith。它自动做线性消元（代入 x=1 得 y=2）。"
+
+  # ── 练习（习题 6）：共轭对合 ──
+  - stepId: ch00-conj-conj-01
+    title: 关卡：共轭的对合性
+    skeleton: |
+      -- 共轭对合（对应 Chapters/Ch00 的 star(star z) 例子）：
+      -- 在 := by 后填入拆开并两次共轭还原的证明。
+      example (z : ℂ) : star (star z) = z := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 拆实部虚部并 simp 两次共轭（精确匹配，单行）
+        answer: "apply Complex.ext <;> simp [Complex.conj_re, Complex.conj_im]"
+        match: exact
+    reference:
+      code: |
+        example (z : ℂ) : star (star z) = z := by
+          apply Complex.ext <;> simp [Complex.conj_re, Complex.conj_im]
+      walkthrough:
+        - "apply Complex.ext 把目标拆成实部、虚部两个子目标。"
+        - "对每个子目标 simp [Complex.conj_re, Complex.conj_im]：两次共轭后回到 z.re、z.im。"
+        - "<;> 把同一个 simp 同时作用到两个子目标。"
+    blanks:
+      - layer: L1
+        slotKey: conjugation-involution
+        prompt: 如何证明 star(star z) = z？关键引理与收尾 tactic 是什么？
+        answer: "apply Complex.ext 拆成实部、虚部，再用 simp [Complex.conj_re, Complex.conj_im]：两次共轭后回到 z.re、z.im。"
+
+  # ── 练习（习题 7）：模平方非负 ──
+  - stepId: ch00-normsq-nonneg-01
+    title: 关卡：直接引用 normSq_nonneg
+    skeleton: |
+      -- 模平方非负（对应 Chapters/Ch00 的 normSq_nonneg 例子）：
+      -- 在 := by 后填入引用现成引理的证明。
+      example (z : ℂ) : 0 ≤ Complex.normSq z := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 引用 Mathlib 现成非负引理（精确匹配，需带参数）
+        answer: "exact Complex.normSq_nonneg z"
+        match: exact
+    reference:
+      code: |
+        example (z : ℂ) : 0 ≤ Complex.normSq z := Complex.normSq_nonneg z
+      walkthrough:
+        - "normSq z = z.re² + z.im²，是两个实数的平方和。"
+        - "Mathlib 已提供 Complex.normSq_nonneg z : 0 ≤ normSq z。"
+        - "直接 exact Complex.normSq_nonneg z 复用即可。"
+    blanks:
+      - layer: L1
+        slotKey: nonneg-lemma
+        prompt: 0 ≤ Complex.normSq z 是否有现成引理可直接引用？
+        answer: "有：Complex.normSq_nonneg z。normSq 是两个实数的平方和，故非负。"
+
+  # ── 练习（正文 0.9）：rw ──
+  - stepId: ch00-rw-01
+    title: 关卡：rw 用 zero_add 重写
+    skeleton: |
+      -- zero_add 重写（对应 Chapters/Ch00 的 rw 例子）：
+      -- 在 := by 后填入重写并平凡闭合的证明。
+      example (z : ℂ) : (0 + z).re = z.re := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 用 zero_add 重写（显式参数写法皆可）
+        match: candidates
+        candidates: ["rw [zero_add]", "rw [zero_add z]"]
+    reference:
+      code: |
+        example (z : ℂ) : (0 + z).re = z.re := by rw [zero_add]
+      walkthrough:
+        - "zero_add z : 0 + z = z。"
+        - "rw [zero_add] 后目标变为 z.re = z.re。"
+        - "该平凡目标被 rfl 自动关闭。"
+    blanks:
+      - layer: L1
+        slotKey: rewrite-zero-add
+        prompt: 用哪条等式重写 0 + z，使 (0+z).re = z.re 平凡闭合？
+        answer: "zero_add。rw [zero_add] 后目标变为 z.re = z.re，被 rfl 自动关闭。"
+
+  # ── 练习（正文 0.10）：calc ──
+  - stepId: ch00-calc-01
+    title: 关卡：calc 写和的实部
+    skeleton: |
+      -- 和的实部（对应 Chapters/Ch00 的 calc 例子）：
+      -- 在 := by 后填入闭合 (z+w).re = z.re+w.re 的证明。
+      example (z w : ℂ) : (z + w).re = z.re + w.re := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 用 Complex.add_re 闭合（calc / exact / rw 等效写法皆可）
+        match: candidates
+        candidates: ["calc (z + w).re = z.re + w.re := Complex.add_re z w", "exact Complex.add_re z w", "rw [Complex.add_re z w]"]
+    reference:
+      code: |
+        example (z w : ℂ) : (z + w).re = z.re + w.re := by
+          calc (z + w).re = z.re + w.re := Complex.add_re z w
+      walkthrough:
+        - "Complex.add_re z w : (z + w).re = z.re + w.re。"
+        - "用 calc 写出这一步等式链，右端引用 Complex.add_re z w。"
+        - "也可直接 exact 或 rw 该引理。"
+    blanks:
+      - layer: L1
+        slotKey: add-re-lemma
+        prompt: 哪条引理陈述了和的实部？如何用 calc 写出？
+        answer: "Complex.add_re z w : (z+w).re = z.re+w.re；calc 一步即到。"
+
+  # ── 习题 5：乘法交换律 ──
+  - stepId: ch00-exercise-mul-comm-01
+    title: 关卡：乘法交换律用哪把板斧
+    skeleton: |
+      -- 乘法交换律（习题 5）：目标是 ℂ 上的环恒等式，
+      -- 在 := by 后填入一步判定的板斧。
+      example (z w : ℂ) : z * w = w * z := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 一步判定 ℂ 上环恒等式的板斧（直接等效写法皆可）
+        match: candidates
+        candidates: ["ring", "exact mul_comm z w"]
+    reference:
+      code: |
+        example (z w : ℂ) : z * w = w * z := by ring
+      walkthrough:
+        - "目标 z * w = w * z 是纯环恒等式。"
+        - "ring 一步判定；也可走 exact mul_comm z w。"
+    blanks:
+      - layer: L1
+        slotKey: which-hammer
+        prompt: 判定 z * w = w * z 该用哪把板斧？
+        answer: "ring。乘法交换律是环恒等式，ring 一步判定（exact mul_comm z w 亦可）。"
+
+  # ── 习题 8：两分式之积 ──
+  - stepId: ch00-exercise-frac-mul-01
+    title: 关卡：两分式之积清分母
+    skeleton: |
+      -- 两分式之积（习题 8）：
+      -- 在 := by 后填入用 hz、hw 清分母并闭合的证明。
+      example (z w : ℂ) (hz : z ≠ 0) (hw : w ≠ 0) :
+          (1 / z) * (1 / w) = 1 / (z * w) := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 用 hz、hw 授权清分母（假设排列顺序不同的写法皆可）
+        match: candidates
+        candidates: ["field_simp [hz, hw]", "field_simp [hw, hz]"]
+    reference:
+      code: |
+        example (z w : ℂ) (hz : z ≠ 0) (hw : w ≠ 0) : (1 / z) * (1 / w) = 1 / (z * w) := by
+          field_simp [hz, hw]
+      walkthrough:
+        - "field_simp 用 hz : z ≠ 0、hw : w ≠ 0 授权清除分母。"
+        - "清分母后环运算（ring）合并即闭合。"
+    blanks:
+      - layer: L1
+        slotKey: frac-product
+        prompt: 两分式之积 (1/z)*(1/w) = 1/(z*w) 先做什么、用哪些假设授权？
+        answer: "field_simp 用 hz:z≠0、hw:w≠0 授权清分母，再（ring）合并。"

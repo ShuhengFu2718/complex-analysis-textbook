@@ -1,0 +1,182 @@
+# Channel 3 · 章节任务清单 · ch05　幂级数、Taylor 与 Laurent 展开
+#
+# 本文件是本章「一个学习任务 + 若干证明任务」的唯一事实源。
+# 字段与校验规则见 00_生产规范/章节任务清单规范.md。
+# proofTasks[].stepId 必须命中 proof-ir，entryId 必须命中 proof-ir 条目，unitId 必须命中教材单元索引。
+
+chapterKey: ch05
+title: 幂级数、Taylor 与 Laurent 展开
+studyTask:
+  taskId: ch05-study
+  title: 本章教材精读
+  summary: 掌握幂级数的收敛与解析性、Taylor 与 Laurent 展开，以及孤立奇点的分类。
+  unitIds:
+    - ch05-u01
+    - ch05-u02
+    - ch05-u03
+    - ch05-u04
+    - ch05-u05
+    - ch05-u06
+    - ch05-u07
+    - ch05-u08
+proofTasks:
+  - order: 1
+    stepId: ch05-cauchy-hadamard-01
+    entryId: ch05-cauchy-hadamard
+    unitId: ch05-u01
+    title: 用根值判别法证明收敛半径公式：|z-z₀|<R ⇒ 绝对收敛
+    difficulty: 2
+    noQuiz: true
+    layer: L2
+  - order: 2
+    stepId: ch05-radius-ratio-01
+    entryId: ch05-radius-ratio
+    unitId: ch05-u01
+    title: 由极限存在推出 limsup = lim，代入 Cauchy–Hada…
+    difficulty: 2
+    noQuiz: true
+    layer: L2
+  - order: 3
+    stepId: ch05-power-series-analytic-01
+    entryId: ch05-power-series-analytic
+    unitId: ch05-u02
+    title: 从圆盘内收敛构造较小圆盘上的实际形式幂级数
+    difficulty: 3
+    layer: L2
+  - order: 4
+    stepId: ch05-power-series-analytic-02
+    entryId: ch05-power-series-analytic
+    unitId: ch05-u02
+    title: 由收敛半径得到圆盘每点的 AnalyticAt
+    difficulty: 2
+    layer: L1
+  - order: 5
+    stepId: ch05-power-series-analytic-03
+    entryId: ch05-power-series-analytic
+    unitId: ch05-u02
+    title: 规范 Taylor 系数与显式重编号推出圆盘内任意阶 descFact…
+    difficulty: 3
+    layer: L1
+  - order: 6
+    stepId: ch05-power-series-integral-01
+    entryId: ch05-power-series-integral
+    unitId: ch05-u02
+    title: 有限曲线像集与导数的紧集界给出绝对可和主控列
+    difficulty: 3
+    layer: L3
+  - order: 7
+    stepId: ch05-analytic-iff-taylor-01
+    entryId: ch05-analytic-iff-taylor
+    unitId: ch05-u03
+    title: 通过 标准数学库 的规范 Taylor HasSum 与 ofScal…
+    difficulty: 3
+    layer: L1
+  - order: 8
+    stepId: ch05-analytic-iff-taylor-02
+    entryId: ch05-analytic-iff-taylor
+    unitId: ch05-u03
+    title: 开区域内选圆盘，以任意点的复可微性得到 Taylor HasSum
+    difficulty: 3
+    layer: L3
+  - order: 9
+    stepId: ch05-analytic-iff-taylor-03
+    entryId: ch05-analytic-iff-taylor
+    unitId: ch05-u03
+    title: 局部实际 Taylor HasSum 注册为 ofScalars 形式…
+    difficulty: 2
+    layer: L3
+  - order: 10
+    stepId: ch05-taylor-coeff-01
+    entryId: ch05-taylor-coeff
+    unitId: ch05-u03
+    title: 用高阶导数公式求系数：aₙ = f⁽ⁿ⁾(z₀)/n!
+    difficulty: 3
+    noQuiz: true
+    layer: L2
+  - order: 11
+    stepId: ch05-isolated-zeros-01
+    entryId: ch05-isolated-zeros
+    unitId: ch05-u04
+    title: 实际二分与连通恒等定理排除局部恒零，提取孤立零点圆盘
+    difficulty: 3
+    layer: L1
+  - order: 12
+    stepId: ch05-isolated-zeros-02
+    entryId: ch05-isolated-zeros
+    unitId: ch05-u04
+    title: 非恒零解析函数局部提取正幂因子和非零解析剩余因子
+    difficulty: 3
+    layer: L2
+  - order: 13
+    stepId: ch05-identity-thm-01
+    entryId: ch05-identity-theorem
+    unitId: ch05-u04
+    title: 开集桥接 AnalyticOnNhd，以内部聚点的 Frequentl…
+    difficulty: 3
+    layer: L1
+  - order: 14
+    stepId: ch05-identity-thm-seq-01
+    entryId: ch05-identity-theorem-seq
+    unitId: ch05-u04
+    title: 构造有聚点的集合 s = {z_seq n}
+    difficulty: 3
+    noQuiz: true
+    layer: L2
+  - order: 15
+    stepId: ch05-laurent-exp-01
+    entryId: ch05-laurent-expansion
+    unitId: ch05-u05
+    title: dslope 在环域全纯，内外圆积分恒等式给出正负几何级数
+    difficulty: 4
+    layer: L3
+  - order: 16
+    stepId: ch05-laurent-coeff-01
+    entryId: ch05-laurent-coeff
+    unitId: ch05-u05
+    title: 配对项在 ±ρ 的界推出双侧绝对收敛，圆周积分选择整数系数
+    difficulty: 4
+    layer: L2
+  - order: 17
+    stepId: ch05-laurent-unique-01
+    entryId: ch05-laurent-unique
+    unitId: ch05-u05
+    title: 同一中间圆周的系数积分唯一确定 a 和 b
+    difficulty: 3
+    layer: L3
+  - order: 18
+    stepId: ch05-singularity-class-01
+    entryId: ch05-singularity-classification
+    unitId: ch05-u06
+    title: 实际 Laurent 展开与负幂非零支集的空/有限/无限三分
+    difficulty: 4
+    layer: L3
+  - order: 19
+    stepId: ch05-removable-sing-01
+    entryId: ch05-removable-singularity
+    unitId: ch05-u06
+    title: "statement-only: Riemann 可去奇点定理"
+    difficulty: 4
+    noQuiz: true
+    layer: L1
+  - order: 20
+    stepId: ch05-order-zero-01
+    entryId: ch05-order-zero
+    unitId: ch05-u06
+    title: 连通性排除局部恒零，再提取首个非零阶
+    difficulty: 3
+    layer: L3
+  - order: 21
+    stepId: ch05-order-pole-01
+    entryId: ch05-order-pole
+    unitId: ch05-u06
+    title: 圆周 ML 系数界令小半径趋零，消去所有充分深的负幂项
+    difficulty: 4
+    layer: L3
+  - order: 22
+    stepId: ch05-order-mul-01
+    entryId: ch05-order-mul
+    unitId: ch05-u06
+    title: "statement-only: 需亚纯函数定义"
+    difficulty: 4
+    noQuiz: true
+    layer: L1

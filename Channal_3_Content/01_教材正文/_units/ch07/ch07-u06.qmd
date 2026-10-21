@@ -1,0 +1,174 @@
+# Zeta 函数的函数方程与特殊值
+
+## 引入
+
+上一单元我们把 $\zeta$ 延拓成了全平面亚纯函数（除 $s=1$ 的简单极点）。本单元要给出 $\zeta$ 最重要的结构性质——**函数方程**：
+
+$$\zeta(s)=2^{s}\pi^{s-1}\sin\!\frac{\pi s}{2}\,\Gamma(1-s)\,\zeta(1-s).$$
+
+它把 $s$ 处的值与 $1-s$ 处的值联系起来，也就是说 $\zeta$ 关于直线 $\operatorname{Re}s=1/2$ 具有对称性。这个方程同时解释了两件事：$\zeta$ 在负偶整数处的**平凡零点**（来自 $\sin(\pi s/2)$），以及 $\zeta$ 在 $\operatorname{Re}s<0$ 的全部取值。
+
+证明的途径非常漂亮，它把复分析、傅里叶分析与 $\Gamma$ 三条线索汇合：
+
+1. **Jacobi theta 函数** $\theta(t)=\sum_{n\in\mathbb{Z}}e^{-\pi n^2t}$ 满足**模变换** $\theta(t)=t^{-1/2}\theta(1/t)$，这来自 Poisson 求和公式。
+2. 用 **Mellin 变换**把 $\theta$ 的级数与 $\zeta$ 联系起来：$\pi^{-s/2}\Gamma(s/2)\zeta(s)=\frac12\int_0^\infty(\theta(t)-1)t^{s/2-1}dt$。
+3. 模变换把 $\int_0^\infty$ 的对称性变成 $s\leftrightarrow1-s$ 的对称性。
+
+几何直观：$\theta$ 的模变换是"热核在时间倒演下的对称性"，它把 $t\to0$（高温/短时）与 $t\to\infty$（低温/长时）联系起来。$\zeta$ 的函数方程正是这种"时间反演对称"在 Mellin 变换下的像。
+
+## 严格陈述
+
+**定义 1（Jacobi theta 函数）** 对 $t>0$，定义
+$$\theta(t):=\sum_{n=-\infty}^{\infty}e^{-\pi n^2 t}=1+2\sum_{n=1}^\infty e^{-\pi n^2 t}.$$
+
+**定理 1（Poisson 求和公式）** 若 $f:\mathbb{R}\to\mathbb{C}$ 光滑且衰减足够快，则
+$$\sum_{n=-\infty}^{\infty}f(n)=\sum_{k=-\infty}^{\infty}\hat f(k),\qquad \hat f(k)=\int_{-\infty}^{\infty}f(x)e^{-2\pi ikx}dx.$$
+
+**定理 2（theta 的模变换）** 对 $t>0$，
+$$\theta(t)=\frac{1}{\sqrt t}\,\theta\!\left(\frac1t\right).$$
+
+**定理 3（$\zeta$ 的 Mellin 表示）** 对 $\operatorname{Re}s>1$，
+$$\pi^{-s/2}\Gamma\!\left(\frac s2\right)\zeta(s)=\frac12\int_0^\infty\big(\theta(t)-1\big)\,t^{s/2-1}\,dt.$$
+
+**定理 4（函数方程，对称形式）** 定义**完备 zeta 函数**
+$$\xi(s):=\pi^{-s/2}\,\Gamma\!\left(\frac s2\right)\zeta(s),$$
+则 $\xi$ 是整函数（$s=1$ 的极点被 $\Gamma(s/2)$ 的极点抵消，$s=0$ 的极点被抵消），且满足
+$$\xi(s)=\xi(1-s).$$
+
+**推论 1（函数方程，显式形式）** 对一切 $s$，
+$$\zeta(s)=2^{s}\pi^{s-1}\,\sin\!\frac{\pi s}{2}\,\Gamma(1-s)\,\zeta(1-s).$$
+
+**推论 2（特殊值）**
+$$\zeta(2)=\frac{\pi^2}{6},\qquad \zeta(-1)=-\frac{1}{12},\qquad \zeta(-2n)=0\ (n\ge1),\qquad \zeta(0)=-\frac12.$$
+更一般地，对 $n\ge1$，
+$$\zeta(2n)=\frac{(-1)^{n+1}B_{2n}(2\pi)^{2n}}{2(2n)!},$$
+其中 $B_{2n}$ 是 Bernoulli 数。
+
+## 讲解与推理
+
+**第一，Poisson 求和与模变换的证明。** 取 $f(x)=e^{-\pi x^2 t}$（$t>0$）。其 Fourier 变换为标准 Gauss 积分：
+$$\hat f(k)=\int_{-\infty}^{\infty}e^{-\pi x^2t}e^{-2\pi ikx}dx=\frac{1}{\sqrt t}e^{-\pi k^2/t}.$$
+（配方：$-\pi tx^2-2\pi ikx=-\pi t(x+ik/t)^2-\pi k^2/t$，再用 $\int e^{-\pi t u^2}du=t^{-1/2}$。）代入 Poisson 求和：
+$$\sum_{n}e^{-\pi n^2t}=\sum_{k}\frac{1}{\sqrt t}e^{-\pi k^2/t},$$
+即 $\theta(t)=t^{-1/2}\theta(1/t)$。**这就是模变换，来源是"Gauss 函数的自对偶"。**
+
+**第二，Mellin 表示的推导。** 对 $\operatorname{Re}s>1$，利用 $\Gamma(s/2)$ 的积分表示 $\Gamma(s/2)=\int_0^\infty u^{s/2-1}e^{-u}du$，令 $u=\pi n^2 t$（$du=\pi n^2dt$）：
+$$\pi^{-s/2}\Gamma\!\left(\frac s2\right)\frac{1}{n^{s}}=\int_0^\infty t^{s/2-1}e^{-\pi n^2t}dt.$$
+对 $n\ge1$ 求和（$\operatorname{Re}s>1$ 时绝对收敛，可交换）：
+$$\pi^{-s/2}\Gamma\!\left(\frac s2\right)\zeta(s)=\int_0^\infty t^{s/2-1}\sum_{n\ge1}e^{-\pi n^2t}\,dt=\int_0^\infty t^{s/2-1}\cdot\frac{\theta(t)-1}{2}\,dt.$$
+这正是定理 3。**它把 $\zeta$ 变成一个关于 $\theta$ 的 Mellin 变换。**
+
+**第三，用模变换拆分积分。** 记 $\omega(t)=\frac{\theta(t)-1}{2}=\sum_{n\ge1}e^{-\pi n^2t}$。把积分拆成 $\int_0^1+\int_1^\infty$。对 $\int_0^1$ 部分作代换 $t=1/u$（$dt=-du/u^2$，$t:0\to1$ 对应 $u:\infty\to1$）：
+$$\int_0^1\omega(t)t^{s/2-1}dt=\int_1^\infty\omega(1/u)u^{1-s/2}\cdot u^{-2}du=\int_1^\infty\omega(1/u)u^{-s/2-1}du.$$
+由模变换 $\theta(1/u)=\sqrt u\,\theta(u)$，即
+$$\omega(1/u)=\frac{\theta(1/u)-1}{2}=\frac{\sqrt u\,\theta(u)-1}{2}=\sqrt u\,\omega(u)+\frac{\sqrt u-1}{2}.$$
+代入：
+$$\int_0^1\omega(t)t^{s/2-1}dt=\int_1^\infty\left(\sqrt u\,\omega(u)+\frac{\sqrt u-1}{2}\right)u^{-s/2-1}du=\int_1^\infty\omega(u)u^{(1-s)/2-1}du+\int_1^\infty\frac{u^{1/2}-1}{2}u^{-s/2-1}du.$$
+于是
+$$\pi^{-s/2}\Gamma(s/2)\zeta(s)=\int_1^\infty\omega(t)\left(t^{s/2-1}+t^{(1-s)/2-1}\right)dt+\frac{1}{2}\int_1^\infty\left(u^{-(s+1)/2}-u^{-s/2-1}\right)du.$$
+第二个积分可显式算出：
+$$\frac12\left[\frac{u^{-(s-1)/2}}{-(s-1)/2}-\frac{u^{-s/2}}{-s/2}\right]_1^\infty=\frac12\left(\frac{2}{s-1}-\frac{2}{s}\right)=\frac{1}{s-1}-\frac1s.$$
+
+**第四，得到对称性。** 上式右端第一项 $\int_1^\infty\omega(t)(t^{s/2-1}+t^{(1-s)/2-1})dt$ 在 $s\leftrightarrow1-s$ 下**不变**（两个指数互换）；第二项 $\frac{1}{s-1}-\frac1s$ 也在 $s\leftrightarrow1-s$ 下不变（检查：$\frac{1}{(1-s)-1}-\frac{1}{1-s}=\frac{-1}{s}-\frac{1}{1-s}=\frac{-(1-s)-s}{s(1-s)}=\frac{-1}{s(1-s)}$，而原式 $\frac1{s-1}-\frac1s=\frac{s-(s-1)}{s(s-1)}=\frac{1}{s(s-1)}$，相等）。所以整个右端满足 $F(s)=F(1-s)$，即
+$$\xi(s)=\pi^{-s/2}\Gamma(s/2)\zeta(s)=\xi(1-s).$$
+**这就是对称形式的函数方程。** 由于右端积分对一切 $s$ 收敛（$\omega(t)$ 在 $t\to\infty$ 指数衰减），它把 $\xi$ 延拓成整函数：$s=0,1$ 处的极点被 $\frac{1}{s-1}-\frac1s$ 与 $\Gamma(s/2)$ 的极点结构配合消去。
+
+**第五，从对称形式到显式形式。** 由 $\xi(s)=\xi(1-s)$ 展开：
+$$\pi^{-s/2}\Gamma\!\left(\frac s2\right)\zeta(s)=\pi^{-(1-s)/2}\Gamma\!\left(\frac{1-s}{2}\right)\zeta(1-s).$$
+解出 $\zeta(s)$ 并用 Legendre 倍元公式把 $\Gamma((1-s)/2)$ 换成 $\Gamma(1-s)$ 与 $\Gamma(s/2)$ 的关系，再配合反射公式，就得到推论 1 的显式形式。**关键是 $\Gamma(s/2)$ 与 $\sin(\pi s/2)$ 之间的转换：** 反射公式给出 $\Gamma(s/2)\Gamma(1-s/2)=\pi/\sin(\pi s/2)$，用它把 $\Gamma(s/2)$ 消掉。
+
+**第六，平凡零点的来源。** 在推论 1 中取 $s=-2n$（$n\ge1$）：$\sin(\pi(-2n)/2)=\sin(-n\pi)=0$，而 $\Gamma(1+2n)$ 与 $\zeta(1+2n)$ 都有限非零，故 $\zeta(-2n)=0$。这些是**平凡零点**，来自因子 $\sin(\pi s/2)$。它们的位置完全由函数方程给出，是"可解释"的零点。相比之下，$\sin(\pi s/2)$ 在正偶数 $s=2n$ 处的零点并不使 $\zeta$ 为零，因为那里 $\Gamma(1-s)$ 有极点（$\Gamma$ 在非正整数有极点，$1-2n$ 是非正整数），极点与零点相消。
+
+**第七，常见误解。**
+
+- **忘记 $2^s\pi^{s-1}$ 前因子**：写函数方程时最容易漏掉这两个因子，务必核对对称形式 $\xi(s)=\xi(1-s)$。
+- **以为 $\zeta$ 在正偶数处也有零点**：$\sin(\pi s/2)$ 的零点在正偶数被 $\Gamma(1-s)$ 的极点抵消，$\zeta(2n)\neq0$（如 $\zeta(2)=\pi^2/6$）。
+- **把平凡零点当作"错误"**：它们是完全正常的零点，只是位置平凡（负偶整数）。
+- **以为函数方程直接给出 $s=1$ 的极点**：$s=1$ 的极点是 $\zeta$ 自身的极点，函数方程在 $s=1$ 处两边都发散，需用 $\xi$ 的整性来处理。
+- **混淆 $\xi(s)$ 与 $\zeta(s)$**：$\xi$ 是"去掉极点的完备版本"，$\zeta$ 本身有极点；两者的对称性表述不同。
+
+**第八，** Poisson 求和到底需要多强的条件。定理 1 说"若 $f$ 光滑且衰减足够快"，这句话的精确版本要求：$f$ 连续可测、绝对可积，且 $\hat f$ 同样绝对可积；对高斯函数这些条件自动满足，因为高斯的衰减快于任何幂次 $e^{-\pi n^2 t}$，连同它的 Fourier 变换一起都在两端指数衰减。**Poisson 求和的本质是"把离散求和与连续积分互换"**，这种互换必须由衰减来支付代价；高斯函数的特殊之处在于它同时把自己和它的变换都保持在这个"足够好"的类里，这正是下一点的来由。
+
+**第九，** 模变换里 $t^{-1/2}$ 从哪来。把定理 1 应用于 $f(x)=e^{-\pi t x^2}$，其 Fourier 变换为 $\hat f(k)=t^{-1/2}e^{-\pi k^2/t}$，代回即得
+$$\theta(t)=\sum_{n\in\mathbb{Z}}e^{-\pi n^2t}=\frac1{\sqrt t}\sum_{k\in\mathbb{Z}}e^{-\pi k^2/t}=\frac1{\sqrt t}\,\theta\!\left(\frac1t\right).$$
+那个 $t^{-1/2}$ 不是凑出来的，而是**高斯函数的自对偶性**在变量替换后的 Jacobian 因子：$x\mapsto\sqrt{t}\,x$ 把区间伸缩了 $\sqrt t$，积分就乘上 $t^{-1/2}$。同样的因子也出现在 $\int e^{-\pi t x^2}dx=t^{-1/2}$ 中。换句话说，$t\mapsto1/t$ 的对称性是"缩放 $\mapsto$ 缩放的倒数"这一几何事实的解析版本。
+
+**第十，** $\xi$ 为什么会是整函数。定义里的 $\xi(s)=\pi^{-s/2}\Gamma(s/2)\zeta(s)$ 聚合了三个因子，每个都在一处带来奇性，而它们恰好互相抵消：$\zeta$ 在 $s=1$ 有简单极点；$\Gamma(s/2)$ 在 $s=0,-2,-4,\dots$ 有极点；$\pi^{-s/2}$ 整体无零点。$s=1$ 处，$\Gamma(s/2)$ 也无奇性（$s/2=1/2$ 是好点），但 $\Gamma(s/2)$ 在 $s=0$ 有极点，恰好抵消 $\zeta(0)=-1/2$ 带来的零点——而 $s=0$ 又在 $s=1$ 的对称像上。两个奇点各自被对方位置的因子消掉，$\xi$ 处处解析。**函数方程 $\xi(s)=\xi(1-s)$ 正是在这个"整体"上说的**：只有乘上合适的幂与 Gamma 因子，$\zeta$ 的对称性才显现出来，单独的 $\zeta$ 并不对称。
+
+**物理直觉。** $t\mapsto1/t$ 这种"倒数对称"在物理里到处都是：傅里叶变换把动量与位置互换、模变换把紫外与红外互换、$s\leftrightarrow1-s$ 把紫外与红外互换。模变换把"高频的精细结构"换成"低频的粗结构"，而 $\theta(t)$ 恰好在两处都算得动——这正是 Poisson 求和能派上用场的原因。物理学家用它做的事是：把一个难以直接测量的高频结构，换成一个容易计算的粗结构。
+
+## 示例
+
+**例 1（计算型：由函数方程求 $\zeta(-1)$）** 用函数方程计算 $\zeta(-1)$。
+
+解答：取 $s=-1$：
+$$\zeta(-1)=2^{-1}\pi^{-2}\sin\!\left(-\frac\pi2\right)\Gamma(2)\zeta(2).$$
+代入 $\sin(-\pi/2)=-1$，$\Gamma(2)=1$，$\zeta(2)=\pi^2/6$：
+$$\zeta(-1)=\frac12\cdot\frac{1}{\pi^2}\cdot(-1)\cdot1\cdot\frac{\pi^2}{6}=-\frac{1}{12}.$$
+结果与上一单元由 $\eta$ 途径（针对 $s=0$）以及物理中的 Casimir 能计算一致。**注意这里用到了 $\zeta(2)$ 的已知值；函数方程在"正半平面"与"负半平面"之间搬运信息。**
+
+**例 2（计算型：证明 $\zeta(0)=-1/2$）** 用函数方程求 $\zeta(0)$。
+
+解答：取 $s=0$ 时右端含 $\sin0=0$ 与 $\Gamma(1)$，直接代入会得到 $\zeta(0)=0\cdot(\cdots)$，需取极限。改用对称形式：$\xi(0)=\xi(1)$。而
+$$\xi(0)=\pi^{0}\Gamma(0)\zeta(0),$$
+$\Gamma(s/2)$ 在 $s=0$ 有简单极点，留数 $2$（因 $\Gamma(u)\sim1/u$，$u=s/2$，故 $\Gamma(s/2)\sim2/s$）。另一方面 $\xi(1)=\pi^{-1/2}\Gamma(1/2)\zeta(1)$，但 $\zeta(1)$ 发散——所以必须用"抵消"的观点：$\xi$ 整，$\xi(0)$ 有限。更直接地用 $\eta$ 关系（例 1 单元）已得 $\zeta(0)=-1/2$；这里用函数方程的极限形式验证：
+$$\lim_{s\to0}\zeta(s)=\lim_{s\to0}2^s\pi^{s-1}\sin\frac{\pi s}{2}\Gamma(1-s)\zeta(1-s)=1\cdot\pi^{-1}\cdot\frac{\pi s}{2}\cdot1\cdot\zeta(1)+O(s^2),$$
+而 $\zeta(1-s)$ 在 $s\to0$ 时 $\sim\frac{1}{(1-s)-1}=\frac{-1}{s}$。于是
+$$\zeta(0)=\lim_{s\to0}\left(\pi^{-1}\cdot\frac{\pi s}{2}\cdot\frac{-1}{s}\right)=\pi^{-1}\cdot\frac\pi2\cdot(-1)=-\frac12.$$
+**关键是同时处理 $\sin(\pi s/2)$ 的零点与 $\zeta(1-s)$ 的极点。**
+
+**例 3（概念辨析型：平凡零点的位置）** 找出 $\zeta$ 在 $\operatorname{Re}s<0$ 内的所有零点。
+
+解答：由推论 1，
+$$\zeta(s)=2^s\pi^{s-1}\sin\frac{\pi s}{2}\Gamma(1-s)\zeta(1-s).$$
+在 $\operatorname{Re}s<0$ 内：
+- $2^s\pi^{s-1}\neq0$；
+- $\Gamma(1-s)$ 无零点（$\Gamma$ 无零点）；
+- $\zeta(1-s)$：此时 $\operatorname{Re}(1-s)>1$，由 Euler 乘积知 $\zeta(1-s)\neq0$。
+
+因此零点只能来自 $\sin(\pi s/2)$，即 $\pi s/2=k\pi$，$s=2k$。在 $\operatorname{Re}s<0$ 内 $k$ 取负整数，$s=-2,-4,-6,\dots$。这些就是全部零点。
+
+辨析要点：**在 $\operatorname{Re}s<0$ 上零点位置完全"平凡"且可列举**；真正的困难在于 $0\le\operatorname{Re}s\le1$ 的临界带，那里函数方程中的每个因子都不为零，零点位置没有任何明显规律。这就是 Riemann 假设之所以困难的原因。
+
+**例 4（应用型：$\zeta(2)$ 与 Bose 气体的配分函数）** 说明 $\zeta(2)=\pi^2/6$ 在物理中的出现。
+
+解答：考虑三维箱中自由玻色子气体，单粒子态密度为 $g(\varepsilon)\propto\varepsilon^{1/2}$。总粒子数或能量涉及积分
+$$\int_0^\infty\frac{\varepsilon^{1/2}}{e^{\beta\varepsilon}-1}d\varepsilon.$$
+作代换 $x=\beta\varepsilon$（$d\varepsilon=dx/\beta$，$\varepsilon^{1/2}=x^{1/2}/\beta^{1/2}$）：
+$$\int_0^\infty\frac{\varepsilon^{1/2}}{e^{\beta\varepsilon}-1}\,d\varepsilon=\frac{1}{\beta^{3/2}}\int_0^\infty\frac{x^{1/2}}{e^x-1}\,dx.$$
+而
+$$\int_0^\infty\frac{x^{1/2}}{e^x-1}dx=\int_0^\infty x^{1/2}\sum_{n\ge1}e^{-nx}dx=\sum_{n\ge1}\frac{\Gamma(3/2)}{n^{3/2}}=\Gamma(3/2)\zeta(3/2).$$
+这里用到了 $\int_0^\infty x^{s-1}e^{-nx}dx=\Gamma(s)n^{-s}$（即 $\Gamma$ 的伸缩）与 $\zeta$ 的定义。**所以 Bose 积分自动产生 $\zeta$ 与 $\Gamma$；在二维情形则出现 $\zeta(2)=\pi^2/6$，正是黑体辐射（光子气）Stefan–Boltzmann 定律中的 $\pi^4/15$ 的来源之一。** 这说明 $\zeta$ 的特殊值不是数论孤岛，而是统计物理的常数。
+
+## 要点小结
+
+对照本单元的学习目标，应掌握以下要点：
+
+1. **Jacobi theta 与 Poisson 求和**：$\theta(t)=\sum_{n\in\mathbb{Z}}e^{-\pi n^2t}$，由 Poisson 求和得模变换 $\theta(t)=t^{-1/2}\theta(1/t)$，其来源是 Gauss 函数的自对偶。
+2. **Mellin 表示与对称性**：$\pi^{-s/2}\Gamma(s/2)\zeta(s)=\frac12\int_0^\infty(\theta(t)-1)t^{s/2-1}dt$；用模变换拆分积分得 $\xi(s)=\xi(1-s)$，$\xi$ 整。
+3. **显式函数方程**：$\zeta(s)=2^s\pi^{s-1}\sin(\pi s/2)\Gamma(1-s)\zeta(1-s)$；它给出 $\zeta$ 关于 $\operatorname{Re}s=1/2$ 的对称性与负半平面的全部取值。
+4. **特殊值**：$\zeta(2)=\pi^2/6$，$\zeta(0)=-1/2$，$\zeta(-1)=-1/12$，$\zeta(-2n)=0$；正偶数值由 Bernoulli 数给出。
+5. **平凡零点**：$\zeta$ 在 $\operatorname{Re}s<0$ 的零点恰为 $s=-2,-4,-6,\dots$，全部来自 $\sin(\pi s/2)$；非平凡零点必落在临界带内。
+
+下一单元研究这些非平凡零点的位置与素数分布的联系。
+
+## 习题与练习
+
+下面的练习不给出答案，请先独立完成，再对照要点自查。
+
+**练习 1（计算）** 用 $\theta(t)=1+2\sum_{n\ge1}e^{-\pi n^2 t}$ 计算 $\theta(1)$ 的前四项近似值；再用 $\theta(1)=\theta(1)$ 的自对偶性核对 $t=1$ 是 $\theta$ 的不动点。
+
+**练习 2（计算）** 验证 $\int_{-\infty}^{\infty}e^{-\pi t x^2}dx=t^{-1/2}$（提示：与 $\int e^{-ax^2}dx=\sqrt{\pi/a}$ 比较），并说明这个 $t^{-1/2}$ 与模变换中的因子同源。
+
+**练习 3（辨析）** 指出 $\xi(s)=\pi^{-s/2}\Gamma(s/2)\zeta(s)$ 中三个因子各自在哪里带来奇性，并说明它们如何两两抵消使 $\xi$ 成为整函数。
+
+**练习 4（辨析）** 为什么必须引入 $\xi$ 才能写出 $\xi(s)=\xi(1-s)$？试写出 $\zeta$ 自身在 $\operatorname{Re}s=1/2$ 两侧的值并比较。
+
+**练习 5（应用）** 解释模变换 $t\mapsto1/t$ 与"紫外—红外对偶"的对应：把 $\theta(t)$ 中的 $t$ 理解为某种"截止参数"，说明 $t$ 大与小分别对应什么物理区域。
+
+**自查要点**
+- Poisson 求和是"离散求和 ↔ 连续积分"的互换，代价由衰减支付。
+- $t^{-1/2}$ 来自高斯函数的自对偶（缩放的 Jacobian），不是人为选择。
+- $\xi$ 的整性靠三个因子的奇性两两抵消，函数方程只在 $\xi$ 上成立。
+- $\zeta$ 自身不关于 $\operatorname{Re}s=1/2$ 对称，$\zeta$ 的对称性是"带扭"的。
+- 模变换的物理含义是紫外/红外对偶，可用于把难测结构换成易算结构。

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400" role="img">
+  <title>围道与积分方向：一条简单闭曲线取逆时针正向，区域始终位于行进方向的左侧</title>
+  <defs>
+    <marker id="arw-0006-e" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L7,3 L0,6 Z" style="fill: var(--viz-emphasis)"/>
+    </marker>
+  </defs>
+
+  <g style="stroke: var(--viz-grid); stroke-width: 1; stroke-dasharray: 3 5">
+    <line x1="60" y1="40" x2="60" y2="380"/>
+    <line x1="120" y1="40" x2="120" y2="380"/>
+    <line x1="180" y1="40" x2="180" y2="380"/>
+    <line x1="240" y1="40" x2="240" y2="380"/>
+    <line x1="300" y1="40" x2="300" y2="380"/>
+    <line x1="360" y1="40" x2="360" y2="380"/>
+    <line x1="420" y1="40" x2="420" y2="380"/>
+    <line x1="480" y1="40" x2="480" y2="380"/>
+    <line x1="540" y1="40" x2="540" y2="380"/>
+    <line x1="600" y1="40" x2="600" y2="380"/>
+    <line x1="60" y1="40" x2="600" y2="40"/>
+    <line x1="60" y1="95" x2="600" y2="95"/>
+    <line x1="60" y1="150" x2="600" y2="150"/>
+    <line x1="60" y1="205" x2="600" y2="205"/>
+    <line x1="60" y1="260" x2="600" y2="260"/>
+    <line x1="60" y1="315" x2="600" y2="315"/>
+    <line x1="60" y1="370" x2="600" y2="370"/>
+  </g>
+
+  <circle cx="320" cy="205" r="130" style="fill: var(--viz-region); fill-opacity: 0.5; stroke: none"/>
+
+  <path d="M 448 182.4 A 130 130 0 0 0 342.6 77" style="fill: none; stroke: var(--viz-object); stroke-width: 2.4" marker-end="url(#arw-0006-e)"/>
+  <path d="M 297.4 77 A 130 130 0 0 0 192 182.4" style="fill: none; stroke: var(--viz-object); stroke-width: 2.4" marker-end="url(#arw-0006-e)"/>
+  <path d="M 192 227.6 A 130 130 0 0 0 297.4 333" style="fill: none; stroke: var(--viz-object); stroke-width: 2.4" marker-end="url(#arw-0006-e)"/>
+  <path d="M 342.6 333 A 130 130 0 0 0 448 227.6" style="fill: none; stroke: var(--viz-object); stroke-width: 2.4" marker-end="url(#arw-0006-e)"/>
+
+  <circle cx="320" cy="205" r="4" style="fill: var(--viz-emphasis)"/>
+  <text x="320" y="196" style="fill: var(--viz-object); font-size: 15px; font-family: sans-serif; text-anchor: middle">区域 D</text>
+
+  <text x="452" y="62" style="fill: var(--viz-object); font-size: 15px; font-family: sans-serif">γ</text>
+  <text x="470" y="82" style="fill: var(--viz-object); font-size: 13px; font-family: sans-serif">简单闭曲线</text>
+
+  <text x="110" y="378" style="fill: var(--viz-emphasis); font-size: 13px; font-family: sans-serif">正向 = 逆时针：区域 D 始终在行进方向的左侧</text>
+</svg>

@@ -1,0 +1,127 @@
+# Channel 3 · 章节任务清单 · ch01　复数与复平面
+#
+# 本文件是本章「一个学习任务 + 若干证明任务」的唯一事实源。
+# 字段与校验规则见 00_生产规范/章节任务清单规范.md。
+# proofTasks[].stepId 必须命中 proof-ir，entryId 必须命中 proof-ir 条目，unitId 必须命中教材单元索引。
+
+chapterKey: ch01
+title: 复数与复平面
+studyTask:
+  taskId: ch01-study
+  title: 本章教材精读
+  summary: 掌握复数与复平面的代数结构、共轭与模的运算律，以及复平面的拓扑基础。
+  unitIds:
+    - ch01-u01
+    - ch01-u02
+    - ch01-u03
+    - ch01-u04
+    - ch01-u05
+    - ch01-u06
+    - ch01-u07
+proofTasks:
+  - order: 1
+    stepId: ch01-field-nonzero-01
+    entryId: ch01-field-nonzero
+    unitId: ch01-u01
+    title: 把逆元存在性归约为模平方非零，再由域公理排除零因子
+    difficulty: 1
+    noQuiz: true
+    layer: L2
+  - order: 2
+    stepId: ch01-mul-conj-01
+    entryId: ch01-mul-conj
+    unitId: ch01-u01
+    title: 把『模可乘』的代数根源落到 z z̄ ∈ ℝ 上
+    difficulty: 1
+    layer: L2
+  - order: 3
+    stepId: ch01-sub-conj-01
+    entryId: ch01-sub-conj
+    unitId: ch01-u02
+    title: 由共轭定义直接提取虚部公式 Im z = (z - z̄)/(2i)
+    difficulty: 1
+    layer: L2
+  - order: 4
+    stepId: ch01-conj-mul-01
+    entryId: ch01-conj-mul
+    unitId: ch01-u02
+    title: 验证共轭对乘法分配（实部）
+    difficulty: 2
+    layer: L2
+  - order: 5
+    stepId: ch01-conj-mul-02
+    entryId: ch01-conj-mul
+    unitId: ch01-u02
+    title: 验证共轭对乘法分配（虚部）
+    difficulty: 2
+    layer: L1
+  - order: 6
+    stepId: ch01-add-conj-01
+    entryId: ch01-add-conj
+    unitId: ch01-u02
+    title: 提取实部公式
+    difficulty: 1
+    layer: L1
+  - order: 7
+    stepId: ch01-star-add-01
+    entryId: ch01-star-add
+    unitId: ch01-u02
+    title: 拆实虚部，验证共轭对加法分配
+    difficulty: 1
+    layer: L1
+  - order: 8
+    stepId: ch01-star-star-01
+    entryId: ch01-star-star
+    unitId: ch01-u02
+    title: 共轭两次还原（对合）
+    difficulty: 1
+    layer: L1
+  - order: 9
+    stepId: ch01-normSq-nonneg-01
+    entryId: ch01-normSq-nonneg
+    unitId: ch01-u03
+    title: 证明模平方（进而是模）是良定义的非负实数
+    difficulty: 1
+    layer: L1
+  - order: 10
+    stepId: ch01-normSq-mul-01
+    entryId: ch01-normSq-mul
+    unitId: ch01-u03
+    title: 直接引用 标准数学库 的模平方乘法性
+    difficulty: 1
+    layer: L3
+  - order: 11
+    stepId: ch01-normSq-star-01
+    entryId: ch01-normSq-star
+    unitId: ch01-u03
+    title: 展开定义后比较 |z̄|² 与 |z|²
+    difficulty: 1
+    layer: L3
+  - order: 12
+    stepId: ch01-triangle-ineq-01
+    entryId: ch01-triangle-ineq
+    unitId: ch01-u04
+    title: 用模平方展开，把交叉项 Re(z w̄) 以 |z||w| 上界控制，…
+    difficulty: 2
+    layer: L3
+  - order: 13
+    stepId: ch01-reverse-triangle-ineq-01
+    entryId: ch01-reverse-triangle-ineq
+    unitId: ch01-u04
+    title: 由三角不等式两个方向拼出绝对值的界
+    difficulty: 2
+    layer: L3
+  - order: 14
+    stepId: ch01-euler-01
+    entryId: ch01-euler
+    unitId: ch01-u05
+    title: 由欧拉公式验证 |e^{iθ}| = 1，理解单位圆
+    difficulty: 2
+    layer: L3
+  - order: 15
+    stepId: ch01-compact-closed-01
+    entryId: ch01-compact-closed
+    unitId: ch01-u06
+    title: 辨析『闭』与『紧』：闭集可无界，故未必紧
+    difficulty: 2
+    layer: L3

@@ -1,0 +1,68 @@
+chapterKey: ch02
+title: 全纯性与 Cauchy–Riemann 方程
+segment: analysis
+order: 2
+units:
+  - unitId: ch02-u01
+    order: 1
+    title: 复极限与连续
+    objectives:
+      - 掌握复极限的 ε-δ 定义，理解它与实极限定义的一致之处
+      - 会用"极限的分量刻画"把复极限降解为两个实极限
+      - 理解复连续的定义，并说明复可导蕴含连续
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch02-holomorphic-continuousAt, ch02-holomorphicOn-real-differentiableOn]
+  - unitId: ch02-u02
+    order: 2
+    title: 复导数：同一个公式，更强的含义
+    objectives:
+      - 掌握复导数的差商定义，明确 h 在复平面上任意方向逼近
+      - 通过 z^2 与 z̄ 的对比说明复可导远强于实可微
+      - 理解全纯与整函数的定义
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch02-holomorphic-real-differentiableAt, ch02-differentiable-sq, ch02-differentiable-exp, ch02-differentiableAt-inv, ch02-differentiableAt-add, ch02-differentiableAt-mul, ch02-differentiableAt-comp, ch02-differentiableAt-div]
+  - unitId: ch02-u03
+    order: 3
+    title: Cauchy–Riemann 方程
+    objectives:
+      - 会沿实、虚两个方向取差商极限，推导 C-R 方程
+      - 理解 C-R 是全纯的必要条件，配实可微成充要条件
+      - 会陈述全纯蕴含连续、实可微与 C-R
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch02-differentiableAt-iff-real-and-cauchyRiemann]
+  - unitId: ch02-u04
+    order: 4
+    title: 用 C-R 判别全纯：正反例
+    objectives:
+      - 会用 C-R 逐一检验多项式、指数函数、倒数是否全纯
+      - 会用差商与 C-R 说明 z̄ 处处不全纯
+      - 会说明 |z|^2 仅在原点复可导
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch02-differentiableAt-of-real-and-cauchyRiemann, ch02-not-differentiableAt-conj, ch02-not-differentiableAt-normSq]
+  - unitId: ch02-u05
+    order: 5
+    title: 全纯的几何意义：局部伸缩–旋转
+    objectives:
+      - 理解全纯映射在导数非零处是"伸缩加旋转"
+      - 说明全纯等价于保角且保定向
+      - 理解导数模与辐角的几何含义
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch02-amplitwist-conformal]
+  - unitId: ch02-u06
+    order: 6
+    title: 调和函数与共轭调和函数
+    objectives:
+      - 由 C-R 求二阶导推出全纯函数的实虚部都是调和函数
+      - 理解共轭调和函数的定义与"相差常数"的唯一性
+      - 会由给定调和函数求其共轭调和函数并组装全纯函数
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch02-cauchyRiemann-coordinates]
+  - unitId: ch02-u07
+    order: 7
+    title: 物理锚点：全纯函数与二维势场
+    objectives:
+      - 理解"实虚部调和 ⇒ 二维势场"的桥梁
+      - 会用一对共轭调和函数表示平面静电场与温度场
+      - 说明等势线与场线正交的物理含义
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch02-amplitwist-conformal]

@@ -1,0 +1,68 @@
+chapterKey: ch07
+title: Gamma 函数与 Zeta 函数
+segment: analysis
+order: 7
+units:
+  - unitId: ch07-u01
+    order: 1
+    title: Gamma 函数的定义与解析性
+    objectives:
+      - 掌握 Gamma 函数的积分定义及其收敛区域
+      - 会证明 Gamma 函数在右半平面上的解析性
+      - 理解 Gamma 函数作为阶乘推广的意义与延拓思想
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch07-gamma-def, ch07-gamma-basic]
+  - unitId: ch07-u02
+    order: 2
+    title: Gamma 函数的函数方程与反射公式
+    objectives:
+      - 掌握函数方程 Γ(s+1)=sΓ(s) 并会用分部积分证明
+      - 掌握反射公式 Γ(s)Γ(1-s)=π/sin(πs) 的陈述与证明思路
+      - 会由函数方程与反射公式计算特殊值与半整数点
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch07-gamma-funeq]
+  - unitId: ch07-u03
+    order: 3
+    title: Beta 函数及其与 Gamma 的关系
+    objectives:
+      - 掌握 Beta 函数的定义与收敛条件
+      - 会证明 Beta 函数与 Gamma 函数的关系式 B(p,q)=Γ(p)Γ(q)/Γ(p+q)
+      - 会用 Beta 函数计算定积分与三角积分
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch07-beta-gamma]
+  - unitId: ch07-u04
+    order: 4
+    title: Riemann Zeta 函数与 Euler 乘积公式
+    objectives:
+      - 掌握 Zeta 函数在 Re s>1 上的定义与绝对收敛性
+      - 会证明 Euler 乘积公式并理解其唯一分解的来源
+      - 理解 Zeta 函数与素数的深层联系
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch07-zeta-def]
+  - unitId: ch07-u05
+    order: 5
+    title: Zeta 函数的解析延拓
+    objectives:
+      - 理解为什么必须把 Zeta 函数解析延拓到 Re s>1 之外
+      - 掌握借助交错级数与围道积分的延拓方法
+      - 掌握 Zeta 函数在 s=1 的简单极点及其留数
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch07-zeta-ext]
+  - unitId: ch07-u06
+    order: 6
+    title: Zeta 函数的函数方程与特殊值
+    objectives:
+      - 掌握 Jacobi theta 函数与 Poisson 求和的思想
+      - 掌握 Zeta 函数方程 ζ(s)=2^sπ^{s-1}sin(πs/2)Γ(1-s)ζ(1-s) 的陈述与意义
+      - 会计算 ζ(2)、ζ(-1) 等特殊值
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch07-zeta-funeq, ch07-zeta-special]
+  - unitId: ch07-u07
+    order: 7
+    title: Zeta 零点与素数分布
+    objectives:
+      - 掌握平凡零点与临界带的概念并理解对称性
+      - 理解 Riemann 假设的陈述与素数计数的联系
+      - 了解显式公式与素数定理的解析意义
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch07-zeta-zeros]

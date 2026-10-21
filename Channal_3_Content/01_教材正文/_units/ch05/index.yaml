@@ -1,0 +1,78 @@
+chapterKey: ch05
+title: 幂级数、Taylor 与 Laurent 展开
+segment: analysis
+order: 5
+units:
+  - unitId: ch05-u01
+    order: 1
+    title: 幂级数与收敛半径
+    objectives:
+      - 掌握幂级数的定义与收敛半径的含义
+      - 会推导并运用 Cauchy–Hadamard 公式与比值公式
+      - 能判断级数在圆盘内外的收敛性
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch05-cauchy-hadamard, ch05-radius-ratio]
+  - unitId: ch05-u02
+    order: 2
+    title: 幂级数的逐项可导与可积
+    objectives:
+      - 理解幂级数在收敛圆盘内全纯
+      - 会写出幂级数的逐项求导与逐项积分公式
+      - 理解逐项操作的收敛半径不变性
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch05-power-series-analytic, ch05-power-series-integral]
+  - unitId: ch05-u03
+    order: 3
+    title: 解析函数与 Taylor 展开
+    objectives:
+      - 掌握解析函数的定义及其与全纯的等价
+      - 会写出 Taylor 展开的系数公式并说明来源
+      - 理解全纯函数局部可展为幂级数
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch05-analytic-iff-taylor, ch05-taylor-coeff]
+  - unitId: ch05-u04
+    order: 4
+    title: 零点孤立性与恒等定理
+    objectives:
+      - 证明全纯非零函数的零点都是孤立的
+      - 掌握并会证明恒等定理
+      - 理解全纯函数的刚性：局部决定整体
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch05-isolated-zeros, ch05-identity-theorem, ch05-identity-theorem-seq]
+  - unitId: ch05-u05
+    order: 5
+    title: Laurent 展开
+    objectives:
+      - 掌握 Laurent 展开的陈述与环域上的存在唯一性
+      - 会通过几何级数展开推导 Laurent 系数公式
+      - 会在具体环域上写出 Laurent 展开
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch05-laurent-expansion, ch05-laurent-coeff, ch05-laurent-unique]
+  - unitId: ch05-u06
+    order: 6
+    title: 孤立奇点分类与零极点阶
+    objectives:
+      - 掌握可去奇点、极点、本质奇点的定义与判别
+      - 理解零点与极点的阶的定义及运算法则
+      - 会判断给定函数的孤立奇点类型与阶数
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch05-singularity-classification, ch05-removable-singularity, ch05-order-zero, ch05-order-pole, ch05-order-mul]
+  - unitId: ch05-u07
+    order: 7
+    title: 综合应用：展开、反例与解析延拓
+    objectives:
+      - 会综合运用收敛半径、Taylor/Laurent 展开解决计算题
+      - 会用恒等定理证明解析延拓的唯一性
+      - 能辨析展开与奇点分类中的常见错误
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: []
+    conceptual: true
+  - unitId: ch05-u08
+    order: 8
+    title: 物理锚点：Laurent 展开与响应函数奇点
+    objectives:
+      - 理解 Laurent 主部刻画响应函数的奇点结构
+      - 说明极点位置对应共振频率与寿命
+      - 认识留数作为共振强度的物理含义
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch05-laurent-expansion]

@@ -1,0 +1,91 @@
+# Channel 3 · 章节任务清单 · ch03　复积分与 Cauchy 定理
+#
+# 本文件是本章「一个学习任务 + 若干证明任务」的唯一事实源。
+# 字段与校验规则见 00_生产规范/章节任务清单规范.md。
+# proofTasks[].stepId 必须命中 proof-ir，entryId 必须命中 proof-ir 条目，unitId 必须命中教材单元索引。
+
+chapterKey: ch03
+title: 复积分与 Cauchy 定理
+studyTask:
+  taskId: ch03-study
+  title: 本章教材精读
+  summary: 掌握复积分的定义与基本性质，借 Goursat 定理建立 Cauchy 积分定理与原函数理论。
+  unitIds:
+    - ch03-u01
+    - ch03-u02
+    - ch03-u03
+    - ch03-u04
+    - ch03-u05
+    - ch03-u06
+    - ch03-u07
+proofTasks:
+  - order: 1
+    stepId: ch03-ml-est-01
+    entryId: ch03-ml-estimate
+    unitId: ch03-u02
+    title: 模积分不等式、曲线上函数界与真实弧长积分
+    difficulty: 2
+    layer: L3
+  - order: 2
+    stepId: ch03-primitive-02
+    entryId: ch03-ftc
+    unitId: ch03-u03
+    title: 链式法则求 F∘γ 的导数
+    difficulty: 2
+    layer: L2
+  - order: 3
+    stepId: ch03-path-independence-01
+    entryId: ch03-path-independence
+    unitId: ch03-u03
+    title: 对区域内全部合法有限分段曲线，原函数方向用 FTC
+    difficulty: 3
+    layer: L1
+  - order: 4
+    stepId: ch03-goursat-rect-04
+    entryId: ch03-goursat-rect
+    unitId: ch03-u04
+    title: 四等分 + ML 估计，由 标准数学库 矩形 Cauchy–Gours…
+    difficulty: 3
+    layer: L3
+  - order: 5
+    stepId: ch03-goursat-tri-03
+    entryId: ch03-goursat-triangle
+    unitId: ch03-u04
+    title: 在三角形凸包上构造原函数，分别计算三段有向边积分，端点差相消
+    difficulty: 4
+    layer: L3
+  - order: 6
+    stepId: ch03-disk-hasPrimitives-05
+    entryId: ch03-disk-hasPrimitives
+    unitId: ch03-u05
+    title: 用矩形 Goursat 建立路径无关，再定义 F 并求导
+    difficulty: 3
+    layer: L2
+  - order: 7
+    stepId: ch03-cauchy-disk-05
+    entryId: ch03-cauchy-disk
+    unitId: ch03-u05
+    title: 桥接圆周 Cauchy 定理
+    difficulty: 2
+    layer: L1
+  - order: 8
+    stepId: ch03-cauchy-rect-01
+    entryId: ch03-cauchy-rect
+    unitId: ch03-u05
+    title: 复用矩形版
+    difficulty: 2
+    layer: L2
+  - order: 9
+    stepId: ch03-circle-inv-06
+    entryId: ch03-circle-inv
+    unitId: ch03-u06
+    title: 参数化 z = a + r e^{iθ} 直接计算
+    difficulty: 2
+    layer: L1
+  - order: 10
+    stepId: ch03-log-branch-01
+    entryId: ch03-log-branch
+    unitId: ch03-u06
+    title: 正向单位圆倒数积分等于 2πi
+    difficulty: 4
+    layer: L3

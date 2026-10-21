@@ -1,0 +1,143 @@
+# Theta 函数与 Zeta 函数方程
+
+## 引入
+
+上一单元的 Poisson 求和公式给出 Gauss 求和恒等式。本单元把它推向数论的中心：**Theta 函数** 的模变换，以及由它导出的 **Riemann Zeta 函数的函数方程**。
+
+Theta 函数 $\Theta(t)=\sum_{n\in\mathbb Z}e^{-\pi n^2 t}$ 在 $t\to1/t$ 下的对称性，与 Zeta 函数 $\zeta(s)$ 在 $s\to1-s$ 下的对称性，是同一枚硬币的两面。本单元展示这条"从 Fourier 分析到解析数论"的完整链条：用 Poisson 求和证明模变换，再用模变换把 Zeta 函数的积分表示配对，从而读出函数方程。
+
+## 严格陈述
+
+**定义 1（Theta 函数）** 对 $t>0$，
+$$\Theta(t)=\sum_{n=-\infty}^{\infty}e^{-\pi n^2 t}.$$
+等价地，$\Theta(t)=1+2\sum_{n\ge1}e^{-\pi n^2 t}$。
+
+**定理 1（Theta 模变换 / Jacobi 恒等式）** 对一切 $t>0$，
+$$\Theta(t)=\frac{1}{\sqrt t}\,\Theta\!\left(\frac1t\right).$$
+
+**定义 2（Riemann Zeta 函数）** 对 $\operatorname{Re}s>1$，
+$$\zeta(s)=\sum_{n=1}^{\infty}\frac{1}{n^s}.$$
+
+**定义 3（完备 Zeta 函数）**
+$$\xi(s)=\pi^{-s/2}\Gamma\!\left(\frac s2\right)\zeta(s).$$
+
+**定理 2（函数方程）** $\xi$ 可解析延拓为整个复平面上的亚纯函数（仅在 $s=0,1$ 有简单极点），且满足
+$$\xi(s)=\xi(1-s).$$
+等价地，
+$$\pi^{-s/2}\Gamma\!\left(\frac s2\right)\zeta(s)=\pi^{-(1-s)/2}\Gamma\!\left(\frac{1-s}{2}\right)\zeta(1-s).$$
+
+**推论 1** $\zeta(-1)=-\dfrac{1}{12}$，$\zeta(0)=-\dfrac12$。
+
+## 讲解与推理
+
+**第一，Theta 函数的收敛与光滑性。** 对固定 $t>0$，$e^{-\pi n^2 t}$ 关于 $n$ 指数衰减，级数绝对收敛，且 $\Theta(t)$ 在 $t>0$ 上光滑。它本质上是模参数 $\tau=it$ 的模形式，可以延拓到上半平面 $\operatorname{Im}\tau>0$。
+
+**第二，模变换的推导。** 在上一单元的 Gauss 求和中取 $f(x)=e^{-\pi t x^2}$。由伸缩性质，$\hat f(\xi)=t^{-1/2}e^{-\pi\xi^2/t}$。Poisson 求和 $\sum_n f(n)=\sum_n\hat f(n)$ 给出
+$$\sum_n e^{-\pi t n^2}=t^{-1/2}\sum_n e^{-\pi n^2/t},$$
+即 $\Theta(t)=t^{-1/2}\Theta(1/t)$。
+
+**第三，Zeta 的积分表示。** 用 Gamma 函数的积分表示。对 $n\ge1$，作替换 $u=\pi n^2 t$：
+$$\int_0^{\infty}e^{-\pi n^2 t}t^{s/2-1}\,dt=\pi^{-s/2}n^{-s}\Gamma\!\left(\frac s2\right).$$
+对 $n$ 求和（$\operatorname{Re}s>1$ 时合法）：
+$$\pi^{-s/2}\Gamma\!\left(\frac s2\right)\zeta(s)=\int_0^{\infty}\sum_{n\ge1}e^{-\pi n^2 t}\,t^{s/2-1}\,dt=\int_0^{\infty}\frac{\Theta(t)-1}{2}t^{s/2-1}\,dt,$$
+其中用到 $\Theta(t)-1=2\sum_{n\ge1}e^{-\pi n^2 t}$。
+
+**第四，用模变换拆分积分。** 把积分拆成 $[0,1]$ 与 $[1,\infty)$ 两段：
+$$\xi(s)=\int_0^1\frac{\Theta(t)-1}{2}t^{s/2-1}\,dt+\int_1^{\infty}\frac{\Theta(t)-1}{2}t^{s/2-1}\,dt.$$
+对第一段作替换 $t=1/u$，并利用 $\Theta(1/u)=u^{1/2}\Theta(u)$：
+$$\int_0^1\frac{\Theta(t)-1}{2}t^{s/2-1}\,dt=\int_1^{\infty}\frac{u^{1/2}\Theta(u)-1}{2}u^{-s/2-1}\,du.$$
+把分子拆成 $u^{1/2}(\Theta(u)-1)+(u^{1/2}-1)$。第一块与 $[1,\infty)$ 上的积分合并为
+$$\int_1^{\infty}\frac{\Theta(t)-1}{2}\left(t^{s/2-1}+t^{-(s+1)/2}\right)dt,$$
+第二块单独算出：
+$$\int_1^{\infty}\frac{u^{1/2}-1}{2}u^{-s/2-1}\,du=\frac{1}{s-1}-\frac1s.$$
+于是
+$$\xi(s)=\int_1^{\infty}\frac{\Theta(t)-1}{2}\left(t^{s/2-1}+t^{-(s+1)/2}\right)dt+\frac{1}{s-1}-\frac1s.$$
+
+**第五，读出函数方程。** 上式右端的积分在代换 $s\mapsto1-s$ 下，括号内两项互换，保持不变；而 $\dfrac{1}{s-1}-\dfrac1s$ 在此代换下也不变。故
+$$\xi(s)=\xi(1-s).$$
+同时，该表达式对一切 $s$ 收敛（$t\ge1$ 时 $\Theta(t)-1$ 指数衰减），从而给出 $\xi$ 到全平面的解析延拓，除 $s=0,1$ 的简单极点外处处全纯。
+
+**第六，常见误解。**
+- **把 $\Theta(t)$ 当作只有 $n\ge1$ 的项**：$\Theta$ 含 $n=0$ 项（等于 $1$）与负整数项，即 $\Theta(t)=1+2\sum_{n\ge1}e^{-\pi n^2t}$。
+- **忘记 $\Gamma(s/2)$ 因子**：完备 Zeta 函数必须带上 $\pi^{-s/2}\Gamma(s/2)$ 才能对称。
+- **以为函数方程给出 $\zeta$ 的初等对称**：对称的是完备 $\xi$，$\zeta$ 本身还带 $\Gamma$ 与 $\pi$ 因子。
+- **忽略极点**：$\xi$ 在 $s=0,1$ 有极点，与 $\zeta$ 在 $s=1$ 的极点及 $\Gamma$ 在 $s=0$ 的极点相对应。
+
+**第七，** theta 函数与 Poisson 求和的接口。模变换 $\Theta(t)=t^{-1/2}\Theta(1/t)$ 的推导只有一行：把 Poisson 求和应用于 $f(x)=e^{-\pi t x^2}$。**这行推导之所以能成立，是因为高斯函数在 Fourier 变换下是自对偶的**（只差一个 $t^{-1/2}$ 的标度因子）。物理上这对应"**热核的自对偶性**"：一维热核 $H_t(x)=\frac1{\sqrt{4\pi t}}e^{-x^2/(4t)}$ 与其 Fourier 变换只差常数，而这个自对偶性正是"热方程的解在位置与频率之间对称"的原因。
+
+**第八，** Zeta 的 Mellin 表示的来历。把 $\zeta(s)=\sum_{n\ge1}n^{-s}$ 与 theta 函数联系起来的关键是**恒等式**
+$$\zeta(s)\Gamma\!\left(\frac s2\right)=\int_0^\infty\Big(\sum_{n=1}^\infty e^{-\pi n^2t}\Big)t^{s/2-1}dt\cdot\frac{2}{2^s\pi^{s/2}},$$
+它的来源是把 $n^{-s}$ 写成 Mellin 变换 $\frac1{\Gamma(s)}\int_0^\infty t^{s-1}e^{-nt}dt$，再把 $e^{-nt}$ 换成 theta 里的 $e^{-\pi n^2t}$（换元 $t\to t^2/\pi$）。**这个换元的代价是 $t^{s/2-1}$ 的幂次 halved**——正是这个"减半"使得 $\xi(s)=\pi^{-s/2}\Gamma(s/2)\zeta(s)$ 的对称形式能够成立。
+
+**第九，** 模变换如何给出函数方程。把 Mellin 表示中的积分按 $t=1$ 分成两半，用模变换 $\Theta(t)=t^{-1/2}\Theta(1/t)$ 把 $t>1$ 的部分换到 $t<1$，两半合并后恰好关于 $t=1$ 对称。**函数方程 $\xi(s)=\xi(1-s)$ 不是一个巧合，而是"模变换把积分的两半对折起来"这一操作的直接后果。**
+
+**补充：为什么积分要减掉 $1$。** Mellin 表示里出现的是 $\Theta(t)-1$ 而不是 $\Theta(t)$，原因是 $t\to\infty$ 时 $\Theta(t)\to1$（只有 $n=0$ 项存活），而 $\int_1^\infty t^{s/2-1}dt$ 在 $\operatorname{Re}s>2$ 时不收敛。减去常数项把大 $t$ 行为压成指数衰减，积分才收敛。**这个"减去渐近背景"的操作在物理里是标准动作**（减去真空贡献、减去基线），而且它恰好对应 $s\to1$ 处的极点被 $\xi$ 的定义吸收掉。
+
+**补充：模变换的适用条件。** $\Theta(t)=t^{-1/2}\Theta(1/t)$ 对一切 $t>0$ 成立，来源是 Poisson 求和——而 Poisson 求和需要足够快的衰减。高斯函数恰好满足，因为 $e^{-\pi n^2t}$ 的衰减快于任何幂次。**若换成收敛慢的函数（如 $1/n^s$ 那样的幂律），模变换就不成立**——这也是 $\zeta$ 需要用 theta 而不是直接用级数的原因。
+
+**补充：三条使用守则。**
+- 用 Mellin 表示时，积分下限的减一（$\Theta(t)-1$）不要漏，否则大 $t$ 端不收敛；
+- 模变换只对高斯型（或足够快衰减）的函数成立，幂律型不适用；
+- 由模变换推出函数方程时，要明确是 $\xi$ 对称而非 $\zeta$ 对称。
+
+## 示例
+
+**例 1（计算型：验证 Theta 的模变换）** 用 Poisson 求和推导 $\Theta(t)=t^{-1/2}\Theta(1/t)$。
+
+解答：取 $f(x)=e^{-\pi t x^2}$。由 Gauss 变换的伸缩性质，$\hat f(\xi)=t^{-1/2}e^{-\pi\xi^2/t}$。Poisson 求和给出
+$$\sum_n f(n)=\sum_n e^{-\pi t n^2}=\Theta(t),\qquad \sum_n\hat f(n)=t^{-1/2}\sum_n e^{-\pi n^2/t}=t^{-1/2}\Theta(1/t).$$
+两者相等即得。**要点：模变换是"Gauss 函数变换后还是 Gauss"与 Poisson 求和的直接组合。**
+
+**例 2（计算型：由函数方程求特殊值）** 由 $\xi(s)=\xi(1-s)$ 计算 $\zeta(-1)$ 与 $\zeta(0)$。
+
+解答：取 $s=-1$。函数方程给出 $\xi(-1)=\xi(2)$，即
+$$\pi^{1/2}\Gamma\!\left(-\frac12\right)\zeta(-1)=\pi^{-1}\Gamma(1)\zeta(2).$$
+代入 $\Gamma(-1/2)=-2\sqrt\pi$，$\Gamma(1)=1$，$\zeta(2)=\pi^2/6$：
+$$\pi^{1/2}\cdot(-2\sqrt\pi)\cdot\zeta(-1)=\pi^{-1}\cdot\frac{\pi^2}{6}=\frac{\pi}{6}.$$
+左端 $=-2\pi\,\zeta(-1)$，故 $-2\pi\zeta(-1)=\dfrac{\pi}{6}$，得
+$$\zeta(-1)=-\frac{1}{12}.$$
+取 $s=0$：由 $\xi(0)=\xi(1)$，以及 $\Gamma(s/2)$ 在 $s=0$ 的极点与 $\zeta(s)$ 在 $s=1$ 的极点相消，可解得 $\zeta(0)=-\dfrac12$。
+
+**例 3（概念辨析型：自对偶点与指数爆炸）** 解释为什么 $\Theta(t)$ 在 $t\to0^+$ 时爆炸而 $t\to\infty$ 时趋于 $1$。
+
+解答：当 $t\to\infty$，$e^{-\pi n^2 t}\to0$（$n\neq0$），故 $\Theta(t)\to1$。当 $t\to0^+$，直接看级数会误以为"无穷多项都趋于 $1$、和发散到 $\infty$"；但模变换 $\Theta(t)=t^{-1/2}\Theta(1/t)$ 给出精确渐近 $\Theta(t)\sim t^{-1/2}\to\infty$。**辨析要点**：$\Theta$ 的两个极端由模变换互换，"$t\to0$ 的爆炸"与"$t\to\infty$ 的常数"是同一事实的两面。这也正是 $\zeta$ 函数方程"$s$ 与 $1-s$"对称性的几何来源。
+
+**例 4（应用型：解析延拓与物理正则化）** 说明 $\zeta(-1)=-1/12$ 如何被物理学家用来"正则化"发散和。
+
+解答：物理中会出现形式发散和 $\sum_{n=1}^\infty n=1+2+3+\cdots$。若把它解释为 $\zeta(-1)$ 的解析延拓值，则得到 $-\dfrac{1}{12}$。例如 Casimir 效应中，一维谐振子零点能之和按此正则化后给出有限的可测量力。数学上，这个赋值来自 $\xi(s)=\xi(1-s)$ 的解析延拓，而非级数本身收敛。**要点：解析延拓把"发散的组合"赋予唯一、相容的有限值。**
+
+**例 5（概念辨析型：平凡零点的来源）** 由函数方程说明 $\zeta(-2)=0$。
+
+解答：取 $s=-2$，函数方程给出 $\xi(-2)=\xi(3)$，即
+$$\pi^{1}\Gamma(-1)\zeta(-2)=\pi^{-3/2}\Gamma\!\left(\frac32\right)\zeta(3).$$
+右端有限（$\zeta(3)$ 收敛，$\Gamma(3/2)=\sqrt\pi/2$ 有限），故左端有限。而左端含 $\Gamma(-1)$ 因子，$\Gamma$ 在 $s=-1$ 处有极点，为使乘积有限必须 $\zeta(-2)=0$。一般地，在 $s=-2,-4,-6,\dots$ 处 $\Gamma(s/2)$ 取极点，迫使 $\zeta$ 取零。这些就是 **Zeta 函数的平凡零点**。**辨析要点**：平凡零点并非来自函数方程的"对称性"，而是来自 $\Gamma$ 因子的极点——这正是完备化 $\xi$ 的意义所在。
+
+## 要点小结
+
+对照本单元的学习目标：
+
+1. **Theta 函数**：$\Theta(t)=\sum_{n\in\mathbb Z}e^{-\pi n^2 t}$，满足模变换 $\Theta(t)=t^{-1/2}\Theta(1/t)$，由 Poisson 求和导出。
+2. **Zeta 的积分表示**：$\xi(s)=\pi^{-s/2}\Gamma(s/2)\zeta(s)=\int_0^\infty\frac{\Theta(t)-1}{2}t^{s/2-1}dt$。
+3. **函数方程**：用模变换拆分积分并作 $t\to1/t$ 代换，得 $\xi(s)=\xi(1-s)$，同时给出 $\xi$ 的解析延拓与极点位置。
+4. **应用**：$\zeta(-1)=-1/12$、$\zeta(0)=-1/2$；解析延拓用于物理中的正则化。
+
+## 习题与练习
+
+下面的练习不给出答案，请先独立完成，再对照要点自查。
+
+**练习 1（计算）** 由 Poisson 求和推出 $\Theta(t)=t^{-1/2}\Theta(1/t)$；写出所用的 $f$ 与其 Fourier 变换。
+
+**练习 2（计算）** 验证 $\zeta(s)\Gamma(s/2)$ 的 Mellin 表示中 $t^{s/2-1}$ 幂次的来历（提示：从 $\int_0^\infty t^{s-1}e^{-nt}dt$ 出发做换元）。
+
+**练习 3（辨析）** 说明模变换在函数方程证明中的角色：为什么"把积分对折"就产生了 $s\leftrightarrow1-s$ 的对称。
+
+**练习 4（辨析）** 解释 theta 函数的自对偶与热核自对偶之间的联系。
+
+**练习 5（应用）** 说明"热核在位置与频率之间对称"这一事实在解热方程时的实际后果（提示：想想初值与频谱初值给出同一个解的方式）。
+
+**自查要点**
+- 模变换的推导只有一行：Poisson 求和 + 高斯的自对偶。
+- Mellin 表示的幂次减半来自 $e^{-nt}\to e^{-\pi n^2t}$ 的换元。
+- 函数方程是"把积分按 $t=1$ 对折"的直接后果。
+- theta 自对偶 = 热核自对偶，是位置/频率对称的解析版本。
+- 热核自对偶使得初值问题在位置与频率两种描述下等价。

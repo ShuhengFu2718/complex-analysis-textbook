@@ -1,0 +1,166 @@
+# 复数类型 ℂ 与 Complex.ext
+
+## 引入
+
+前面几个单元的策略都是通用的：它们在任意环、任意度量空间上都能工作。现在我们把目光收回到复数本身。复数集在形式化系统里是一个具体的类型，记作 `ℂ`。它的底层是一个结构体，持有两个实数：实部 `re` 与虚部 `im`。任何一个复数，都等价于把这两个实数拴在一起。
+
+这带来一个极其实用的判据：**要证明两个复数相等，只需证明它们的实部相等、虚部也相等**。这条判据被封装成外延性引理 `Complex.ext`。它之所以重要，是因为它把"复数层面的问题"降解成"两个实数层面的问题"，而实数的恒等式正是 `ring` 的主场。
+
+本单元还要用这条判据完成一个经典恒等式：$z\bar z=|z|^2$，并把它应用到相量叠加的物理场景。
+
+## 严格陈述
+
+**定义 1（复数类型 ℂ）** 复数类型记作 `ℂ`。对每个 `z : ℂ`，有两个函数：
+- `Complex.re z : ℝ` 给出 $z$ 的实部；
+- `Complex.im z : ℝ` 给出 $z$ 的虚部。
+
+记 $\operatorname{Re} z = $ `z.re`，$\operatorname{Im} z = $ `z.im`。
+
+**定理 1（外延性判据，Complex.ext）** 对任意 $z,w\in\mathbb{C}$，
+$$\operatorname{Re} z = \operatorname{Re} w \ \text{且}\ \operatorname{Im} z = \operatorname{Im} w \implies z = w.$$
+在 Lean 中用法为 `apply Complex.ext`，它把目标"$z=w$"替换为两个子目标"$\operatorname{Re} z = \operatorname{Re} w$"与"$\operatorname{Im} z = \operatorname{Im} w$"。
+
+**定义 2（共轭与模平方）** 对 $z = x+iy$：
+- 共轭（complex conjugate）$\bar z = x-iy$，记作 `conj z`；
+- 模的平方（squared modulus）$|z|^2 = x^2+y^2$，记作 `Complex.normSq z`。
+
+**定理 2（基本恒等式）** 对任意 $z\in\mathbb{C}$，
+$$z\bar z = |z|^2,$$
+其中右端的 $|z|^2$ 是实数，等号在复数意义下理解，即在 Lean 中写作 `(Complex.normSq z : ℂ)`。
+
+**易错点声明** `Complex.normSq z` 的类型是 `ℝ`（实数），而 `z * conj z` 的类型是 `ℂ`（复数）。二者类型不同，必须用 `(Complex.normSq z : ℂ)` 把实数强制转成复数，才能与左边比较。这一步在形式上不可省略。
+
+## 讲解与推理
+
+**第一，为什么复数相等要用 `Complex.ext` 拆成两个目标。** 复数不是"一个数"，而是"一对实数"。两个复数相等的定义，就是对应分量都相等。因此证 $z=w$ 这件事，逻辑上等价于同时证两条实数等式。`Complex.ext` 正是把这个等价关系包装成一条可用的引理。
+
+拆开之后有两大好处：一是把问题降到实数层面，`ring` 能直接处理；二是当两个分量恰好是假设时，用 `exact` 就能交差。
+
+**第二，"先拆分、再 `ring`"是标准套路。** 我们来看 $z\bar z=|z|^2$。这个目标里有 `conj` 和 `normSq`，直接交给 `ring` 不行（`ring` 不认识这两个运算）。正确做法是：
+
+1. `apply Complex.ext`：目标变成两个——$z\bar z$ 的实部等于 $|z|^2$ 的实部、$z\bar z$ 的虚部等于 $|z|^2$ 的虚部；
+2. 对每个分量，用 `simp only [...]` 把 `mul_re`、`conj_re`、`conj_im`、`normSq_apply` 等定义展开，化成关于 `z.re`、`z.im` 的纯代数式；
+3. 交给 `ring` 收尾。
+
+**第三，实部分支与虚部分支的具体形态。** 设 $z = x+iy$，则 $\bar z = x-iy$，
+$$z\bar z = (x+iy)(x-iy) = x^2 - i^2y^2 = x^2+y^2.$$
+这是实数 $x^2+y^2$，因此它的虚部为 $0$。而 `normSq z` 按定义就是 $x^2+y^2$，虚部也是 $0$。所以：
+
+- 实部分支：$x^2+y^2 = x^2+y^2$，`ring` 直接收；
+- 虚部分支：$0 = 0$，展开后交叉项相消，`ring` 也直接收。
+
+**第四，`normSq` 与 `norm` 的区别。** `Complex.normSq z` 是实数 $|z|^2$；`Complex.norm z`（也写作 `‖z‖`）是实数 $|z|$。前者是平方，后者是模。在 $z\bar z=|z|^2$ 里要用的是平方，所以配 `normSq`。这个区别在后续章节（三角不等式、Cauchy 估计）里会反复出现，务必从一开始就分清。
+
+**反例辨析。** 常见误解是"把 $z\bar z$ 写成 $z^2$"。这是错的。$z^2 = z\cdot z$，而 $z\bar z = z\cdot\bar z$，两者只有在 $z$ 为实数时才相等。取 $z=i$：$\bar z = -i$，$z\bar z = i\cdot(-i) = 1$，而 $z^2 = i^2 = -1$。形式化时若写成 `z * z = normSq z`，会立刻被 `ring` 拒绝，因为 $i\cdot i\neq 1$。
+
+**第五，物理图景：相量与干涉项。** 复分析的这套语言在物理里最直接的应用是**相量**（phasor）。一个振幅为 $A$、初相为 $\varphi$ 的同频正弦量，用复数 $\tilde A = Ae^{i\varphi}$ 表示。两路同频信号叠加，其相量为两相量之和 $\tilde z+\tilde w$，叠加的强度为 $|\tilde z+\tilde w|^2$。展开后：
+$$|\tilde z+\tilde w|^2 = |\tilde z|^2 + |\tilde w|^2 + 2(\operatorname{Re}\tilde z\operatorname{Re}\tilde w + \operatorname{Im}\tilde z\operatorname{Im}\tilde w).$$
+前两项是各自强度，末项是**干涉项**。当两相量正交时干涉项为零，强度直接"勾股相加"。这个公式的每一项都与 `normSq` 相关，正是我们要形式化的对象。
+
+**第六，外延性判据有两个方向，用法不同。** 由实部相等、虚部相等可以推出复数相等；反过来，两个复数相等必然实部相等、虚部相等。于是"证 $z=w$"有两种读法：一种是从分量出发拼回去（用 `apply` 拆出两个目标，再逐个交差），另一种是从整体出发拆开看（先给出整体等式，再把它拆成两个分量等式分别处理）。前一种读法适合手上已经有两条分量假设的情形，后一种读法适合需要验证某个复数恒等式是否成立的情形。
+
+**第七，实部与虚部的"抽取"本身也是可用的操作。** 纸笔上写 $\operatorname{Re}(z+w)$ 时，我们默认了一条事实：和的实部等于实部之和。形式化里这条事实是一条现成的引理，可以被重写、被引用；在等式链里，它就是第二行那一步的理由。认识这一点很重要：纸笔上视为"废话"的那一步，在形式系统里必须显式写出来，否则链条接不上。
+
+## 示例
+
+**例 1（计算型：证明 $z\bar z=|z|^2$）** 证明对任意复数 $z$，`z * conj z = (Complex.normSq z : ℂ)`。
+
+解答：
+
+```lean
+open scoped ComplexConjugate
+example (z : ℂ) : z * conj z = (Complex.normSq z : ℂ) := by
+  apply Complex.ext
+  · simp only [Complex.mul_re, Complex.conj_re, Complex.conj_im, Complex.normSq_apply,
+      Complex.ofReal_re]
+    ring
+  · simp only [Complex.mul_im, Complex.conj_re, Complex.conj_im, Complex.ofReal_im]
+    ring
+```
+
+逐步解读：
+1. `open scoped ComplexConjugate` 开启共轭记号 `conj` 的作用域，使 `conj z` 可用；
+2. `apply Complex.ext` 把目标拆成实部、虚部两个子目标；
+3. 第一个 `·`（实部分支）：`simp only [...]` 用 `mul_re`（乘积实部）、`conj_re`、`conj_im`、`normSq_apply`（模平方定义）、`ofReal_re`（实数嵌入的实部）把目标展开成关于 `z.re`、`z.im` 的代数式，再 `ring` 收尾；
+4. 第二个 `·`（虚部分支）：`simp only [...]` 用 `mul_im`（乘积虚部）、`conj_re`、`conj_im`、`ofReal_im`（实数嵌入的虚部为 0）展开，交叉项相消后 `ring` 收尾。
+
+这个证明是"先拆分、再 `ring`"的样板，后续遇到任何复数恒等式都可以照此办理。
+
+**例 2（概念辨析型：apply Complex.ext 之后有几个目标）** 对目标 `z = w`，执行 `apply Complex.ext` 之后，Lean 给出几个目标？分别是什么？
+
+解答：给出两个目标。
+
+- 第一个：`(z * conj z).re = ...` 之类——更准确地说，对一般目标 `z = w`，两个子目标是 `z.re = w.re` 与 `z.im = w.im`；
+- 第二个：虚部相等。
+
+在 $z\bar z=|z|^2$ 这个具体例子里，两个子目标是 `(z * conj z).re = (normSq z : ℂ).re` 与 `(z * conj z).im = (normSq z : ℂ).im`。它们经过 `simp only` 展开后分别变成"实部等式"与"虚部等式"，再分别 `ring`。
+
+**例 3（应用型：相量叠加强度）** 两个同频相量 $z$、$w$ 的叠加强度公式为
+$$|z+w|^2 = |z|^2 + |w|^2 + 2(\operatorname{Re}z\operatorname{Re}w + \operatorname{Im}z\operatorname{Im}w).$$
+请形式化验证这条公式。
+
+解答：
+
+```lean
+example (z w : ℂ) :
+    Complex.normSq (z + w) =
+      Complex.normSq z + Complex.normSq w + 2 * (z.re * w.re + z.im * w.im) := by
+  simp only [Complex.normSq_apply, Complex.add_re, Complex.add_im]
+  ring
+```
+
+解读：`simp only [...]` 用 `normSq_apply` 把 $|z+w|^2$、$|z|^2$、$|w|^2$ 都按定义展开成实部的平方加虚部的平方，用 `add_re`、`add_im` 把 $z+w$ 的实虚部展开成 `z.re + w.re`、`z.im + w.im`。展开后左右两边都是关于 `z.re`、`z.im`、`w.re`、`w.im` 的实数多项式，交给 `ring` 一次判定。
+
+手算验证：当 $z=3$、$w=4i$ 时，$\operatorname{Re}z=3$、$\operatorname{Im}z=0$、$\operatorname{Re}w=0$、$\operatorname{Im}w=4$，干涉项 $2(3\cdot0+0\cdot4)=0$。故两相量正交，强度可"勾股相加"：$|3|^2+|4|^2=9+16=25=|3+4i|^2$。
+
+**例 4（综合型：由实虚部判据反推相等）** 已知 $\operatorname{Re}z=\operatorname{Re}w$ 且 $\operatorname{Im}z=\operatorname{Im}w$，证明 $z=w$。
+
+解答：这正是 `Complex.ext` 的用法，先 `apply` 再 `exact`：
+
+```lean
+example (z w : ℂ) (hr : z.re = w.re) (hi : z.im = w.im) : z = w := by
+  apply Complex.ext
+  · exact hr
+  · exact hi
+```
+
+解读：`apply Complex.ext` 把 `z = w` 拆成 `z.re = w.re` 与 `z.im = w.im` 两个子目标；这两个恰好是假设 `hr`、`hi` 的类型，于是各用一次 `exact` 交差。这个证明说明：外延性判据既能"正向使用"（拆分目标），也能配合假设"反着用"（由分量相等推出复数相等）。
+
+## 要点小结
+
+对照本单元的学习目标，应掌握以下要点：
+
+1. **复数类型 ℂ**：每个复数 `z` 持有实部 `z.re` 与虚部 `z.im` 两个实数。$\operatorname{Re}z$、$\operatorname{Im}z$ 是它的两个分量。
+2. **`Complex.ext`**：证明 `z = w` 的标准入口。`apply Complex.ext` 把目标拆成"实部相等"与"虚部相等"两个子目标；若这两个恰好是假设，可用 `exact` 直接交差。
+3. **标准套路"先拆分、再 `ring`"**：遇到含 `conj`、`normSq` 的复数恒等式，先 `apply Complex.ext` 拆成实虚部，再用 `simp only [...]` 展开定义，最后交给 `ring`。
+4. **类型区别**：`normSq z`（`ℝ`，即 $|z|^2$）与 `z * conj z`（`ℂ`）类型不同，比较时必须用 `(normSq z : ℂ)` 强制转换；`normSq`（平方）与 `norm`（模）也要分清。
+5. **物理应用**：相量的叠加强度 $|z+w|^2$ 由各自强度加干涉项构成，正交时退化为"勾股相加"。
+
+至此第 0 章的六件工具——四板斧与四拼装、以及复数外延性判据——已经齐备。下一章我们将正式进入复数与复平面，用这些工具研究模、共轭、极坐标与三角不等式。
+
+## 习题与练习
+
+下面的练习不给出答案，请先独立完成，再对照要点自查。
+
+**练习 1（计算型）** 已知 $z=x+iy$，请把 $z\overline z$ 的实部与虚部分别写出来，并说明为什么它的虚部恒为零。再用复数相等的判据表述这个结果：$z\overline z$ 与哪个实数相等？
+
+**练习 2（计算型）** 请把目标"$\overline{\overline z}=z$"的证明写成完整的三步（第一步用什么，第二、三步分别做什么），并说明"两次共轭回到原点"在数学上是什么意思。
+
+**练习 3（概念辨析型）** 下列各对概念分别有什么区别？
+（a）模平方与模；
+（b）$z\overline z$ 与 $z^2$；
+（c）把目标 $z=w$ 拆成两个分量目标，与把一条恒等式拆成两个分量恒等式。
+对 (b)，请举一个使两者彼此不同的具体例子。
+
+**练习 4（概念辨析型）** 目标形如 $z\overline z=(\text{某个实数}:\mathbb{C})$。为什么右边必须显式写成"实数嵌入复数"的形式？如果两边都写成实数，被比较的又是哪两个量？
+
+**练习 5（应用型）** 两路相量的干涉项为 $2(\operatorname{Re}z\operatorname{Re}w+\operatorname{Im}z\operatorname{Im}w)$。请说明：干涉项在什么条件下为零？"干涉项为零"在几何上对应 $z$ 与 $w$ 之间的什么关系？如果两路相量同相叠加，叠加强度是增强还是减弱？
+
+**自查要点**
+- 能否说清复数相等为什么要拆成实部、虚部两个目标，以及这条判据的两个方向各在什么场合使用。
+- 能否分清模平方与模，并解释为什么 $z\overline z$ 在数值上等于 $|z|^2$。
+- 能否解释为什么"实数嵌入复数"这一步在形式上不可省。
+- 能否把"先拆分、再展开、再 `ring`"这套样板复述一遍，并说明每一步各自在做什么。
+- 能否在相量题里解释干涉项的物理含义，以及它为零与同相叠加之间的关系。
+
+以上纸笔练习完成后，可到本章的练习任务中逐条对应，把结论形式化为可检验的证明。

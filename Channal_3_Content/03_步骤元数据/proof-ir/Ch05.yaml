@@ -1,0 +1,768 @@
+# =====================================================================
+# Proof IR · 第 5 章　幂级数、Taylor 与 Laurent 展开
+# ---------------------------------------------------------------------
+# step id 与 Chapters/Ch05.lean 中的 `-- @step:` 注释一一对应。
+# =====================================================================
+#
+# 引理名静态核验（D-04：对本地 Mathlib 源码静态检索，非编译验证）——
+#   已核验（静态，存在）：
+#     - HasFPowerSeriesOnBall.analyticAt            （Analysis/Analytic/Basic.lean）
+#     - FormalMultilinearSeries.radius_eq_liminf    （Analysis/Analytic/RadiusLiminf.lean）
+#       · 另有 Cauchy–Hadamard 版 FormalMultilinearSeries.radius_inv_eq_limsup
+#     - FormalMultilinearSeries.le_radius_of_summable（Analysis/Analytic/ConvergenceRadius.lean）
+#     - FormalMultilinearSeries.ofScalars_radius_eq_of_tendsto / ofScalars_radius_eq_inv_of_tendsto
+#       （比值公式，Analysis/Analytic/OfScalars.lean）
+#     - circleIntegral（根命名空间，记号 `∮ ζ in C(c, R), …`）
+#       （MeasureTheory/Integral/CircleIntegral.lean）
+#     - Complex.circleIntegral_one_div_sub_center_pow_smul_of_differentiable_on_off_countable
+#       （Cauchy 导数公式：∮ (1/(z-c)^(n+1)) • f z = (2πi/n!) • iteratedDeriv n f c，
+#       Analysis/Complex/CauchyIntegral.lean）
+#     - analyticOrderAt_mul（零点阶乘法可加，Analysis/Analytic/Order.lean）
+#     - MeromorphicOn（Analysis/Meromorphic/Basic.lean）
+#     - analyticOn_of_locally（qmd 关卡 5.1 提示，Analysis/Analytic/Within.lean）
+#   不存在 → 最近候选：
+#     - HasFPowerSeriesOnBall.ofSeqComplex
+#       → FormalMultilinearSeries.ofScalars + AnalyticOn.hasFPowerSeriesOnBall
+#         （p = ofScalars 𝕜 fun n ↦ iteratedDeriv n f x / n.factorial，
+#         Analysis/Calculus/IteratedDeriv/ConvergenceOnBall.lean）
+#     - HasFPowerSeriesOnBall.iteratedDeriv
+#       → HasFPowerSeriesOnBall.iteratedFDeriv_eq_sum_of_completeSpace
+#         + iteratedDeriv_eq_iteratedFDeriv（Analysis/Analytic/IteratedFDeriv.lean）
+#     - HasFPowerSeriesOnBall.deriv → HasFPowerSeriesOnBall.fderiv
+#     - analyticAt_iff_hasFPowerSeriesOnBall
+#       → AnalyticAt 定义性拆开（∃ p, HasFPowerSeriesAt f p x）+
+#         HasFPowerSeriesAt.analyticAt / HasFPowerSeriesOnBall.analyticAt /
+#         AnalyticAt.hasFPowerSeriesAt
+#     - AnalyticAt.isolatedZeros_or_eq_zero / AnalyticAt.isolatedZeros
+#       → AnalyticAt.eventually_eq_zero_or_eventually_ne_zero
+#         （因子提取：AnalyticAt.exists_eventuallyEq_pow_smul_nonzero_iff，
+#         Analysis/Analytic/IsolatedZeros.lean）
+#     - AnalyticOn.eqOn_of_preconnected
+#       → AnalyticOnNhd.eqOn_of_preconnected_of_frequently_eq
+#         （𝓝[≠] Frequently 形态）/ …_of_mem_closure（closure (s \ {z₀}) 形态）/
+#         …_of_eventuallyEq（IsolatedZeros.lean、Uniqueness.lean）
+#       · 聚点条件不用 Accumulate：Set.accumulate 为序数并集概念，
+#         Data/Set/Accumulate.lean 已 deprecated（→ Order/SetAccumulate.lean）
+#     - summable_of_lt_radius
+#       → FormalMultilinearSeries.summable_norm_mul_pow（↑r < p.radius）/ summable_norm_apply /
+#         FormalMultilinearSeries.summable（ConvergenceRadius.lean）
+#     - summable_pow_mul_geometric_of_norm_lt
+#       → summable_pow_mul_geometric_of_norm_lt_one（Analysis/SpecificLimits/Normed.lean）
+#     - hasFPowerSeriesOnBall_of_summable（qmd 关卡 5.1 提示）
+#       → AnalyticOn.hasFPowerSeriesOnBall
+# =====================================================================
+
+chapter: 5
+chapter_key: ch05
+title: "幂级数、Taylor 与 Laurent 展开"
+entry_layer: L3
+source:
+  textbook: "01_教材正文/Ch05_幂级数Taylor与Laurent展开.qmd"
+  statements: "02_形式化实现/Statements/Ch05.lean"
+  proofs: "02_形式化实现/Chapters/Ch05.lean"
+  lean_toolchain: "v4.34.1"
+
+layers:
+  L1:
+    name: 纸笔层
+    audience: 全体学生
+    enabled: true
+    description: >-
+      只给出命题、当前目标与候选引理；学生用自然语言说明下一步，
+      或从 S4 生成的选项中选出关键引理。无需安装任何工具。
+    answer_form: 选择 / 一句话
+    grading: 选项匹配或人工
+  L2:
+    name: 受控自然语言层（Verbose Lean 中文短语）
+    audience: 选学
+    enabled: true
+    description: "用固定句式引用定义与已证引理，写出证明骨架。"
+    answer_form: 中文短语
+    grading: 人工
+  L3:
+    name: Lean 填空层
+    audience: 选学（C 层）
+    enabled: true
+    description: >-
+      在 {.lean} 骨架中填入 tactic 名或引理名；本地 `lake build`
+      或网页 IDE 即时由编译器校验。
+    answer_form: 代码片段
+    grading: 编译器
+  L4:
+    name: 从零构造层
+    audience: 拔高
+    enabled: true
+    description: 仅给命题，学生独立写出完整 Lean 证明。
+    answer_form: 完整 Lean 证明
+    grading: 编译器
+
+theorems:
+
+  # ── 定理 5.1：Cauchy–Hadamard 公式 ──────────────────────────────
+  - id: ch05-cauchy-hadamard
+    name: Cauchy–Hadamard 收敛半径公式
+    label: "定理 5.1"
+    statement: "收敛半径 R = 1 / limsup |aₙ|^{1/n}"
+    lean_name: "Ch05Proof.cauchy_hadamard"
+    difficulty: 2
+    depends: []
+    steps:
+      - id: ch05-cauchy-hadamard-01
+        kind: proof
+        lemma: "根值判别法 + limsup 性质"
+        intent: "用根值判别法证明收敛半径公式：|z-z₀|<R ⇒ 绝对收敛"
+        difficulty: 2
+        depends: []
+        hints:
+          - "令 w = |z-z₀|，根值判别法：收敛 ⟺ limsup (|aₙ|wⁿ)^{1/n} < 1"
+          - "提出 w：limsup w·|aₙ|^{1/n} = w·limsup |aₙ|^{1/n}"
+          - "令 L = limsup |aₙ|^{1/n}，则收敛当 w < 1/L"
+        distractors:
+          - "用普通极限 lim 代替 limsup（极限可能不存在）"
+          - "忘记约定 1/0=∞, 1/∞=0"
+    layers:
+      L1: "问『为什么必须用 limsup 而非 lim』；选项：lim 可能不存在 / lim 更强 / lim 更弱"
+      L2: "用『limsup 始终存在，取所有聚点的上确界』句式补全。"
+      L3: "填 `exact ComplexToolkit.Hole`（待 Mathlib 桥接后替换）。"
+      L4: "独立证明 Cauchy–Hadamard 公式。"
+    exit_check:
+      is_L1_self_contained: true
+      L1: "能说明 limsup 与 lim 的区别并写出根值判别法的关键不等式即通过。"
+      L2: "能补全句式『limsup 始终存在，取所有聚点的上确界；收敛当 w·L<1，即 w<1/L』，并另举一例说明 lim 失效而 limsup 仍可用的场景。"
+      # L3: 缓开（待回填）——Mathlib 桥接落地后按 layers.L3 重开。
+      # L4: 缓开（待回填）。
+
+  # ── 定理 5.1 推论：比值公式 ──────────────────────────────────────
+  - id: ch05-radius-ratio
+    name: 收敛半径的比值公式
+    label: "推论 5.1"
+    statement: "R = lim |aₙ/aₙ₊₁|（比值公式）"
+    lean_name: "Ch05Proof.radius_ratio_formula"
+    difficulty: 2
+    depends: [ch05-cauchy-hadamard]
+    steps:
+      - id: ch05-radius-ratio-01
+        kind: rewrite
+        lemma: "limsup = lim（极限存在时）"
+        intent: "由极限存在推出 limsup = lim，代入 Cauchy–Hadamard"
+        difficulty: 2
+        depends: [ch05-cauchy-hadamard-01]
+        hints:
+          - "若 lim |aₙ/aₙ₊₁| = ρ 存在，则 lim |aₙ|^{1/n} = 1/ρ"
+          - "由 Cauchy–Hadamard：R = 1 / limsup |aₙ|^{1/n} = 1 / (1/ρ) = ρ"
+        distractors:
+          - "直接用比值判别法而不引用 Cauchy–Hadamard"
+          - "忘记极限存在的条件"
+    layers:
+      L1: "问『比值公式与 Cauchy–Hadamard 的关系』；选项：特例 / 等价 / 无关"
+      L2: "用『极限存在 ⇒ limsup = lim ⇒ 代入 Cauchy–Hadamard』句式补全。"
+      L3: "填 `exact ComplexToolkit.Hole`。"
+      L4: "独立证明比值公式。"
+    exit_check:
+      is_L1_self_contained: true
+      L1: "能说明比值公式是 Cauchy–Hadamard 在极限存在时的特例即通过。"
+      L2: "能补全句式『极限存在 ⇒ limsup = lim ⇒ 代入 Cauchy–Hadamard 得 R=1/ρ』并指出前提“极限存在”。"
+      # L3: 缓开（待回填）——随定理 5.1 桥接一并定型。
+      # L4: 缓开（待回填）。
+
+  # ── 定理 5.2：幂级数的解析性 ────────────────────────────────────
+  - id: ch05-power-series-analytic
+    name: 幂级数的解析性
+    label: 定理 5.2
+    statement: 幂级数在收敛开圆盘内解析，且仅在该圆盘内满足任意阶逐项导数公式
+    lean_name: Ch05Proof.power_series_analytic
+    difficulty: 3
+    depends:
+    - ch05-cauchy-hadamard
+    steps:
+    - id: ch05-power-series-analytic-01
+      kind: construction
+      lemma: ComplexToolkit.power_series_on_smaller_ball
+      intent: 从圆盘内收敛构造较小圆盘上的实际形式幂级数
+      difficulty: 3
+      depends:
+      - ch05-cauchy-hadamard-01
+      hints:
+      - 先取 0<q<R，以收敛控制 FormalMultilinearSeries.ofScalars 的半径。
+      - 结论包含实际 HasSum，不把幂级数结论另加为假设。
+      distractors:
+      - 直接用 Summable 而不构造 HasFPowerSeriesOnBall
+    - id: ch05-power-series-analytic-02
+      kind: reference
+      lemma: ComplexToolkit.power_series_analyticOnNhd
+      intent: 由收敛半径得到圆盘每点的 AnalyticAt
+      difficulty: 2
+      depends:
+      - ch05-power-series-analytic-01
+      hints:
+      - 直接使用由圆盘内收敛已证明的 AnalyticOnNhd。
+      - 本题的函数是原系数级数，不是抽象命题 P。
+      distractors:
+      - 重新用 Cauchy 积分公式证明（冗余）
+    - id: ch05-power-series-analytic-03
+      kind: reference
+      lemma: ComplexToolkit.power_series_analytic_local
+      intent: 规范 Taylor 系数与显式重编号推出圆盘内任意阶 descFactorial 公式
+      difficulty: 3
+      depends:
+      - ch05-power-series-analytic-02
+      hints:
+      - 先取得规范定理的第二个合取结论，再传入 k、z 和 hz。
+      - 必须保留 hz；圆盘外和边界的 totalized tsum/deriv 不受该定理控制。
+      distractors:
+      - 忘记调整幂次 (z-z₀)^{n-k}
+      - 混淆 descFactorial 与阶乘
+    layers:
+      L1: 问『幂级数为什么自动无穷次可微』；选项：一致收敛 + 逐项求导 / 仅一次可微 / 需额外条件
+      L2: 圆盘内收敛 → 形式幂级数半径 → AnalyticOnNhd → Taylor 系数与显式重编号；任意阶公式只在圆盘内。
+      L3: 填写真实规范证明关键行：`exact ComplexToolkit.power_series_on_smaller_ball hq hqR hsum`；完整题面见 quiz-bank 的 ch05-power-series-analytic-01。
+      L4: 独立证明幂级数逐项可导。
+    exit_check:
+      is_L1_self_contained: true
+      L1: 能说明一致收敛保证逐项求导合法并写出导数级数形式（系数降阶乘、幂次 n−k、半径仍 R）即通过。
+      L2: 能补全三步句式『构造 HasFPowerSeriesOnBall → analyticAt → iteratedDeriv』并说出每步对应的形式化对象。
+      L3: 在完整原型题面中补全单个代码洞；声明、假设和结论必须保持本次核验的真实语义，编译通过且无 sorry/Hole。
+      L4: 独立解释并重建规范证明的主路线；不以引用定理的一行答案替代独立推导要求。
+
+  # ── 定理 5.2 推论：逐项积分 ──────────────────────────────────────
+  - id: ch05-power-series-integral
+    name: 幂级数的逐项积分
+    label: 定理 5.2（积分）
+    statement: 幂级数沿有限区间参数化的 C¹ 曲线逐项围道积分，积分体含 γ′
+    lean_name: Ch05Proof.power_series_integral
+    difficulty: 3
+    depends:
+    - ch05-power-series-analytic
+    steps:
+    - id: ch05-power-series-integral-01
+      kind: proof
+      lemma: ComplexToolkit.power_series_curve_integral
+      intent: 有限曲线像集与导数的紧集界给出绝对可和主控列
+      difficulty: 3
+      depends:
+      - ch05-power-series-analytic-01
+      hints:
+      - 积分区间 s..t 有限，像集位于圆盘；围道积分含 deriv γ x。
+      - 紧集上的较大半径与有界 γ′ 给出绝对可和控制，再交换求和与积分。
+      distractors:
+      - 直接逐项积分而不验证一致收敛
+      - 忘记 γ 的像必须包含在收敛圆盘内
+    layers:
+      L1: 问『逐项积分的合法性由什么保证』；选项：一致收敛 / 逐点收敛 / 不需要额外条件
+      L2: 有限 s..t 与紧曲线像集 → γ′ 有界与绝对级数主控 → 逐项围道积分；积分体包含 γ′。
+      L3: 填写真实规范证明关键行：`exact ComplexToolkit.power_series_curve_integral hR hsum (contDiffOn_univ.mp hγ) hγ_range`；完整题面见
+        quiz-bank 的 ch05-power-series-integral-01。
+      L4: 独立证明幂级数逐项积分。
+    exit_check:
+      is_L1_self_contained: true
+      L1: 能说明『一致收敛 ⇒ 积分与求和可交换』即通过。
+      L2: 能补全句式『幂级数在紧子集上一致收敛（Weierstrass M-判别法）⇒ 积分与求和可交换』并指出“γ 的像含于收敛圆盘”这一前提。
+      L3: 在完整原型题面中补全单个代码洞；声明、假设和结论必须保持本次核验的真实语义，编译通过且无 sorry/Hole。
+      L4: 独立解释并重建规范证明的主路线；不以引用定理的一行答案替代独立推导要求。
+
+  # ── 定理 5.3：解析 ⇔ 局部 Taylor ───────────────────────────────
+  - id: ch05-analytic-iff-taylor
+    name: 解析性与局部 Taylor 展开的等价
+    label: 定理 5.3
+    statement: 开区域上的解析性等价于每个中心处具有规范 Taylor 系数的局部实际 HasSum 展开
+    lean_name: Ch05Proof.analytic_iff_taylor
+    difficulty: 3
+    depends:
+    - ch05-power-series-analytic
+    steps:
+    - id: ch05-analytic-iff-taylor-01
+      kind: reference
+      lemma: Ch05Proof.analytic_iff_taylor
+      intent: 通过 Mathlib 的规范 Taylor HasSum 与 ofScalars 实际证明解析等价
+      difficulty: 3
+      depends:
+      - ch05-power-series-analytic-02
+      hints:
+      - 上方辅助引理复制已验 Taylor 规范证明的实际 Mathlib 桥接，完整证明两个方向。
+      - 本题的等价两侧分别为解析性与实际系数 HasSum。
+      distractors:
+      - 重新证明等价性（冗余）
+    - id: ch05-analytic-iff-taylor-02
+      kind: proof
+      lemma: Complex.hasSum_taylorSeries_on_ball
+      intent: 开区域内选圆盘，以任意点的复可微性得到 Taylor HasSum
+      difficulty: 3
+      depends:
+      - ch05-analytic-iff-taylor-01
+      hints:
+      - 先从真实等价定理取正向，再传入原函数的解析性、中心与区域内点证明。
+      - Taylor 系数为 iteratedDeriv n f z₀ / n!；结论是圆盘每点的 HasSum。
+      distractors:
+      - 忘记系数公式中的 n! 因子
+    - id: ch05-analytic-iff-taylor-03
+      kind: proof
+      lemma: hasFPowerSeriesAt_iff'
+      intent: 局部实际 Taylor HasSum 注册为 ofScalars 形式幂级数，再得到 AnalyticAt
+      difficulty: 2
+      depends:
+      - ch05-analytic-iff-taylor-01
+      hints:
+      - 逐中心的局部 Taylor HasSum 通过 ofScalars 和 HasFPowerSeriesAt 得解析性。
+      - 给出的 ht 是实际幂级数展开，不是目标 AnalyticOn 自身。
+      distractors:
+      - 重新用 C-R 方程证明（冗余）
+    layers:
+      L1: 问『全纯与解析的关系』；选项：等价 / 全纯更强 / 解析更强
+      L2: 全纯 → 圆盘 Taylor HasSum；反向由局部 HasSum 注册 ofScalars 形式幂级数 → AnalyticAt。
+      L3: 填写真实规范证明关键行：`exact ch05TeachingTaylorEquiv hΩ`；完整题面见 quiz-bank 的 ch05-analytic-iff-taylor-01。
+      L4: 独立证明解析 ⇔ 局部 Taylor。
+    exit_check:
+      is_L1_self_contained: true
+      L1: 能说明全纯与解析在复分析中的等价性，并各指认一个方向的关键引理即通过。
+      L2: 能补全句式『全纯 ⇔ 局部有幂级数展开 ⇔ 系数 = f⁽ⁿ⁾(z₀)/n!』并指认 (⇒)/(⇐) 两方向各用哪条引理。
+      L3: 在完整原型题面中补全单个代码洞；声明、假设和结论必须保持本次核验的真实语义，编译通过且无 sorry/Hole。
+      L4: 独立解释并重建规范证明的主路线；不以引用定理的一行答案替代独立推导要求。
+
+  # ── Taylor 系数公式 ──────────────────────────────────────────────
+  - id: ch05-taylor-coeff
+    name: Taylor 系数公式
+    label: "定理 5.3（系数）"
+    statement: "Taylor 系数 aₙ = f⁽ⁿ⁾(z₀)/n!"
+    lean_name: "Ch05Proof.taylor_coeff_formula"
+    difficulty: 3
+    depends: [ch05-analytic-iff-taylor]
+    steps:
+      - id: ch05-taylor-coeff-01
+        kind: proof
+        lemma: "Cauchy 高阶导数公式 + 幂级数唯一性"
+        intent: "用高阶导数公式求系数：aₙ = f⁽ⁿ⁾(z₀)/n!"
+        difficulty: 3
+        depends: [ch05-analytic-iff-taylor-02]
+        hints:
+          - "由第 4 章高阶导数公式：f⁽ⁿ⁾(z₀) = n!/2πi ∮ f(ζ)/(ζ-z₀)ⁿ⁺¹ dζ"
+          - "展开 1/(ζ-z) 为几何级数，逐项积分后比较系数"
+          - "几何级数展开条件：|z-z₀| < |ζ-z₀| = r"
+        distractors:
+          - "忘记 n! 因子"
+          - "逐项积分时不验证一致收敛"
+    layers:
+      L1: "问『Taylor 系数公式中几何级数展开的条件是什么』；选项：|z-z₀|<|ζ-z₀| / |z-z₀|>|ζ-z₀| / 无条件"
+      L2: "用『Cauchy 积分公式 → 几何级数展开 → 逐项积分 → 比较系数』句式补全。"
+      L3: "填 `exact ComplexToolkit.Hole`（待 Mathlib 桥接）。"
+      L4: "独立推导 Taylor 系数公式。"
+    exit_check:
+      is_L1_self_contained: true
+      L1: "能写出几何级数展开条件 |z-z₀|<|ζ-z₀| 并解释逐项积分的合法性即通过。"
+      L2: "能补全四步句式『Cauchy 积分公式 → 几何级数展开 → 逐项积分 → 比较系数』。"
+      # L3: 缓开（待回填）——依赖高阶导数公式桥接定型。
+      # L4: 缓开（待回填）。
+
+  # ── 定理 5.4：零点孤立性 ────────────────────────────────────────
+  - id: ch05-isolated-zeros
+    name: 解析函数零点的孤立性
+    label: 定理 5.4
+    statement: 连通开区域内非恒零解析函数的零点孤立，结论在区域内的正半径圆盘成立
+    lean_name: Ch05Proof.isolated_zeros
+    difficulty: 3
+    depends:
+    - ch05-analytic-iff-taylor
+    steps:
+    - id: ch05-isolated-zeros-01
+      kind: reference
+      lemma: AnalyticAt.eventually_eq_zero_or_eventually_ne_zero
+      intent: 实际二分与连通恒等定理排除局部恒零，提取孤立零点圆盘
+      difficulty: 3
+      depends:
+      - ch05-analytic-iff-taylor-01
+      hints:
+      - 规范孤立零点证明使用恒零/去心非零二分及连通恒等定理排除恒零分支。
+      - 保留 IsPreconnected Ω、区域内非零点及 f(z₀)=0，不能只用另一分支的非零点。
+      distractors:
+      - 忽略『不恒为零』条件
+      - 重新用 Taylor 展开证明（可桥接）
+    - id: ch05-isolated-zeros-02
+      kind: construction
+      lemma: ComplexToolkit.order_of_zero_connected
+      intent: 非恒零解析函数局部提取正幂因子和非零解析剩余因子
+      difficulty: 3
+      depends:
+      - ch05-isolated-zeros-01
+      hints:
+      - 实际解析因子提取给 f=(z−z₀)^m g、m>0 和 g(z₀)≠0。
+      - 由非零解析剩余因子的连续性，零点附近不会出现其他零点。
+      distractors:
+      - 忘记 g(z₀) ≠ 0 的条件
+      - 混淆零点阶数与极点阶数
+    layers:
+      L1: 问『为什么全纯函数的零点必然孤立』；选项：Taylor 展开首项非零 + 连续性 / 实分析也成立 / 不需要条件
+      L2: 连通开区域与非零点 → 排除局部恒零 → 提取去心非零的正半径圆盘。
+      L3: 填写真实规范证明关键行：`exact ch05TeachingIsolatedZeros hΩ hconn hf h_nonzero z₀ hz₀_mem hz₀`；完整题面见 quiz-bank 的 ch05-isolated-zeros-01。
+      L4: 独立证明零点孤立性。
+    exit_check:
+      is_L1_self_contained: true
+      L1: 能说明提取 (z-z₀)^m g(z) 因子并用 g 连续性证明孤立性即通过。
+      L2: 能补全句式『Taylor 展开提取 (z-z₀)^m g(z)，g(z₀)≠0，由连续性得孤立』并说出“不恒为零”用于排除恒为零分支。
+      L3: 在完整原型题面中补全单个代码洞；声明、假设和结论必须保持本次核验的真实语义，编译通过且无 sorry/Hole。
+      L4: 独立解释并重建规范证明的主路线；不以引用定理的一行答案替代独立推导要求。
+
+  # ── 定理 5.5：恒等定理 ──────────────────────────────────────────
+  - id: ch05-identity-theorem
+    name: 解析函数的恒等定理
+    label: 定理 5.5
+    statement: 连通开区域中两个解析函数在有内部聚点的子集相等，则在整个区域相等
+    lean_name: Ch05Proof.identity_theorem
+    difficulty: 3
+    depends:
+    - ch05-isolated-zeros
+    steps:
+    - id: ch05-identity-thm-01
+      kind: reference
+      lemma: AnalyticOnNhd.eqOn_of_preconnected_of_frequently_eq
+      intent: 开集桥接 AnalyticOnNhd，以内部聚点的 Frequently 相等得到区域 EqOn
+      difficulty: 3
+      depends:
+      - ch05-isolated-zeros-01
+      hints:
+      - 内部聚点的去心邻域 Frequently 与 EqOn 得到频繁相等。
+      - 将开区域上的 AnalyticOn 转为 AnalyticOnNhd，再应用连通恒等定理。
+      distractors:
+      - 忽略区域连通性条件
+      - 用边界上的聚点代替内部聚点
+    - id: ch05-identity-thm-02
+      role: substep
+      kind: proof
+      lemma: 全纯函数之差全纯
+      intent: 全纯函数之差全纯，构造 h = f - g
+      difficulty: 2
+      depends:
+      - ch05-identity-thm-01
+      hints:
+      - AnalyticOn 对减法封闭
+      - h 在 s 上为零，s 有聚点 ⇒ h ≡ 0
+      distractors:
+      - 忘记验证 h 全纯
+    layers:
+      L1: 问『恒等定理中聚点必须在区域内部还是边界上』；选项：内部 / 边界 / 都可以
+      L2: 内部聚点与 EqOn → 去心 Frequently 相等 → 开集的 AnalyticOnNhd 桥接 → 连通区域恒等。
+      L3: 填写真实规范证明关键行：`exact ch05TeachingIdentity hΩ hconn hf hg s hs hs_acc heq`；完整题面见 quiz-bank 的 ch05-identity-thm-01。
+      L4: 独立证明恒等定理。
+    exit_check:
+      is_L1_self_contained: true
+      L1: 能区分内部聚点与边界聚点的不同并说明证明思路即通过。
+      L2: 能补全句式『令 h=f-g，h 全纯且在有聚点的集合上为零 ⇒ h≡0』并说明 h 的全纯性由减法封闭性保证。
+      L3: 在完整原型题面中补全单个代码洞；声明、假设和结论必须保持本次核验的真实语义，编译通过且无 sorry/Hole。
+      L4: 独立解释并重建规范证明的主路线；不以引用定理的一行答案替代独立推导要求。
+
+  # ── 恒等定理（序列版） ──────────────────────────────────────────
+  - id: ch05-identity-theorem-seq
+    name: 恒等定理的序列形式
+    label: "定理 5.5（序列版）"
+    statement: "收敛零点序列 ⇒ 恒为零"
+    lean_name: "Ch05Proof.identity_theorem_seq"
+    difficulty: 3
+    depends: [ch05-identity-theorem]
+    steps:
+      - id: ch05-identity-thm-seq-01
+        kind: construction
+        lemma: "Set.range + Accumulate"
+        intent: "构造有聚点的集合 s = {z_seq n}"
+        difficulty: 3
+        depends: [ch05-identity-thm-01]
+        hints:
+          - "z_seq → z₀ 且 z_seq n ≠ z₀ ⇒ z₀ 是聚点"
+          - "Set.range z_seq 在 Ω 中有聚点"
+        distractors:
+          - "忘记验证 z_seq n ≠ z₀"
+    layers:
+      L1: "问『序列版恒等定理与集合版的关系』；选项：等价 / 序列版更强 / 序列版更弱"
+      L2: "用『构造 s = {z_seq n}，z₀ 是聚点 ⇒ 用集合版』句式补全。"
+      L3: "填 `exact ComplexToolkit.Hole`（待 Mathlib 桥接）。"
+      L4: "独立证明序列版恒等定理。"
+    exit_check:
+      is_L1_self_contained: true
+      L1: "能说明序列版是集合版的直接推论即通过。"
+      L2: "能补全句式『构造 s={z_seq n}，z₀ 是聚点 ⇒ 用集合版』并指出须验证 z_seq n ≠ z₀。"
+      # L3: 缓开（待回填）。
+      # L4: 缓开（待回填）。
+
+  # ── 定理 5.6：Laurent 展开 ───────────────────────────────────────
+  - id: ch05-laurent-expansion
+    name: Laurent 展开定理
+    label: 定理 5.6
+    statement: 环域上全纯函数有 Laurent 展开，两侧分别收敛且配对部分和在任意紧子集上一致收敛
+    lean_name: Ch05Proof.laurent_expansion
+    difficulty: 4
+    depends:
+    - ch05-identity-theorem
+    steps:
+    - id: ch05-laurent-exp-01
+      kind: proof
+      lemma: ComplexToolkit.annulus_cauchy_formula
+      intent: dslope 在环域全纯，内外圆积分恒等式给出正负几何级数
+      difficulty: 4
+      depends:
+      - ch05-identity-thm-01
+      hints:
+      - 内外圆 Cauchy 变换分别给正幂和负幂级数。
+      - 同一固定圆定义系数，半径独立性与两个绝对可和主控列给紧集一致收敛。
+      distractors:
+      - 漏掉负幂次展开中的负号
+      - 忘记验证几何级数展开的条件 |z-z₀| < |ζ-z₀|
+    layers:
+      L1: 问『Laurent 展开中负幂次项的负号来自哪里』；选项：ζ-z = -(z-ζ) / 来自积分方向 / 无负号
+      L2: 用『挖洞圆环 → 内外圆积分 → 几何级数展开 → 逐项积分』句式补全。
+      L3: 填写真实规范证明关键行：`exact ComplexToolkit.laurent_expansion hr hR hf`；完整题面见 quiz-bank 的 ch05-laurent-exp-01。
+      L4: 独立证明 Laurent 展开存在性（选读）。
+    exit_check:
+      is_L1_self_contained: true
+      L1: 能说明挖洞圆环技巧和正负幂次展开的不同条件即通过。
+      L2: 能补全句式『挖洞圆环 → 内外圆积分 → 几何级数展开 → 逐项积分』并区分内外圆的展开方向。
+      L3: 在完整原型题面中补全单个代码洞；声明、假设和结论必须保持本次核验的真实语义，编译通过且无 sorry/Hole。
+      L4: 独立解释并重建规范证明的主路线；不以引用定理的一行答案替代独立推导要求。
+
+  # ── Laurent 系数公式 ─────────────────────────────────────────────
+  - id: ch05-laurent-coeff
+    name: Laurent 系数公式
+    label: 定理 5.6（系数）
+    statement: 对每个整数 n，配对 Laurent 系数由任意环域内圆周积分唯一给出
+    lean_name: Ch05Proof.laurent_coeff_formula
+    difficulty: 4
+    depends:
+    - ch05-laurent-expansion
+    steps:
+    - id: ch05-laurent-coeff-01
+      kind: reference
+      lemma: ComplexToolkit.laurent_coeff_formula
+      intent: 配对项在 ±ρ 的界推出双侧绝对收敛，圆周积分选择整数系数
+      difficulty: 4
+      depends:
+      - ch05-laurent-exp-01
+      hints:
+      - 即使只给配对 HasSum，+ρ 与 −ρ 的求和项也能分离并控制两侧系数。
+      - 逐项圆周积分只保留幂次 −1 的一项，因此公式覆盖所有 n:ℤ。
+      distractors:
+      - 混淆 n 和 n+1 的幂次
+    layers:
+      L1: 问『Laurent 系数公式与 Cauchy 积分公式的关系』；选项：推广 / 无关 / 相同
+      L2: 用『逐项积分 + 圆周积分基本结果』句式补全。
+      L3: 填写真实规范证明关键行：`exact ComplexToolkit.laurent_coeff_formula hr hR hf a ha n hrρ hρR`；完整题面见 quiz-bank 的 ch05-laurent-coeff-01。
+      L4: 独立推导 Laurent 系数公式。
+    exit_check:
+      is_L1_self_contained: true
+      L1: 能说明 Laurent 系数公式是 Cauchy 积分公式的推广即通过。
+      L2: 能补全句式『逐项积分 + 圆周积分基本结果（∮(ζ-z₀)^k dζ=2πi 当且仅当 k=-1）』并写出 k=-1 的特殊地位（留数 a₋₁ 预告，第 6 章）。
+      L3: 在完整原型题面中补全单个代码洞；声明、假设和结论必须保持本次核验的真实语义，编译通过且无 sorry/Hole。
+      L4: 独立解释并重建规范证明的主路线；不以引用定理的一行答案替代独立推导要求。
+
+  # ── Laurent 唯一性 ───────────────────────────────────────────────
+  - id: ch05-laurent-unique
+    name: Laurent 展开的唯一性
+    label: 推论 5.3
+    statement: 同一环域内收敛至同一函数的配对 Laurent 展开系数唯一
+    lean_name: Ch05Proof.laurent_unique
+    difficulty: 3
+    depends:
+    - ch05-laurent-expansion
+    steps:
+    - id: ch05-laurent-unique-01
+      kind: proof
+      lemma: ComplexToolkit.laurent_unique
+      intent: 同一中间圆周的系数积分唯一确定 a 和 b
+      difficulty: 3
+      depends:
+      - ch05-laurent-coeff-01
+      hints:
+      - 在同一环域选择中间半径；a 与 b 的系数公式右边相同。
+      - 不能用不同环域的不同展开作为唯一性的反例。
+      distractors:
+      - 忘记验证系数公式
+    layers:
+      L1: 问『Laurent 展开是否唯一』；选项：唯一 / 不唯一 / 仅 Taylor 唯一
+      L2: 用『系数公式唯一决定系数』句式补全。
+      L3: 填写真实规范证明关键行：`exact ComplexToolkit.laurent_unique hr hR hf ha hb`；完整题面见 quiz-bank 的 ch05-laurent-unique-01。
+      L4: 独立证明 Laurent 展开唯一性。
+    exit_check:
+      is_L1_self_contained: true
+      L1: 能用系数公式说明唯一性即通过。
+      L2: 能补全句式『系数公式唯一决定系数 ⇒ 同环域两展开系数相等』并解释“不同环域不同展开”为何不与唯一性矛盾。
+      L3: 在完整原型题面中补全单个代码洞；声明、假设和结论必须保持本次核验的真实语义，编译通过且无 sorry/Hole。
+      L4: 独立解释并重建规范证明的主路线；不以引用定理的一行答案替代独立推导要求。
+
+  # ── 定理 5.7：孤立奇点分类 ──────────────────────────────────────
+  - id: ch05-singularity-classification
+    name: 孤立奇点的分类
+    label: 定理 5.7
+    statement: 实际 Laurent 展开的负幂非零支集为空、有限非空或无限，给出孤立奇点分类
+    lean_name: Ch05Proof.isolated_singularity_classification
+    difficulty: 4
+    depends:
+    - ch05-laurent-expansion
+    steps:
+    - id: ch05-singularity-class-01
+      kind: proof
+      lemma: ComplexToolkit.isolated_singularity_classification
+      intent: 实际 Laurent 展开与负幂非零支集的空/有限/无限三分
+      difficulty: 4
+      depends:
+      - ch05-laurent-exp-01
+      hints:
+      - 先实际构造 Laurent 展开，再对负幂非零支集作空、有限非空、无限分类。
+      - 主部三分本身不推出稠密性；另已用 ComplexToolkit.essential_singularity_dense_image 的倒数补值与系数估计证明实际无限负支集的稠密性。
+      distractors:
+      - 混淆三类奇点的 Laurent 特征
+      - 忘记极点的阶数定义
+    layers:
+      L1: 问『三类孤立奇点的 Laurent 主部分别有什么特征』；选项：零/有限项/无穷多项 / 零/无穷多项/有限项
+      L2: 用『主部项数：零→可去，有限→极点，无穷→本质』句式补全。
+      L3: 填写真实规范证明关键行：`exact ComplexToolkit.isolated_singularity_classification hr hf`；完整题面见 quiz-bank 的 ch05-singularity-class-01。
+      L4: 独立证明孤立奇点分类定理（选读）。
+    exit_check:
+      is_L1_self_contained: true
+      L1: 能根据 Laurent 主部项数正确分类三类孤立奇点即通过。
+      L2: 能补全句式『主部项数：零→可去，有限→极点，无穷→本质』并各配一例（sin z/z 型、1/z² 型、e^{1/z} 型）。
+      L3: 在完整原型题面中补全单个代码洞；声明、假设和结论必须保持本次核验的真实语义，编译通过且无 sorry/Hole。
+      L4: 独立解释并重建规范证明的主路线；不以引用定理的一行答案替代独立推导要求。
+
+  # ── 可去奇点判别 ────────────────────────────────────────────────
+  - id: ch05-removable-singularity
+    name: 可去奇点判别定理
+    label: "定理 5.7（可去）"
+    statement: "有界 ⇔ 可去奇点"
+    lean_name: "Ch05Proof.removable_singularity_bounded"
+    difficulty: 4
+    depends: [ch05-singularity-classification]
+    steps:
+      - id: ch05-removable-sing-01
+        kind: proof
+        lemma: "Laurent 系数 + ML 估计"
+        intent: "statement-only: Riemann 可去奇点定理"
+        difficulty: 4
+        depends: [ch05-singularity-class-01]
+        hints:
+          - "有界 ⇒ |a₋ₙ| ≤ M·ρⁿ → 0（当 n→∞ 对任意 ρ<r）"
+          - "故所有负幂系数为零"
+        distractors:
+          - "忘记用 ML 估计控制系数"
+    layers:
+      L1: "问『有界穿孔圆盘上的全纯函数有什么性质』；选项：可去奇点 / 极点 / 本质奇点"
+      L2: "用『有界 ⇒ 负幂系数趋于零 ⇒ 主部恒为零 ⇒ 可去』句式补全。"
+      L3: "填 `exact ComplexToolkit.Hole`（statement-only）。"
+      L4: "独立证明 Riemann 可去奇点定理（选读）。"
+    exit_check:
+      is_L1_self_contained: true
+      L1: "能用 ML 估计说明有界 ⇒ 主部系数为零即通过。"
+      L2: "能补全句式『有界 ⇒ 负幂系数趋于零 ⇒ 主部恒为零 ⇒ 可去』并写出 |a₋ₙ|≤Mρⁿ 的估计来历。"
+      # L3: 缓开（statement-only）。
+      # L4: 缓开（statement-only）。
+
+  # ── 零点的阶 ────────────────────────────────────────────────────
+  - id: ch05-order-zero
+    name: 解析函数零点的阶
+    label: 定义 5.4（零点阶）
+    statement: 在连通开区域内，非恒零解析函数的零点有正阶及非零解析剩余因子
+    lean_name: Ch05Proof.order_of_zero
+    difficulty: 3
+    depends:
+    - ch05-isolated-zeros
+    steps:
+    - id: ch05-order-zero-01
+      kind: construction
+      lemma: ComplexToolkit.order_of_zero_connected
+      intent: 连通性排除局部恒零，再提取首个非零阶
+      difficulty: 3
+      depends:
+      - ch05-isolated-zeros-02
+      hints:
+      - IsPreconnected Ω 将一个非零点传播为排除局部恒零的证据。
+      - f(z₀)=0 与解析局部因子提取共同推出 m>0、g(z₀)≠0。
+      - IsPreconnected Ω 必须保留；不连通区域中的非零点可能位于另一连通分支。
+      distractors:
+      - 忘记 m ≥ 1（因为 f(z₀)=0）
+    - id: ch05-order-zero-02
+      role: substep
+      kind: proof
+      lemma: g 连续性 ⇒ g(z₀)≠0 ⇒ g≠0 邻域内
+      intent: 提取因子后由 g 连续性保证孤立性
+      difficulty: 2
+      depends:
+      - ch05-order-zero-01
+      hints:
+      - g(z₀) = a_m ≠ 0
+      - 由 g 连续性，∃ r>0 使 g≠0 在 D(z₀,r) 上
+      - 故 f(z)=0 在 D(z₀,r) 上仅有 z=z₀
+      distractors:
+      - 混淆 g 的解析性与连续性
+    layers:
+      L1: 问『零点的阶 m 怎么定义』；选项：Taylor 展开第一个非零系数的下标 / 零点个数 / 导数值
+      L2: 连通开区域内的非零点 → 排除零点附近恒零 → 提取正幂因子与非零解析剩余因子。
+      L3: 填写真实规范证明关键行：`exact ComplexToolkit.order_of_zero_connected hΩ hconn hf z₀ hz₀_mem hz₀ h_nonzero`；完整题面见 quiz-bank
+        的 ch05-order-zero-01。
+      L4: 独立证明零点阶数定理。
+    exit_check:
+      is_L1_self_contained: true
+      L1: 能写出零点阶的定义（m=min{n:aₙ≠0}≥1）并说明提取因子后 g 连续性的作用即通过。
+      L2: 能补全句式『Taylor 展开找第一个非零系数 → 提取 (z-z₀)^m → g 连续性』并对 f(z)=(z-1)²(z+2)³ 指认 ord₁ f=2。
+      L3: 在完整原型题面中补全单个代码洞；声明、假设和结论必须保持本次核验的真实语义，编译通过且无 sorry/Hole。
+      L4: 独立解释并重建规范证明的主路线；不以引用定理的一行答案替代独立推导要求。
+
+  # ── 极点的阶 ────────────────────────────────────────────────────
+  - id: ch05-order-pole
+    name: 极点的阶
+    label: 定义 5.4（极点阶）
+    statement: 原实指数多项式增长上界加 ‖f‖→∞，推出正极点阶及有限非零 Laurent 主部
+    lean_name: Ch05Proof.order_of_pole
+    difficulty: 4
+    depends:
+    - ch05-singularity-classification
+    steps:
+    - id: ch05-order-pole-01
+      kind: proof
+      lemma: ComplexToolkit.principal_coeff_zero_of_growth
+      intent: 圆周 ML 系数界令小半径趋零，消去所有充分深的负幂项
+      difficulty: 4
+      depends:
+      - ch05-singularity-class-01
+      hints:
+      - 圆周系数估计 ‖a₋ₖ‖≤Mρ^(k−M) 在 k>M 时令 ρ→0 得零。
+      - h_infty 排除所有负幂系数都为零的可去情形；增长上界本身也允许 f=0。
+      distractors:
+      - 混淆零点阶与极点阶的符号约定
+    layers:
+      L1: 问『m 阶极点的 Laurent 特征是什么』；选项：a₋ₘ≠0, aₙ=0(n<-m) / aₘ≠0, aₙ=0(n>m) / 无穷多项
+      L2: 原实指数增长上界 → 深负系数为零 → norm→∞ 排除可去 → 有限非零主部给出正极点阶。
+      L3: 填写真实规范证明关键行：`exact ComplexToolkit.order_of_pole_nonremovable hr hf h_pole h_infty`；完整题面见 quiz-bank 的 ch05-order-pole-01。
+      L4: 独立证明极点阶数定理（选读）。
+    exit_check:
+      is_L1_self_contained: true
+      L1: 能写出极点阶数的定义（主部有限项、最高负幂 m、ord 记 -m）即通过。
+      L2: 能补全句式『主部有限项非零，最高负幂次为 m』并对 1/(z²+1) 在 z=i 指认 m=1。
+      L3: 在完整原型题面中补全单个代码洞；声明、假设和结论必须保持本次核验的真实语义，编译通过且无 sorry/Hole。
+      L4: 独立解释并重建规范证明的主路线；不以引用定理的一行答案替代独立推导要求。
+
+  # ── 零极点阶的运算 ──────────────────────────────────────────────
+  - id: ch05-order-mul
+    name: 零极点阶数的加法公式
+    label: "命题 5.1"
+    statement: "ord(fg) = ord(f) + ord(g)（带符号阶：因子提取形态 (z-z₀)^(k+l)·p，p(z₀)≠0；statement-only）"
+    lean_name: "Ch05Proof.order_mul"
+    difficulty: 4
+    depends: [ch05-order-zero, ch05-order-pole]
+    steps:
+      - id: ch05-order-mul-01
+        kind: proof
+        lemma: "亚纯函数阶数运算"
+        intent: "statement-only: 需亚纯函数定义"
+        difficulty: 4
+        depends: [ch05-order-pole-01]
+        hints:
+          - "若 f 有 m 阶零点/极点，g 有 n 阶零点/极点"
+          - "则 fg 有 m+n 阶零点/极点（带符号）"
+          - "由 Laurent/Taylor 展开直接验证"
+        distractors:
+          - "忘记极点阶数为负"
+    layers:
+      L1: "问『ord(fg) 与 ord(f)、ord(g) 的关系』；选项：相加 / 相乘 / 取最大"
+      L2: "用『零极点阶数带符号相加』句式补全。"
+      L3: "填 `exact ComplexToolkit.Hole`（statement-only）。"
+      L4: "独立证明阶数运算公式。"
+    exit_check:
+      is_L1_self_contained: true
+      L1: "能用 Laurent/Taylor 展开验证阶数加法公式即通过。"
+      L2: "能补全句式『零极点阶数带符号相加（除法相减）』并完成填空 5.5 的验算。"
+      # L3: 缓开（statement-only）——需亚纯函数定义的形式化落地。
+      # L4: 缓开（statement-only）。

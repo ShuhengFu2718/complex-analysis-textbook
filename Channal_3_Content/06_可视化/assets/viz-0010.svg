@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400" role="img">
+  <title>辐角原理的几何图景：闭曲线绕原点的绕数等于辐角总变化除以二π</title>
+  <defs>
+    <marker id="arw-0010-a" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L7,3 L0,6 Z" style="fill: var(--viz-axis)"/>
+    </marker>
+    <marker id="arw-0010-o" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L7,3 L0,6 Z" style="fill: var(--viz-object)"/>
+    </marker>
+  </defs>
+
+  <g style="stroke: var(--viz-grid); stroke-width: 1; stroke-dasharray: 3 5">
+    <line x1="60" y1="30" x2="60" y2="380"/>
+    <line x1="120" y1="30" x2="120" y2="380"/>
+    <line x1="180" y1="30" x2="180" y2="380"/>
+    <line x1="240" y1="30" x2="240" y2="380"/>
+    <line x1="300" y1="30" x2="300" y2="380"/>
+    <line x1="360" y1="30" x2="360" y2="380"/>
+    <line x1="420" y1="30" x2="420" y2="380"/>
+    <line x1="480" y1="30" x2="480" y2="380"/>
+    <line x1="540" y1="30" x2="540" y2="380"/>
+    <line x1="600" y1="30" x2="600" y2="380"/>
+    <line x1="60" y1="30" x2="600" y2="30"/>
+    <line x1="60" y1="85" x2="600" y2="85"/>
+    <line x1="60" y1="140" x2="600" y2="140"/>
+    <line x1="60" y1="200" x2="600" y2="200"/>
+    <line x1="60" y1="260" x2="600" y2="260"/>
+    <line x1="60" y1="315" x2="600" y2="315"/>
+    <line x1="60" y1="370" x2="600" y2="370"/>
+  </g>
+
+  <line x1="70" y1="200" x2="600" y2="200" style="stroke: var(--viz-axis); stroke-width: 1.6" marker-end="url(#arw-0010-a)"/>
+  <line x1="300" y1="350" x2="300" y2="50" style="stroke: var(--viz-axis); stroke-width: 1.6" marker-end="url(#arw-0010-a)"/>
+
+  <polyline points="322,200 321.67,178.33 300,160.72 266.12,166.12 243.44,200 253.90,246.10 300,273.84 358.32,258.32 391.12,200" style="fill: none; stroke: var(--viz-object); stroke-width: 2.2"/>
+  <polyline points="391.12,200 370.54,129.46 300,91.6 217.24,117.24 174.32,200 205.02,294.98 300,342.96 407.20,307.20 460.24,200" style="fill: none; stroke: var(--viz-object); stroke-width: 2.2" marker-end="url(#arw-0010-o)"/>
+  <line x1="460.24" y1="200" x2="322" y2="200" style="stroke: var(--viz-emphasis); stroke-width: 1.6; stroke-dasharray: 6 4"/>
+
+  <circle cx="300" cy="200" r="4.5" style="fill: var(--viz-emphasis)"/>
+  <text x="286" y="216" style="fill: var(--viz-emphasis); font-size: 14px; font-family: sans-serif; text-anchor: end">0</text>
+
+  <text x="470" y="178" style="fill: var(--viz-object); font-size: 15px; font-family: sans-serif">γ</text>
+  <text x="386" y="196" style="fill: var(--viz-emphasis); font-size: 12px; font-family: sans-serif">闭合段</text>
+
+  <text x="130" y="382" style="fill: var(--viz-emphasis); font-size: 13px; font-family: sans-serif">n(γ, 0) = 2：曲线绕原点两圈，辐角总变化为 4π</text>
+</svg>

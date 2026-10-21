@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400" role="img">
+  <title>复数乘法的几何意义：模相乘即伸缩，辐角相加即旋转</title>
+  <defs>
+    <marker id="arw-0003-a" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L7,3 L0,6 Z" style="fill: var(--viz-axis)"/>
+    </marker>
+    <marker id="arw-0003-o" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L7,3 L0,6 Z" style="fill: var(--viz-object)"/>
+    </marker>
+    <marker id="arw-0003-r" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L7,3 L0,6 Z" style="fill: var(--viz-result)"/>
+    </marker>
+    <marker id="arw-0003-e" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L7,3 L0,6 Z" style="fill: var(--viz-emphasis)"/>
+    </marker>
+  </defs>
+
+  <g style="stroke: var(--viz-grid); stroke-width: 1; stroke-dasharray: 3 5">
+    <line x1="60" y1="30" x2="60" y2="390"/>
+    <line x1="120" y1="30" x2="120" y2="390"/>
+    <line x1="180" y1="30" x2="180" y2="390"/>
+    <line x1="240" y1="30" x2="240" y2="390"/>
+    <line x1="300" y1="30" x2="300" y2="390"/>
+    <line x1="360" y1="30" x2="360" y2="390"/>
+    <line x1="420" y1="30" x2="420" y2="390"/>
+    <line x1="480" y1="30" x2="480" y2="390"/>
+    <line x1="540" y1="30" x2="540" y2="390"/>
+    <line x1="600" y1="30" x2="600" y2="390"/>
+    <line x1="60" y1="20" x2="600" y2="20"/>
+    <line x1="60" y1="80" x2="600" y2="80"/>
+    <line x1="60" y1="140" x2="600" y2="140"/>
+    <line x1="60" y1="200" x2="600" y2="200"/>
+    <line x1="60" y1="260" x2="600" y2="260"/>
+    <line x1="60" y1="320" x2="600" y2="320"/>
+    <line x1="60" y1="380" x2="600" y2="380"/>
+  </g>
+
+  <line x1="70" y1="260" x2="620" y2="260" style="stroke: var(--viz-axis); stroke-width: 2" marker-end="url(#arw-0003-a)"/>
+  <line x1="300" y1="385" x2="300" y2="40" style="stroke: var(--viz-axis); stroke-width: 2" marker-end="url(#arw-0003-a)"/>
+  <text x="628" y="265" style="fill: var(--viz-axis); font-size: 15px; font-family: sans-serif; font-style: italic">Re</text>
+  <text x="308" y="52" style="fill: var(--viz-axis); font-size: 15px; font-family: sans-serif; font-style: italic">Im</text>
+  <text x="292" y="279" style="fill: var(--viz-axis); font-size: 14px; font-family: sans-serif; text-anchor: end">O</text>
+
+  <path d="M 342 260 A 42 42 0 0 0 338.1 242.3" style="fill: none; stroke: var(--viz-object); stroke-width: 1.8"/>
+  <path d="M 380 260 A 80 80 0 0 0 320.7 182.7" style="fill: none; stroke: var(--viz-result); stroke-width: 1.8"/>
+  <path d="M 354.4 234.6 A 60 60 0 0 0 315.5 202" style="fill: none; stroke: var(--viz-emphasis); stroke-width: 1.6; stroke-dasharray: 5 4" marker-end="url(#arw-0003-e)"/>
+
+  <line x1="300" y1="260" x2="372.5" y2="226.2" style="stroke: var(--viz-object); stroke-width: 2.2" marker-end="url(#arw-0003-o)"/>
+  <line x1="300" y1="260" x2="331.1" y2="144.1" style="stroke: var(--viz-result); stroke-width: 2.6" marker-end="url(#arw-0003-r)"/>
+
+  <circle cx="300" cy="260" r="3.5" style="fill: var(--viz-axis)"/>
+  <circle cx="372.5" cy="226.2" r="5" style="fill: var(--viz-object)"/>
+  <circle cx="331.1" cy="144.1" r="5.5" style="fill: var(--viz-result)"/>
+
+  <text x="382" y="222" style="fill: var(--viz-object); font-size: 15px; font-family: sans-serif">z</text>
+  <text x="340" y="134" style="fill: var(--viz-result); font-size: 15px; font-family: sans-serif">wz</text>
+  <text x="330" y="252" style="fill: var(--viz-object); font-size: 14px; font-family: sans-serif">θ</text>
+  <text x="334" y="196" style="fill: var(--viz-emphasis); font-size: 13px; font-family: sans-serif">旋转 φ</text>
+  <text x="358" y="182" style="fill: var(--viz-result); font-size: 13px; font-family: sans-serif">θ + φ</text>
+  <text x="392" y="246" style="fill: var(--viz-object); font-size: 13px; font-family: sans-serif">|z| = r</text>
+  <text x="196" y="336" style="fill: var(--viz-object); font-size: 13px; font-family: sans-serif">z = r e^(iθ)</text>
+  <text x="392" y="336" style="fill: var(--viz-result); font-size: 13px; font-family: sans-serif">wz = ρr e^(i(θ+φ))</text>
+  <text x="196" y="364" style="fill: var(--viz-emphasis); font-size: 13px; font-family: sans-serif">乘法 = 旋转 φ 后伸缩 ρ 倍</text>
+</svg>

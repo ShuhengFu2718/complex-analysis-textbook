@@ -1,0 +1,68 @@
+chapterKey: ch08
+title: 共形映射
+segment: analysis
+order: 8
+units:
+  - unitId: ch08-u01
+    order: 1
+    title: 保角映射与全纯映射的几何性质
+    objectives:
+      - 掌握保角映射的定义及 f'(z0)≠0 的保角条件
+      - 理解伸缩率 |f'(z0)| 与旋转角 arg f'(z0) 的几何含义
+      - 会辨析临界点与反全纯映射处保角性的失效
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch08-conformal-def]
+  - unitId: ch08-u02
+    order: 2
+    title: Möbius 变换与交比
+    objectives:
+      - 掌握 Möbius 变换的定义、可逆性与群结构
+      - 掌握交比的定义及其在 Möbius 变换下的不变性
+      - 会用三点定一变换与交比方程显式构造映射
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch08-mobius-crossratio]
+  - unitId: ch08-u03
+    order: 3
+    title: Möbius 变换的群结构与圆直线保持性
+    objectives:
+      - 掌握广义圆的概念与 Möbius 变换的圆直线保持性
+      - 掌握生成元分解（平移、伸缩旋转、反演）与群结构
+      - 会求不动点并对 Möbius 变换作四类分类
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch08-mobius-group]
+  - unitId: ch08-u04
+    order: 4
+    title: Riemann 映射定理
+    objectives:
+      - 掌握 Riemann 映射定理的陈述及其单连通前提
+      - 理解唯一性与圆盘自同构群的参数结构
+      - 会用正规族与极值函数思路理解证明并辨析反例
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch08-riemann-map]
+  - unitId: ch08-u05
+    order: 5
+    title: 边界对应与共形映射的延拓
+    objectives:
+      - 掌握 Schwarz 反射原理及其延拓构造
+      - 掌握 Carathéodory–Osgood 边界对应定理与 Kellogg 光滑延拓
+      - 理解边界为 Jordan 曲线这一假设的必要性
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch08-schwarz-reflection]
+  - unitId: ch08-u06
+    order: 6
+    title: Schwarz–Christoffel 变换
+    objectives:
+      - 掌握 Schwarz–Christoffel 公式的形式与指数规则
+      - 理解顶点内角与指数 αk−1 及指数和为零的约束
+      - 会用 SC 变换构造条带、角形与三角形区域的映射
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch08-sc-formula]
+  - unitId: ch08-u07
+    order: 7
+    title: 共形映射的应用（Dirichlet 问题与流体力学）
+    objectives:
+      - 掌握调和函数在共形映射下的不变性
+      - 会用 Poisson 积分公式求解圆盘 Dirichlet 问题
+      - 理解复势、流线与共形映射在流体力学中的作用
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch08-harmonic-conformal, ch08-poisson-dirichlet]

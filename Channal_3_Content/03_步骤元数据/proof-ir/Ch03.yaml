@@ -1,0 +1,355 @@
+chapter: 3
+chapter_key: ch03
+title: 复积分与 Cauchy 定理
+entry_layer: L3
+source:
+  textbook: 01_教材正文/Ch03_复积分与Cauchy定理.qmd
+  statements: 02_形式化实现/Statements/Ch03.lean
+  proofs: 02_形式化实现/Chapters/Ch03.lean
+  lean_toolchain: v4.34.1
+layers:
+  L1:
+    name: 纸笔层
+    audience: 全体学生
+    enabled: true
+    description: 只给出命题、当前目标与候选引理；学生用自然语言说明下一步， 或从 S4 生成的选项中选出关键引理。无需安装任何工具。
+    answer_form: 选择 / 一句话
+    grading: 选项匹配或人工
+  L2:
+    name: 受控自然语言层（Verbose Lean 中文短语）
+    audience: 选学
+    enabled: true
+    description: 用固定句式引用定义与已证引理，写出证明骨架。
+    answer_form: 中文短语
+    grading: 人工
+  L3:
+    name: Lean 填空层
+    audience: 选学（C 层）
+    enabled: true
+    description: 在 {.lean} 骨架中填入 tactic 名或引理名；本地 `lake build` 或网页 IDE 即时由编译器校验。
+    answer_form: 代码片段
+    grading: 编译器
+  L4:
+    name: 从零构造层
+    audience: 拔高
+    enabled: true
+    description: 仅给命题，学生独立写出完整 Lean 证明。
+    answer_form: 完整 Lean 证明
+    grading: 编译器
+theorems:
+- id: ch03-ml-estimate
+  name: 积分模的 ML 估计
+  label: 定理 3.1
+  statement: 有限分段 C¹ 曲线 γ 上 ‖f‖≤M ⇒ ‖∫γ f dz‖≤M·∫‖γ′‖ = M·L(γ)
+  lean_name: Ch03Proof.ml_estimate
+  difficulty: 2
+  depends: []
+  steps:
+  - id: ch03-ml-est-01
+    kind: estimate
+    lemma: ComplexToolkit.contour_ml_c1 / finite_piecewise_contour_ml
+    intent: 模积分不等式、曲线上函数界与真实弧长积分
+    difficulty: 2
+    depends: []
+    hints:
+    - 被积函数模长在区间上以 M 为上界
+    - 积分模 ≤ 模的积分 ≤ M·(b−a)
+    distractors:
+    - 直接用三角不等式逐点求和（过弱）
+    - 忘记乘以区间长度 (b-a)
+  layers:
+    L1: 问『积分模的上界怎么由逐点界推出』；选项：M·(b−a) / M / (b−a) / 0
+    L2: 用『逐点 ≤ M，积分模 ≤ 区间长 × M』句式补全。
+    L3: 填 `exact ComplexToolkit.Hole`（待 Mathlib 桥接后替换）。
+    L4: 独立证明 ML 不等式。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能说出『积分模 ≤ 被积函数模的积分 ≤ M·(b−a)』即通过。
+    L2: 能补全【A】【B】两空并用规范句式复述 ML 证明，且指认对应 step。
+  formal_lean_name: ComplexToolkit.finite_piecewise_contour_ml
+  formal_status: proved_standard_axioms
+- id: ch03-ftc
+  name: 复积分的微积分基本定理
+  label: 定理 3.2
+  statement: IntervalIntegrable (fun t => f (γ t) * deriv γ t) volume a b → (∫ t in
+    a..b, f (γ t) * deriv γ t) = F (γ b) - F (γ a)
+  lean_name: Ch03Proof.ftc_of_hasDerivAt
+  difficulty: 2
+  depends: []
+  steps:
+  - id: ch03-primitive-02
+    kind: rewrite
+    lemma: HasDerivAt.scomp, intervalIntegral.integral_eq_sub_of_hasDerivAt
+    intent: 链式法则求 F∘γ 的导数；在显式区间可积前提下用实 FTC 得端点差。
+    difficulty: 2
+    depends: []
+    hints:
+    - 先对 F∘γ 用链式法则：导数为 f(γ)·γ'
+    - 再对实区间积分用 FTC 得到端点差
+    distractors:
+    - 跳过链式法则直接用 FTC（复合函数不满足条件）
+    - 把复积分当作实部+虚部分别处理（可行但冗余）
+  layers:
+    L1: 问『复合函数的积分怎么用原函数求』；选项：链式法则+FTC / 直接积分 / ML 估计
+    L2: 用『链式法则 + 实 FTC』句式补全。
+    L3: 给定 hF、hγ 与 hint，exact Ch03Proof.ftc_of_hasDerivAt F f γ hF hγ hint。
+    L4: 独立证明复积分 FTC。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能说明『先对 F∘γ 求导再用实 FTC』即通过。
+    L2: 能补全句式并说明『全纯 ⇒ 实可微』是链式法则可用的原因。
+- id: ch03-path-independence
+  name: 原函数存在与积分路径无关
+  label: 定理 3.3
+  statement: IsOpen Ω → IsPreconnected Ω → ContinuousOn f Ω → (HasPrimitivesOn f Ω
+    ↔ ComplexToolkit.ClosedIntegralsVanish Ω f)
+  lean_name: Ch03Proof.path_independence
+  difficulty: 3
+  depends:
+  - ch03-ml-estimate
+  steps:
+  - id: ch03-path-independence-01
+    kind: conceptual
+    lemma: 合法分段闭曲线积分唯一性 + 开连通区域折线连接 + 小线段积分导数
+    intent: 对区域内全部合法有限分段曲线，原函数方向用 FTC；闭曲线积分方向构造基点积分原函数。
+    difficulty: 3
+    depends: []
+    hints:
+    - ⇒ 方向：由原函数定义 F，用 FTC 证明闭合积分为 0
+    - ⇐ 方向：固定基点定义 F(z)，需证明 F 良定义且可导
+    distractors:
+    - 忽略区域连通性条件
+    - 把『路径无关』与『积分恒为零』混淆
+  layers:
+    L1: 问『路径无关与原函数存在的关系』；选项：等价 / 路径无关更强 / 原函数更强
+    L2: 用『⇒ 构造 F 用 FTC；⇐ 固定基点定义 F』句式补全。
+    L3: 给定 ho、hconn、hc，exact Ch03Proof.path_independence f Ω ho hconn hc。
+    L4: 独立证明路径无关定理（需拓扑引理）。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能区分两个方向并各用一句话说明证明思路即通过。
+    L2: 能补全双向句式并说出『区域连通性』在哪一步起作用。
+- id: ch03-goursat-rect
+  name: 矩形围道上的 Goursat 定理
+  label: 定理 3.4（Goursat 矩形版）
+  statement: ∫边界 f = 0（矩形围道）
+  lean_name: Ch03Proof.goursat_rect
+  difficulty: 3
+  depends:
+  - ch03-ml-estimate
+  steps:
+  - id: ch03-goursat-rect-04
+    kind: proof
+    lemma: Complex.integral_boundary_rect_eq_zero_of_differentiable_on_off_countable
+    intent: 四等分 + ML 估计，由 Mathlib 矩形 Cauchy–Goursat 桥接
+    difficulty: 3
+    depends:
+    - ch03-ml-est-01
+    hints:
+    - 矩形四等分后取最大子矩形，ML 估计控制边界积分
+    - 迭代至零，由 Mathlib 现成引理桥接
+    distractors:
+    - 直接用三角形 Goursat（本定理是矩形版）
+    - 忘记处理可数个奇点
+  layers:
+    L1: 问『矩形围道积分为何为零』；选项：四等分迭代 / 直接 FTC / 三角不等式
+    L2: 用『四等分 + ML 估计 + 迭代至零』句式补全。
+    L3: 填 `simpa only [smul_eq_mul] using Complex.integral_boundary_rect_eq_zero_of_differentiable_on_off_countable
+      ...`。
+    L4: 独立证明矩形 Goursat 定理。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能说明四等分迭代的思路并指出 ML 估计的作用即通过。
+    L2: 能补全句式并说出 |η₀| ≤ 4^k·|η_k| 与 ε_k·L²/4^k 两处 4 的幂的来历。
+    L3: 编译通过，且能对出 ContinuousOn 与 DifferentiableAt 两条假设各自对应正文哪一句（习题 3.24）。
+    L4: 独立给出与 Chapters/Ch03.lean 同构的桥接证明（陈述类型匹配、零 sorry/Hole）。
+- id: ch03-goursat-triangle
+  name: 三角形围道上的 Goursat 定理
+  label: 定理 3.5（Goursat 三角形版）
+  statement: IsOpen Ω → convexHull ℝ {p,q,r} ⊆ Ω → DifferentiableOn ℂ f Ω → 三个分别加括号的有向边积分之和
+    = 0
+  lean_name: Ch03Proof.goursat_triangle
+  difficulty: 4
+  depends:
+  - ch03-goursat-rect
+  steps:
+  - id: ch03-goursat-tri-03
+    kind: proof
+    lemma: Convex.exists_forall_hasDerivWithinAt + 三边 FTC 端点差相消
+    intent: 在三角形凸包上构造原函数，分别计算三段有向边积分，端点差相消；正文四等分证明保留。
+    difficulty: 4
+    depends:
+    - ch03-goursat-rect-04
+    hints:
+    - formal 路线在凸包上用 Convex.exists_forall_hasDerivWithinAt，再用每边 FTC
+    - 三边中点四等分迭代取最大子三角形
+    distractors:
+    - 把三个积分不加括号写成嵌套被积函数
+    - 忽略三角形围道的定向
+  layers:
+    L1: 问『三角形围道积分怎么化归到矩形』；选项：内接矩形 / 直接计算 / 三角不等式
+    L2: 用『内接矩形 + 矩形 Goursat』句式补全；正文路线等价句式：『三边中点四等分，归约到小三角形』。
+    L3: exact Ch03Proof.goursat_triangle f Ω p q r hΩ hT hd。
+    L4: 独立证明三角形 Goursat 定理。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能说明三角形→矩形的化归思路即通过。
+    L2: 能补全句式并说明与矩形版同构的迭代结构。
+- id: ch03-disk-hasPrimitives
+  name: 圆盘上全纯函数的原函数存在性
+  label: 定理 3.6（圆盘原函数）
+  statement: DifferentiableOn ℂ f (ball c R) → HasPrimitivesOn f (ball c R)
+  lean_name: Ch03Proof.disk_hasPrimitives
+  difficulty: 3
+  depends:
+  - ch03-goursat-rect
+  steps:
+  - id: ch03-disk-hasPrimitives-05
+    kind: construction
+    lemma: 矩形 Goursat → 路径无关 → 定义 F 并求导
+    intent: 用矩形 Goursat 建立路径无关，再定义 F 并求导
+    difficulty: 3
+    depends:
+    - ch03-goursat-rect-04
+    hints:
+    - 圆盘内任意两点可用折线连接
+    - 固定基点定义 F(z) = ∫_{z₀}^{z} f，用 Goursat 证明路径无关
+    - 再证 F' = f
+    distractors:
+    - 直接用 Cauchy 定理（循环论证）
+    - 忽略单连通性
+  layers:
+    L1: 问『圆盘内怎么构造原函数』；选项：固定基点积分 / 直接猜 / 引用 FTC
+    L2: 用『固定基点定义 F + Goursat 证路径无关 + 求导』句式补全。
+    L3: 填 `exact ComplexToolkit.Hole`（statement-only）。
+    L4: 独立证明圆盘原函数存在性。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能说明构造 F 的三步思路即通过。
+    L2: 能补全句式并解释『逐块矩形相消』为什么需要矩形 Goursat。
+- id: ch03-cauchy-disk
+  name: 圆盘上的 Cauchy 积分定理
+  label: 定理 3.7（Cauchy 圆盘版）
+  statement: ∮ z in C(c, R), f z = 0
+  lean_name: Ch03Proof.cauchy_disk
+  difficulty: 2
+  depends:
+  - ch03-disk-hasPrimitives
+  steps:
+  - id: ch03-cauchy-disk-05
+    kind: reference
+    lemma: Complex.circleIntegral_eq_zero_of_differentiable_on_off_countable
+    intent: 桥接圆周 Cauchy 定理
+    difficulty: 2
+    depends: []
+    hints:
+    - 圆盘内解析函数在圆周上积分为零
+    - Mathlib 已有现成引理，直接桥接
+    distractors:
+    - 用矩形版（本定理是圆周版）
+    - 忘记可数个奇点的条件
+  layers:
+    L1: 问『圆周上积分为零的条件』；选项：圆盘内解析 / 圆盘内连续 / 圆盘内有界
+    L2: 用『圆盘内解析 → 圆周积分为零』句式补全。
+    L3: 填 `exact Complex.circleIntegral_eq_zero_of_differentiable_on_off_countable
+      ...`。
+    L4: 独立证明 Cauchy 圆盘版。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能说出『圆盘内解析 ⇒ 圆周积分为零』即通过。
+    L2: 能补全句式并复述『边界上的积分 = 内部圆上的积分 + 极限』的化归。
+    L3: 编译通过，且能说明可数例外集 s 与 ContinuousOn（闭圆盘）两条假设的作用。
+    L4: 独立完成证明（陈述类型匹配、零 sorry/Hole）。
+- id: ch03-cauchy-rect
+  name: 矩形上的 Cauchy 积分定理
+  label: 定理 3.8（Cauchy 矩形版）
+  statement: ∫边界 f = 0（矩形）
+  lean_name: Ch03Proof.cauchy_rect
+  difficulty: 2
+  depends:
+  - ch03-goursat-rect
+  steps:
+  - id: ch03-cauchy-rect-01
+    kind: reference
+    lemma: goursat_rect
+    intent: 复用矩形版
+    difficulty: 2
+    depends:
+    - ch03-goursat-rect-04
+    hints:
+    - Cauchy 矩形版等价于 Goursat 矩形版
+    - 直接复用已有定理
+    distractors:
+    - 重新证明（冗余）
+  layers:
+    L1: 问『Cauchy 矩形版与 Goursat 矩形版的关系』；选项：等价 / 更强 / 更弱
+    L2: 用『等价于 Goursat 矩形版』句式补全。
+    L3: 填 `exact goursat_rect ...`。
+    L4: 独立证明 Cauchy 矩形版。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能指出两者等价即通过。
+    L2: 能补全句式并说明『闭矩形含于开集』与定理 3.4 条件的一致性。
+    L3: 编译通过。
+    L4: 独立完成封装（= 定理 3.4 桥接 + 透传参数）。
+- id: ch03-circle-inv
+  name: 倒数函数沿圆周的积分
+  label: 定理 3.9（基本积分）
+  statement: ∮ z in C(a, r), (z - a)⁻¹ = 2 * Real.pi * I
+  lean_name: Ch03Proof.circleIntegral_inv
+  difficulty: 2
+  depends: []
+  steps:
+  - id: ch03-circle-inv-06
+    kind: computation
+    lemma: 参数化 z = a + r e^{iθ}
+    intent: 参数化 z = a + r e^{iθ} 直接计算
+    difficulty: 2
+    depends: []
+    hints:
+    - 令 z = a + r e^{iθ}，则 dz = i r e^{iθ} dθ
+    - 被积函数 (z-a)⁻¹ = r⁻¹ e^{-iθ}
+    - 积分化简为 ∫₀^{2π} i dθ = 2πi
+    distractors:
+    - 忘记 dz 的因子
+    - 参数化方向取反（得 -2πi）
+  layers:
+    L1: 问『1/(z-a) 绕圆周的积分』；选项：2πi / 0 / πi / 4πi
+    L2: 用『参数化 + 化简 + 积分』句式补全。
+    L3: 填 `exact ComplexToolkit.Hole`（待 Mathlib 桥接）。
+    L4: 独立计算基本积分。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能写出参数化并算出 2πi 即通过。
+    L2: 能补全句式并写出 dz 的因子 i·r·e^{iθ} 的来历。
+- id: ch03-log-branch
+  name: 单位圆上的对数分支积分
+  label: 定理 3.10（对数分支积分）
+  statement: (∮ z in C(0,1), z⁻¹) = 2 * Real.pi * I
+  lean_name: Ch03Proof.logBranch_integral
+  difficulty: 4
+  depends:
+  - ch03-circle-inv
+  steps:
+  - id: ch03-log-branch-01
+    kind: reference
+    lemma: circleIntegral.integral_sub_center_inv
+    intent: 正向单位圆倒数积分等于 2πi；退化 rectangle 0 1 不代表绕原点一周。
+    difficulty: 4
+    depends:
+    - ch03-circle-inv-06
+    hints:
+    - 单位圆参数化给绕原点一周，直接使用已证基本积分
+    - 本质是基本积分的参数化版本
+    distractors:
+    - 误把退化 rectangle 0 1 当包围原点的围道
+    - 忽略分支切割
+  layers:
+    L1: 问『对数分支积分与基本积分的关系』；选项：相同 / 不同 / 无关
+    L2: 用『单位圆正向绕原点一周，基本积分给 2πi』句式补全。
+    L3: exact Ch03Proof.logBranch_integral。
+    L4: 独立证明对数分支积分。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能说明对数分支积分是基本积分的参数化版本即通过。
+    L2: 能补全句式并说出 2πi 的多值性来源。

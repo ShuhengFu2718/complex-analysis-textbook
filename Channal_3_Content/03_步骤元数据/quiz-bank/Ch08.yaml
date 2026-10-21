@@ -1,0 +1,404 @@
+# 题库（quiz-bank）：Ch08 · 共形映射
+# schema 对应 design.md §2.3.2；stepId 必须存在于 proof-ir（加载器校验对齐）。
+# 防泄露分层：answer/candidates/reference/blanks/l2check 仅服务端内存持有，永不下发。
+# 挖空位占位符 ⟦HOLE:key⟧ 与 Lean 语法无冲突；完整定理题面由 proof-ir 内容生产维护。
+chapter_key: ch08
+steps:
+  # ---------------- 保角与共形映射的几何性质 ----------------
+  - stepId: ch08-conformal-def-01
+    title: 关卡：保角且保定向的量化形式
+    skeleton: |
+      open Complex Filter Topology
+      -- 全纯且导数非零 ⇒ 保角、保定向，且伸缩率与方向无关。
+      example {f : ℂ → ℂ} {z : ℂ} (h : DifferentiableAt ℂ f z) (h0 : deriv f z ≠ 0) : ConformalAt f z := by
+        have h1 := ComplexToolkit.amplitwist_conformal h h0
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 填入从保角与保定向的量化结论中取出「保角」这一项的收尾步骤
+        match: exact
+        answer: "exact h1.1"
+    reference:
+      code: |
+        open Complex Filter Topology
+        example {f : ℂ → ℂ} {z : ℂ} (h : DifferentiableAt ℂ f z) (h0 : deriv f z ≠ 0) : ConformalAt f z := by
+          have h1 := ComplexToolkit.amplitwist_conformal h h0
+          exact h1.1
+      walkthrough:
+        - "量化结论是一组合取：保角、保定向（行列式为正）、以及伸缩率公式。"
+        - "题目只要其中的保角这一项，所以从合取里取出第一项即可。"
+    blanks:
+      - layer: L1
+        slotKey: conformal-scale
+        prompt: 写出保角映射在一点处的伸缩率。
+        answer: "|f′(z₀)|"
+      - layer: L2
+        slotKey: conformal-local
+        prompt: 用一句话说明保角映射的局部结构。
+        answer: "在一点附近是相似变换，伸缩率与旋转角与方向无关"
+    l2check:
+      type: keywords
+      mustInclude: ["相似", "方向"]
+      mustExclude: []
+
+  - stepId: ch08-conformal-def-02
+    title: 关卡：复线性映射是共形映射
+    skeleton: |
+      open Complex Filter Topology
+      -- 非零的复线性映射作为实线性映射时是共形映射。
+      example {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedSpace ℂ E]
+          {map : ℂ →L[ℂ] E} (h : map ≠ 0) : IsConformalMap (map.restrictScalars ℝ) := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 填入给出该结论的引理（带非零条件）
+        match: exact
+        answer: "exact isConformalMap_complex_linear h"
+    reference:
+      code: |
+        open Complex Filter Topology
+        example {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedSpace ℂ E]
+            {map : ℂ →L[ℂ] E} (h : map ≠ 0) : IsConformalMap (map.restrictScalars ℝ) := by
+          exact isConformalMap_complex_linear h
+      walkthrough:
+        - "复线性映射在实平面上就是「乘一个复数」，因此天然保角。"
+        - "非零条件保证它不是常值映射。"
+    blanks:
+      - layer: L1
+        slotKey: linear-conformal
+        prompt: 判断：复线性映射是否为共形映射（需说明非零条件）。
+        answer: "是（复线性且非零时）"
+      - layer: L2
+        slotKey: linear-why
+        prompt: 用一句话说明复线性映射保角的原因。
+        answer: "它在 ℝ² 上就是乘一个复数，是相似变换"
+    l2check:
+      type: keywords
+      mustInclude: ["复线性"]
+      mustExclude: []
+
+  # ---------------- Möbius 变换与交比 ----------------
+  - stepId: ch08-mobius-crossratio-01
+    title: 关卡：Möbius 变换的差恒等式
+    skeleton: |
+      open Complex Filter Topology
+      -- 两个像点之差的基本恒等式（交比不变性的代数来源）。
+      example {a b c d x y : ℂ} (hx : c * x + d ≠ 0) (hy : c * y + d ≠ 0) :
+          ComplexToolkit.mobius a b c d x - ComplexToolkit.mobius a b c d y
+            = ComplexToolkit.mobiusDet a b c d * (x - y) / ((c * x + d) * (c * y + d)) := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 填入给出该恒等式的引理（带两个分母非零条件）
+        match: exact
+        answer: "exact ComplexToolkit.mobius_sub hx hy"
+    reference:
+      code: |
+        open Complex Filter Topology
+        example {a b c d x y : ℂ} (hx : c * x + d ≠ 0) (hy : c * y + d ≠ 0) :
+            ComplexToolkit.mobius a b c d x - ComplexToolkit.mobius a b c d y
+              = ComplexToolkit.mobiusDet a b c d * (x - y) / ((c * x + d) * (c * y + d)) := by
+          exact ComplexToolkit.mobius_sub hx hy
+      walkthrough:
+        - "这条恒等式说：像点之差等于原点之差乘以行列式、再除以两个分母。"
+        - "把它代入交比，行列式因子与分母因子会全部相消。"
+    blanks:
+      - layer: L1
+        slotKey: crossratio-form
+        prompt: 写出交比的表达式。
+        answer: "[z₁,z₂;z₃,z₄]=(z₁−z₃)(z₂−z₄)/((z₁−z₄)(z₂−z₃))"
+      - layer: L2
+        slotKey: crossratio-key
+        prompt: 用一句话说明交比不变性的代数来源。
+        answer: "把差的恒等式代入后，行列式因子与分母因子全部相消"
+    l2check:
+      type: keywords
+      mustInclude: ["相消", "交比"]
+      mustExclude: []
+
+  - stepId: ch08-mobius-crossratio-02
+    title: 关卡：交比在 Möbius 变换下不变
+    skeleton: |
+      open Complex Filter Topology
+      -- 交比是四点的完全不变量。
+      example {a b c d z1 z2 z3 z4 : ℂ}
+          (hdet : ComplexToolkit.mobiusDet a b c d ≠ 0)
+          (h1 : c * z1 + d ≠ 0) (h2 : c * z2 + d ≠ 0) (h3 : c * z3 + d ≠ 0) (h4 : c * z4 + d ≠ 0)
+          (h13 : z1 - z3 ≠ 0) (h24 : z2 - z4 ≠ 0) (h14 : z1 - z4 ≠ 0) (h23 : z2 - z3 ≠ 0) :
+          ComplexToolkit.crossRatio (ComplexToolkit.mobius a b c d z1) (ComplexToolkit.mobius a b c d z2)
+              (ComplexToolkit.mobius a b c d z3) (ComplexToolkit.mobius a b c d z4)
+            = ComplexToolkit.crossRatio z1 z2 z3 z4 := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 填入交比不变性的引理（带全部前提条件）
+        match: exact
+        answer: "exact ComplexToolkit.crossRatio_mobius hdet h1 h2 h3 h4 h13 h24 h14 h23"
+    reference:
+      code: |
+        open Complex Filter Topology
+        example {a b c d z1 z2 z3 z4 : ℂ}
+            (hdet : ComplexToolkit.mobiusDet a b c d ≠ 0)
+            (h1 : c * z1 + d ≠ 0) (h2 : c * z2 + d ≠ 0) (h3 : c * z3 + d ≠ 0) (h4 : c * z4 + d ≠ 0)
+            (h13 : z1 - z3 ≠ 0) (h24 : z2 - z4 ≠ 0) (h14 : z1 - z4 ≠ 0) (h23 : z2 - z3 ≠ 0) :
+            ComplexToolkit.crossRatio (ComplexToolkit.mobius a b c d z1) (ComplexToolkit.mobius a b c d z2)
+                (ComplexToolkit.mobius a b c d z3) (ComplexToolkit.mobius a b c d z4)
+              = ComplexToolkit.crossRatio z1 z2 z3 z4 := by
+          exact ComplexToolkit.crossRatio_mobius hdet h1 h2 h3 h4 h13 h24 h14 h23
+      walkthrough:
+        - "前提共八个：行列式非零、四个分母非零、四个交比分母非零。"
+        - "前提数量多是因为要保证变换与交比都有定义。"
+    blanks:
+      - layer: L1
+        slotKey: invariant
+        prompt: 判断：交比在 Möbius 变换下是否改变。
+        answer: "不变"
+      - layer: L2
+        slotKey: invariant-why
+        prompt: 用一句话说明交比为何是四点的不变量。
+        answer: "差的恒等式代入后行列式因子与分母因子相消，只剩原四点的交比"
+    l2check:
+      type: keywords
+      mustInclude: ["不变", "不变量"]
+      mustExclude: []
+
+  # ---------------- Schwarz 反射原理 ----------------
+  - stepId: ch08-schwarz-reflection-01
+    title: 关卡：反射构造在上半平面保持原值
+    skeleton: |
+      open Complex Filter Topology
+      -- 反射是「取共轭后再映回」；在上半平面上它等于恒等。
+      example {f : ℂ → ℂ} {z : ℂ} (hz : 0 ≤ z.im) : ComplexToolkit.reflect f z = f z := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 填入给出该引理的证明（带虚部非负条件）
+        match: exact
+        answer: "exact ComplexToolkit.reflect_eq_upper hz"
+    reference:
+      code: |
+        open Complex Filter Topology
+        example {f : ℂ → ℂ} {z : ℂ} (hz : 0 ≤ z.im) : ComplexToolkit.reflect f z = f z := by
+          exact ComplexToolkit.reflect_eq_upper hz
+      walkthrough:
+        - "反射的定义是：先取共轭得到镜像点，再把原函数作用上去。"
+        - "当点在上半平面时，镜像点落在下半平面，但共轭两次抵消，结果就是原函数值。"
+    blanks:
+      - layer: L1
+        slotKey: reflect-upper
+        prompt: 说明反射在上半平面上与原函数的关系。
+        answer: "在上半平面上反射值等于原函数值"
+      - layer: L2
+        slotKey: reflect-lower
+        prompt: 用一句话说明反射在下半平面上取什么值。
+        answer: "取镜像点的原函数值的共轭"
+    l2check:
+      type: keywords
+      mustInclude: ["上半平面", "共轭"]
+      mustExclude: []
+
+  - stepId: ch08-schwarz-reflection-02
+    title: 关卡：反射延拓的存在与全纯性
+    skeleton: |
+      open Complex Filter Topology
+      -- Schwarz 反射原理：上半平面上取实值的全纯函数可反射延拓为全纯函数。
+      example (f : ℂ → ℂ) (Ω : Set ℂ)
+          (hΩ : IsOpen Ω) (hconj : ∀ z ∈ Ω, star z ∈ Ω)
+          (hder : DifferentiableOn ℂ f (Ω ∩ {z | 0 < z.im}))
+          (hcont : ContinuousOn f (Ω ∩ {z | 0 ≤ z.im}))
+          (hreal : ∀ z ∈ Ω ∩ {z | z.im = 0}, (f z).im = 0) :
+          ∃ F : ℂ → ℂ,
+            (∀ z ∈ Ω ∩ {z | 0 ≤ z.im}, F z = f z) ∧
+              (∀ z ∈ Ω ∩ {z | z.im < 0}, F z = star (f (star z))) ∧ DifferentiableOn ℂ F Ω := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 填入反射原理的引理（带全部前提条件）
+        match: exact
+        answer: "exact ComplexToolkit.schwarz_reflection f Ω hΩ hconj hder hcont hreal"
+    reference:
+      code: |
+        open Complex Filter Topology
+        example (f : ℂ → ℂ) (Ω : Set ℂ)
+            (hΩ : IsOpen Ω) (hconj : ∀ z ∈ Ω, star z ∈ Ω)
+            (hder : DifferentiableOn ℂ f (Ω ∩ {z | 0 < z.im}))
+            (hcont : ContinuousOn f (Ω ∩ {z | 0 ≤ z.im}))
+            (hreal : ∀ z ∈ Ω ∩ {z | z.im = 0}, (f z).im = 0) :
+            ∃ F : ℂ → ℂ,
+              (∀ z ∈ Ω ∩ {z | 0 ≤ z.im}, F z = f z) ∧
+                (∀ z ∈ Ω ∩ {z | z.im < 0}, F z = star (f (star z))) ∧ DifferentiableOn ℂ F Ω := by
+          exact ComplexToolkit.schwarz_reflection f Ω hΩ hconj hder hcont hreal
+      walkthrough:
+        - "前提有三：区域关于实轴对称、上半部分可微、实轴上取实值。"
+        - "结论是存在一个全纯的 F，在上半等于原函数、在下半是镜像的共轭。"
+    blanks:
+      - layer: L1
+        slotKey: reflect-conditions
+        prompt: 写出反射原理的三个前提。
+        answer: "区域关于实轴对称 + 上半可微 + 实轴上取实值"
+      - layer: L2
+        slotKey: reflect-splice
+        prompt: 用一句话说明反射延拓是怎么拼出来的。
+        answer: "上半用原函数、下半用镜像的共轭，实值条件保证在实轴上拼接连续"
+    l2check:
+      type: keywords
+      mustInclude: ["实轴", "对称"]
+      mustExclude: []
+
+  - stepId: ch08-harmonic-conformal-01
+    title: 关卡：全纯函数的实部与虚部调和
+    skeleton: |
+      open Complex Filter Topology
+      -- 全纯 ⇒ 实部与虚部皆调和（Cauchy–Riemann 即无旋与不可压）。
+      example {f : ℂ → ℂ} {Ω : Set ℂ} (hΩ : IsOpen Ω) (hf : DifferentiableOn ℂ f Ω) :
+          InnerProductSpace.HarmonicOnNhd (fun z => (f z).re) Ω ∧
+            InnerProductSpace.HarmonicOnNhd (fun z => (f z).im) Ω := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 填入给出该结论的引理（带区域开与可微条件）
+        match: exact
+        answer: "exact ComplexToolkit.holomorphic_real_imag_harmonic hΩ hf"
+    reference:
+      code: |
+        open Complex Filter Topology
+        example {f : ℂ → ℂ} {Ω : Set ℂ} (hΩ : IsOpen Ω) (hf : DifferentiableOn ℂ f Ω) :
+            InnerProductSpace.HarmonicOnNhd (fun z => (f z).re) Ω ∧
+              InnerProductSpace.HarmonicOnNhd (fun z => (f z).im) Ω := by
+          exact ComplexToolkit.holomorphic_real_imag_harmonic hΩ hf
+      walkthrough:
+        - "Cauchy–Riemann 方程把实部与虚部的一阶偏导联系起来。"
+        - "这正是二维场「无旋且不可压」的解析写法，所以实虚部都是调和函数。"
+    blanks:
+      - layer: L1
+        slotKey: harmonic-physics
+        prompt: 写出 Cauchy–Riemann 方程在物理上对应的两个条件。
+        answer: "无旋 + 不可压"
+      - layer: L2
+        slotKey: harmonic-cr
+        prompt: 用一句话说明全纯函数实虚部调和的原因。
+        answer: "C-R 方程正是无旋与不可压的解析写法"
+    l2check:
+      type: keywords
+      mustInclude: ["无旋", "不可压"]
+      mustExclude: []
+
+  - stepId: ch08-harmonic-conformal-02
+    title: 关卡：共轭调和函数的存在
+    skeleton: |
+      open Complex Filter Topology
+      -- 圆盘上的调和函数存在全纯的共轭调和函数。
+      example {u : ℂ → ℝ} {c : ℂ} {R : ℝ} (hu : InnerProductSpace.HarmonicOnNhd u (Metric.ball c R)) :
+          ∃ F : ℂ → ℂ,
+            AnalyticOnNhd ℂ F (Metric.ball c R) ∧
+              (∀ z ∈ Metric.ball c R, (F z).re = u z) ∧
+                InnerProductSpace.HarmonicOnNhd (fun z => (F z).im) (Metric.ball c R) := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 填入给出该结论的引理（带调和条件）
+        match: exact
+        answer: "exact ComplexToolkit.harmonic_conjugate_on_ball hu"
+    reference:
+      code: |
+        open Complex Filter Topology
+        example {u : ℂ → ℝ} {c : ℂ} {R : ℝ} (hu : InnerProductSpace.HarmonicOnNhd u (Metric.ball c R)) :
+            ∃ F : ℂ → ℂ,
+              AnalyticOnNhd ℂ F (Metric.ball c R) ∧
+                (∀ z ∈ Metric.ball c R, (F z).re = u z) ∧
+                  InnerProductSpace.HarmonicOnNhd (fun z => (F z).im) (Metric.ball c R) := by
+          exact ComplexToolkit.harmonic_conjugate_on_ball hu
+      walkthrough:
+        - "给定调和函数 u，可以构造全纯函数 F 使其实部恰为 u。"
+        - "F 的虚部就是 u 的共轭调和函数，两者互相垂直。"
+    blanks:
+      - layer: L1
+        slotKey: conjugate-role
+        prompt: 说明共轭调和函数的作用。
+        answer: "与原调和函数互相垂直，二者合成一个全纯函数"
+      - layer: L2
+        slotKey: conjugate-domain
+        prompt: 用一句话说明共轭调和函数的存在需要什么区域条件。
+        answer: "区域单连通（在圆盘上自动满足）"
+    l2check:
+      type: keywords
+      mustInclude: ["共轭", "调和"]
+      mustExclude: []
+
+  - stepId: ch08-poisson-dirichlet-01
+    title: 关卡：圆盘上的 Poisson 公式
+    skeleton: |
+      open Complex Filter Topology
+      -- 圆盘上的 Dirichlet 问题由 Poisson 积分给出唯一解。
+      example (u : ℂ → ℝ) (w : ℂ)
+          (hu : InnerProductSpace.HarmonicContOnCl u (Metric.ball 0 1)) (hw : w ∈ Metric.ball 0 1) :
+          (2 * Real.pi)⁻¹ * ∫ (θ : ℝ) in 0..2 * Real.pi,
+              (1 - ‖w‖ ^ 2) / ‖circleMap 0 1 θ - w‖ ^ 2 * u (circleMap 0 1 θ) = u w := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 填入圆盘上 Poisson 公式的引理（带调和与点位条件）
+        match: exact
+        answer: "exact ComplexToolkit.harmonic_poisson_unit_disk u w hu hw"
+    reference:
+      code: |
+        open Complex Filter Topology
+        example (u : ℂ → ℝ) (w : ℂ)
+            (hu : InnerProductSpace.HarmonicContOnCl u (Metric.ball 0 1)) (hw : w ∈ Metric.ball 0 1) :
+            (2 * Real.pi)⁻¹ * ∫ (θ : ℝ) in 0..2 * Real.pi,
+                (1 - ‖w‖ ^ 2) / ‖circleMap 0 1 θ - w‖ ^ 2 * u (circleMap 0 1 θ) = u w := by
+          exact ComplexToolkit.harmonic_poisson_unit_disk u w hu hw
+      walkthrough:
+        - "核是 (1−|w|²)/|e^{iθ}−w|²，除以 2π 归一。"
+        - "当 w 趋近边界时，核集中到对应的那一点角上，于是边界值被原样搬到内部。"
+    blanks:
+      - layer: L1
+        slotKey: poisson-kernel
+        prompt: 写出 Poisson 核的表达式。
+        answer: "P_r(θ−φ)=(1−r²)/(1−2r cos(θ−φ)+r²)"
+      - layer: L2
+        slotKey: poisson-shadow
+        prompt: 用一句话说明 Poisson 核的作用。
+        answer: "它是圆盘上边界的影子，把边界值搬运到内部"
+    l2check:
+      type: keywords
+      mustInclude: ["边界"]
+      mustExclude: []
+
+  - stepId: ch08-poisson-dirichlet-02
+    title: 关卡：一般圆上的 Poisson 公式
+    skeleton: |
+      open Complex Filter Topology
+      -- 圆盘公式平移到任意圆心。
+      example (u : ℂ → ℝ) (c w : ℂ) {R : ℝ}
+          (hu : InnerProductSpace.HarmonicContOnCl u (Metric.ball c R)) (hw : w ∈ Metric.ball c R) :
+          Real.circleAverage (fun ζ => (‖ζ - c‖ ^ 2 - ‖w - c‖ ^ 2) / ‖ζ - c - (w - c)‖ ^ 2 * u ζ) c R = u w := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 填入一般圆上 Poisson 公式的引理（带调和与点位条件）
+        match: exact
+        answer: "exact ComplexToolkit.harmonic_poisson_formula u c w hu hw"
+    reference:
+      code: |
+        open Complex Filter Topology
+        example (u : ℂ → ℝ) (c w : ℂ) {R : ℝ}
+            (hu : InnerProductSpace.HarmonicContOnCl u (Metric.ball c R)) (hw : w ∈ Metric.ball c R) :
+            Real.circleAverage (fun ζ => (‖ζ - c‖ ^ 2 - ‖w - c‖ ^ 2) / ‖ζ - c - (w - c)‖ ^ 2 * u ζ) c R = u w := by
+          exact ComplexToolkit.harmonic_poisson_formula u c w hu hw
+      walkthrough:
+        - "把圆盘公式做一次平移与伸缩即得一般圆的公式。"
+        - "核中出现的两个距离项分别是到边界点与到场的点，这与圆盘情形同构。"
+    blanks:
+      - layer: L1
+        slotKey: poisson-center
+        prompt: 说明一般圆公式与圆盘公式的关系。
+        answer: "由圆盘公式平移与伸缩得到"
+      - layer: L2
+        slotKey: poisson-distances
+        prompt: 用一句话说明核中两个距离项的含义。
+        answer: "分别是边界点到场点与场点到场的距离"
+    l2check:
+      type: keywords
+      mustInclude: ["圆心", "平移"]
+      mustExclude: []

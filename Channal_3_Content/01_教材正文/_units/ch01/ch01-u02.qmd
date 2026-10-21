@@ -1,0 +1,185 @@
+# 共轭及其运算律
+
+## 引入
+
+上一单元末尾，我们用一个关键观察求出了复数的倒数：$z\bar z = x^2+y^2$ 是一个实数。这个 $\bar z$ 就是 $z$ 的**共轭**。共轭在几何上平凡得可爱——它就是把点 $z$ 关于实轴作镜像反射。但在代数上，它是一个极有分量的小工具：它能把复数"拉回"实数，能把实部、虚部"提取"出来，还能和四则运算漂亮地交换。
+
+为什么要在复分析一开始就专门研究共轭？因为在后续所有章节里，$\bar z$ 都会反复出现：Cauchy–Riemann 方程要区分 $z$ 与 $\bar z$；积分里的对称性要借助共轭；模、极坐标、调和函数统统与共轭有关。可以说，谁能熟练驾驭共轭，谁就能在复分析的代数变形里畅通无阻。
+
+## 严格陈述
+
+**定义 1（共轭）** 复数 $z = x+iy$ 的**共轭**（complex conjugate）定义为
+$$\bar z = x-iy.$$
+在形式化系统中记作 `conj z`。几何上，共轭是"关于实轴的镜像反射"。
+
+**定理 1（共轭的代数性质）** 对任意 $z,w\in\mathbb{C}$：
+1. $\overline{z+w} = \bar z+\bar w$（对加法可分配）；
+2. $\overline{z\cdot w} = \bar z\cdot\bar w$（对乘法可分配）；
+3. $\overline{\bar z} = z$（对合性）；
+4. $z+\bar z = 2\operatorname{Re}z$；
+5. $z-\bar z = 2i\operatorname{Im}z$。
+
+**推论 1（实部与虚部的提取公式）**
+$$\operatorname{Re}z = \frac{z+\bar z}{2},\qquad \operatorname{Im}z = \frac{z-\bar z}{2i}.$$
+
+**命题 1（共轭的判别用途）**
+- $z$ 为实数 $\iff$ $\bar z = z$；
+- $z$ 为纯虚数 $\iff$ $\bar z = -z$。
+
+## 讲解与推理
+
+**第一，共轭对乘法可分配——为什么？** 这条性质是本节最有用、也最值得亲自验证的。设 $z = x_1+iy_1$，$w = x_2+iy_2$。
+
+先算左边。由乘法公式，
+$$zw = (x_1x_2-y_1y_2) + i(x_1y_2+y_1x_2),$$
+取共轭（虚部变号）：
+$$\overline{zw} = (x_1x_2-y_1y_2) - i(x_1y_2+y_1x_2).$$
+
+再算右边。
+$$\bar z\bar w = (x_1-iy_1)(x_2-iy_2).$$
+展开：$x_1x_2 - i x_1y_2 - i y_1x_2 + (-iy_1)(-iy_2)$。注意最后一项 $(-i)(-i)y_1y_2 = i^2y_1y_2 = -y_1y_2$。整理实部 $x_1x_2-y_1y_2$，虚部 $-i(x_1y_2+y_1x_2)$，即
+$$\bar z\bar w = (x_1x_2-y_1y_2) - i(x_1y_2+y_1x_2).$$
+两式完全相等，故 $\overline{zw}=\bar z\bar w$。
+
+这条性质的意义怎么强调都不为过：它告诉我们"取共轭"与"做乘法"可以交换顺序。由此可以立即推出模的乘法性 $\overline{zw}=\bar z\bar w$（下一单元）。
+
+**第二，对合性与实部虚部的提取。** 对合性 $\overline{\bar z}=z$ 说的是"反射两次回到原地"，显然成立。
+
+实部虚部的提取公式则来自 $z$ 与 $\bar z$ 的加减：
+$$z+\bar z = (x+iy)+(x-iy) = 2x = 2\operatorname{Re}z,$$
+$$z-\bar z = (x+iy)-(x-iy) = 2iy = 2i\operatorname{Im}z.$$
+相减时实部抵消，虚部翻倍——这正是提取公式的来源。这两个公式在复分析里频繁出现在"把一个复数等于实数的条件写成代数式"的场合。
+
+**第三，共轭的几何图像。** 把复平面看成一张纸，实轴是折痕。共轭就是把点 $z$ 沿实轴翻折到对称位置：点 $3+4i$ 翻到 $3-4i$，点 $i$ 翻到 $-i$。这个图像解释了为什么共轭保持实部、反转虚部，也解释了为什么连续两次翻折回到原处（对合性）。
+
+**第四，常见误解。**
+
+（一）**以为 $\overline{zw}=\bar z\bar w$ 与 $\overline{z+w}=\bar z+\bar w$ 只对其中一个成立**。实际上两条都成立：共轭对加法和乘法都可分配。共轭"尊重"四则运算。
+
+（二）**把共轭当作"取负"**。共轭不是取负。$-z = -x-iy$，它把实部虚部都变号；而 $\bar z = x-iy$ 只把虚部变号。两者只有在 $z$ 为纯虚数时才一致。
+
+（三）**忘记 $z-\bar z$ 的右端带 $i$**。提取虚部的公式分母是 $2i$（不是 $2$），因为 $z-\bar z = 2i\operatorname{Im}z$。
+
+**第五，形式化视角。** 在形式化系统里，证 $\overline{zw}=\bar z\bar w$ 的标准动作是 `apply Complex.ext`，把等式拆成实部、虚部两个目标，再各自 `simp`（展开共轭与乘积的实虚部）并 `ring`。这正好是第 0 章"先拆分、再 `ring`"的套路。
+
+**第六，"和"的版本：共轭可以逐项穿过求和。** 由 $\overline{z+w}=\bar z+\bar w$ 反复使用可得，对任意有限和
+$$\overline{z_1+z_2+\dots+z_n}=\bar z_1+\bar z_2+\dots+\bar z_n.$$
+这条在物理里很实用：把一列复数加起来之后再取共轭，与先逐项取共轭再加起来，结果相同。核对一个例子：$z_1=1+i$、$z_2=2-3i$，则 $z_1+z_2=3-2i$，$\overline{z_1+z_2}=3+2i$；另一方面 $\bar z_1+\bar z_2=(1-i)+(2+3i)=3+2i$，两者一致。
+
+**第七，为什么 $z\bar z$ 一定是实数——用共轭自己判别。** 把定理 1 的第 2 条与第 4 条合起来用。记 $\zeta=z\bar z$，则由乘法可分配与交换律
+$$\bar\zeta=\overline{z\bar z}=\bar z\,\overline{\bar z}=\bar z z=z\bar z=\zeta.$$
+再用命题 1（一个复数是实数当且仅当它等于自己的共轭），立刻得到 $z\bar z\in\mathbb{R}$。再由 $x^2+y^2\ge0$ 知道它还非负。**这一步不能省**：只有先确认 $z\bar z$ 落回实数，我们才敢说它等于一个非负实数，也才敢拿它做分母——逆元公式 $z^{-1}=\bar z/|z|^2$ 的合法性正建立在这里。
+
+**第八，几何与代数的对应。** 共轭是关于实轴的反射，而反射是**等距变换**，所以 $z$ 与 $\bar z$ 到原点的距离必然相同，即 $|z|=|\bar z|$。这条要到下一单元才正式陈述，但它的物理含义现在就可以抓住：共轭把一个复振幅"翻到"它的镜像方向，幅度（模）不变，方向（辐角）变号。
+
+**第九，常见误解（三）。** 把 $\overline{zw}=\bar z\bar w$ 与 $\overline{\bar z}=z$ 混为一谈。前者说的是"共轭与乘法可以交换顺序"，右边多了一层共轭；后者说的是"共轭作用两次回到原点"，右边没有额外的共轭。另外一个常见错记是把 $\overline{z+w}$ 写成 $\bar z+w$——共轭必须作用到**每一项**上，括号里的 $w$ 不能漏掉。
+
+## 示例
+
+**例 1（计算型：直接验证分配律）** 取 $z = 1+2i$，$w = 3-i$，验证 $\overline{zw}=\bar z\bar w$。
+
+解答：先算 $zw$：
+$$zw = (1+2i)(3-i) = 3-i+6i-2i^2 = 3+5i+2 = 5+5i.$$
+于是 $\overline{zw} = 5-5i$。
+
+再算 $\bar z\bar w$：$\bar z = 1-2i$，$\bar w = 3+i$，
+$$\bar z\bar w = (1-2i)(3+i) = 3+i-6i-2i^2 = 3-5i+2 = 5-5i.$$
+两式相等，验证通过。
+
+**例 2（计算型：提取实部与虚部）** 已知 $z = 4-3i$，用提取公式求 $\operatorname{Re}z$ 与 $\operatorname{Im}z$。
+
+解答：$\bar z = 4+3i$。
+$$z+\bar z = (4-3i)+(4+3i) = 8,\quad \operatorname{Re}z = \frac{8}{2} = 4.$$
+$$z-\bar z = (4-3i)-(4+3i) = -6i,\quad \operatorname{Im}z = \frac{-6i}{2i} = -3.$$
+与直接观察一致：实部 4、虚部 $-3$。
+
+**例 3（概念辨析型：共轭与四则运算的相容性）** 判断："$\overline{z-w}=\bar z-\bar w$ 成立吗？$\overline{z/w}=\bar z/\bar w$ 呢（$w\neq0$）？"
+
+解答：两条都成立。
+
+第一条由共轭对加法可分配与 $-\bar z = \overline{-z}$ 得到，本质上与 $\overline{z+w}=\bar z+\bar w$ 同源。
+
+第二条：由 $\overline{z/w}=\overline{z}\cdot\overline{w^{-1}}$，再由逆元公式 $w^{-1}=\bar w/|w|^2$，可得 $\overline{w^{-1}} = (\overline{\bar w})/|w|^2 = w/|w|^2 = 1/\bar w$。因此 $\overline{z/w} = \bar z/\bar w$。
+
+结论：**共轭对加、减、乘、除（除数非零）全部可分配**，是一条"全兼容"的运算。这正是它在代数变形中如此好用的原因。
+
+**例 4（综合型：把"是实数"写成代数条件）** 证明：复数 $z$ 为实数当且仅当 $\bar z = z$。
+
+解答：
+
+（$\Rightarrow$）若 $z$ 是实数，设 $z = x$（虚部 $y=0$），则 $\bar z = x-0i = x = z$。
+
+（$\Leftarrow$）若 $\bar z = z$，设 $z = x+iy$，则 $\bar z = x-iy$。由 $x-iy = x+iy$ 知虚部相等：$-y = y$，故 $y = 0$，即 $z = x$ 为实数。
+
+这个判据非常有用：很多"某个量是实数"的结论，都可以转化为"它等于自身的共轭"。形式化中这对应 `Complex.conj_eq_iff` 或类似的引理。
+
+**例 5（应用型：实信号的相量表示与共轭对称）** 在相量法中，实余弦信号 $x(t)=A\cos(\omega t+\varphi)$ 用**相量**（复振幅）
+$$C=A(\cos\varphi+i\sin\varphi)$$
+表示，重建公式为
+$$x(t)=\operatorname{Re}\left\{C\left(\cos\omega t+i\sin\omega t\right)\right\}.$$
+现取 $A=5$、$\varphi=\dfrac{\pi}{6}$。
+
+解答：先求相量。由 $\cos\dfrac{\pi}{6}=\dfrac{\sqrt3}{2}$、$\sin\dfrac{\pi}{6}=\dfrac12$，
+$$C=5\left(\frac{\sqrt3}{2}+\frac12 i\right)=\frac{5\sqrt3}{2}+\frac52 i,\qquad \bar C=\frac{5\sqrt3}{2}-\frac52 i.$$
+
+（一）验证重建公式给出 $x(t)=5\cos\left(\omega t+\dfrac{\pi}{6}\right)$。计算
+$$C\left(\cos\omega t+i\sin\omega t\right)=\left(\frac{5\sqrt3}{2}\cos\omega t-\frac52\sin\omega t\right)+i\left(\frac{5\sqrt3}{2}\sin\omega t+\frac52\cos\omega t\right).$$
+取实部得 $\dfrac{5\sqrt3}{2}\cos\omega t-\dfrac52\sin\omega t$。另一方面由和角公式
+$$5\cos\left(\omega t+\frac{\pi}{6}\right)=5\left(\cos\omega t\cos\frac{\pi}{6}-\sin\omega t\sin\frac{\pi}{6}\right)=\frac{5\sqrt3}{2}\cos\omega t-\frac52\sin\omega t.$$
+两者一致，重建公式成立。
+
+（二）写出共轭相量 $\bar C$ 的贡献。注意
+$$\overline{C\left(\cos\omega t+i\sin\omega t\right)}=\bar C\left(\cos\omega t-i\sin\omega t\right),$$
+所以
+$$\operatorname{Re}\left\{\bar C\left(\cos\omega t-i\sin\omega t\right)\right\}=\operatorname{Re}\left\{C\left(\cos\omega t+i\sin\omega t\right)\right\}=x(t).$$
+也就是说：**同一对共轭相量，分别配正频率与负频率，各自取实部都还原出同一个实信号**。
+
+（三）这就是实信号的**共轭对称性**。若把信号写成频域展开，实信号对应的不再是单个复数，而是一对共轭复数：
+$$x(t)=\frac12\left[C\left(\cos\omega t+i\sin\omega t\right)+\bar C\left(\cos\omega t-i\sin\omega t\right)\right],$$
+两个加数互为共轭，虚部恰好抵消，只剩实部。频域上的说法是：负频率处的频谱值是正频率处的频谱值的共轭，即 $X(-\omega)=\overline{X(\omega)}$。回到本章的几何图像，这正是"关于实轴镜像"的另一种说法——共轭对称就是频谱的镜像对称，而只有实信号才有这种对称性。
+
+## 要点小结
+
+对照本单元的学习目标，应掌握以下要点：
+
+1. **共轭定义与几何**：$\bar z = x-iy$，几何上是关于实轴的镜像反射。
+2. **四条代数性质**：$\overline{z+w}=\bar z+\bar w$；$\overline{zw}=\bar z\bar w$；$\overline{\bar z}=z$；$z\pm\bar z$ 给出实部虚部提取公式。共轭对四则运算全兼容。
+3. **提取公式**：$\operatorname{Re}z=\dfrac{z+\bar z}{2}$，$\operatorname{Im}z=\dfrac{z-\bar z}{2i}$。这两个公式在判断"某量为实数"时反复使用。
+4. **常用判据**：$z$ 为实数 $\iff \bar z=z$；$z$ 为纯虚数 $\iff \bar z=-z$。
+
+下一单元引入模 $|z|$ 与模的平方 $|z|^2=z\bar z$，这是共轭最经典的应用。
+
+## 习题与练习
+
+下面的练习不给出答案，请先独立完成，再对照要点自查。
+
+**练习 1（计算型）** 用提取公式 $\operatorname{Re}z=\dfrac{z+\bar z}{2}$、$\operatorname{Im}z=\dfrac{z-\bar z}{2i}$ 求下列复数的实部与虚部：
+$$\text{(a)}\ (1+i)^3;\qquad \text{(b)}\ \frac{2+i}{1-i};\qquad \text{(c)}\ -2.5\ \text{（纯实数）}.$$
+
+**练习 2（计算型）** 设 $z=2-3i$、$w=1+2i$，用两种方式计算 $\overline{zw}$：
+- (a) 先算 $zw$ 再取共轭；
+- (b) 先取共轭再相乘。
+并说明两种方式一致的原因。
+
+**练习 3（概念辨析）** 判断下列命题是否正确，并说明理由：
+- (a) $\overline{z+w}=\bar z+\bar w$ 对任意 $z,w$ 成立；
+- (b) $\overline{zw}=\bar z\,\bar w$ 对任意 $z,w$ 成立；
+- (c) $\overline{z/w}=\bar z/\bar w$ 对任意 $z,w$ 成立；
+- (d) 只要 $z\neq0$，就有 $\bar z\neq0$。
+
+**练习 4（应用）** 交流电路中信号源的内阻抗为 $Z_s=R_s+iX_s$，负载阻抗为 $Z_L=R_L+iX_L$，负载得到的平均功率为
+$$P=\frac{|V_s|^2 R_L}{|Z_s+Z_L|^2}.$$
+- (a) 固定 $R_L$ 与 $X_s$ 不变，求使 $P$ 最大的 $X_L$，并说明此时 $Z_L$ 与 $Z_s$ 之间是什么关系（提示：先写出 $|Z_s+Z_L|^2$ 关于 $X_L$ 的表达式）；
+- (b) 用 (a) 的结论说明"共轭匹配"这个术语的来历；
+- (c) 在 (a) 的基础上再对 $R_L$ 求极值，写出最大功率与 $R_s$ 的关系。
+
+**练习 5（应用）** 某实信号由两个实余弦分量叠加而成：$x(t)=3\cos(\omega t)+4\cos(2\omega t+\pi/3)$。用相量 $C=A(\cos\varphi+i\sin\varphi)$ 写出它的频域表示（每个频率配一对相量），并说明负频率处为什么要取正频率处的共轭。
+
+**自查要点**
+- 用共轭判别"某量是实数"时，是否检查过 $\bar\zeta=\zeta$ 这个等式确实成立？
+- 验证 $\overline{zw}=\bar z\bar w$ 时，是否分别核对了实部与虚部，而不是只算了一个？
+- 求 $\operatorname{Im}z$ 时，分母里的 $i$ 是否保留完整？
+- 讨论"共轭与四则运算的相容性"时，是否记得除法一侧要求分母非零？
+- 物理情境里遇到"翻转一个复振幅"时，是否想清楚了翻的是哪一部分（实部不变、虚部变号）？
+
+以上纸笔练习完成后，可到本章的练习任务中逐条对应，把结论形式化为可检验的证明；本单元的证明任务正是围绕共轭对加法、乘法的分配律以及实部虚部提取公式展开的。

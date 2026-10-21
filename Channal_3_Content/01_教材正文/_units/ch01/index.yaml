@@ -1,0 +1,69 @@
+chapterKey: ch01
+title: 复数与复平面
+segment: analysis
+order: 1
+units:
+  - unitId: ch01-u01
+    order: 1
+    title: 复数、四则运算与域结构
+    objectives:
+      - 理解复数 z=x+iy 的定义与实部、虚部的含义
+      - 熟练掌握复数的加、减、乘、除运算，理解 i^2=-1 的作用
+      - 说明为什么 ℂ 构成一个域，并会用逆元公式求倒数
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch01-field-nonzero, ch01-mul-conj]
+  - unitId: ch01-u02
+    order: 2
+    title: 共轭及其运算律
+    objectives:
+      - 掌握共轭 z↦z̄ 的定义与几何含义（关于实轴反射）
+      - 熟练运用共轭的四条代数性质，尤其是共轭对乘法的分配律
+      - 会用共轭提取实部与虚部
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch01-star-add, ch01-star-star, ch01-conj-mul, ch01-sub-conj, ch01-add-conj]
+  - unitId: ch01-u03
+    order: 3
+    title: 模、模的平方与乘法性
+    objectives:
+      - 理解模 |z| 是到原点的距离，掌握模的平方 |z|²=z z̄
+      - 证明并运用模的乘法性 |zw|=|z||w|
+      - 明确区分 |z|²、|z| 与 z²，避免高频符号错误
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch01-normSq-nonneg, ch01-normSq-mul, ch01-normSq-star, ch01-mul-conj]
+  - unitId: ch01-u04
+    order: 4
+    title: 三角不等式与逆三角不等式
+    objectives:
+      - 会证明三角不等式 |z+w|≤|z|+|w| 并说出等号条件
+      - 会证明逆三角不等式，理解其几何意义
+      - 能用"模的距离"视角解读复平面上的点集
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch01-triangle-ineq, ch01-reverse-triangle-ineq]
+  - unitId: ch01-u05
+    order: 5
+    title: 极坐标、欧拉公式与 de Moivre 公式
+    objectives:
+      - 掌握极坐标形式 z=re^{iθ} 与欧拉公式
+      - 理解"乘法 = 旋转 + 伸缩"的几何意义
+      - 会用 de Moivre 公式求幂与单位根
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch01-euler]
+  - unitId: ch01-u06
+    order: 6
+    title: 辐角的多值性与复平面拓扑
+    objectives:
+      - 理解辐角的多值性及其作为"绕数信息载体"的意义
+      - 掌握开集、闭集、紧集、连通、区域的定义与判别
+      - 理解复平面版 Heine–Borel 定理：紧 ⇔ 闭且有界
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch01-compact-closed]
+  - unitId: ch01-u07
+    order: 7
+    title: 完备性、扩充复平面与黎曼球面
+    objectives:
+      - 掌握收敛与 Cauchy 列的定义，理解 ℂ 的完备性
+      - 认识扩充复平面 Ĉ 与无穷远点
+      - 了解球极投影把 Ĉ 与球面一一对应的图景
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: []
+    conceptual: true

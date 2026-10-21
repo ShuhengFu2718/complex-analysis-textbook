@@ -1,0 +1,193 @@
+# $\wp$ 的解析性、亚纯性与导数
+
+## 引入
+
+前面两个单元我们用代数方法（配平、代数微分方程）刻画了 $\wp$。本单元补上它的分析细节：**$\wp$ 到底在哪裡是解析的？它在整个平面上是什么类型的函数？形式导数与逐项求导得到的 $\wp'$ 是不是同一个东西？**
+
+这些问题看似技术性，其实是"能不能做计算"的前提：
+- 若不知道 $\wp$ 在格点外解析，就不能对 $\wp$ 做幂级数展开、不能用极点的局部展开、不能套用第 5 章的 Taylor 理论；
+- 若不知道 $\wp$ 在整个平面上亚纯，就不能对它用留数定理、不能用第 6 章的围道积分技巧；
+- 若形式导数与逐项导数不一致，就不能在 Lean 里写 `deriv ℘` 而不担心它与 $\wp'$ 不同。
+
+这三个事实都建立在同一个技术基础上：**一致收敛**。上一单元我们已经知道 $\wp$ 的级数在 $\mathbb C\setminus\Lambda$ 上一致收敛（命题 1）。本单元要说明这一致性足够强，以致可以逐项求导、逐项积分，进而得到解析性。
+
+而在 Lean 中，这些结论已经被形式化：`PeriodPair.analyticOnNhd_weierstrassP`（格点外解析）、`PeriodPair.meromorphic_weierstrassP`（整平面亚纯）、`PeriodPair.deriv_weierstrassP`（`deriv ℘ = ℘'`）。本章的形式化关卡正是这三条。
+
+## 严格陈述
+
+**定理 1（格点之外的解析性）** 对周期对 $L$，
+$$\operatorname{AnalyticOnNhd}\ \mathbb C\ \wp_L\quad(\uparrow L.\mathrm{lattice})^{\complement}.$$
+即 $\wp_L$ 在 $\mathbb C\setminus\Lambda$ 的每一点都有解析邻域。
+
+**定理 2（整平面上的亚纯性）** $\wp_L$ 是 $\mathbb C$ 上的**亚纯函数**（meromorphic）：在 $\mathbb C\setminus\Lambda$ 上全纯，在每个格点处是孤立极点。
+
+**定理 3（形式导数与 $\wp'$ 一致）** 对一切 $z\notin\Lambda$，
+$$\operatorname{deriv}\,\wp_L(z)=\wp_L'(z),$$
+其中左端是形式导数（`deriv`），右端是逐项求导定义的函数。**这个等式是全等式**：两边作为 $\mathbb C\to\mathbb C$ 的函数处处相等（在格点处两边都取"垃圾值" $\top$）。
+
+**定理 4（局部一致收敛）** 对紧集 $K\subset\mathbb C\setminus\Lambda$，级数
+$$\sum_{\lambda\in\Lambda\setminus\{0\}}\left(\frac1{(z-\lambda)^2}-\frac1{\lambda^2}\right)$$
+在 $K$ 上一致收敛，且**其导数级数**也在 $K$ 上一致收敛。
+
+**定理 5（逐项求导的合法性）** 由定理 4，
+$$\wp_L'(z)=-\frac2{z^3}-2\sum_{\lambda\in\Lambda\setminus\{0\}}\frac1{(z-\lambda)^3}.$$
+
+**定理 6（格点处的局部展开）** 在 $\lambda\in\Lambda$ 处，
+$$\wp_L(z)=\frac1{(z-\lambda)^2}+\text{（在 }\lambda\text{ 处解析的函数）}.$$
+特别地，$\wp_L$ 在 $\lambda$ 的某个去心邻域内除 $\lambda$ 外没有其他奇点，故 $\lambda$ 是孤立极点。
+
+**定义 1（亚纯函数）** 函数 $f:\mathbb C\to\mathbb C$ 称为**亚纯的**，若存在离散集 $S\subset\mathbb C$ 使 $f$ 在 $\mathbb C\setminus S$ 上全纯，且对每个 $s\in S$，存在 $m\ge1$ 使 $(z-s)^m f(z)$ 在 $s$ 处解析且不为零。
+
+**定义 2（极点阶）** 若 $f$ 在 $s$ 处有孤立极点且 $(z-s)^m f(z)$ 在 $s$ 处解析不为零，则 $m$ 称为 $f$ 在 $s$ 处的**极点阶**。$\wp_L$ 在每个格点处的极点阶为 2。
+
+**定义 3（一致收敛）** 一族函数 $\{f_n\}$ 在集合 $K$ 上**一致收敛**于 $f$，若 $\sup_{z\in K}|f_n(z)-f(z)|\to0$。一致收敛保证极限函数连续（在 $K$ 紧时），并保证与连续统的极限运算可以交换。
+
+**命题 1（一致性的证明要点）** 设 $K\subset\mathbb C\setminus\Lambda$ 紧。存在 $R>0$ 使 $K\subset\{z:|z|\le R\}$ 且 $\operatorname{dist}(K,\Lambda)>0$。当 $|\lambda|>2R$ 时
+$$\left|\frac1{(z-\lambda)^2}-\frac1{\lambda^2}\right|
+=\left|\frac{2z\lambda-z^2}{\lambda^2(z-\lambda)^2}\right|\le\frac{2R|\lambda|+R^2}{|\lambda|^4}\le\frac{C}{|\lambda|^3}.$$
+而二维格中半径在 $[r,2r]$ 内的格点数为 $O(r^2)$，故
+$$\sum_{|\lambda|>2R}\frac{C}{|\lambda|^3}=O\!\left(\int^\infty\frac{r\,dr}{r^3}\right)=O\!\left(\int^\infty\frac{dr}{r^2}\right)<\infty.$$
+**这就是"临界维数 2"起作用的时刻：$|\lambda|^{-3}$ 在二维格上收敛。**
+
+**命题 2（导数级数的一致收敛）** 同理，导数项 $\frac1{(z-\lambda)^3}$ 的量级是 $O(|\lambda|^{-4})$，在二维格上更收敛。
+
+**命题 3（局部性）** 亚纯性是**局部**性质：只需在每一点的某个邻域内有上述性质。
+
+**命题 4（$\wp$ 与 $\wp'$ 的奇点集相同）** $\wp$ 与 $\wp'$ 的奇点集都是 $\Lambda$；在 $\lambda$ 处 $\wp$ 是 2 阶极点而 $\wp'$ 是 3 阶极点。
+
+**命题 5（形式导数的"垃圾值"机制）** 形式导数 $\operatorname{deriv}$ 对任意函数都有定义（即使函数在某些点不解析），此时在不可微点取 $\top$。这使得 `deriv ℘ = ℘'` 这类等式可以在**全平面**上成立，而不必附加"在格点外"的前提。**要点：这是一个工程上的便利——避免在陈述中反复加限定条件。**
+
+## 讲解与推理
+
+**第一，为什么一致收敛是全部的枢纽。** 定理 4 说的是两件事：级数本身一致收敛，且**导数级数**也一致收敛。有了后者，由 Weierstrass 定理（一致收敛的解析函数列的极限解析，且可逐项求导）立刻得到定理 1。**要点：在复分析里，"一致收敛"是"能逐项运算"的通行证。**
+
+**第二，命题 1 的量级估计的细节。** 关键不等式是
+$$\frac1{(z-\lambda)^2}-\frac1{\lambda^2}=\frac{\lambda^2-(z-\lambda)^2}{\lambda^2(z-\lambda)^2}=\frac{2z\lambda-z^2}{\lambda^2(z-\lambda)^2}.$$
+分子是 $O(|\lambda|)$（因为 $|z|\le R$），分母是 $O(|\lambda|^4)$，故整体 $O(|\lambda|^{-3})$。**要点：分子只增长一阶（而不是两阶），正是因为减去了 $\frac1{\lambda^2}$——这正是"正则化"技巧的精髓。**
+
+**第三，"临界维数"的普遍图景。** 在 $d$ 维格点上，
+$$\sum_{\lambda}|\lambda|^{-p}<\infty\iff p>d.$$
+- $\wp$ 的项是 $|\lambda|^{-2}$：**恰好临界**（发散）。
+- 减去常数后是 $|\lambda|^{-3}$：$3>2$，收敛 ✓。
+- 导数项是 $|\lambda|^{-4}$：更收敛 ✓。
+**要点：$\wp$ 的构造是"刚好跨过临界"的设计。** 这也解释了为什么减去的是 $\frac1{\lambda^2}$（恰好低一阶）而不是别的。
+
+**第四，定理 3 的三种理解方式。**
+1. **局部方式**：在格点外的开集上，$\wp$ 解析，故形式导数等于逐项导数。
+2. **整体方式**：两边都是 $\mathbb C\to\mathbb C$ 的函数；$\wp$ 亚纯（定理 2），$\wp'$ 也是亚纯（命题 4）；在开集上相等 ⟹ 处处相等（恒等定理）。
+3. **垃圾值机制**：形式导数在不可微点取 $\top$，而 $\wp'$ 在格点处也是无穷，故两边"在垃圾点也相等"。
+
+**要点：数学上正确的是第 2 种；第 3 种是形式化系统里的实用约定。** 在 Lean 中 `deriv` 的定义就是带垃圾值的版本，所以 `deriv ℘ = ℘'` 是全等式。
+
+**第五，定理 2 的局部性论证。** 亚纯性只需局部成立。对 $\lambda\in\Lambda$：
+$$\wp_L(z)=\frac1{(z-\lambda)^2}+R_\lambda(z),$$
+其中
+$$R_\lambda(z)=\sum_{\mu\in\Lambda\setminus\{\lambda\}}\left(\frac1{(z-\mu)^2}-\frac1{(\mu-\lambda)^2}\right)$$
+在 $\lambda$ 的某个邻域内**解析**（因为这个和里没有 $\mu=\lambda$ 项，其余项在该邻域内解析且一致收敛）。**要点：把"坏的那一项"单独拿出来，其余都是好的。** 这与定义中把 $\frac1{z^2}$ 单独提出是同一个思想的重复使用。
+
+**第六，孤立极点的验证。** 由定理 6，$\lambda$ 是孤立极点（邻域内无其他奇点）。这使得留数定理可以用在 $\wp$ 上。**要点：全平面的亚纯性 + 离散极点集 = 可以做围道积分。** 例如
+$$\oint_C\wp_L(z)\,dz=0\quad(C\text{ 不含格点}),$$
+因为 $\wp_L$ 在内部全纯。
+
+**第七，与留数理论的接口。** 在格点 $\lambda$ 处，$\wp_L$ 的主部是 $\frac1{(z-\lambda)^2}$，故
+$$\mathrm{Res}(\wp_L,\lambda)=0\quad(\text{一阶主项系数为 }0),\qquad
+\mathrm{Res}(\wp_L',\lambda)=-1.$$
+**要点：$\wp$ 在格点处留数为零，而 $\wp'$ 的留数为 $-1$——这是"$\wp$ 是 $\wp'$ 的原函数加上一个周期项"的表现。**
+
+**第八，常见误解。**
+- **以为 $\wp$ 在格点处是"可去奇点"**：不是，它是二阶极点。
+- **以为一致收敛可以由"绝对收敛"自动得到**：绝对收敛只给出**逐点**收敛；一致收敛需要紧集与一致比较。
+- **忽视 $K$ 与 $\Lambda$ 有正距离**：若 $K$ 逼近 $\Lambda$，比较估计失效。这是"孤立极点"论证的核心。
+- **以为 `deriv ℘` 在格点处有意义**：形式导数给出垃圾值 $\top$，不是有意义的极限。
+- **把"解析"与"亚纯"混用**：$\wp$ 在格点外解析，在全平面亚纯；两者不可互换。
+
+**第九，Lean 侧的三条结论。** 本章的形式化关卡对应：
+- `PeriodPair.analyticOnNhd_weierstrassP` ⟶ 定理 1；
+- `PeriodPair.meromorphic_weierstrassP` ⟶ 定理 2；
+- `PeriodPair.deriv_weierstrassP` ⟶ 定理 3。
+另外 `PeriodPair.order_weierstrassP` 给出 `meromorphicOrderAt ℘ λ = -2`，即定理 6 的形式化版本（**极点阶是 $-2$**）。
+
+## 示例
+
+**例 1（计算型：证明级数的一致收敛）** 用命题 1 的估计给出具体数值。
+
+解答：取 $K=\{|z|\le1\}$ 且假设 $\operatorname{dist}(K,\Lambda)\ge\frac12$（粗略）。则当 $|\lambda|>2$ 时 $|z-\lambda|\ge|\lambda|-1\ge\frac{|\lambda|}{2}$，且
+$$\left|\frac1{(z-\lambda)^2}-\frac1{\lambda^2}\right|\le\frac{2|\lambda|+1}{|\lambda|^2\cdot(|\lambda|/2)^2}=\frac{4(2|\lambda|+1)}{|\lambda|^4}\le\frac{12}{|\lambda|^3}.$$
+二维格中半径在 $[r,2r]$ 的格点数 $\le C r^2$，故
+$$\sum_{|\lambda|>2}\frac{12}{|\lambda|^3}\le\sum_{k\ge1}\frac{12C(2^{k+1})^2}{(2^k)^3}=12C\sum_{k\ge1}\frac{2^{k+2}}{2^{3k}}=48C\sum_{k\ge1}2^{-k}=48C<\infty.$$
+**要点：按 $2$ 的幂分层求和是最干净的做法（比较级数法）。**
+
+**例 2（计算型：$\wp'$ 的显式级数）** 写出 $\wp'$ 的级数并验证它在格点外解析。
+
+解答：逐项求导得
+$$\wp'(z)=-\frac2{z^3}-2\sum_{\lambda\ne0}\frac1{(z-\lambda)^3}.$$
+注意这里**没有**减去任何东西——因为 $\frac{d}{dz}\left(-\frac1{\lambda^2}\right)=0$。**要点：导数项自动是 $|\lambda|^{-4}$ 量级，收敛性更好。** 在格点 $\lambda$ 处，主项 $-\frac2{(z-\lambda)^3}$，是三阶极点。
+
+**例 3（概念辨析型：为什么减去常数后收敛性变好）** 说明"减去 $\frac1{\lambda^2}$"在收敛性上的定量作用。
+
+解答：未减小时项为 $\frac1{(z-\lambda)^2}=O(|\lambda|^{-2})$，二维格上 $\sum|\lambda|^{-2}$ 发散（$\int r\cdot r^{-2}dr=\int\frac{dr}{r}=\log R\to\infty$）。减去后
+$$\frac1{(z-\lambda)^2}-\frac1{\lambda^2}=\frac{2z\lambda-z^2}{\lambda^2(z-\lambda)^2}=O(|\lambda|^{-3}),$$
+$\sum|\lambda|^{-3}$ 收敛（$\int r\cdot r^{-3}dr=\int\frac{dr}{r^2}<\infty$）。**要点：临界维数 2；$|\lambda|^{-2}$ 恰好发散，$|\lambda|^{-3}$ 收敛。**
+
+**例 4（概念辨析型：解析 vs 亚纯 vs 全纯**）用 $\wp$ 说明三者的区别。
+
+解答：
+- $\wp$ 在 $\mathbb C\setminus\Lambda$ 上**全纯**（处处可微、局部有幂级数）。
+- $\wp$ 在 $\mathbb C$ 上**亚纯**（除去孤立的格点极点）。
+- $\wp$ **不是** $\mathbb C$ 上的全纯函数（格点处是极点）。
+**要点：亚纯 = 全纯 + 离散极点集。** "亚"字的意思是"几乎"全纯。
+
+**例 5（应用型：$\wp$ 上的留数计算）** 计算 $\wp$ 与 $\wp'$ 在格点 $\lambda$ 处的留数，并说明其几何意义。
+
+解答：由定理 5，$\wp$ 在 $\lambda$ 附近的主部是 $\frac1{(z-\lambda)^2}$，$\wp'$ 的主部是 $-\frac2{(z-\lambda)^3}$。**三阶与二阶极点的留数都是 $(z-\lambda)^{-1}$ 的系数，此处均为 $0$**，故
+$$\mathrm{Res}(\wp_L,\lambda)=0,\qquad \mathrm{Res}(\wp_L',\lambda)=0.$$
+于是对任何不穿过格点的闭曲线 $C$，
+$$\oint_C\wp_L(z)\,dz=0,\qquad \oint_C\wp_L'(z)\,dz=0.$$
+**要点：$\wp$ 在格点处的留数为零，这与"$\wp$ 有二阶极点但没有简单极点项"完全一致。** 更重要的是含 $\wp$ 的比值：若 $C$ 绕一个格点而不绕其他格点，则由辐角原理
+$$\oint_C\frac{\wp_L'(z)}{\wp_L(z)}\,dz=2\pi i\,(\text{零点数}-\text{极点数})=-2\pi i,$$
+因为在 $C$ 内部有 $\wp$ 的一个 2 阶极点。**这是第 6 章辐角原理在椭圆函数上的应用，也是"绕数"语言的直接翻译。**
+
+**例 6（应用型：数值计算 $\wp$ 的收敛加速）** 说明如何用椭圆函数的"快速下降公式"加速 $\wp$ 的数值计算。
+
+解答：直接求和 $\sum_{\lambda}(1/(z-\lambda)^2-1/\lambda^2)$ 收敛很慢（只有 $O(r^{-3})$）。加速方法：利用 $\wp$ 的周期性，把 $z$ 折回基本平行四边形；再用 $\wp$ 的"加法定理"（下一单元）把它表示为靠近极点的形式；或者用 Legendre 展开
+$$\wp_L(z)=\frac{\pi^2}{3E_2}\cdot\frac1{z^2}+\frac{2\pi}{z}\sum_{n\ge1}\frac{nq^n}{1-q^{2n}}\sin\frac{2\pi nz}{E_1},\qquad q=e^{\pi i\tau}.$$
+**要点：换成 $q$-展开后收敛是指数快的。** 这在数值上比直接格点求和快若干数量级。
+
+## 要点小结
+
+对照本单元的学习目标：
+
+1. **一致收敛是枢纽**：级数与其导数级数在 $\mathbb C\setminus\Lambda$ 的紧集上一致收敛。
+2. **一致性的估计**：项为 $O(|\lambda|^{-3})$，二维格上 $\sum|\lambda|^{-3}$ 收敛（临界维数 2）。
+3. **解析性**：$\wp$ 在格点外解析（定理 1）；**亚纯性**：$\wp$ 在全平面亚纯（定理 2）。
+4. **极点**：每个格点处 2 阶极点，主部 $\frac1{(z-\lambda)^2}$，孤立。
+5. **导数**：$\wp'=-\frac2{z^3}-2\sum\frac1{(z-\lambda)^3}$（3 阶极点）；形式导数 `deriv ℘` 与之全等。
+6. **局部性论证**：把"坏的那一项"单独拿出，其余解析。
+7. **与留数理论的接口**：$\wp,\wp'$ 在格点处留数为 0；$\oint\frac{\wp'}{\wp}dz$ 给出辐角原理的椭圆版本。
+8. **Lean 关卡**：`analyticOnNhd_weierstrassP`、`meromorphic_weierstrassP`、`deriv_weierstrassP`、`order_weierstrassP`（$-2$）。
+
+下一单元补齐 $\wp$ 的"运算"：加法定理、椭圆积分反演与 Eisenstein 级数——它们把 $\wp$ 从一个对象变成一套可计算的工具。
+
+## 习题与练习
+
+下面的练习不给出答案，请先独立完成，再对照要点自查。
+
+**练习 1（计算）** 用比较级数法证明：对紧集 $K\subset\mathbb C\setminus\Lambda$，$\sum_{\lambda\ne0}\left|\frac1{(z-\lambda)^2}-\frac1{\lambda^2}\right|$ 在 $K$ 上一致收敛。写出你用的分层方式与最终的比较级数。
+
+**练习 2（计算）** 写出 $\wp'$ 的级数并证明其在格点外一致收敛；说明为什么导数级数不需要"减去常数"。
+
+**练习 3（辨析）** 给出"解析""亚纯""全纯"三个词在 $\wp$ 上各自的适用范围，并说明"孤立极点"为什么是亚纯性定义的核心。
+
+**练习 4（辨析）** 解释形式导数 `deriv` 的垃圾值机制：为什么 `deriv ℘ = ℘'` 可以作为全等式成立，而不需要附加"在格点外"？它在数学上对应什么？
+
+**练习 5（应用）** 计算 $\oint_C\frac{\wp'(z)}{\wp(z)}dz$，其中 $C$ 是绕一个格点但不绕其他格点的简单闭曲线。用辐角原理解释结果。
+
+**练习 6（应用）** 说明为什么直接对格点求和计算 $\wp$ 收敛慢，并描述"快速下降公式"的思路（不要求写出完整公式，只需说明它如何把收敛从代数速度变成指数速度）。
+
+**自查要点**
+- 一致收敛 + 导数级数一致收敛 ⟹ 解析。
+- $|\lambda|^{-3}$ 在二维格上收敛（临界维数 2）。
+- 格点处 2 阶极点，主部 $\frac1{(z-\lambda)^2}$。
+- `deriv ℘ = ℘'` 是全等式（垃圾值机制）。
+- $\wp,\wp'$ 在格点处留数为 0。
+- 数值计算要用 $q$-展开而非格点直接求和。

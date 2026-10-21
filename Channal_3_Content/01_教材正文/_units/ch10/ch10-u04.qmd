@@ -1,0 +1,139 @@
+# Poisson 求和公式
+
+## 引入
+
+一个看似简单却极深刻的问题：函数在整数点的取值之和 $\sum_{n\in\mathbb Z}f(n)$，与它的 Fourier 变换在整数点的取值之和 $\sum_{n\in\mathbb Z}\hat f(n)$，之间有没有关系？**Poisson 求和公式** 给出肯定的答案：
+$$\sum_{n\in\mathbb Z}f(n)=\sum_{n\in\mathbb Z}\hat f(n).$$
+这个公式把"离散求和"与"连续变换"连接起来，是数论（Theta、Zeta 函数方程）、信号处理（采样定理）、固体物理（倒格子求和）的共同基石。
+
+证明的关键思想：把 $f$ 沿整数平移后叠加成一个周期函数，再作 Fourier 级数展开，其系数恰好是 $\hat f$ 在整数点的取值。
+
+## 严格陈述
+
+**定理 1（Poisson 求和公式）** 设 $f\in\mathcal S$，则对一切 $x\in\mathbb R$，
+$$\sum_{n=-\infty}^{\infty}f(x+n)=\sum_{n=-\infty}^{\infty}\hat f(n)e^{2\pi i nx}.$$
+特别地取 $x=0$：
+$$\sum_{n=-\infty}^{\infty}f(n)=\sum_{n=-\infty}^{\infty}\hat f(n).$$
+
+**推论 1（周期化的 Fourier 系数）** 周期化算子 $Pf(x)=\sum_{n}f(x+n)$ 的 Fourier 系数恰为 $\hat f(m)$：
+$$a_m=\int_0^1 Pf(x)e^{-2\pi i mx}\,dx=\hat f(m).$$
+
+**推论 2（Gauss 求和）** 对 $t>0$，
+$$\sum_{n=-\infty}^{\infty}e^{-\pi n^2 t}=\frac{1}{\sqrt t}\sum_{n=-\infty}^{\infty}e^{-\pi n^2/t}.$$
+
+## 讲解与推理
+
+**第一，构造周期函数。** 定义
+$$F(x)=\sum_{n\in\mathbb Z}f(x+n).$$
+因 $f$ 快速衰减，级数绝对且一致收敛，$F$ 连续且周期为 $1$：由变量替换 $m=n+1$，
+$$F(x+1)=\sum_n f(x+1+n)=\sum_m f(x+m)=F(x).$$
+
+**第二，Fourier 级数展开。** 周期函数 $F$ 展开为
+$$F(x)=\sum_{m\in\mathbb Z}a_m e^{2\pi i mx},\qquad a_m=\int_0^1 F(x)e^{-2\pi i mx}\,dx.$$
+
+**第三，计算系数 $a_m$。** 交换求和与积分（一致收敛保证合法）：
+$$a_m=\int_0^1\sum_n f(x+n)e^{-2\pi i mx}\,dx=\sum_n\int_0^1 f(x+n)e^{-2\pi i mx}\,dx.$$
+令 $y=x+n$，则 $x\in[0,1]$ 对应 $y\in[n,n+1]$，且 $e^{-2\pi i mx}=e^{-2\pi i m(y-n)}=e^{-2\pi i my}$：
+$$a_m=\sum_n\int_n^{n+1}f(y)e^{-2\pi i my}\,dy=\int_{-\infty}^{\infty}f(y)e^{-2\pi i my}\,dy=\hat f(m).$$
+于是
+$$F(x)=\sum_m\hat f(m)e^{2\pi i mx},$$
+这正是定理 1。取 $x=0$ 得最简形式。
+
+**第四，收敛条件。** 需要 $F$ 的 Fourier 级数在 $x=0$ 收敛到 $F(0)$。若 $f\in\mathcal S$，则 $\hat f\in\mathcal S$，从而 $\sum_m|\hat f(m)|<\infty$（快速衰减保证），级数绝对一致收敛；同时 $\sum_n|f(n)|<\infty$。故公式对 $\mathcal S$ 无条件成立。
+
+**第五，Gauss 求和的推导。** 取 $f(x)=e^{-\pi t x^2}$。由伸缩性质，$\hat f(\xi)=t^{-1/2}e^{-\pi\xi^2/t}$。代入定理：
+$$\sum_n e^{-\pi t n^2}=\sum_n\hat f(n)=t^{-1/2}\sum_n e^{-\pi n^2/t}.$$
+这是 Jacobi 恒等式的分析形式，将在下一单元用于 Theta 函数。
+
+**第六，与采样定理的联系。** 若 $\hat f$ 支在 $[-1/2,1/2]$（带限到 Nyquist 频率），则 $\hat f(n)=0$（$n\neq0$），推论 1 给出 $Pf\equiv\hat f(0)$ 为常数。这等价于 $f$ 由整数样本重建，是采样定理的频域表述。
+
+**第七，常见误解。**
+- **漏掉 $x=0$ 之外的周期化形式**：一般形式含 $e^{2\pi i nx}$，只有取 $x=0$ 才得到最简对称形式。
+- **忽略收敛性**：对非 $\mathcal S$ 函数（如 $f=\chi_{[-1/2,1/2]}$），两侧级数可能不绝对收敛，公式需谨慎核对。
+- **把 $\hat f(n)$ 与 $f(n)$ 的位置搞反**：左端是 $f$ 的样本和，右端是 $\hat f$ 的样本和。
+- **以为公式只是"恒等式游戏"**：它是联系离散与连续、并导出函数方程的关键工具。
+
+**第八，** 周期化为什么是关键的一步。把 $f$ 周期化：$F(x)=\sum_{n\in\mathbb{Z}}f(x+n)$，其 Fourier 系数（按周期 $1$ 的约定）为
+$$\hat F(m)=\int_0^1F(x)e^{-2\pi imx}dx=\sum_n\int_0^1f(x+n)e^{-2\pi imx}dx=\int_{-\infty}^{\infty}f(y)e^{-2\pi imy}dy=\hat f(m),$$
+其中第二个等号用到变量替换 $y=x+n$，第三个等号用到各区间 $[n,n+1]$ 上的平移相消。**这一步把"离散的整数求和"变成了"Fourier 系数的计算"，而 Fourier 系数正是 $\hat f$ 在整数点上的值。** 剩下的只是用 Fourier 展开式把 $F$ 在 $x$ 处展开，再取 $x=0$。
+
+**第九，** Poisson 求和作为"抽样定理"的读法。把公式写成
+$$\sum_{n\in\mathbb{Z}}f(x+n)=\sum_{n\in\mathbb{Z}}\hat f(n)e^{2\pi inx},$$
+左边是"以 $x$ 为中心的原函数之和"，右边是"整数频率处的频谱值之和"。**这告诉我们整数频率上的频谱，完全决定了函数在 $x$ 处的所有平移和。** 物理上这是"用离散的频谱采样无损重建周期信号"的严格表述，也是数字信号处理中采样定理的连续版本。
+
+**第十，** 收敛性的微妙之处。Poisson 求和公式在 $f$ 光滑且衰减足够快时无条件成立；但若 $f$ 衰减不够，公式可能需要**取 Abel 意义**（乘 $e^{-\varepsilon|n|^2}$ 后令 $\varepsilon\to0^+$），或者两边都作适当的重整化。**这个"Abel 求和"的约定在物理里也常见**——例如色散关系中的 $i\varepsilon$ 处方，本质上是同一种"先正则化再取极限"的技巧。
+
+**补充：与 Shannon 采样定理的关系。** 设 $f$ 支在 $[-M,M]$ 且在 $[-M,M]$ 上是带限的（频谱支在 $[-N,N]$），则 $f$ 实际是周期为 $\frac1{2N}$ 的整函数。于是 $f$ 由它在长度 $\frac1{2N}$ 的一个区间上的取值完全决定——**这就是采样定理**。Poisson 求和公式正是这条结论的求和版本。
+
+## 示例
+
+**例 1（计算型：Gauss 求和与渐近）** 用 Poisson 求和验证 $t=1$ 时的对称性，并给出 $\Theta(t)=\sum_n e^{-\pi n^2 t}$ 在小 $t$ 时的渐近。
+
+解答：由推论 2，$\Theta(t)=t^{-1/2}\Theta(1/t)$。当 $t\to0^+$ 时 $1/t\to\infty$，$\Theta(1/t)\to1$（只有 $n=0$ 项存活），故 $\Theta(t)\sim t^{-1/2}$。取 $t=1$ 时公式给出 $\Theta(1)=1^{-1/2}\Theta(1)$，为恒等式，说明 $t=1$ 是"自对偶点"。数值上
+$$\Theta(1)=1+2(e^{-\pi}+e^{-4\pi}+\cdots)\approx1.0864.$$
+
+**例 2（计算型：用求和公式求级数）** 设 $f(x)=e^{-2\pi|x|}$，已知 $\hat f(\xi)=\dfrac{1}{\pi(1+\xi^2)}$（见上一单元例 2）。用 Poisson 求和导出 $\displaystyle\sum_{n=-\infty}^{\infty}\frac{1}{1+n^2}$ 的值。
+
+解答：左端
+$$\sum_n f(n)=\sum_n e^{-2\pi|n|}=1+2\sum_{n\ge1}e^{-2\pi n}=1+\frac{2e^{-2\pi}}{1-e^{-2\pi}}=\frac{1+e^{-2\pi}}{1-e^{-2\pi}}=\coth\pi.$$
+右端
+$$\sum_n\hat f(n)=\frac{1}{\pi}\sum_n\frac{1}{1+n^2}.$$
+由 Poisson 求和两者相等，故
+$$\sum_{n=-\infty}^{\infty}\frac{1}{1+n^2}=\pi\coth\pi.$$
+用留数也可得到同一结果（对 $\pi\cot\pi z$ 求留数），此处由 Poisson 求和一步给出。
+
+**例 3（概念辨析型：收敛条件的重要性）** 讨论 $f=\chi_{[-1/2,1/2]}$ 时 Poisson 求和公式的表现。
+
+解答：$f(n)=0$（$n\neq0$），$f(0)=1$，左端为 $1$。而
+$$\hat f(\xi)=\frac{\sin\pi\xi}{\pi\xi},\qquad \hat f(0)=1,\quad \hat f(n)=\frac{\sin\pi n}{\pi n}=0\ (n\neq0),$$
+右端也为 $1$。公式成立！但注意两侧都是"仅一项非零"的极端情形，说明带限函数在整数点的采样恰好无混叠。**辨析要点**：公式成立不等于级数绝对收敛，遇到非快速衰减的函数必须逐例核对。
+
+**例 4（应用型：固体物理中的倒格子求和）** 说明晶格周期势的 Fourier 求和为何等价于倒格子求和。
+
+解答：设实空间晶格常数为 $1$（周期 $1$），周期势 $V(x)=\sum_n v(x+n)$。由定理 1，
+$$V(x)=\sum_m\hat v(m)e^{2\pi i mx},$$
+即 $V$ 的 Fourier 系数是"单胞函数" $v$ 的变换在整数点的取值。物理上，$\hat v(m)$ 就是倒格子点 $m$ 上的结构因子。**Poisson 求和把"实空间平移求和"翻译成"倒空间（频域）离散求和"**，这正是晶体衍射与 Bloch 定理的数学基础。
+
+**例 5（计算型：热核的周期化求和）** 用 Poisson 求和计算 $\displaystyle\sum_{n=-\infty}^{\infty}e^{-\pi t(x+n)^2}$。
+
+解答：取 $f(x)=e^{-\pi t x^2}$，其变换为 $\hat f(\xi)=t^{-1/2}e^{-\pi\xi^2/t}$。由定理 1 的一般形式，
+$$\sum_n e^{-\pi t(x+n)^2}=\sum_n\hat f(n)e^{2\pi i nx}=t^{-1/2}\sum_n e^{-\pi n^2/t}e^{2\pi i nx}.$$
+取 $x=0$ 便回到 Gauss 求和 $\Theta(t)=t^{-1/2}\Theta(1/t)$；一般的 $x$ 给出 Theta 函数的平移形式。这正是"热核在周期边界下叠加"的原型，也是研究热方程在圆环（周期区间）上解的起点。
+
+**例 6（应用型：采样定理的频域表述）** 设 $\hat f$ 支在 $[-1/2,1/2]$，用 Poisson 求和说明 $f$ 可由整数样本 $f(n)$ 重建。
+
+解答：因 $\hat f$ 支在 $[-1/2,1/2]$，它在整数点 $\hat f(n)=0$（$n\neq0$），周期化后无混叠，故 $\hat f$ 在 $[-1/2,1/2]$ 上的 Fourier 系数就是 $f(n)$：
+$$f(n)=\int_{-1/2}^{1/2}\hat f(\xi)e^{2\pi i n\xi}\,d\xi.$$
+于是在该区间上 $\hat f(\xi)=\sum_n f(n)e^{-2\pi i n\xi}$。代入反演公式：
+$$f(x)=\int_{-1/2}^{1/2}\hat f(\xi)e^{2\pi i x\xi}\,d\xi=\sum_n f(n)\int_{-1/2}^{1/2}e^{2\pi i(x-n)\xi}\,d\xi=\sum_n f(n)\frac{\sin\pi(x-n)}{\pi(x-n)}.$$
+这就是 Whittaker–Shannon 插值公式：带限信号完全由整数样本决定。**要点：Poisson 求和把"带限"与"可由离散样本重建"联系起来。**
+
+## 要点小结
+
+对照本单元的学习目标：
+
+1. **公式**：$\sum_n f(x+n)=\sum_n\hat f(n)e^{2\pi i nx}$，取 $x=0$ 得 $\sum_n f(n)=\sum_n\hat f(n)$。
+2. **证明**：把 $f$ 周期化得 $F$，其 Fourier 系数恰为 $\hat f(m)$（通过区间 $[n,n+1]$ 上的变量替换），再在 $x=0$ 取值。
+3. **收敛**：$f\in\mathcal S$ 时两侧绝对收敛；一般函数需逐例核对。
+4. **应用**：Gauss 求和 $\Theta(t)=t^{-1/2}\Theta(1/t)$（通向 Theta 与 Zeta）、采样定理、倒格子求和。
+
+## 习题与练习
+
+下面的练习不给出答案，请先独立完成，再对照要点自查。
+
+**练习 1（计算）** 对 $f(x)=e^{-\pi x^2}$ 验证 Poisson 求和公式在 $x=0$ 处成立（用 $\hat f=f$ 与 $\sum_n e^{-\pi n^2}$ 的自对偶性）。
+
+**练习 2（计算）** 对 $f(x)=e^{-a|x|}$（$a>0$）计算 $\hat f$，并用它写出 $\sum_{n\in\mathbb{Z}}e^{-a|n|}$ 的闭式（提示：几何级数求和）。
+
+**练习 3（辨析）** 说明周期化步骤中变量替换 $y=x+n$ 的作用；解释为什么这一步把整数求和变成了 Fourier 系数。
+
+**练习 4（辨析）** 解释 Poisson 求和作为"抽样定理"的读法：整数频率上的频谱如何决定原函数的平移和。
+
+**练习 5（应用）** 说明 Poisson 求和公式与 Shannon 采样定理的联系：后者是前者在"带限函数 + 周期化"情形下的应用。指出两者的关键差别。
+
+**自查要点**
+- 周期化把离散求和化为 Fourier 系数计算，变量替换是关键。
+- 左边是平移和，右边是整数频率处的频谱值和。
+- Poisson 求和是"用离散频谱无损重建"的连续版本。
+- 收敛不足时需 Abel 意义，与物理里的 $i\varepsilon$ 处方同源。
+- Shannon 采样定理是 Poisson 求和在带限情形下的应用。

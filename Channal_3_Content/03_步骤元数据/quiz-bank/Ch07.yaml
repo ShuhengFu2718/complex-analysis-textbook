@@ -1,0 +1,643 @@
+# 题库（quiz-bank）：Ch07 · Gamma 函数与 Zeta 函数
+# schema 对应 design.md §2.3.2；stepId 必须存在于 proof-ir（加载器校验对齐）。
+# 防泄露分层：answer/candidates/reference/blanks/l2check 仅服务端内存持有，永不下发。
+# 挖空位占位符 ⟦HOLE:key⟧ 与 Lean 语法无冲突；完整定理题面由 proof-ir 内容生产维护。
+chapter_key: ch07
+steps:
+  # ---------------- Gamma 函数的定义与收敛性 ----------------
+  - stepId: ch07-gamma-def-01
+    title: 关卡：Gamma 函数的积分定义
+    skeleton: |
+      -- Gamma 函数的积分定义：Γ(s) 等于 x^{s-1}e^{-x} 在正半轴上的无穷积分。
+      example {s : ℂ} (hs : 0 < s.re) : Complex.Gamma s = s.GammaIntegral := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 填入把 Gamma 归约为其积分定义所需的一条引理（带参数 s 与收敛条件）
+        match: exact
+        answer: "exact Complex.Gamma_eq_integral hs"
+    reference:
+      code: |
+        example {s : ℂ} (hs : 0 < s.re) : Complex.Gamma s = s.GammaIntegral := by
+          exact Complex.Gamma_eq_integral hs
+      walkthrough:
+        - "Gamma 在复平面上不是靠逐点定义给出的，而是先在 Re s > 0 上用积分定义，再延拓。"
+        - "该引理正是这条积分定义，故直接引用即可闭合。"
+    blanks:
+      - layer: L1
+        slotKey: def-form
+        prompt: 写出 Gamma 函数的积分定义（上下限与被积函数）。
+        answer: "Γ(s)=∫₀^∞ x^{s-1}e^{-x}dx"
+      - layer: L2
+        slotKey: def-domain
+        prompt: 用一句话说明该积分的收敛条件。
+        answer: "当 Re s > 0 时绝对收敛"
+    l2check:
+      type: keywords
+      mustInclude: ["Re s > 0", "积分"]
+      mustExclude: []
+
+  - stepId: ch07-gamma-def-02
+    title: 关卡：Gamma 积分的收敛性
+    skeleton: |
+      open Complex ComplexToolkit Set Filter MeasureTheory
+      -- Gamma 积分的被积函数在正半轴上可积。
+      example {s : ℂ} (hs : 0 < s.re) :
+          IntegrableOn (fun x : ℝ => (Real.exp (-x) : ℂ) * (x : ℂ) ^ (s - 1)) (Set.Ioi 0) MeasureTheory.volume := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 填入断言该被积函数在 (0,∞) 上可积的引理（带收敛条件）
+        match: exact
+        answer: "exact Complex.GammaIntegral_convergent hs"
+    reference:
+      code: |
+        open Complex ComplexToolkit Set Filter MeasureTheory
+        example {s : ℂ} (hs : 0 < s.re) :
+            IntegrableOn (fun x : ℝ => (Real.exp (-x) : ℂ) * (x : ℂ) ^ (s - 1)) (Set.Ioi 0) MeasureTheory.volume := by
+          exact Complex.GammaIntegral_convergent hs
+      walkthrough:
+        - "收敛性的证明分两段：在 (0,1) 上靠幂次可控，在 (1,∞) 上靠 e^{-x} 的指数衰减。"
+        - "两段分别可积，合起来即在 (0,∞) 上可积。"
+    blanks:
+      - layer: L1
+        slotKey: conv-split
+        prompt: 说明 Gamma 积分收敛性证明中需要分别处理哪两个区间。
+        answer: "(0,1) 与 (1,∞)"
+      - layer: L2
+        slotKey: conv-tail
+        prompt: 用一句话说明在 (1,∞) 上靠什么保证收敛。
+        answer: "e^{-x} 的指数衰减压过任何幂次"
+    l2check:
+      type: keywords
+      mustInclude: ["收敛", "区间"]
+      mustExclude: []
+
+  # ---------------- Gamma 的初值与整点值 ----------------
+  - stepId: ch07-gamma-basic-01
+    title: 关卡：Gamma 函数的初值
+    skeleton: |
+      -- Gamma 函数的初值：Γ(1) = 1。
+      example : Complex.Gamma 1 = 1 := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 填入给出 Γ(1) = 1 的引理
+        match: exact
+        answer: "exact Complex.Gamma_one"
+    reference:
+      code: |
+        example : Complex.Gamma 1 = 1 := by
+          exact Complex.Gamma_one
+      walkthrough:
+        - "把 s = 1 代入定义积分，积分化为 ∫₀^∞ e^{-x} dx，其值是 1。"
+        - "该初值是后续一切阶乘关系的基准。"
+    blanks:
+      - layer: L1
+        slotKey: basic-value
+        prompt: 写出 Gamma 在 1 处的值。
+        answer: "Γ(1)=1"
+      - layer: L2
+        slotKey: basic-why
+        prompt: 用一句话说明 Γ(1) = 1 的来源。
+        answer: "由定义积分在 s=1 处化为 ∫₀^∞ e^{-x}dx=1"
+    l2check:
+      type: keywords
+      mustInclude: ["积分", "1"]
+      mustExclude: []
+
+  - stepId: ch07-gamma-basic-02
+    title: 关卡：Gamma 在整点处的阶乘值
+    skeleton: |
+      -- Gamma 在非负整数处取到阶乘：Γ(n+1) = n!。
+      example (n : ℕ) : Complex.Gamma ((n : ℂ) + 1) = (n.factorial : ℂ) := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 填入给出 Γ(n+1) = n! 的引理（带参数 n）
+        match: exact
+        answer: "exact Complex.Gamma_nat_eq_factorial n"
+    reference:
+      code: |
+        example (n : ℕ) : Complex.Gamma ((n : ℂ) + 1) = (n.factorial : ℂ) := by
+          exact Complex.Gamma_nat_eq_factorial n
+      walkthrough:
+        - "函数方程 Γ(s+1) = s·Γ(s) 连用 n 次后得到 Γ(n+1) = n(n−1)⋯1·Γ(1)。"
+        - "再乘上初值 Γ(1) = 1 即得 n!。"
+    blanks:
+      - layer: L1
+        slotKey: factorial-value
+        prompt: 写出 Γ(n+1) 在 n 为非负整数时的值。
+        answer: "Γ(n+1)=n!"
+      - layer: L2
+        slotKey: factorial-why
+        prompt: 用一句话说明阶乘值如何由函数方程得到。
+        answer: "连用函数方程 n 次并乘上 Γ(1)=1"
+    l2check:
+      type: keywords
+      mustInclude: ["函数方程", "阶乘"]
+      mustExclude: []
+
+  # ---------------- Gamma 的函数方程与反射公式 ----------------
+  - stepId: ch07-gamma-funeq-01
+    title: 关卡：Gamma 的函数方程
+    skeleton: |
+      -- Gamma 的函数方程：Γ(s+1) = s·Γ(s)。
+      example (s : ℂ) (hs : s ≠ 0) : Complex.Gamma (s + 1) = s * Complex.Gamma s := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 填入给出函数方程的引理（带参数 s 与非零条件）
+        match: exact
+        answer: "exact Complex.Gamma_add_one s hs"
+    reference:
+      code: |
+        example (s : ℂ) (hs : s ≠ 0) : Complex.Gamma (s + 1) = s * Complex.Gamma s := by
+          exact Complex.Gamma_add_one s hs
+      walkthrough:
+        - "对定义积分分部积分，边界项含 x^s e^{-x} 在 Re s > 0 时趋于零。"
+        - "剩下的积分正是 Γ(s)，于是得到函数方程。"
+    blanks:
+      - layer: L1
+        slotKey: funceq-form
+        prompt: 写出 Gamma 的函数方程。
+        answer: "Γ(s+1)=s·Γ(s)"
+      - layer: L2
+        slotKey: funceq-route
+        prompt: 用一句话说明函数方程的证明方法。
+        answer: "对定义积分分部积分并舍去趋于零的边界项"
+    l2check:
+      type: keywords
+      mustInclude: ["分部积分"]
+      mustExclude: []
+
+  - stepId: ch07-gamma-funeq-02
+    title: 关卡：Euler 反射公式
+    skeleton: |
+      -- Euler 反射公式：Γ(z)·Γ(1-z) = π / sin(πz)。
+      example (z : ℂ) : Complex.Gamma z * Complex.Gamma (1 - z) = (Real.pi : ℂ) / Complex.sin ((Real.pi : ℂ) * z) := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 填入给出反射公式的引理（带参数 z）
+        match: exact
+        answer: "exact Complex.Gamma_mul_Gamma_one_sub z"
+    reference:
+      code: |
+        example (z : ℂ) : Complex.Gamma z * Complex.Gamma (1 - z) = (Real.pi : ℂ) / Complex.sin ((Real.pi : ℂ) * z) := by
+          exact Complex.Gamma_mul_Gamma_one_sub z
+      walkthrough:
+        - "反射公式是 Gamma 唯一把三角函数牵扯进来的关系，因此是 Gamma 历史上最重要的公式。"
+        - "在 z = ½ 处它给出 Γ(½)² = π，即 Γ(½) = √π。"
+    blanks:
+      - layer: L1
+        slotKey: reflection-form
+        prompt: 写出 Euler 反射公式。
+        answer: "Γ(z)·Γ(1-z)=π/sin(πz)"
+      - layer: L2
+        slotKey: reflection-consequence
+        prompt: 用一句话说明反射公式在 z = ½ 处给出的推论。
+        answer: "Γ(½)=√π"
+    l2check:
+      type: keywords
+      mustInclude: ["反射"]
+      mustExclude: []
+
+  - stepId: ch07-gamma-funeq-03
+    title: 关卡：Legendre 倍增公式
+    skeleton: |
+      -- Legendre 倍增公式：Γ(s)·Γ(s+1/2) = Γ(2s)·2^{1-2s}·√π。
+      example (s : ℂ) : Complex.Gamma s * Complex.Gamma (s + 1 / 2)
+          = Complex.Gamma (2 * s) * 2 ^ (1 - 2 * s) * (Real.sqrt Real.pi : ℂ) := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 填入给出倍增公式的引理（带参数 s）
+        match: exact
+        answer: "exact Complex.Gamma_mul_Gamma_add_half s"
+    reference:
+      code: |
+        example (s : ℂ) : Complex.Gamma s * Complex.Gamma (s + 1 / 2)
+            = Complex.Gamma (2 * s) * 2 ^ (1 - 2 * s) * (Real.sqrt Real.pi : ℂ) := by
+          exact Complex.Gamma_mul_Gamma_add_half s
+      walkthrough:
+        - "倍增公式把两个相差半数的 Gamma 值合并成一个整倍数处的 Gamma 值。"
+        - "它与反射公式合用可算出 Γ(½) = √π，并给出半整数处的值。"
+    blanks:
+      - layer: L1
+        slotKey: duplication-form
+        prompt: 写出 Legendre 倍增公式。
+        answer: "Γ(s)·Γ(s+½)=Γ(2s)·2^{1-2s}·√π"
+      - layer: L2
+        slotKey: duplication-use
+        prompt: 用一句话说明倍增公式的用处。
+        answer: "把半整数处的 Gamma 值换到整倍数处"
+    l2check:
+      type: keywords
+      mustInclude: ["倍增"]
+      mustExclude: []
+
+  # ---------------- Beta 函数与 Gamma 的关系 ----------------
+  - stepId: ch07-beta-gamma-01
+    title: 关卡：Beta–Gamma 关系
+    skeleton: |
+      -- Beta–Gamma 关系：Γ(s)·Γ(t) = Γ(s+t)·B(s,t)。
+      example {s t : ℂ} (hs : 0 < s.re) (ht : 0 < t.re) :
+          Complex.Gamma s * Complex.Gamma t = Complex.Gamma (s + t) * s.betaIntegral t := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 填入给出 Beta–Gamma 关系的引理（带两个收敛条件）
+        match: exact
+        answer: "exact Complex.Gamma_mul_Gamma_eq_betaIntegral hs ht"
+    reference:
+      code: |
+        example {s t : ℂ} (hs : 0 < s.re) (ht : 0 < t.re) :
+            Complex.Gamma s * Complex.Gamma t = Complex.Gamma (s + t) * s.betaIntegral t := by
+          exact Complex.Gamma_mul_Gamma_eq_betaIntegral hs ht
+      walkthrough:
+        - "把 Γ(p)·Γ(q) 写成二重积分，令 x = uv、y = u(1−v)。"
+        - "雅可比行列式的绝对值恰是 u，它与幂次合并成 Beta 被积函数，分离出去的那一份积分正是 Γ(p+q)。"
+    blanks:
+      - layer: L1
+        slotKey: beta-form
+        prompt: 写出 Beta–Gamma 关系。
+        answer: "B(p,q)=Γ(p)Γ(q)/Γ(p+q)"
+      - layer: L2
+        slotKey: beta-jacobian
+        prompt: 用一句话说明该关系中 Γ(p+q) 的来源。
+        answer: "换元 x=uv、y=u(1−v) 的雅可比因子给出 u，分离出的那份积分是 Γ(p+q)"
+    l2check:
+      type: keywords
+      mustInclude: ["雅可比"]
+      mustExclude: []
+
+  - stepId: ch07-beta-gamma-02
+    title: 关卡：Beta 积分的定义
+    skeleton: |
+      -- Beta 积分的定义式在复参数下的写法。
+      example (s t : ℂ) : s.betaIntegral t = Complex.betaIntegral s t := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 填入使该定义式成立的证明（两侧定义相同）
+        match: exact
+        answer: "rfl"
+    reference:
+      code: |
+        example (s t : ℂ) : s.betaIntegral t = Complex.betaIntegral s t := by
+          rfl
+      walkthrough:
+        - "两种写法是同一个积分，只是记号位置不同。"
+        - "因此这一步是定义自洽的检查，不需要任何额外论证。"
+    blanks:
+      - layer: L1
+        slotKey: beta-integral
+        prompt: 写出 Beta 积分的定义。
+        answer: "B(p,q)=∫₀¹ u^{p-1}(1-u)^{q-1}du"
+      - layer: L2
+        slotKey: beta-symmetry
+        prompt: 用一句话说明 Beta 积分的对称性来自哪个代换。
+        answer: "代换 u ↦ 1−u"
+    l2check:
+      type: keywords
+      mustInclude: ["代换"]
+      mustExclude: []
+
+  # ---------------- Riemann Zeta 与级数表示 ----------------
+  - stepId: ch07-zeta-def-01
+    title: 关卡：Riemann Zeta 的 Dirichlet 级数
+    skeleton: |
+      -- Riemann Zeta 在 Re s > 1 上由正整数的倒数幂级数给出。
+      example {s : ℂ} (hs : 1 < s.re) : riemannZeta s = ∑' (n : ℕ), 1 / (n : ℂ) ^ s := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 填入把 Zeta 与其 Dirichlet 级数联系起来的引理（带条件 Re s > 1）
+        match: exact
+        answer: "exact zeta_eq_tsum_one_div_nat_cpow hs"
+    reference:
+      code: |
+        example {s : ℂ} (hs : 1 < s.re) : riemannZeta s = ∑' (n : ℕ), 1 / (n : ℂ) ^ s := by
+          exact zeta_eq_tsum_one_div_nat_cpow hs
+      walkthrough:
+        - "Zeta 最初就是定义为这个级数；解析延拓之后它才在更大的区域上取值。"
+        - "级数只在 Re s > 1 上收敛，这是延拓的起点也是它的限制。"
+    blanks:
+      - layer: L1
+        slotKey: zeta-series
+        prompt: 写出 Riemann Zeta 的级数定义与收敛区间。
+        answer: "ζ(s)=∑_{n≥1} n^{-s}，Re s > 1"
+      - layer: L2
+        slotKey: zeta-domain
+        prompt: 用一句话说明该级数在 Re s ≤ 1 处失效的原因。
+        answer: "级数不收敛，必须靠解析延拓"
+    l2check:
+      type: keywords
+      mustInclude: ["级数", "收敛"]
+      mustExclude: []
+
+  - stepId: ch07-zeta-def-02
+    title: 关卡：Hurwitz Zeta 的级数
+    skeleton: |
+      -- Hurwitz Zeta：把整数平移成 n + a 后的级数。
+      example {a : ℝ} (ha : a ∈ Set.Icc 0 1) {s : ℂ} (hs : 1 < s.re) :
+          HasSum (fun n : ℕ => 1 / ((n : ℂ) + (a : ℂ)) ^ s) (HurwitzZeta.hurwitzZeta (a : UnitAddCircle) s) := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 填入给出 Hurwitz Zeta 级数收敛的引理（带 a 的范围与 Re s > 1）
+        match: exact
+        answer: "exact HurwitzZeta.hasSum_hurwitzZeta_of_one_lt_re ha hs"
+    reference:
+      code: |
+        example {a : ℝ} (ha : a ∈ Set.Icc 0 1) {s : ℂ} (hs : 1 < s.re) :
+            HasSum (fun n : ℕ => 1 / ((n : ℂ) + (a : ℂ)) ^ s) (HurwitzZeta.hurwitzZeta (a : UnitAddCircle) s) := by
+          exact HurwitzZeta.hasSum_hurwitzZeta_of_one_lt_re ha hs
+      walkthrough:
+        - "Hurwitz Zeta 把 n 换成 n + a，a 取 [0,1] 中的实数；a = 0 时它退化为 Riemann Zeta。"
+        - "这一族函数是 Zeta 函数方程的载体。"
+    blanks:
+      - layer: L1
+        slotKey: hurwitz-shift
+        prompt: 写出 Hurwitz Zeta 与 Riemann Zeta 的差别。
+        answer: "把 n 换成 n+a（a 取 [0,1] 中的实数）"
+      - layer: L2
+        slotKey: hurwitz-role
+        prompt: 用一句话说明 Hurwitz Zeta 在本章的作用。
+        answer: "它是 Zeta 函数方程的载体"
+    l2check:
+      type: keywords
+      mustInclude: ["平移"]
+      mustExclude: []
+
+  # ---------------- Zeta 的解析延拓与极点结构 ----------------
+  - stepId: ch07-zeta-ext-01
+    title: 关卡：Zeta 的解析延拓
+    skeleton: |
+      -- Riemann Zeta 在 s ≠ 1 处解析。
+      example (s : ℂ) (hs : s ≠ 1) : AnalyticAt ℂ riemannZeta s := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 填入由「在 s ≠ 1 处解析」的全局结论得到该点解析性的证明
+        match: exact
+        answer: "exact analyticOn_riemannZeta s (Set.mem_compl_singleton_iff.mpr hs)"
+    reference:
+      code: |
+        example (s : ℂ) (hs : s ≠ 1) : AnalyticAt ℂ riemannZeta s := by
+          exact analyticOn_riemannZeta s (Set.mem_compl_singleton_iff.mpr hs)
+      walkthrough:
+        - "全局结论是：Zeta 在 ℂ ∖ {1} 上处处解析。"
+        - "把它作用到 s 上即可，只需再把 s ≠ 1 改写成 s 属于 {1} 的补集。"
+    blanks:
+      - layer: L1
+        slotKey: ext-domain
+        prompt: 写出 Zeta 解析延拓之后成立的范围。
+        answer: "ℂ ∖ {1}"
+      - layer: L2
+        slotKey: ext-meaning
+        prompt: 用一句话说明「延拓」与「对发散级数求和」的区别。
+        answer: "延拓是函数的解析延拓，不等于给发散级数定和"
+    l2check:
+      type: keywords
+      mustInclude: ["延拓"]
+      mustExclude: []
+
+  - stepId: ch07-zeta-ext-02
+    title: 关卡：Zeta 在 s = 1 处的留数
+    skeleton: |
+      open Complex ComplexToolkit Set Filter
+      open scoped Topology
+      -- Zeta 在 s = 1 处的留数为 1。
+      example : Tendsto (fun s : ℂ => (s - 1) * riemannZeta s) (𝓝[≠] 1) (𝓝 1) := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 填入给出 s = 1 处留数为 1 的引理
+        match: exact
+        answer: "exact riemannZeta_residue_one"
+    reference:
+      code: |
+        open Complex ComplexToolkit Set Filter
+        open scoped Topology
+        example : Tendsto (fun s : ℂ => (s - 1) * riemannZeta s) (𝓝[≠] 1) (𝓝 1) := by
+          exact riemannZeta_residue_one
+      walkthrough:
+        - "留数为 1 的意思是 (s−1)·ζ(s) 在 s → 1 时趋于 1。"
+        - "等价地，ζ(s) = 1/(s−1) + γ + O(s−1)，γ 是 Euler–Mascheroni 常数。"
+    blanks:
+      - layer: L1
+        slotKey: residue-value
+        prompt: 写出 Zeta 在 s = 1 处的留数。
+        answer: "1"
+      - layer: L2
+        slotKey: residue-meaning
+        prompt: 用一句话说明「留数为 1」的含义。
+        answer: "(s−1)·ζ(s) 在 s→1 时趋于 1，即 ζ(s)=1/(s−1)+γ+O(s−1)"
+    l2check:
+      type: keywords
+      mustInclude: ["留数", "1"]
+      mustExclude: []
+
+  # ---------------- Zeta 的函数方程与特殊值 ----------------
+  - stepId: ch07-zeta-funeq-01
+    title: 关卡：Zeta 函数方程的对称形式
+    skeleton: |
+      -- 完备 Zeta 的对称性：Λ(1-s) = Λ(s)。
+      example (s : ℂ) : completedRiemannZeta (1 - s) = completedRiemannZeta s := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 填入给出完备 Zeta 对称性的引理（带参数 s）
+        match: exact
+        answer: "exact completedRiemannZeta_one_sub s"
+    reference:
+      code: |
+        example (s : ℂ) : completedRiemannZeta (1 - s) = completedRiemannZeta s := by
+          exact completedRiemannZeta_one_sub s
+      walkthrough:
+        - "对称性只对完备 Zeta 成立，裸的 Zeta 并不关于 s = ½ 对称。"
+        - "完备 Zeta 多出的因子恰好抵消了 Zeta 在 0 与 1 两处的奇性。"
+    blanks:
+      - layer: L1
+        slotKey: funeq-center
+        prompt: 写出 Zeta 函数方程的对称中心。
+        answer: "s = ½"
+      - layer: L2
+        slotKey: funeq-completed
+        prompt: 用一句话说明为什么必须作用在完备 Zeta 上。
+        answer: "裸的 ζ 不对称，乘上幂与 Gamma 因子后对称性才显现"
+    l2check:
+      type: keywords
+      mustInclude: ["完备"]
+      mustExclude: []
+
+  - stepId: ch07-zeta-funeq-02
+    title: 关卡：Zeta 函数方程的显式形式
+    skeleton: |
+      -- Zeta 函数方程的显式形式。
+      example {s : ℂ} (hs : ∀ n : ℕ, s ≠ -(n : ℂ)) (hs' : s ≠ 1) :
+          riemannZeta (1 - s)
+            = 2 * (2 * (Real.pi : ℂ)) ^ (-s) * Complex.Gamma s
+              * Complex.cos ((Real.pi : ℂ) * s / 2) * riemannZeta s := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 填入给出显式函数方程的引理（带两个前提条件）
+        match: exact
+        answer: "exact riemannZeta_one_sub hs hs'"
+    reference:
+      code: |
+        example {s : ℂ} (hs : ∀ n : ℕ, s ≠ -(n : ℂ)) (hs' : s ≠ 1) :
+            riemannZeta (1 - s)
+              = 2 * (2 * (Real.pi : ℂ)) ^ (-s) * Complex.Gamma s
+                * Complex.cos ((Real.pi : ℂ) * s / 2) * riemannZeta s := by
+          exact riemannZeta_one_sub hs hs'
+      walkthrough:
+        - "显式形式把完备 Zeta 里的 Gamma 因子拆开，右端出现 cos(πs/2)。"
+        - "这个余弦因子同时解释了后面要讲的平凡零点。"
+    blanks:
+      - layer: L1
+        slotKey: funeq-trig
+        prompt: 写出显式函数方程右端出现的三角函数。
+        answer: "cos(πs/2)"
+      - layer: L2
+        slotKey: funeq-cond
+        prompt: 用一句话说明显式形式成立需要哪些前提。
+        answer: "s 不是非正整数且 s ≠ 1"
+    l2check:
+      type: keywords
+      mustInclude: ["余弦", "cos"]
+      mustExclude: []
+
+  - stepId: ch07-zeta-special-01
+    title: 关卡：Zeta 的特殊值 ζ(0)
+    skeleton: |
+      -- Zeta 在 0 处的特殊值。
+      example : riemannZeta 0 = -1 / 2 := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 填入给出 ζ(0) = -1/2 的引理
+        match: exact
+        answer: "exact riemannZeta_zero"
+    reference:
+      code: |
+        example : riemannZeta 0 = -1 / 2 := by
+          exact riemannZeta_zero
+      walkthrough:
+        - "这个值来自解析延拓，不能用原级数直接算出——原级数在 s = 0 处发散。"
+        - "它与 Bernoulli 数相联系，是 Casimir 效应等物理量里的常客。"
+    blanks:
+      - layer: L1
+        slotKey: zeta0-value
+        prompt: 写出 ζ(0) 的值。
+        answer: "-1/2"
+      - layer: L2
+        slotKey: zeta0-route
+        prompt: 用一句话说明这个值是怎么来的。
+        answer: "由解析延拓得到，不能用原级数直接算"
+    l2check:
+      type: keywords
+      mustInclude: ["延拓"]
+      mustExclude: []
+
+  - stepId: ch07-zeta-special-02
+    title: 关卡：Zeta 的平凡零点
+    skeleton: |
+      -- 平凡零点：ζ(-2n) = 0（n ≥ 1）。
+      example (n : ℕ) : riemannZeta (-2 * ((n : ℂ) + 1)) = 0 := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 填入给出平凡零点的引理（带参数 n）
+        match: exact
+        answer: "exact riemannZeta_neg_two_mul_nat_add_one n"
+    reference:
+      code: |
+        example (n : ℕ) : riemannZeta (-2 * ((n : ℂ) + 1)) = 0 := by
+          exact riemannZeta_neg_two_mul_nat_add_one n
+      walkthrough:
+        - "负偶整数处的零来自显式函数方程里的 cos(πs/2) 因子。"
+        - "它们被称为平凡零点，区别于临界带内的非平凡零点。"
+    blanks:
+      - layer: L1
+        slotKey: trivial-zeros
+        prompt: 写出 Zeta 的平凡零点位置。
+        answer: "s = -2, -4, -6, …"
+      - layer: L2
+        slotKey: trivial-source
+        prompt: 用一句话说明平凡零点的来源。
+        answer: "来自显式函数方程中的 cos(πs/2) 因子"
+    l2check:
+      type: keywords
+      mustInclude: ["余弦", "cos"]
+      mustExclude: []
+
+  # ---------------- 非平凡零点与 Riemann 假设 ----------------
+  - stepId: ch07-zeta-zeros-01
+    title: 关卡：Zeta 零点集的刻画
+    skeleton: |
+      -- Zeta 的零点集就是其零点的原像。
+      example : riemannZetaZeros = riemannZeta ⁻¹' {0} := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 填入使该等价成立的证明（两侧是同一个定义）
+        match: exact
+        answer: "rfl"
+    reference:
+      code: |
+        example : riemannZetaZeros = riemannZeta ⁻¹' {0} := by
+          rfl
+      walkthrough:
+        - "零点集的定义就是「被积为零的原像」，因此这一步是定义自洽的检查。"
+        - "有了这个刻画，才能把「零点」与「素数分布」联系起来。"
+    blanks:
+      - layer: L1
+        slotKey: zeros-band
+        prompt: 写出非平凡零点所在的带。
+        answer: "0 < Re s < 1"
+      - layer: L2
+        slotKey: zeros-symmetry
+        prompt: 用一句话说明非平凡零点的对称性。
+        answer: "关于实轴与临界线成四重对称：ρ、conj ρ、1−ρ、1−conj ρ"
+    l2check:
+      type: keywords
+      mustInclude: ["对称"]
+      mustExclude: []
+
+  - stepId: ch07-zeta-zeros-02
+    title: 关卡：Riemann 假设的形式化陈述
+    skeleton: |
+      -- Riemann 假设：全部非平凡零点的实部都是 1/2。
+      example : RiemannHypothesis ↔ ∀ (s : ℂ) (_ : riemannZeta s = 0) (_ : ¬∃ n : ℕ, s = -2 * (n + 1)) (_ : s ≠ 1),
+          s.re = 1 / 2 := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 填入使该陈述成立的证明（假设的定义即此内容）
+        match: exact
+        answer: "rfl"
+    reference:
+      code: |
+        example : RiemannHypothesis ↔ ∀ (s : ℂ) (_ : riemannZeta s = 0) (_ : ¬∃ n : ℕ, s = -2 * (n + 1)) (_ : s ≠ 1),
+            s.re = 1 / 2 := by
+          rfl
+      walkthrough:
+        - "该假设的内容就是：每个非平凡零点的实部都等于 ½。"
+        - "它等价于素数计数误差达到 O(√x log²x) 量级；这个猜想至今未被证明。"
+    blanks:
+      - layer: L1
+        slotKey: rh-statement
+        prompt: 用一句话写出 Riemann 假设的内容。
+        answer: "所有非平凡零点的实部都等于 1/2"
+      - layer: L2
+        slotKey: rh-equivalent
+        prompt: 用一句话说明该假设与素数计数误差的关系。
+        answer: "等价于素数计数误差达到 O(√x log²x) 量级"
+    l2check:
+      type: keywords
+      mustInclude: ["零点"]
+      mustExclude: []

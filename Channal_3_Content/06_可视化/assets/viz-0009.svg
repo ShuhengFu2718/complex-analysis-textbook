@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400" role="img">
+  <title>孤立奇点与去心邻域：奇点 z0 附近挖去中心点的环形邻域内函数全纯</title>
+  <defs>
+    <marker id="arw-0009-e" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L7,3 L0,6 Z" style="fill: var(--viz-emphasis)"/>
+    </marker>
+  </defs>
+
+  <g style="stroke: var(--viz-grid); stroke-width: 1; stroke-dasharray: 3 5">
+    <line x1="60" y1="35" x2="60" y2="370"/>
+    <line x1="120" y1="35" x2="120" y2="370"/>
+    <line x1="180" y1="35" x2="180" y2="370"/>
+    <line x1="240" y1="35" x2="240" y2="370"/>
+    <line x1="300" y1="35" x2="300" y2="370"/>
+    <line x1="360" y1="35" x2="360" y2="370"/>
+    <line x1="420" y1="35" x2="420" y2="370"/>
+    <line x1="480" y1="35" x2="480" y2="370"/>
+    <line x1="540" y1="35" x2="540" y2="370"/>
+    <line x1="600" y1="35" x2="600" y2="370"/>
+    <line x1="60" y1="35" x2="600" y2="35"/>
+    <line x1="60" y1="90" x2="600" y2="90"/>
+    <line x1="60" y1="145" x2="600" y2="145"/>
+    <line x1="60" y1="200" x2="600" y2="200"/>
+    <line x1="60" y1="255" x2="600" y2="255"/>
+    <line x1="60" y1="310" x2="600" y2="310"/>
+    <line x1="60" y1="365" x2="600" y2="365"/>
+  </g>
+
+  <path d="M 190 200 A 130 130 0 1 0 450 200 A 130 130 0 1 0 190 200 Z M 308 200 A 12 12 0 1 0 332 200 A 12 12 0 1 0 308 200 Z" style="fill: var(--viz-region); fill-opacity: 0.5; fill-rule: evenodd; stroke: none"/>
+
+  <circle cx="320" cy="200" r="130" style="fill: none; stroke: var(--viz-object); stroke-width: 2.2; stroke-dasharray: 8 5"/>
+
+  <circle cx="320" cy="200" r="70" style="fill: none; stroke: var(--viz-emphasis); stroke-width: 2.2"/>
+  <path d="M 320 130 L 331 124.5 L 331 135.5 Z" style="fill: var(--viz-emphasis)"/>
+
+  <line x1="312" y1="192" x2="328" y2="208" style="stroke: var(--viz-emphasis); stroke-width: 2.6"/>
+  <line x1="328" y1="192" x2="312" y2="208" style="stroke: var(--viz-emphasis); stroke-width: 2.6"/>
+
+  <text x="320" y="60" style="fill: var(--viz-object); font-size: 13px; font-family: sans-serif; text-anchor: middle">|z − z₀| = ε</text>
+  <text x="320" y="110" style="fill: var(--viz-emphasis); font-size: 13px; font-family: sans-serif; text-anchor: middle">z₀ 为孤立奇点</text>
+  <text x="398" y="196" style="fill: var(--viz-emphasis); font-size: 15px; font-family: sans-serif">γ</text>
+  <text x="320" y="240" style="fill: var(--viz-emphasis); font-size: 14px; font-family: sans-serif; text-anchor: middle">z₀</text>
+
+  <text x="90" y="390" style="fill: var(--viz-emphasis); font-size: 13px; font-family: sans-serif">去心邻域 0 &lt; |z − z₀| &lt; ε 内 f 全纯，γ 为绕 z₀ 的小围道</text>
+</svg>

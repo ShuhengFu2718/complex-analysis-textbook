@@ -1,0 +1,129 @@
+# Channel 3 · 章节任务清单 · ch10　复分析的应用：Fourier 分析
+#
+# 本文件是本章「一个学习任务 + 若干证明任务」的唯一事实源。
+# 字段与校验规则见 00_生产规范/章节任务清单规范.md。
+# proofTasks[].stepId 必须命中 proof-ir，entryId 必须命中 proof-ir 条目，unitId 必须命中教材单元索引。
+
+chapterKey: ch10
+title: 复分析的应用：Fourier 分析
+studyTask:
+  taskId: ch10-study
+  title: 本章教材精读
+  summary: 从 Fourier 变换的定义出发，建立 Riemann–Lebesgue 引理与反演公式，借 Poisson 求和公式进入求和与模变换，最终落到 Zeta 函数方程与热方程的复分析解法。
+  unitIds:
+    - ch10-u01
+    - ch10-u02
+    - ch10-u03
+    - ch10-u04
+    - ch10-u05
+    - ch10-u06
+proofTasks:
+  - order: 1
+    stepId: ch10-fourier-def-01
+    entryId: ch10-fourier-def
+    unitId: ch10-u01
+    title: 说明 Riemann–Lebesgue 引理：傅里叶变换在频率趋于无穷…
+    difficulty: 3
+    layer: L3
+  - order: 2
+    stepId: ch10-fourier-def-02
+    entryId: ch10-fourier-def
+    unitId: ch10-u01
+    title: 说明傅里叶核族在无穷远处集中，这是反演公式证明的核心理由
+    difficulty: 4
+    layer: L3
+  - order: 3
+    stepId: ch10-fourier-inversion-01
+    entryId: ch10-fourier-inversion
+    unitId: ch10-u02
+    title: 说明傅里叶反演公式把函数完全由其频谱恢复
+    difficulty: 3
+    layer: L3
+  - order: 4
+    stepId: ch10-fourier-inversion-02
+    entryId: ch10-fourier-inversion
+    unitId: ch10-u02
+    title: 说明正变换与反演变换互为逆运算
+    difficulty: 2
+    layer: L3
+  - order: 5
+    stepId: ch10-paley-wiener-01
+    entryId: ch10-paley-wiener
+    unitId: ch10-u03
+    title: 说明把频率变量延拓为复变量后，傅里叶变换变成整函数
+    difficulty: 4
+    noQuiz: true
+    layer: L1
+  - order: 6
+    stepId: ch10-paley-wiener-02
+    entryId: ch10-paley-wiener
+    unitId: ch10-u03
+    title: 说明 Paley–Wiener 的逆向结论与"带限信号"的采样理论联系
+    difficulty: 5
+    noQuiz: true
+    layer: L1
+  - order: 7
+    stepId: ch10-poisson-summation-01
+    entryId: ch10-poisson-summation
+    unitId: ch10-u04
+    title: 说明 Poisson 求和公式的证明：把 f 周期化，其傅里叶系数恰是…
+    difficulty: 4
+    layer: L3
+  - order: 8
+    stepId: ch10-poisson-summation-02
+    entryId: ch10-poisson-summation
+    unitId: ch10-u04
+    title: 说明在 Schwartz 空间上求和公式自动成立，无需额外的可和性假设
+    difficulty: 3
+    layer: L3
+  - order: 9
+    stepId: ch10-poisson-summation-03
+    entryId: ch10-poisson-summation
+    unitId: ch10-u04
+    title: 确认取 x = 0 时，整数点处的值之和等于频谱在整数点处的值之和
+    difficulty: 2
+    layer: L2
+  - order: 10
+    stepId: ch10-theta-modular-01
+    entryId: ch10-theta-modular
+    unitId: ch10-u05
+    title: 说明模变换的证明依赖高斯函数 e^{−πt²} 的傅里叶变换这一关键事实
+    difficulty: 5
+    noQuiz: true
+    layer: L1
+  - order: 11
+    stepId: ch10-theta-modular-02
+    entryId: ch10-theta-modular
+    unitId: ch10-u05
+    title: 说明模变换如何导出 Zeta 函数的函数方程
+    difficulty: 5
+    noQuiz: true
+    layer: L1
+  - order: 12
+    stepId: ch10-zeta-funeq-01
+    entryId: ch10-zeta-funeq
+    unitId: ch10-u05
+    title: 说明 Zeta 函数把 s 与 1−s 联系起来，从而把 ζ 的值与临…
+    difficulty: 4
+    layer: L2
+  - order: 13
+    stepId: ch10-heat-equation-01
+    entryId: ch10-heat-equation
+    unitId: ch10-u06
+    title: 说明指数核在整条实轴上绝对可积，是一切卷积运算的前提
+    difficulty: 2
+    layer: L2
+  - order: 14
+    stepId: ch10-heat-equation-02
+    entryId: ch10-heat-equation
+    unitId: ch10-u06
+    title: 确认指数核的傅里叶变换是 π(1+ξ²)^{−1}，即洛伦兹型谱
+    difficulty: 4
+    layer: L2
+  - order: 15
+    stepId: ch10-heat-equation-03
+    entryId: ch10-heat-equation
+    unitId: ch10-u06
+    title: 说明核的频谱也可积，从而热核卷积与频域乘法都良好定义
+    difficulty: 3
+    layer: L1

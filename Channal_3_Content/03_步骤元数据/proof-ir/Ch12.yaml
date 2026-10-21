@@ -1,0 +1,423 @@
+# Ch12: 椭圆函数引论。定理与步骤 id 与 Statements/Ch12.lean、Chapters/Ch12.lean 一一对应。
+chapter: 12
+chapter_key: ch12
+title: 椭圆函数引论
+entry_layer: L3
+source:
+  textbook: 01_教材正文/_units/ch12
+  statements: 02_形式化实现/Statements/Ch12.lean
+  proofs: 02_形式化实现/Chapters/Ch12.lean
+  lean_toolchain: v4.34.1
+layers:
+  L1:
+    name: 纸笔层
+    audience: 全体学生
+    enabled: true
+    description: 只给出命题、当前目标与候选引理；学生用自然语言说明下一步，或从选项中选出关键引理。无需安装任何工具。
+    answer_form: 选择 / 一句话
+    grading: 选项匹配或人工
+  L2:
+    name: 受控自然语言层（Verbose Lean 中文短语）
+    audience: 选学
+    enabled: true
+    description: 用固定句式引用定义与已证引理，写出证明骨架。
+    answer_form: 中文短语
+    grading: 人工
+  L3:
+    name: Lean 填空层
+    audience: 选学（C 层）
+    enabled: true
+    description: 在骨架中填入 tactic 名或引理名；本地编译器即时校验。
+    answer_form: 代码片段
+    grading: 编译器
+  L4:
+    name: 从零构造层
+    audience: 拔高
+    enabled: true
+    description: 仅给命题，学生独立写出完整 Lean 证明。
+    answer_form: 完整 Lean 证明
+    grading: 编译器
+theorems:
+- id: ch12-elliptic-def
+  name: 双周期函数与椭圆函数的定义
+  label: 定理 12.1（椭圆函数的定义）
+  statement: 若 f 在 ℂ 上全纯且存在两个实线性无关的周期 ω₁、ω₂，则 f 为常数；这样的非恒定函数称为椭圆函数
+  lean_name: null
+  source: 第 12 章 单元一
+  text_anchor: 定理 12.1
+  difficulty: 3
+  depends: []
+  steps:
+  - id: ch12-elliptic-01
+    kind: conceptual
+    lemma: 双周期与整函数的刚性
+    intent: 说明两个实线性无关的周期如何把 ℂ 压成一个紧致平行四边形，从而迫使全纯函数取常值。
+    difficulty: 3
+    depends: []
+    hints:
+    - 沿两个周期把平面压到基本平行四边形
+    - 全纯函数在紧集上取到模的最大值
+    - 最大模原理迫使函数为常值
+    distractors:
+    - 认为必须有无穷多个周期
+    - 认为双周期函数可以是 e^z
+  - id: ch12-elliptic-02
+    kind: conceptual
+    lemma: 基本平行四边形与格点
+    intent: 说明基本平行四边形、格点与"把 ℂ 折叠到紧集"这一核心几何图像。
+    difficulty: 3
+    depends:
+    - ch12-elliptic-01
+    hints:
+    - 周期格 Λ = mω₁ + nω₂
+    - 基本平行四边形是 ℂ/Λ 的紧致代表
+    - 椭圆函数的研究被约化到这一紧区域
+    distractors:
+    - 把格点理解为全部整数点
+    - 认为基本平行四边形是无界的
+  layers:
+    L1: 问『为什么双周期全纯函数必为常数』；选项：两个周期把平面压成紧集 / 周期太多了 / 全纯函数必有界。
+    L2: 用『沿两个周期压到基本平行四边形，再用最大模原理』句式补全。
+    L3: 只开放 ℘ 的已证桥接；椭圆函数定义的一般声明不存在，保持阻塞。
+    L4: 已证部分可独立复现；椭圆函数理论仍是未形式化扩展。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能说出双周期与最大模原理的关系。
+    L2: 能补全句式并解释基本平行四边形的作用。
+    L3: 完成已证部分的桥接并明确其范围；不计作椭圆函数理论证明完成。
+    L4: 已证部分和椭圆函数理论部分分别评估，禁止把已证部分当定理证明。
+  generic_formal_status: blocked_declaration_absent
+- id: ch12-liouville
+  name: 椭圆函数版 Liouville 定理
+  label: 定理 12.2（椭圆函数版 Liouville 定理）
+  statement: 没有极点的椭圆函数为常数；若椭圆函数有唯一的一阶极点，则其零点与极点的数目相等
+  lean_name: null
+  source: 第 12 章 单元二
+  text_anchor: 定理 12.2
+  difficulty: 4
+  depends:
+  - ch12-elliptic-def
+  steps:
+  - id: ch12-liouville-01
+    kind: conceptual
+    lemma: 无极点的椭圆函数为常数
+    intent: 说明"无单极点"版本的 Liouville 定理及其证明要点。
+    difficulty: 4
+    depends:
+    - ch12-elliptic-02
+    hints:
+    - 把 f 限制到基本平行四边形
+    - 边界上取模的最大值
+    - 周期性把最大值搬到内部
+    distractors:
+    - 认为结论是 f 必为 0
+    - 漏掉"唯一单极点"的前提
+  - id: ch12-liouville-02
+    kind: conceptual
+    lemma: 零点与极点的配平
+    intent: 说明椭圆函数上零点数与极点数（计重）相等的算术原理。
+    difficulty: 4
+    depends:
+    - ch12-liouville-01
+    hints:
+    - 取 f 的适当幂使其零点与极点都在基本平行四边形内
+    - 计数守恒来自单值性与留数定理
+    - 这是构造 ℘ 的出发点
+    distractors:
+    - 认为零点数可以多于极点数
+    - 忘记按重数计数
+  layers:
+    L1: 问『椭圆函数若有唯一一阶极点，其零点数与极点数的关系』；选项：相等 / 零点更多 / 极点更多。
+    L2: 用『取幂消去极点，在基本平行四边形上计数守恒』句式补全。
+    L3: 只开放 ℘ 的已证桥接；椭圆函数版 Liouville 定理的一般声明不存在，保持阻塞。
+    L4: 已证部分可独立复现；该定理仍是未形式化扩展。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能说出零点与极点的配平结论。
+    L2: 能补全句式并说明计数守恒的来源。
+    L3: 完成已证部分的桥接并明确其范围；不计作该定理证明完成。
+    L4: 已证部分和该定理部分分别评估，禁止把已证部分当定理证明。
+  generic_formal_status: blocked_declaration_absent
+- id: ch12-weierstrass-periodic
+  name: ℘ 函数的周期性与奇偶性
+  label: 定理 12.3（℘ 的双周期性与偶性）
+  statement: Weierstrass ℘ 函数满足 ℘(z + λ) = ℘(z)（λ 为格点）且 ℘(−z) = ℘(z)
+  lean_name: Statements.Ch12.weierstrassP_periodic
+  source: 第 12 章 单元三
+  text_anchor: 定理 12.3
+  difficulty: 3
+  depends:
+  - ch12-elliptic-def
+  steps:
+  - id: ch12-periodic-01
+    kind: proof
+    lemma: ℘ 的双周期性
+    intent: 说明 ℘ 沿格点平移不变，这是它成为椭圆函数的定义性性质。
+    difficulty: 3
+    depends:
+    - ch12-elliptic-02
+    hints:
+    - ℘ 定义为 ∑ (1/(z−λ)² − 1/λ²)
+    - 换元 z ↦ z + λ 把格点集自身平移
+    - 求和项之间一一对应
+    distractors:
+    - 把周期写成 ω₁ 本身而不是整个格点
+    - 认为 ℘ 只在实方向上有周期
+  - id: ch12-parity-02
+    kind: proof
+    lemma: ℘ 的偶性
+    intent: 说明 ℘(−z) = ℘(z)，即 ℘ 只依赖 z²。
+    difficulty: 2
+    depends:
+    - ch12-periodic-01
+    hints:
+    - 格点集关于原点对称
+    - 换元 z ↦ −z 把求和项重新配对
+    - 偶性使 ℘ 可以写成 z² 的幂级数
+    distractors:
+    - 认为 ℘ 是奇函数
+    - 认为偶性来自周期性的直接推论
+  - id: ch12-deriv-periodic-03
+    kind: proof
+    lemma: ℘′ 的双周期性
+    intent: 说明 ℘′ 沿格点平移同样不变，因此 ℘′ 也是椭圆函数。
+    difficulty: 3
+    depends:
+    - ch12-periodic-01
+    hints:
+    - ℘′ 是 ℘ 的逐项导数，同样的换元给出相同的配对
+    - 周期性对求导封闭
+    - 这是 ℘′ 理论可独立于 ℘ 展开的原因
+    distractors:
+    - 认为 ℘′ 不是周期函数
+    - 漏掉「求导保持周期性」这一步
+  layers:
+    L1: 问『℘ 是否为偶函数』；选项：是偶函数 / 是奇函数 / 既非。
+    L2: 用『格点集关于原点对称，换元后求和项重新配对』句式补全。
+    L3: 正式桥接题；按现有 step 使用规范声明，见题库。
+    L4: 已证定理的独立证明练习；完成接口桥接不等于独立构造。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能说出 ℘ 的周期性方向与奇偶性。
+    L2: 能补全句式并说明配对方式。
+    L3: 规范题面中一个桥接空编译通过，并解释必要假设。
+    L4: 独立构造与标准公理审计通过；按真实证明范围评估。
+  formal_status: proved_standard_axioms
+- id: ch12-weierstrass-ode
+  name: ℘ 的代数微分方程与极点阶
+  label: 定理 12.4（Weierstrass 代数微分方程）
+  statement: (℘′(z))² = 4℘(z)³ − g₂℘(z) − g₃（z 不在格点上）；且 ℘ 在每个格点处有二阶极点
+  lean_name: Statements.Ch12.weierstrassP_ode
+  source: 第 12 章 单元四
+  text_anchor: 定理 12.4
+  difficulty: 5
+  depends:
+  - ch12-weierstrass-periodic
+  steps:
+  - id: ch12-ode-04
+    kind: proof
+    lemma: 代数微分方程
+    intent: 说明 ℘ 满足一条固定的代数微分方程，从而 ℘′ 可以用 ℘ 的多项式表示。
+    difficulty: 5
+    depends:
+    - ch12-parity-02
+    hints:
+    - 用 ℘″ = 6℘² − g₂/2
+    - 乘以 ℘′ 后积分回到 ℘′²
+    - 积分常数由 ℘ 在无穷远处的展开定出
+    distractors:
+    - 漏掉 g₃ 项
+    - 把三次项系数写成 4℘²
+  - id: ch12-pole-05
+    kind: proof
+    lemma: 格点处的二阶极点
+    intent: 说明 ℘ 在每个格点处恰有二阶极点，这决定了 ℘ 的零点与极点配平结构。
+    difficulty: 4
+    depends:
+    - ch12-periodic-01
+    hints:
+    - 主项 1/(z−λ)² 给出二阶极点
+    - 其余格点的贡献在 λ 处解析
+    - 极点阶为 −2 表示在 meromorphicOrderAt 意义下
+    distractors:
+    - 把极点阶写成 −1
+    - 以为只有原点是极点
+  layers:
+    L1: 问『℘ 在格点处的极点阶』；选项：二阶 / 一阶 / 三阶。
+    L2: 用『主项 1/(z−λ)² 给出二阶极点，其余项在 λ 处解析』句式补全。
+    L3: 正式桥接题；按现有 step 使用规范声明，见题库。
+    L4: 已证定理的独立证明练习；完成接口桥接不等于独立构造。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能写出代数微分方程并说出极点阶。
+    L2: 能补全句式并说明极点阶的来源。
+    L3: 规范题面中一个桥接空编译通过，并解释必要假设。
+    L4: 独立构造与标准公理审计通过；按真实证明范围评估。
+  formal_status: proved_standard_axioms
+- id: ch12-weierstrass-analytic
+  name: ℘ 的解析性与亚纯性
+  label: 定理 12.5（℘ 的解析性与亚纯性）
+  statement: ℘ 在格点之外解析，在整平面上是亚纯函数；且形式导数 deriv ℘ 恒等于 ℘′
+  lean_name: Statements.Ch12.weierstrassP_analytic
+  source: 第 12 章 单元五
+  text_anchor: 定理 12.5
+  difficulty: 4
+  depends:
+  - ch12-weierstrass-ode
+  steps:
+  - id: ch12-analytic-06
+    kind: proof
+    lemma: 格点之外的解析性
+    intent: 说明 ℘ 在格点之外解析，是逐项求导合法性的前提。
+    difficulty: 4
+    depends:
+    - ch12-pole-05
+    hints:
+    - 逐项级数在格点之外局部一致收敛
+    - 逐项求和给出解析性
+    - 紧集上一致收敛保证可交换极限与积分
+    distractors:
+    - 以为 ℘ 在格点处也解析
+    - 漏掉"局部一致收敛"这一前提
+  - id: ch12-meromorphic-07
+    kind: proof
+    lemma: 整平面上的亚纯性
+    intent: 说明 ℘ 是整平面上的亚纯函数，即只有格点处是极点。
+    difficulty: 3
+    depends:
+    - ch12-analytic-06
+    hints:
+    - 解析性加上格点处的孤立极点
+    - 亚纯函数的定义
+    - 这是"椭圆函数是亚纯函数"这一类的样板
+    distractors:
+    - 以为 ℘ 是整函数
+    - 以为 ℘ 在实轴上有奇性
+  - id: ch12-deriv-08
+    kind: proof
+    lemma: 形式导数与 ℘′ 一致
+    intent: 说明形式导数 deriv ℘ 与逐项定义的 ℘′ 恒等，从而可用形式导数做计算。
+    difficulty: 3
+    depends:
+    - ch12-analytic-06
+    hints:
+    - 逐项求导后仍与 ℘′ 的级数一致
+    - 这是一个"垃圾值"也成立的全等式
+    - 它是形式化微积分中常见的便利等式
+    distractors:
+    - 认为两者只在格点外相等
+    - 以为 deriv ℘ 是 0
+  layers:
+    L1: 问『℘ 在格点之外是整函数吗』；选项：解析但有格点处的极点 / 处处解析 / 不连续。
+    L2: 用『级数在格点外局部一致收敛，故逐项求和给出解析性』句式补全。
+    L3: 正式桥接题；按现有 step 使用规范声明，见题库。
+    L4: 已证定理的独立证明练习；完成接口桥接不等于独立构造。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能说出 ℘ 的解析区域与极点位置。
+    L2: 能补全句式并说明一致收敛的作用。
+    L3: 规范题面中一个桥接空编译通过，并解释必要假设。
+    L4: 独立构造与标准公理审计通过；按真实证明范围评估。
+  formal_status: proved_standard_axioms
+- id: ch12-addition
+  name: ℘ 的加法定理与椭圆积分反演
+  label: 定理 12.6（加法定理与反演）
+  statement: ℘(z₁+z₂) = −℘(z₁) − ℘(z₂) + 1/4 ((℘′(z₁) − ℘′(z₂))/(℘(z₁) − ℘(z₂)))²；反过来，椭圆积分的逆即 ℘
+  lean_name: null
+  source: 第 12 章 单元六
+  text_anchor: 定理 12.6
+  difficulty: 5
+  depends:
+  - ch12-weierstrass-ode
+  steps:
+  - id: ch12-addition-01
+    kind: conceptual
+    lemma: 加法定理
+    intent: 说明 ℘ 的加法定理及其代数结构。
+    difficulty: 5
+    depends:
+    - ch12-ode-04
+    hints:
+    - 两条割线与第三条割线共点
+    - 交比给出三次方程
+    - 解出后 ℘(z₁+z₂) 满足同一代数微分方程
+    distractors:
+    - 把加法定理写成乘法形式
+    - 漏掉 1/4 系数
+  - id: ch12-addition-02
+    kind: conceptual
+    lemma: 椭圆积分反演
+    intent: 说明椭圆积分的逆函数是 ℘，从而椭圆积分是 ℘ 的"反函数"。
+    difficulty: 5
+    depends:
+    - ch12-addition-01
+    hints:
+    - 从 ∫ dx/√(4x³−g₂x−g₃) 出发
+    - 反演后满足同一微分方程
+    - 与代数微分方程的常数 g₂、g₃ 相匹配
+    distractors:
+    - 认为反演是 ℘′
+    - 认为反演不是单值
+  layers:
+    L1: 问『℘ 的加法定理中 ℘(z₁+z₂) 由什么决定』；选项：℘(z₁)、℘(z₂) 与两者之差商 / 积分 / 常数。
+    L2: 用『两条割线的交比给出三次方程，解出的根满足同一微分方程』句式补全。
+    L3: 只开放 ℘ 的已证桥接；加法定理的一般声明不存在，保持阻塞。
+    L4: 已证部分可独立复现；加法定理仍是未形式化扩展。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能说出加法定理的形式与椭圆积分反演的关系。
+    L2: 能补全句式并说明几何来源。
+    L3: 完成已证部分的桥接并明确其范围；不计作加法定理证明完成。
+    L4: 已证部分和加法定理部分分别评估，禁止把已证部分当定理证明。
+  generic_formal_status: blocked_declaration_absent
+- id: ch12-eisenstein
+  name: Eisenstein 级数与模性质
+  label: 定理 12.7（Eisenstein 级数）
+  statement: g₂ = 60Σλ⁻⁴，g₃ = 140Σλ⁻⁶ 在格点换基（模变换）下按权重 4 与 6 变换；两个模的 ℘ 函数由模群作用互相联系
+  lean_name: null
+  source: 第 12 章 单元六
+  text_anchor: 定理 12.7
+  difficulty: 5
+  depends:
+  - ch12-addition
+  steps:
+  - id: ch12-eisenstein-01
+    kind: conceptual
+    lemma: 级数的定义与收敛性
+    intent: 说明 Eisenstein 级数的定义、绝对收敛性与格点求和的合法性。
+    difficulty: 4
+    depends:
+    - ch12-addition-02
+    hints:
+    - ∑ |λ|^{−4} 与 ∑ |λ|^{−6} 收敛
+    - 绝对收敛保证换序与换基合法
+    - g₂、g₃ 由格点的偶次倒幂给出
+    distractors:
+    - 认为级数只条件收敛
+    - 把 g₃ 的系数写成 140 以外的值
+  - id: ch12-eisenstein-02
+    kind: conceptual
+    lemma: 模变换下的权重
+    intent: 说明 g₂、g₃ 在换基下按权重 4 与 6 变换，以及由此得到的模的分类。
+    difficulty: 5
+    depends:
+    - ch12-eisenstein-01
+    hints:
+    - 换基把格点映为格点，倒幂按 −2k 变换
+    - 权重由 k 决定
+    - 这给出模群上同源的代数结构
+    distractors:
+    - 把权重写成 2 与 3
+    - 以为 g₂、g₃ 在换基下不变
+  layers:
+    L1: 问『g₂ 在格点换基下如何变换』；选项：按权重 4 变换 / 不变 / 按权重 2 变换。
+    L2: 用『换基把格点映为格点，倒幂按 −2k 变换』句式补全。
+    L3: 只开放 ℘ 的已证桥接；Eisenstein 级数的模性质一般声明不存在，保持阻塞。
+    L4: 已证部分可独立复现；模性质仍是未形式化扩展。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能说出 g₂、g₃ 的变换权重。
+    L2: 能补全句式并说明权重来源。
+    L3: 完成已证部分的桥接并明确其范围；不计作模性质证明完成。
+    L4: 已证部分和模性质部分分别评估，禁止把已证部分当定理证明。
+  generic_formal_status: blocked_declaration_absent

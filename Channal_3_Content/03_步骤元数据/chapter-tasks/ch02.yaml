@@ -1,0 +1,138 @@
+# Channel 3 · 章节任务清单 · ch02　全纯性与 Cauchy–Riemann 方程
+#
+# 本文件是本章「一个学习任务 + 若干证明任务」的唯一事实源。
+# 字段与校验规则见 00_生产规范/章节任务清单规范.md。
+# proofTasks[].stepId 必须命中 proof-ir，entryId 必须命中 proof-ir 条目，unitId 必须命中教材单元索引。
+
+chapterKey: ch02
+title: 全纯性与 Cauchy–Riemann 方程
+studyTask:
+  taskId: ch02-study
+  title: 本章教材精读
+  summary: 从复极限与复导数出发，导出 Cauchy–Riemann 方程，掌握全纯性的判别与几何意义。
+  unitIds:
+    - ch02-u01
+    - ch02-u02
+    - ch02-u03
+    - ch02-u04
+    - ch02-u05
+    - ch02-u06
+    - ch02-u07
+proofTasks:
+  - order: 1
+    stepId: ch02-holomorphic-ctd-01
+    entryId: ch02-holomorphic-continuousAt
+    unitId: ch02-u01
+    title: 直接桥接 标准数学库：复可微蕴含连续，无需额外论证
+    difficulty: 1
+    layer: L3
+  - order: 2
+    stepId: ch02-holomorphicOn-real-diffOn-01
+    entryId: ch02-holomorphicOn-real-differentiableOn
+    unitId: ch02-u01
+    title: 逐点应用 restrictScalars 得到区域上的实可微
+    difficulty: 2
+    layer: L3
+  - order: 3
+    stepId: ch02-holomorphic-real-diff-01
+    entryId: ch02-holomorphic-real-differentiableAt
+    unitId: ch02-u02
+    title: 把 ℂ-可微性限制到 ℝ-子域上，得到实可微性
+    difficulty: 1
+    layer: L1
+  - order: 4
+    stepId: ch02-diff-add-01
+    entryId: ch02-differentiableAt-add
+    unitId: ch02-u02
+    title: 复可微对加法封闭，直接桥接 标准数学库
+    difficulty: 2
+    layer: L1
+  - order: 5
+    stepId: ch02-diff-mul-01
+    entryId: ch02-differentiableAt-mul
+    unitId: ch02-u02
+    title: 复可微对乘法封闭（Leibniz 法则），直接桥接 标准数学库
+    difficulty: 2
+    layer: L1
+  - order: 6
+    stepId: ch02-diff-comp-01
+    entryId: ch02-differentiableAt-comp
+    unitId: ch02-u02
+    title: 复可微对复合封闭（链式法则），直接桥接 标准数学库
+    difficulty: 2
+    layer: L3
+  - order: 7
+    stepId: ch02-diff-div-01
+    entryId: ch02-differentiableAt-div
+    unitId: ch02-u02
+    title: 复可微对除法封闭（分母非零），直接桥接 标准数学库
+    difficulty: 2
+    layer: L3
+  - order: 8
+    stepId: ch02-diff-sq-01
+    entryId: ch02-differentiable-sq
+    unitId: ch02-u02
+    title: 恒等函数可微，幂运算封闭，故 z² 可微
+    difficulty: 1
+    layer: L3
+  - order: 9
+    stepId: ch02-diff-exp-01
+    entryId: ch02-differentiable-exp
+    unitId: ch02-u02
+    title: 标准数学库 已有复指数函数可微的引理，直接引用
+    difficulty: 1
+    layer: L2
+  - order: 10
+    stepId: ch02-diff-inv-01
+    entryId: ch02-differentiableAt-inv
+    unitId: ch02-u02
+    title: 标准数学库 已有非零点处 1/z 可微的引理，直接引用
+    difficulty: 2
+    layer: L2
+  - order: 11
+    stepId: ch02-diff-iff-real-cr-01
+    entryId: ch02-differentiableAt-iff-real-and-cauchyRiemann
+    unitId: ch02-u03
+    title: 桥接 标准数学库 中复可微等价于 ℂ-线性 fderiv 的定理，再展…
+    difficulty: 3
+    noQuiz: true
+    layer: L1
+  - order: 12
+    stepId: ch02-diff-of-real-cr-01
+    entryId: ch02-differentiableAt-of-real-and-cauchyRiemann
+    unitId: ch02-u04
+    title: 由主定理的反向直接推出，无需额外论证
+    difficulty: 2
+    layer: L3
+  - order: 13
+    stepId: ch02-not-diff-conj-01
+    entryId: ch02-not-differentiableAt-conj
+    unitId: ch02-u04
+    title: 若 conj 复可微，则其 fderiv 须为 ℂ-线性
+    difficulty: 3
+    noQuiz: true
+    layer: L2
+  - order: 14
+    stepId: ch02-not-diff-normSq-01
+    entryId: ch02-not-differentiableAt-normSq
+    unitId: ch02-u04
+    title: 若 normSq 复可微，则 fderiv 须 ℂ-线性
+    difficulty: 3
+    noQuiz: true
+    layer: L2
+  - order: 15
+    stepId: ch02-amplitwist-conformal-01
+    entryId: ch02-amplitwist-conformal
+    unitId: ch02-u05
+    title: 仅陈述：全纯映射在导数非零处保角且保定向
+    difficulty: 2
+    noQuiz: true
+    layer: L1
+  - order: 16
+    stepId: ch02-cr-coords-01
+    entryId: ch02-cauchyRiemann-coordinates
+    unitId: ch02-u06
+    title: 把 C-R 方程作用于 1 与 I 两个基向量，提取 u_x, u_y…
+    difficulty: 3
+    noQuiz: true
+    layer: L2

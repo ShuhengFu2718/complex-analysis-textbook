@@ -1,0 +1,154 @@
+# Channel 3 · 章节任务清单 · ch07　Gamma 函数与 Zeta 函数
+#
+# 本文件是本章「一个学习任务 + 若干证明任务」的唯一事实源。
+# 字段与校验规则见 00_生产规范/章节任务清单规范.md。
+# proofTasks[].stepId 必须命中 proof-ir，entryId 必须命中 proof-ir 条目，unitId 必须命中教材单元索引。
+
+chapterKey: ch07
+title: Gamma 函数与 Zeta 函数
+studyTask:
+  taskId: ch07-study
+  title: 本章教材精读
+  summary: 从 Gamma 函数的积分定义出发，建立函数方程、反射公式与 Beta 关系，再经由 Zeta 的级数表示、解析延拓与函数方程，最终落到零点与素数分布。
+  unitIds:
+    - ch07-u01
+    - ch07-u02
+    - ch07-u03
+    - ch07-u04
+    - ch07-u05
+    - ch07-u06
+    - ch07-u07
+proofTasks:
+  - order: 1
+    stepId: ch07-gamma-def-01
+    entryId: ch07-gamma-def
+    unitId: ch07-u01
+    title: 确认 Gamma 函数由半轴上的无穷积分给出
+    difficulty: 1
+    layer: L1
+  - order: 2
+    stepId: ch07-gamma-def-02
+    entryId: ch07-gamma-def
+    unitId: ch07-u01
+    title: 说明 Gamma 积分的被积函数在正半轴上可积，因而积分有意义
+    difficulty: 2
+    layer: L2
+  - order: 3
+    stepId: ch07-gamma-basic-01
+    entryId: ch07-gamma-basic
+    unitId: ch07-u01
+    title: 由 Gamma 积分直接算出 Γ(1) = 1
+    difficulty: 1
+    layer: L2
+  - order: 4
+    stepId: ch07-gamma-basic-02
+    entryId: ch07-gamma-basic
+    unitId: ch07-u01
+    title: 说明 Gamma 在非负整数处取到阶乘
+    difficulty: 1
+    layer: L2
+  - order: 5
+    stepId: ch07-gamma-funeq-01
+    entryId: ch07-gamma-funeq
+    unitId: ch07-u02
+    title: 由分部积分得到 Gamma 的函数方程
+    difficulty: 2
+    layer: L3
+  - order: 6
+    stepId: ch07-gamma-funeq-02
+    entryId: ch07-gamma-funeq
+    unitId: ch07-u02
+    title: 说明 Gamma 在 z 与 1−z 处的乘积由正弦给出
+    difficulty: 3
+    layer: L3
+  - order: 7
+    stepId: ch07-gamma-funeq-03
+    entryId: ch07-gamma-funeq
+    unitId: ch07-u02
+    title: 说明 Gamma 的倍增关系，把半整数处的值与整点处的值联系起来
+    difficulty: 3
+    layer: L3
+  - order: 8
+    stepId: ch07-beta-gamma-01
+    entryId: ch07-beta-gamma
+    unitId: ch07-u03
+    title: 说明 Beta–Gamma 关系中那个 Γ(p+q) 是怎么从换元的雅…
+    difficulty: 3
+    layer: L3
+  - order: 9
+    stepId: ch07-beta-gamma-02
+    entryId: ch07-beta-gamma
+    unitId: ch07-u03
+    title: 确认 Beta 积分在复参数下的定义与收敛条件
+    difficulty: 2
+    layer: L1
+  - order: 10
+    stepId: ch07-zeta-def-01
+    entryId: ch07-zeta-def
+    unitId: ch07-u04
+    title: 确认 Zeta 在 Re s > 1 上由整数的倒数幂级数给出
+    difficulty: 2
+    layer: L2
+  - order: 11
+    stepId: ch07-zeta-def-02
+    entryId: ch07-zeta-def
+    unitId: ch07-u04
+    title: 说明把整数平移成 n+a 得到 Hurwitz 版本，是后续函数方程的…
+    difficulty: 3
+    layer: L2
+  - order: 12
+    stepId: ch07-zeta-ext-01
+    entryId: ch07-zeta-ext
+    unitId: ch07-u05
+    title: 说明 Zeta 经解析延拓后成为除 s = 1 外全平面上的全纯函数
+    difficulty: 3
+    layer: L3
+  - order: 13
+    stepId: ch07-zeta-ext-02
+    entryId: ch07-zeta-ext
+    unitId: ch07-u05
+    title: 确认 ζ 在 s = 1 处的简单极点与留数
+    difficulty: 3
+    layer: L2
+  - order: 14
+    stepId: ch07-zeta-funeq-01
+    entryId: ch07-zeta-funeq
+    unitId: ch07-u06
+    title: 说明 Zeta 的函数方程在乘上幂与 Gamma 因子之后才显出对称
+    difficulty: 4
+    layer: L3
+  - order: 15
+    stepId: ch07-zeta-funeq-02
+    entryId: ch07-zeta-funeq
+    unitId: ch07-u06
+    title: 把对称形式展开成含 Gamma 与余弦的显式等式
+    difficulty: 4
+    layer: L3
+  - order: 16
+    stepId: ch07-zeta-special-01
+    entryId: ch07-zeta-special
+    unitId: ch07-u06
+    title: 确认 Zeta 在 s = 0 处的特殊取值
+    difficulty: 2
+    layer: L1
+  - order: 17
+    stepId: ch07-zeta-special-02
+    entryId: ch07-zeta-special
+    unitId: ch07-u06
+    title: 说明负偶整数是 Zeta 的零点，并指出它们来自函数方程中的正弦因子
+    difficulty: 3
+    layer: L1
+  - order: 18
+    stepId: ch07-zeta-zeros-01
+    entryId: ch07-zeta-zeros
+    unitId: ch07-u07
+    title: 说明 Zeta 的零点集就是其零点原像，并由零点给出素数分布的信息
+    difficulty: 3
+    layer: L1
+  - order: 19
+    stepId: ch07-zeta-zeros-02
+    entryId: ch07-zeta-zeros
+    unitId: ch07-u07
+    title: 准确表述 Riemann 假设，即全部非平凡零点的实部都是 ½
+    difficulty: 4
+    layer: L1

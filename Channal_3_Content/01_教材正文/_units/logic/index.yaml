@@ -1,0 +1,50 @@
+chapterKey: logic
+title: 逻辑学入门
+segment: logic
+order: 0
+units:
+  - unitId: logic-u01
+    order: 1
+    title: 命题与联结词
+    objectives:
+      - 能判断一个语句是否为命题，并能把日常语句改写成不含歧义的命题
+      - 理解否定、合取、析取、蕴含、等值五个联结词的准确含义
+      - 能写出复合命题的结构式，并区分自然语言与逻辑结构
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: []
+  - unitId: logic-u02
+    order: 2
+    title: 真值表与重言式
+    objectives:
+      - 会用真值表逐格计算任意复合命题的真值
+      - 能识别重言式、矛盾式与可满足式，并说出三者的区别
+      - 能用真值表判定两个命题是否逻辑等值
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: []
+  - unitId: logic-u03
+    order: 3
+    title: 论证有效性与推理规则（含常见谬误）
+    objectives:
+      - 理解论证、前提、结论与有效性的含义，区分有效性与真实性
+      - 掌握肯定前件、否定后件、假言三段论等基本推理规则
+      - 能识别肯定后件、否定前件等常见谬误并说明其错误
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: []
+  - unitId: logic-u04
+    order: 4
+    title: 谓词、量词与关系
+    objectives:
+      - 理解谓词、个体域与自由变元、约束变元的区别
+      - 能准确使用全称量词与存在量词，并正确写出它们的否定
+      - 能用谓词与量词刻画关系（如自反、对称、传递）与函数性
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: []
+  - unitId: logic-u05
+    order: 5
+    title: 常用证明方法
+    objectives:
+      - 掌握直接证明与逆否证明的写法及其适用情形
+      - 理解反证法的逻辑依据，并能写出规范的反证过程
+      - 掌握数学归纳法的原理与标准书写格式
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: []

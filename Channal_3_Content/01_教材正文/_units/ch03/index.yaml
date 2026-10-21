@@ -1,0 +1,69 @@
+chapterKey: ch03
+title: 复积分与 Cauchy 定理
+segment: analysis
+order: 3
+units:
+  - unitId: ch03-u01
+    order: 1
+    title: 复积分的定义与基本性质
+    objectives:
+      - 掌握曲线、分段 C^1 曲线、围道的定义与曲线的长度公式
+      - 掌握沿曲线复积分的定义并会直接参数化计算
+      - 熟悉复积分的线性、反向变号、拼接可加三条性质
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: []
+    conceptual: true
+  - unitId: ch03-u02
+    order: 2
+    title: 积分估值（ML 不等式）
+    objectives:
+      - 会陈述并证明 ML 不等式
+      - 会用 ML 不等式估计围道积分的上界
+      - 理解"最大值×长度"这一估计的核心地位
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch03-ml-estimate]
+  - unitId: ch03-u03
+    order: 3
+    title: 原函数、路径无关与微积分基本定理
+    objectives:
+      - 理解原函数与路径无关的定义
+      - 会证明复积分的微积分基本定理
+      - 说明"路径无关 ⇔ 原函数存在 ⇔ 闭围道积分为零"三者等价
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch03-ftc, ch03-path-independence]
+  - unitId: ch03-u04
+    order: 4
+    title: Goursat 定理：三角形与矩形
+    objectives:
+      - 理解 Goursat 定理去掉"导数连续"假设的意义
+      - 掌握四等分迭代法证明矩形版 Goursat 定理
+      - 说明三角形版与矩形版的关系
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch03-goursat-rect, ch03-goursat-triangle]
+  - unitId: ch03-u05
+    order: 5
+    title: 圆盘内原函数与 Cauchy 定理
+    objectives:
+      - 会证明圆盘内全纯函数存在原函数
+      - 掌握 Cauchy 定理的圆盘版与矩形版
+      - 理解"无洞区域"是全纯函数积分为零的关键
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch03-disk-hasPrimitives, ch03-cauchy-disk, ch03-cauchy-rect]
+  - unitId: ch03-u06
+    order: 6
+    title: 基本积分与对数分支
+    objectives:
+      - 会推导并运用基本积分公式 ∮(z-a)^n dz
+      - 理解 n=-1 是唯一的例外及其与奇点的关系
+      - 说明 ∮dz/z=2πi 与辐角多值性的联系
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch03-circle-inv, ch03-log-branch]
+  - unitId: ch03-u07
+    order: 7
+    title: 物理锚点：保守场、环量与路径无关
+    objectives:
+      - 建立"复积分 = 环量 + i 通量"的解读
+      - 把 Cauchy 定理与保守场的路径无关性打通
+      - 理解 2πi 作为最小环量量子的物理意义
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch03-path-independence]

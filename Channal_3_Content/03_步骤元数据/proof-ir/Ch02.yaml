@@ -1,0 +1,573 @@
+# Channel 3 · Proof IR · 第 2 章　全纯性与 Cauchy–Riemann 方程
+#
+# 本文件是第 2 章的证明中间表示（Proof IR）SSOT，供 L1–L4 四层交互投影。
+# 每条定理包含：steps[]（id/kind/lemma/意图/难度/依赖/hints/distractors）
+#                + layers（L1–L4 规则）+ exit_check（统一四层形态，L1 自足性）。
+#
+# step id 规则：ch<NN>-<定理简名>-<序号>，与正文填空位、Lean 文件 `-- @step:` 一一对应。
+# 层级定义：L1 纸笔填空 | L2 受控自然语言（Verbose Lean 中文）| L3 Lean 填空 | L4 从零构造。
+# difficulty 字段为难度标注（数字 1/2/3），非交互层（B-01 修复：原 L1/L2/L3 记法停用）。
+# source / text_anchor 已按 qmd 实际编号对齐（F-03）；qmd 填空绑定关系见各条目注释。
+
+chapter: 2
+chapter_key: ch02
+title: "全纯性与 Cauchy–Riemann 方程"
+namespace: Ch02
+statements_file: "02_形式化实现/Statements/Ch02.lean"
+chapters_file: "02_形式化实现/Chapters/Ch02.lean"
+main_tactics: ["exact", "apply", "rw", "simp", "have", "intro", "add", "mul", "comp", "div"]
+entry_layer: L3   # B-04：全章形式化入口层为 L3（Lean 关卡）；L1/L2 经 qmd 填空进入
+
+# 全章统一的层级规则
+layers_legend:
+  L1:
+    desc: "纸笔填空：仅需复极限/可微定义与一次代数化简。"
+    allowed_lemmas: ["复可微 ⇒ 连续", "fderiv 定义", "C-R 方程坐标形式"]
+    forbidden: ["实可微性论证", "ℂ-线性推导"]
+  L2:
+    desc: "受控自然语言（Verbose Lean 中文）：用固定句式引用 Mathlib 引理。"
+    allowed_lemmas: ["命题 2.7、定理 2.5/2.6 及四则与链式法则（§2.1.5）", "DifferentiableAt.add/mul/comp/div", "DifferentiableAt.restrictScalars"]
+    forbidden: ["自由引入新引理", "跳跃 C-R 等价性"]
+  L3:
+    desc: "Lean 填空：受限 tactic 集 + Mathlib 白名单，补 `sorry` 占位。"
+    allowed_tactics: ["exact", "apply", "rw", "simp", "have", "intro", "cases", "split"]
+    allowed_mathlib: ["DifferentiableAt.continuousAt", "DifferentiableAt.restrictScalars",
+      "DifferentiableAt.add", "DifferentiableAt.mul", "DifferentiableAt.comp",
+      "DifferentiableAt.div", "differentiable_id", "differentiable_exp",
+      "differentiableAt_inv", "Complex.differentiableAt_iff_hasStrictFDerivAt",
+      "Complex.I_re", "Complex.I_im", "mul_one", "I_mul_I"]
+    # D-04 注：Complex.differentiableAt_iff_hasStrictFDerivAt 在本 pin Mathlib 不存在，
+    # 回填主定理时按实际引理名/自证定名后同步更新白名单。
+  L4:
+    desc: "从零构造：自选定理、自写陈述与证明，命名对齐 Mathlib。"
+    allowed_tactics: ["全部"]
+    required: ["定理陈述正确", "零 sorry", "命名不与 Mathlib 冲突"]
+
+theorems:
+
+  # ------------------------------------------------------------------ #
+  # qmd 绑定：填空 2.4（代数变形证连续）与 §2.5.1 填空 B1 绑定至 ch02-holomorphic-ctd-01。
+  - id: ch02-holomorphic-continuousAt
+    name: holomorphic_continuousAt
+    statement: "DifferentiableAt ℂ f z → ContinuousAt f z"
+    source: "第 2 章 命题 2.7（全纯蕴含的性质）·连续分支；qmd §2.5.1 填空 B1"
+    difficulty: 1
+    text_anchor: "填空 2.4"
+    steps:
+      - id: ch02-holomorphic-ctd-01
+        kind: library-bridge
+        lemma: "DifferentiableAt.continuousAt"
+        intent: "直接桥接 Mathlib：复可微蕴含连续，无需额外论证。"
+        difficulty: 1
+        deps: []
+        hints:
+          - "在 Mathlib 中，DifferentiableAt 类自带 continuousAt 字段。"
+          - "用 `exact h.continuousAt` 即可。"
+        distractors:
+          - "试图用 ε-δ 定义手动展开（绕路）。"
+          - "误以为需要先证明实可微。"
+    layers:
+      L1: "填『复可微 ⇒ 连续』结论。"
+      L2: "用『由 Mathlib 引理 DifferentiableAt.continuousAt 直接得』句式补全。"
+      L3: "`exact h.continuousAt`。"
+      L4: "陈述并证明『复可微 ⇒ 连续』的一般形式。"
+    exit_check:
+      L1: "能说明为何可微性比连续性更强，并写出对应的 Mathlib 引理名（DifferentiableAt.continuousAt）；填空 2.4 的『有界量 × 无穷小量』论证补全正确。"
+      L2: "填空 B1 填对（选 h.continuousAt），且能说出该引理适用于任意赋范域（衔接 Q21）。"
+      L3: "编译通过，且能说出 DifferentiableAt 类自带 continuousAt 字段。"
+      L4: "零 sorry、零 Hole、命名不与 Mathlib 冲突。"
+      is_L1_self_contained: true
+
+  # ------------------------------------------------------------------ #
+  - id: ch02-holomorphic-real-differentiableAt
+    name: holomorphic_real_differentiableAt
+    statement: "DifferentiableAt ℂ f z → DifferentiableAt ℝ f z"
+    source: "第 2 章 命题 2.7（全纯蕴含的性质）·实可微分支；qmd §2.1.3"
+    difficulty: 1
+    text_anchor: "（无正文锚，S4 生成）"
+    steps:
+      - id: ch02-holomorphic-real-diff-01
+        kind: library-bridge
+        lemma: "DifferentiableAt.restrictScalars"
+        intent: "把 ℂ-可微性限制到 ℝ-子域上，得到实可微性。"
+        difficulty: 1
+        deps: []
+        hints:
+          - "ℂ 是 ℝ 上的代数，复可微蕴含实可微。"
+          - "用 `h.restrictScalars ℝ`。"
+        distractors:
+          - "误以为复可微与实可微是独立概念。"
+          - "试图用 C-R 方程推导（循环）。"
+    layers:
+      L1: "填『复可微 ⇒ 实可微』。"
+      L2: "用『由 restrictScalars 把 ℂ-可微降为 ℝ-可微』句式补全。"
+      L3: "`exact h.restrictScalars ℝ`。"
+      L4: "证明『ℂ-可微 ⇒ ℝ-可微』并刻画 fderiv 的关系。"
+    exit_check:
+      L1: "能区分 ℂ-可微与 ℝ-可微，并说明前者更强。"
+      L2: "能补全『由 restrictScalars 把 ℂ-可微降为 ℝ-可微』句式，并指出 fderiv 前后是同一个线性映射。"
+      L3: "编译通过（qmd §2.5.2 关卡 2-4 同型）。"
+      L4: "零 sorry、命名不与 Mathlib 冲突。"
+      is_L1_self_contained: true
+
+  # ------------------------------------------------------------------ #
+  - id: ch02-holomorphicOn-real-differentiableOn
+    name: holomorphicOn_real_differentiableOn
+    statement: "DifferentiableOn ℂ f s → DifferentiableOn ℝ f s"
+    source: "第 2 章 命题 2.7（全纯蕴含的性质）·区域版本"
+    difficulty: 2
+    text_anchor: "（无正文锚，S4 生成）"
+    steps:
+      - id: ch02-holomorphicOn-real-diffOn-01
+        kind: library-bridge
+        lemma: "DifferentiableAt.restrictScalars（逐点）"
+        intent: "逐点应用 restrictScalars 得到区域上的实可微。"
+        difficulty: 2
+        deps: [ch02-holomorphic-real-diff-01]
+        hints:
+          - "DifferentiableOn 是逐点定义的，对每个 z ∈ s 用 h z hz 取 restrictScalars。"
+        distractors:
+          - "试图用集合论的全局论证（不需要）。"
+    layers:
+      L1: "逐点引用定理 2.2。"
+      L2: "用『对每个 z ∈ s 由 h z hz 得实可微』句式补全。"
+      L3: "`exact fun z hz => (h z hz).restrictScalars ℝ`。"
+      L4: "证明 DifferentiableOn 的 restrictScalars 版本。"
+    exit_check:
+      L1: "能说明区域版本与点版本的证明是逐点对应的。"
+      L2: "能补全『对每个 z ∈ s 由 h z hz 得实可微』句式。"
+      L3: "编译通过（qmd §2.5.2 关卡 2-5 同型）。"
+      L4: "零 sorry、命名不与 Mathlib 冲突。"
+      is_L1_self_contained: true
+
+  # ------------------------------------------------------------------ #
+  # qmd 绑定：填空 2.1（实方向差商）与 2.2（虚方向差商）绑定至 ch02-diff-iff-real-cr-01
+  # （C-R 必要性的纸笔线；形式化线为本 step 的 Mathlib 桥接）。
+  - id: ch02-differentiableAt-iff-real-and-cauchyRiemann
+    name: differentiableAt_iff_real_and_cauchyRiemann
+    statement: "DifferentiableAt ℂ f z ↔ DifferentiableAt ℝ f z ∧ CauchyRiemannAt f z"
+    source: "第 2 章 定理 2.5（Cauchy–Riemann 方程，必要性方向；充分方向见定理 2.6）"
+    difficulty: 3
+    text_anchor: "填空 2.1–2.2"
+    steps:
+      - id: ch02-diff-iff-real-cr-01
+        kind: library-bridge
+        lemma: "Complex.differentiableAt_iff_hasStrictFDerivAt"
+        intent: "桥接 Mathlib 中复可微等价于 ℂ-线性 fderiv 的定理，再展开 ℂ-线性为 C-R。"
+        difficulty: 3
+        deps: [ch02-holomorphic-real-diff-01]
+        hints:
+          - "Mathlib 已有复可微 ⇔ 实可微 + fderiv 是 ℂ-线性的等价定理。"
+          - "ℂ-线性 ⇔ C-R 方程（坐标无关形式）。"
+        distractors:
+          - "试图从 ε-δ 定义直接展开（极繁琐）。"
+          - "混淆 ℂ-线性与 ℝ-线性。"
+    layers:
+      L1: "填『复可微 ⇔ 实可微 + C-R』。"
+      L2: "用『由 Mathlib 定理，复可微等价于 fderiv 的 ℂ-线性，即 C-R』句式补全。"
+      L3: "`rw [Complex.differentiableAt_iff_hasStrictFDerivAt]`（D-04 静态核验：本 pin Mathlib 无此引理，规范证明回填时按实际定名）。"
+      L4: "从零证明 C-R 主定理：ℂ-线性 ⇔ u_x=v_y, u_y=-v_x。"
+    exit_check:
+      L1: "能复述 C-R 主定理的充分必要两个方向；纸笔证据：填空 2.1–2.2 全对，能不看 Lean 复述『沿两个方向取差商、比较实虚部』的推导链。"
+      L2: "能补全『由 Mathlib 定理，复可微等价于 fderiv 的 ℂ-线性，即 C-R』句式，并说出『ℂ-线性』与『乘 i 可交换』是同一回事（衔接坐标形式条目）。"
+      # 缓开（待回填）：L3/L4 待规范证明回填后补写；回填前可开"填引理名"型
+      # （骨架填 Mathlib 等价定理名，填行独立编译），正式关卡待回填后重开。
+      is_L1_self_contained: true
+
+  # ------------------------------------------------------------------ #
+  # 正文锚：qmd 定理 2.6 段与 §2.5.2 关卡 2-3（关卡骨架）；习题 Q12/Q16。
+  - id: ch02-differentiableAt-of-real-and-cauchyRiemann
+    name: differentiableAt_of_real_and_cauchyRiemann
+    statement: "DifferentiableAt ℝ f z → CauchyRiemannAt f z → DifferentiableAt ℂ f z"
+    source: "第 2 章 定理 2.6（C-R 的逆定理）"
+    difficulty: 2
+    text_anchor: "（无正文锚，S4 生成）"
+    steps:
+      - id: ch02-diff-of-real-cr-01
+        kind: direct-inference
+        lemma: "differentiableAt_iff_real_and_cauchyRiemann.mpr"
+        intent: "由主定理的反向直接推出，无需额外论证。"
+        difficulty: 2
+        deps: [ch02-diff-iff-real-cr-01]
+        hints:
+          - "主定理给出等价性，反向即 mpr。"
+          - "用 `exact (differentiableAt_iff_real_and_cauchyRiemann.mpr ⟨hr, hcr⟩)`。"
+        distractors:
+          - "试图重新用 fderiv 论证（冗余）。"
+    layers:
+      L1: "引用定理 2.4 的反向。"
+      L2: "用『由 C-R 主定理的反向，实可微 + C-R ⇒ 复可微』句式补全。"
+      L3: "`exact differentiableAt_iff_real_and_cauchyRiemann.mpr ⟨hr, hcr⟩`。"
+      L4: "独立证明 C-R 逆定理（用 fderiv 的 ℂ-线性构造复可微）。"
+    exit_check:
+      L1: "能区分 C-R 主定理的正反两个方向；能写出纸笔版逆定理需要『一阶偏导连续』技术条件的原因。"
+      L2: "能补全『由 C-R 主定理的反向，实可微 + C-R ⇒ 复可微』句式，并指认 ⟨hr, hcr⟩ 两个组件。"
+      L3: "编译通过（qmd §2.5.2 关卡 2-3 同型）；类型改写遇阻时按题面指示记录（对应 distractors）。"
+      L4: "零 sorry、零 Hole、命名不与 Mathlib 冲突。"
+      is_L1_self_contained: true
+
+  # ------------------------------------------------------------------ #
+  # qmd 绑定：填空 2.3（两方向极限相等 ⇒ 经典坐标形式）绑定至 ch02-cr-coords-01；
+  # qmd §2.5.2 关卡 2-2 与 Q22 为读代码预备。
+  - id: ch02-cauchyRiemann-coordinates
+    name: cauchyRiemann_coordinates
+    statement: "DifferentiableAt ℝ f z → CauchyRiemannAt f z → CRCoordinatesAt f z"
+    source: "第 2 章 定理 2.5（Cauchy–Riemann 方程）·坐标形式 u_x = v_y, u_y = -v_x"
+    difficulty: 3
+    text_anchor: "填空 2.3"
+    steps:
+      - id: ch02-fderiv-real-01
+        role: substep   # 折叠步骤：fderiv 链式法则并入 ch02-cr-coords-01
+        kind: lemma-derivation
+        lemma: "fderiv_realPart: fderiv ℝ (realPart f) z = reCLM ∘ fderiv ℝ f z"
+        intent: "实部是 reCLM 与 f 的复合，用 chain rule 导出 fderiv 关系。"
+        difficulty: 3
+        deps: []
+        hints:
+          - "realPart f = re ∘ f，re 是连续线性映射。"
+          - "用链式法则（`fderiv_comp`；旧引 `ContinuousLinearMap.comp_fderiv` 在本 pin 不存在——2026-10-07 核验注记）。"
+        distractors:
+          - "直接对实部用定义展开（绕路）。"
+      - id: ch02-fderiv-imag-01
+        role: substep   # 折叠步骤：fderiv 链式法则并入 ch02-cr-coords-01
+        kind: lemma-derivation
+        lemma: "fderiv_imagPart: fderiv ℝ (imagPart f) z = imCLM ∘ fderiv ℝ f z"
+        intent: "虚部是 imCLM 与 f 的复合，同上。"
+        difficulty: 3
+        deps: []
+        hints:
+          - "imagPart f = im ∘ f，im 是连续线性映射。"
+        distractors:
+          - "同 fderiv_realPart。"
+      - id: ch02-cr-coords-01
+        kind: algebraic-manipulation
+        lemma: "C-R 在 1 与 I 上的展开"
+        intent: "把 C-R 方程作用于 1 与 I 两个基向量，提取 u_x, u_y, v_x, v_y 的关系。"
+        difficulty: 3
+        deps: [ch02-fderiv-real-01, ch02-fderiv-imag-01]
+        hints:
+          - "C-R 在 1 上：fderiv f z I = I * fderiv f z 1。"
+          - "取实部得 u_x = v_y；取虚部再取负得 u_y = -v_x。"
+          - "注意 I * (a + b*I) = -b + a*I，故实部变负虚部。"
+        distractors:
+          - "混淆 I * (a+b*I) 的实虚部符号。"
+          - "忘记取负号（u_y = -v_x 而非 u_y = v_x）。"
+    layers:
+      L1: "填 u_x = v_y 与 u_y = -v_x。"
+      L2: "用『把 C-R 作用于 1 与 I，取实虚部即得经典形式』句式补全。"
+      L3: "给定 hr 与 h，完整桥接 exact Ch02.cauchyRiemann_coordinates hr h；展开证明用两条分量 fderiv 投影。"
+      L4: "从零证明坐标无关 C-R 等价于坐标形式。"
+    exit_check:
+      L1: "能独立从 fderiv(I·w) = I·fderiv(w)（或『两方向极限相等』）推导 u_x = v_y 与 u_y = -v_x（填空 2.3）。"
+      L2: "能补全『把 C-R 作用于 1 与 I，取实虚部即得经典形式』句式，并说明两条辅助引理（实/虚部投影）由链式法则而来。"
+      # 坐标接口新增实可微前提；完整示例来自正式 SSOT，交互层启用字段保持原值。
+      is_L1_self_contained: true
+
+  # ------------------------------------------------------------------ #
+  # 正文锚：qmd §2.1.5(a) 末段（四则与链式法则）＋ §2.5.2 关卡 2-1；习题 Q13。
+  - id: ch02-differentiableAt-add
+    name: differentiableAt_add
+    statement: "DifferentiableAt ℂ f z → DifferentiableAt ℂ g z → DifferentiableAt ℂ (f + g) z"
+    source: "第 2 章 §2.1.5(a) 末段（复导数满足与实导数相同的线性、乘法、除法、链式法则）·加法"
+    difficulty: 2
+    text_anchor: "（无正文锚，S4 生成）"
+    steps:
+      - id: ch02-diff-add-01
+        kind: library-bridge
+        lemma: "DifferentiableAt.add"
+        intent: "复可微对加法封闭，直接桥接 Mathlib。"
+        difficulty: 2
+        deps: []
+        hints:
+          - "用 `hf.add hg`。"
+        distractors:
+          - "手动用导数加法法则展开（不必要）。"
+    layers:
+      L1: "填『复可微对加法封闭』。"
+      L2: "用『由 Mathlib 引理 DifferentiableAt.add 得』句式补全。"
+      L3: "`exact hf.add hg`。"
+      L4: "证明一般加法封闭性。"
+    exit_check:
+      L1: "能说明全纯函数对加法封闭。"
+      L2: "能补全『由 Mathlib 引理 DifferentiableAt.add 得』句式。"
+      L3: "编译通过（qmd §2.5.2 关卡 2-1 同型）。"
+      L4: "零 sorry。"
+      is_L1_self_contained: true
+
+  # ------------------------------------------------------------------ #
+  # 正文锚：qmd §2.1.5(a) 末段 ＋ §2.5.2 关卡 2-6；习题 Q13。
+  - id: ch02-differentiableAt-mul
+    name: differentiableAt_mul
+    statement: "DifferentiableAt ℂ f z → DifferentiableAt ℂ g z → DifferentiableAt ℂ (f * g) z"
+    source: "第 2 章 §2.1.5(a) 末段（复导数满足与实导数相同的线性、乘法、除法、链式法则）·乘法"
+    difficulty: 2
+    text_anchor: "（无正文锚，S4 生成）"
+    steps:
+      - id: ch02-diff-mul-01
+        kind: library-bridge
+        lemma: "DifferentiableAt.mul"
+        intent: "复可微对乘法封闭（Leibniz 法则），直接桥接 Mathlib。"
+        difficulty: 2
+        deps: []
+        hints:
+          - "用 `hf.mul hg`。"
+        distractors:
+          - "手动展开乘积的导数（不必要）。"
+    layers:
+      L1: "填『复可微对乘法封闭』。"
+      L2: "用『由 Mathlib 引理 DifferentiableAt.mul 得』句式补全。"
+      L3: "`exact hf.mul hg`。"
+      L4: "证明一般乘法封闭性。"
+    exit_check:
+      L1: "能说明全纯函数对乘法封闭。"
+      L2: "能补全『由 Mathlib 引理 DifferentiableAt.mul 得』句式。"
+      L3: "编译通过（qmd §2.5.2 关卡 2-6 同型）。"
+      L4: "零 sorry。"
+      is_L1_self_contained: true
+
+  # ------------------------------------------------------------------ #
+  # 正文锚：qmd §2.1.5(a) 末段（链式法则句）＋ §2.5.2 关卡 2-7；习题 Q13。
+  - id: ch02-differentiableAt-comp
+    name: differentiableAt_comp
+    statement: "DifferentiableAt ℂ f (g z) → DifferentiableAt ℂ g z → DifferentiableAt ℂ (f ∘ g) z"
+    source: "第 2 章 §2.1.5(a) 末段（复导数满足与实导数相同的线性、乘法、除法、链式法则）·链式法则"
+    difficulty: 2
+    text_anchor: "（无正文锚，S4 生成）"
+    steps:
+      - id: ch02-diff-comp-01
+        kind: library-bridge
+        lemma: "DifferentiableAt.comp"
+        intent: "复可微对复合封闭（链式法则），直接桥接 Mathlib。"
+        difficulty: 2
+        deps: []
+        hints:
+          - "用 `hf.comp z hg`（注意 f 在 g z 处可微）。"
+        distractors:
+          - "忘记指定 z 参数导致类型错误。"
+    layers:
+      L1: "填『复可微对复合封闭（链式法则）』。"
+      L2: "用『由 Mathlib 引理 DifferentiableAt.comp 得』句式补全。"
+      L3: "`exact hf.comp z hg`。"
+      L4: "证明一般链式法则。"
+    exit_check:
+      L1: "能说明全纯函数的复合仍是全纯的。"
+      L2: "能补全『由 Mathlib 引理 DifferentiableAt.comp 得』句式。"
+      L3: "编译通过（qmd §2.5.2 关卡 2-7 同型）。"
+      L4: "零 sorry。"
+      is_L1_self_contained: true
+
+  # ------------------------------------------------------------------ #
+  # 正文锚：qmd §2.1.5(a) 末段（除法）＋ §2.1.5(c)（倒数）＋ §2.5.2 关卡 2-8；例 2.5／Q6。
+  - id: ch02-differentiableAt-div
+    name: differentiableAt_div
+    statement: "DifferentiableAt ℂ f z → DifferentiableAt ℂ g z → g z ≠ 0 → DifferentiableAt ℂ (f / g) z"
+    source: "第 2 章 §2.1.5(a) 末段（复导数满足与实导数相同的线性、乘法、除法、链式法则）·除法；qmd §2.1.5(c)"
+    difficulty: 2
+    text_anchor: "（无正文锚，S4 生成）"
+    steps:
+      - id: ch02-diff-div-01
+        kind: library-bridge
+        lemma: "DifferentiableAt.div"
+        intent: "复可微对除法封闭（分母非零），直接桥接 Mathlib。"
+        difficulty: 2
+        deps: []
+        hints:
+          - "用 `hf.div hg hz`。"
+        distractors:
+          - "忘记检查分母非零条件。"
+    layers:
+      L1: "填『复可微对除法封闭（分母非零）』。"
+      L2: "用『由 Mathlib 引理 DifferentiableAt.div 得』句式补全。"
+      L3: "`exact hf.div hg hz`。"
+      L4: "证明一般除法封闭性。"
+    exit_check:
+      L1: "能说明全纯函数在分母非零处对除法封闭。"
+      L2: "能补全『由 Mathlib 引理 DifferentiableAt.div 得』句式。"
+      L3: "编译通过（qmd §2.5.2 关卡 2-8 同型）。"
+      L4: "零 sorry。"
+      is_L1_self_contained: true
+
+  # ------------------------------------------------------------------ #
+  # 正文锚：qmd 例 2.1（z² 全纯验证）＋ §2.1.2 差商实验 ＋ §2.5.2 关卡 2-9；习题 Q1–Q3。
+  - id: ch02-differentiable-sq
+    name: differentiable_sq
+    statement: "Differentiable ℂ (fun z : ℂ => z ^ 2)"
+    source: "第 2 章 例 2.1（计算·验证全纯：z²）"
+    difficulty: 1
+    text_anchor: "例 2.1"
+    steps:
+      - id: ch02-diff-sq-01
+        kind: library-bridge
+        lemma: "differentiable_id.pow 2"
+        intent: "恒等函数可微，幂运算封闭，故 z² 可微。"
+        difficulty: 1
+        deps: []
+        hints:
+          - "`differentiable_id` 是恒等函数的可微性。"
+          - "用 `.pow 2` 得幂函数可微。"
+        distractors:
+          - "手动用导数定义展开（不必要）。"
+    layers:
+      L1: "填『z² 全纯』。"
+      L2: "用『恒等函数可微，幂运算封闭』句式补全。"
+      L3: "`exact differentiable_id.pow 2`。"
+      L4: "证明一般幂函数 z^n 全纯。"
+    exit_check:
+      L1: "能说明 z² 是全纯函数；纸笔证据为例 2.1 的四偏导计算（u_x = 2x = v_y、u_y = -2y = -v_x）与 f' = 2z。"
+      L2: "能补全『恒等函数可微，幂运算封闭』句式，并对应到 Q3 的差商计算 f'(z) = 2z。"
+      L3: "编译通过（qmd §2.5.2 关卡 2-9 同型）。"
+      L4: "零 sorry、命名不与 Mathlib 冲突。"
+      is_L1_self_contained: true
+
+  # ------------------------------------------------------------------ #
+  - id: ch02-differentiable-exp
+    name: differentiable_exp
+    statement: "Differentiable ℂ Complex.exp"
+    source: "第 2 章 §2.1.5(b)（指数函数）"
+    difficulty: 1
+    text_anchor: "（无正文锚，S4 生成）"
+    steps:
+      - id: ch02-diff-exp-01
+        kind: library-bridge
+        lemma: "differentiable_exp"
+        intent: "Mathlib 已有复指数函数可微的引理，直接引用。"
+        difficulty: 1
+        deps: []
+        hints:
+          - "`differentiable_exp` 是 Mathlib 中复指数可微的全局引理。"
+        distractors:
+          - "试图用级数展开证明（绕路，第 5 章才形式化）。"
+    layers:
+      L1: "填『exp 全纯（整函数）』。"
+      L2: "用『由 Mathlib 引理 differentiable_exp 得』句式补全。"
+      L3: "`exact differentiable_exp`。"
+      L4: "用幂级数展开证明 exp 全纯。"
+    exit_check:
+      L1: "能说明 exp 是整函数；纸笔证据为 §2.1.5(b) 的 C-R 验证（u_x = e^x·cos y = v_y、u_y = -e^x·sin y = -v_x）与 (e^z)' = e^z。"
+      L2: "能补全『由 Mathlib 引理 differentiable_exp 得』句式。"
+      # 缓开（待回填）：L3/L4 暂不写；回填前可开"填引理名"型（exact differentiable_exp，
+      # 填行独立编译即计入），正式 L3 待回填后重开；L4 幂级数证明第 5 章展开。
+      is_L1_self_contained: true
+
+  # ------------------------------------------------------------------ #
+  - id: ch02-differentiableAt-inv
+    name: differentiableAt_inv
+    statement: "z ≠ 0 → DifferentiableAt ℂ (fun w => w⁻¹) z"
+    source: "第 2 章 例 2.5（综合·验证倒数）；qmd §2.1.5(c)"
+    difficulty: 2
+    text_anchor: "例 2.5"
+    steps:
+      - id: ch02-diff-inv-01
+        kind: library-bridge
+        lemma: "differentiableAt_inv"
+        intent: "Mathlib 已有非零点处 1/z 可微的引理，直接引用。"
+        difficulty: 2
+        deps: []
+        hints:
+          - "`differentiableAt_inv hz` 其中 `hz : z ≠ 0`。"
+        distractors:
+          - "试图用商法则（需要 exp 与 log，绕路）。"
+    layers:
+      L1: "填『1/z 在非零点全纯』。"
+      L2: "用『由 Mathlib 引理 differentiableAt_inv 得』句式补全。"
+      L3: "`exact differentiableAt_inv hz`。"
+      L4: "用导数定义证明 1/z 在非零点可微。"
+    exit_check:
+      L1: "能说明 1/z 在非零点全纯；纸笔证据为例 2.5／Q7 的 C-R 推导与 f' = -1/z²。"
+      L2: "能补全『由 Mathlib 引理 differentiableAt_inv 得』句式，并指出 hz : z ≠ 0 是必需参数。"
+      # 缓开（待回填）：同 exp 条目（"填引理名"型 exact differentiableAt_inv hz）。
+      is_L1_self_contained: true
+
+  # ------------------------------------------------------------------ #
+  - id: ch02-not-differentiableAt-conj
+    name: not_differentiableAt_conj
+    statement: "¬ DifferentiableAt ℂ (fun w => conj w) z"
+    source: "第 2 章 例 2.2（概念辨析·为什么 z̄ 不行）；qmd §2.1.2 反派段、§2.1.5(d)"
+    difficulty: 3
+    text_anchor: "例 2.2"
+    steps:
+      - id: ch02-not-diff-conj-01
+        kind: contradiction
+        lemma: "fderiv_conj 不满足 ℂ-线性"
+        intent: "若 conj 复可微，则其 fderiv 须为 ℂ-线性；但 fderiv conj z = conj，不满足 fderiv(I·w) = I·fderiv(w)。"
+        difficulty: 3
+        deps: [ch02-holomorphic-real-diff-01]
+        hints:
+          - "fderiv ℝ conj z w = conj w（共轭是实线性等距）。"
+          - "取 w = 1：左侧 = conj(I) = -I，右侧 = I * conj(1) = I，矛盾。"
+        distractors:
+          - "误以为共轭在实轴上可微意味着复可微。"
+          - "用 C-R 坐标形式验证（u_x=1, v_y=-1 不相等）。"
+    layers:
+      L1: "填『共轭处处不全纯』。"
+      L2: "用『fderiv conj 不满足 ℂ-线性，故复可微不成立』句式补全。"
+      L3: "`intro h` 引入复可微假设后，用 fderiv 的 ℂ-线性判据在 w = 1 处导出矛盾（fderiv(I·1) = -I ≠ I = I·fderiv(1)）；规范 tactic 链待回填后补写。（C-04：原片段误用未定义假设 hcr，已按真实陈述 ¬ DifferentiableAt ℂ (fun w => conj w) z 重写。）"
+      L4: "从零证明共轭不全纯（用导数定义或 C-R）。"
+    exit_check:
+      L1: "能说明共轭不满足 C-R 方程，故不全纯；纸笔证据为例 2.2 的 e^{-2iθ} 方向依赖与 §2.1.5(d) 的 u_x = 1 ≠ -1 = v_y。"
+      L2: "能补全『fderiv conj 不满足 ℂ-线性，故复可微不成立』句式，并复述 w = 1 处的矛盾计算。"
+      # 缓开（待回填）：L3/L4 待回填后补写（原 L3 片段引用未定义假设 hcr，C-04 已修复）。
+      is_L1_self_contained: true
+
+  # ------------------------------------------------------------------ #
+  - id: ch02-not-differentiableAt-normSq
+    name: not_differentiableAt_normSq
+    statement: "z ≠ 0 → ¬ DifferentiableAt ℂ (fun w => (normSq w : ℂ)) z"
+    source: "第 2 章 §2.1.5(e)（反派：模方）"
+    difficulty: 3
+    text_anchor: "（无正文锚，S4 生成）"
+    steps:
+      - id: ch02-not-diff-normSq-01
+        kind: contradiction
+        lemma: "fderiv normSq 是实值，不满足 ℂ-线性"
+        intent: "若 normSq 复可微，则 fderiv 须 ℂ-线性；但 fderiv normSq z w = 2*(z.re*w.re + z.im*w.im) 是纯实数，不满足 fderiv(I·1) = I·fderiv(1)。"
+        difficulty: 3
+        deps: [ch02-holomorphic-real-diff-01]
+        hints:
+          - "fderiv ℝ normSq z 1 = 2*z.re（实数），fderiv ℝ normSq z I = 2*z.im（实数）。"
+          - "ℂ-线性要求 fderiv(I) = I*fderiv(1)，即 2*z.im = I*2*z.re，这要求 z.re = z.im = 0。"
+          - "故 z ≠ 0 时矛盾。"
+        distractors:
+          - "误以为 |z|² 在实轴上可微意味着复可微。"
+          - "用 C-R 坐标形式验证（u_x=2x, v_y=0，不相等除非 x=0）。"
+    layers:
+      L1: "填『|z|² 除原点外处处不全纯』。"
+      L2: "用『fderiv 是实值不满足 ℂ-线性』句式补全。"
+      L3: "用 `intro h` 引入复可微假设后，由实/虚分量判据导出矛盾：u_x = 2x、v_y = 0 仅在 x = 0 相等，u_y = 2y、v_x = 0 仅在 y = 0 相等——x、y 不全为零时 C-R 方程失效。"
+      L4: "从零证明 |z|² 不全纯（用导数定义或 C-R）。"
+    exit_check:
+      L1: "能说明 |z|² 不满足 C-R 方程（除原点外）；纸笔证据为 §2.1.5(e)（u_x = 2x、u_y = 2y、v_x = v_y = 0 ⇒ 仅原点）。"
+      L2: "能补全『fderiv 是实值不满足 ℂ-线性』句式，并说明为什么两个方向都要检查。"
+      # 缓开（待回填）：L3/L4 待回填后补写。
+      is_L1_self_contained: true
+
+  # ------------------------------------------------------------------ #
+  # 仅陈述（statement-only）：保角/amplitwist（qmd §2.1.6）。A-05 按"有绑定必补录"规则补录：
+  # qmd 填空 2.5 的 step id ch02-amplitwist-conformal-01 在此登记；形式化延后至第 12 章共形映射。
+  # Mathlib 对应 ConformalAt（D-04 静态核验：定义于 Mathlib/Analysis/Calculus/Conformal/NormedSpace.lean）。
+  - id: ch02-amplitwist-conformal
+    name: amplitwist_conformal
+    statement: "f 在 z₀ 复可导且 deriv f z₀ ≠ 0 ⇒ f 在 z₀ 保角且保定向（arg(f'(z₀)h₁) - arg(f'(z₀)h₂) = arg h₁ - arg h₂，与 arg f'(z₀) 无关）"
+    source: "第 2 章 §2.1.6（全纯就是局部 amplitwist：保角与保定向）"
+    difficulty: 2
+    text_anchor: "填空 2.5"
+    steps:
+      - id: ch02-amplitwist-conformal-01
+        kind: statement-only
+        lemma: "Complex 命名空间 DifferentiableAt.conformalAt（Mathlib/Analysis/Complex/Conformal.lean，静态核验存在；全名待编译核验）"
+        intent: "仅陈述：全纯映射在导数非零处保角且保定向；纸笔对应填空 2.5 的 arg 因子相消论证。"
+        difficulty: 2
+        deps: []
+        hints:
+          - "f'(z₀) = |f'(z₀)|·e^{iφ}：把 h = re^{iθ} 映为 r|f'(z₀)|·e^{i(θ+φ)}，伸缩与旋转均与 θ 无关。"
+        distractors:
+          - "误以为 f'(z₀) = 0 时仍保角（z² 在 0 处反例，Q14）。"
+    layers:
+      L1: "f'(z₀) = |f'(z₀)|·e^{iφ} ≠ 0：h ↦ f'(z₀)h 把方向 θ 映为 θ+φ、长度乘 |f'(z₀)|，均与 θ 无关 ⇒ 保角＋保定向。"
+      L2: "补全 arg 因子相消论证：arg(f'(z₀)h₁) - arg(f'(z₀)h₂) = arg h₁ - arg h₂，与 arg f'(z₀) 无关（填空 2.5）。"
+      # L3/L4 缓开：仅陈述条目，ConformalAt 形式化待第 12 章共形映射展开。
+    exit_check:
+      L1: "给定 f'(z₀) = |f'(z₀)|·e^{iφ} ≠ 0，能说明 h ↦ f'(z₀)h 把方向 θ 映为 θ+φ、长度乘 |f'(z₀)| 且均与 θ 无关，从而判断『保角＋保定向』；能举 f'(z₀) = 0 时保角失效例（z² 在 0，Q14）。"
+      L2: "补全填空 2.5 的 arg 因子相消论证（arg(ab) = arg a + arg b，选同一分支时与 arg f'(z₀) 相消）。"
+      # 缓开（待回填）：L3/L4 待 ConformalAt 形式化立项（第 12 章）后补写。
+      is_L1_self_contained: true

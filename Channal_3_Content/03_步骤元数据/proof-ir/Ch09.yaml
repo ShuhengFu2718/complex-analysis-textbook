@@ -1,0 +1,436 @@
+# Ch09: 整函数。定理与步骤 id 与 Statements/Ch09.lean、Chapters/Ch09.lean 一一对应。
+chapter: 9
+chapter_key: ch09
+title: 整函数
+entry_layer: L3
+source:
+  textbook: 01_教材正文/_units/ch09
+  statements: 02_形式化实现/Statements/Ch09.lean
+  proofs: 02_形式化实现/Chapters/Ch09.lean
+  lean_toolchain: v4.34.1
+layers:
+  L1:
+    name: 纸笔层
+    audience: 全体学生
+    enabled: true
+    description: 只给出命题、当前目标与候选引理；学生用自然语言说明下一步，或从选项中选出关键引理。无需安装任何工具。
+    answer_form: 选择 / 一句话
+    grading: 选项匹配或人工
+  L2:
+    name: 受控自然语言层（Verbose Lean 中文短语）
+    audience: 选学
+    enabled: true
+    description: 用固定句式引用定义与已证引理，写出证明骨架。
+    answer_form: 中文短语
+    grading: 人工
+  L3:
+    name: Lean 填空层
+    audience: 选学（C 层）
+    enabled: true
+    description: 在骨架中填入 tactic 名或引理名；本地编译器即时校验。
+    answer_form: 代码片段
+    grading: 编译器
+  L4:
+    name: 从零构造层
+    audience: 拔高
+    enabled: true
+    description: 仅给命题，学生独立写出完整 Lean 证明。
+    answer_form: 完整 Lean 证明
+    grading: 编译器
+theorems:
+- id: ch09-laurent-expansion
+  name: Laurent 展开的存在性、唯一性与系数公式
+  label: 定理 9.1（Laurent 展开）
+  statement: 全纯函数在环域上有唯一的 Laurent 展开，其系数由围道积分给出
+  lean_name: Statements.Ch09.laurent_expansion_exists
+  source: 第 9 章 单元一
+  text_anchor: 定理 9.1
+  difficulty: 3
+  depends: []
+  steps:
+  - id: ch09-laurent-expansion-01
+    kind: proof
+    lemma: 展开的存在性
+    intent: 说明全纯函数在环域上必有 Laurent 展开，且部分和一致收敛。
+    difficulty: 3
+    depends: []
+    hints:
+    - 先在以 c 为心的小圆上取系数，再证明级数在更大圆环上一致收敛
+    - 一致收敛是逐项运算合法的关键
+    - 展开把函数写成"正幂部分 + 负幂部分"两块
+    distractors:
+    - 只给出逐点收敛而略去一致收敛
+    - 把环域误写成圆盘
+  - id: ch09-laurent-expansion-02
+    kind: proof
+    lemma: 展开的唯一性
+    intent: 说明 Laurent 展开的系数由函数唯一决定。
+    difficulty: 3
+    depends:
+    - ch09-laurent-expansion-01
+    hints:
+    - 两组系数都给出同一个函数的展开
+    - 逐个系数比较即可得两组系数相同
+    - 这是"解析函数由其级数唯一决定"的 Laurent 版本
+    distractors:
+    - 认为展开在相差一个整函数的意义下唯一
+    - 忘记比较系数要逐个进行
+  - id: ch09-laurent-expansion-03
+    kind: computation
+    lemma: 系数由围道积分给出
+    intent: 确认 Laurent 系数可以用圆周积分算出。
+    difficulty: 3
+    depends:
+    - ch09-laurent-expansion-01
+    hints:
+    - 系数公式是把展开代回围道积分后逐项积分得到的
+    - 积分只留下一项，其余项的积分因指数不同而为零
+    - 这使 Laurent 展开成为可计算的工具
+    distractors:
+    - 漏掉归一化因子
+    - 把围道方向记反
+  layers:
+    L1: 问『Laurent 展开唯一吗』；选项：唯一 / 相差整函数 / 不唯一。
+    L2: 用『先在小圆上取系数再证一致收敛』句式补全。
+    L3: 正式桥接题；按现有 step 使用规范声明，见题库。
+    L4: 已证定理的独立证明练习；完成接口桥接不等于独立构造。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能说出 Laurent 展开的唯一性与系数公式。
+    L2: 能补全句式并指出一致收敛的作用。
+    L3: 规范题面中一个桥接空编译通过，并解释必要假设。
+    L4: 独立构造与标准公理审计通过；按真实证明范围评估。
+  formal_status: proved_standard_axioms
+- id: ch09-jensen
+  name: Jensen 公式
+  label: 定理 9.2（Jensen 公式）
+  statement: log|f(0)| + ∑_k log(R/|a_k|) = (1/2π)∫₀^{2π} log|f(Re^{iθ})|dθ
+  lean_name: null
+  source: 第 9 章 单元二
+  text_anchor: 定理 9.2
+  difficulty: 5
+  depends:
+  - ch09-laurent-expansion
+  steps:
+  - id: ch09-jensen-01
+    kind: proof
+    lemma: 对数模的平均值性质
+    intent: 说明 Jensen 公式证明的代数内核：log|f| 是调和函数。
+    difficulty: 4
+    depends:
+    - ch09-laurent-expansion-01
+    hints:
+    - log|f| 在 f 无零点的区域是调和函数
+    - 调和函数的圆周平均值等于圆心值
+    - 这是 Jensen 公式右端的来源
+    distractors:
+    - 以为 log|f| 处处调和
+    - 忘记 f 有零点时要先除掉它们
+  - id: ch09-jensen-02
+    kind: proof
+    lemma: Blaschke 因子除零点
+    intent: 说明 Jensen 公式证明中用 Blaschke 因子逐个除零点的做法。
+    difficulty: 5
+    depends:
+    - ch09-jensen-01
+    hints:
+    - Blaschke 因子在圆内有一个零点、在圆周上模为 1
+    - 除以它不改变边界的对数模平均
+    - 逐个除完即得公式
+    distractors:
+    - 以为 Blaschke 因子在圆周上模为 0
+    - 忽略除零点后中心值会变
+  layers:
+    L1: 问『Jensen 公式左端的零点项是什么』；选项：∑log(R/|a_k|) / ∑|a_k| / N·log R。
+    L2: 用『log|f| 调和故平均值等于中心值，除以 Blaschke 因子不改变边界平均』句式补全。
+    L3: 只开放 Laurent 展开的已证桥接；Jensen 公式的一般声明不存在，保持阻塞。
+    L4: Laurent 部分可独立复现；Jensen 公式仍是未形式化扩展。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能写出 Jensen 公式并说明零点项的含义。
+    L2: 能补全句式并指出平均值性质的作用。
+    L3: 完成已证部分的桥接并明确其范围；不计作 Jensen 公式证明完成。
+    L4: 已证部分和 Jensen 公式部分分别评估，禁止把已证部分当定理证明。
+  generic_formal_status: blocked_declaration_absent
+- id: ch09-weierstrass
+  name: 无穷乘积与 Weierstrass 乘积定理
+  label: 定理 9.3（Weierstrass 乘积）
+  statement: 给定无有限聚集点的零点集，存在整函数恰以该集为零点集；构造用初等因子 E_p(w) = (1−w)exp(w + ⋯ + w^p/p)
+  lean_name: Statements.Ch09.weierstrass_zero_iff
+  source: 第 9 章 单元三
+  text_anchor: 定理 9.3
+  difficulty: 4
+  depends:
+  - ch09-laurent-expansion
+  steps:
+  - id: ch09-weierstrass-01
+    kind: definition
+    lemma: 初等因子的零点
+    intent: 确认初等因子在单位圆上只以 w = 1 为零点。
+    difficulty: 3
+    depends: []
+    hints:
+    - 初等因子是"1 − w"乘上一个指数因子
+    - 指数因子恒不为零，所以零点只能来自 1 − w
+    - 这正是"一个因子只负责一个零点"的设计
+    distractors:
+    - 认为指数因子可能有零点
+    - 把零点记成 w = −1
+  - id: ch09-weierstrass-02
+    kind: computation
+    lemma: 初等因子在 1 处取零
+    intent: 确认初等因子在指定零点处确实取零。
+    difficulty: 2
+    depends:
+    - ch09-weierstrass-01
+    hints:
+    - 把 w = 1 代入定义，1 − w 直接为零
+    - 指数因子有限故乘积为零
+    - 这保证"想要的零点一定被造出来"
+    distractors:
+    - 认为指数因子在 w = 1 处发散
+    - 把零点记成 w = 0
+  - id: ch09-weierstrass-03
+    kind: estimate
+    lemma: 收敛因子的模控制
+    intent: 说明收敛因子的作用是压住乘积在单位圆上的增长。
+    difficulty: 4
+    depends:
+    - ch09-weierstrass-01
+    hints:
+    - 初等因子的模等于 |1 − w| 乘以指数因子的模
+    - 指数因子的模是 e^{Re Σ}，这一项正是需要控制的部分
+    - 收敛因子把 Σ 的实部压成有界
+    distractors:
+    - 认为复指数的模恒为 1
+    - 忽略模公式中的 e^{Re Σ} 因子
+  layers:
+    L1: 问『初等因子的零点在哪里』；选项：w = 1 / w = −1 / 单位圆上全部。
+    L2: 用『指数因子恒不为零，故零点只来自 1 − w』句式补全。
+    L3: 正式桥接题；按现有 step 使用规范声明，见题库。
+    L4: 已证定理的独立证明练习；完成接口桥接不等于独立构造。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能说出初等因子的零点并解释收敛因子的作用。
+    L2: 能补全句式并指出模公式中的指数因子。
+    L3: 规范题面中一个桥接空编译通过，并解释必要假设。
+    L4: 独立构造与标准公理审计通过；按真实证明范围评估。
+  formal_status: proved_standard_axioms
+- id: ch09-hadamard
+  name: Hadamard 因子分解定理
+  label: 定理 9.4（Hadamard 分解）
+  statement: 阶为 ρ 的整函数可写成 z^m e^{P(z)} ∏ E_p(z/a_n)，其中 p = ⌊ρ⌋，deg P ≤ ρ
+  lean_name: null
+  source: 第 9 章 单元四
+  text_anchor: 定理 9.4
+  difficulty: 5
+  depends:
+  - ch09-weierstrass
+  steps:
+  - id: ch09-hadamard-01
+    kind: conceptual
+    lemma: 增长阶控制收敛指数
+    intent: 说明阶 ρ 如何约束零点密度，进而决定用多大的收敛因子。
+    difficulty: 5
+    depends:
+    - ch09-weierstrass-03
+    hints:
+    - 零点密度由收敛指数 λ 描述
+    - Jensen 型估计给出 λ ≤ ρ
+    - 取 p = ⌊ρ⌋ 足以压住乘积
+    distractors:
+    - 认为 λ 可以大于 ρ
+    - 忽略整阶与非整阶的差别
+  - id: ch09-hadamard-02
+    kind: conceptual
+    lemma: 零自由因子只能是低次多项式
+    intent: 说明分解中 e^{P(z)} 的次数为何被阶卡住。
+    difficulty: 5
+    depends:
+    - ch09-hadamard-01
+    hints:
+    - 把两个零自由结构相除，所得仍是零自由
+    - 零自由的整函数只能是指数型
+    - 阶的上限把 P 的次数卡在 ρ 以内
+    distractors:
+    - 认为 P 可以是任意整函数
+    - 忽略 ρ 为整阶时结论会退化
+  layers:
+    L1: 问『Hadamard 分解中 P(z) 的次数被什么限制』；选项：≤ ρ / 任意 / 恰好等于 ρ。
+    L2: 用『零自由因子相除仍零自由，故只能是指数型，其次数被阶卡住』句式补全。
+    L3: 只开放初等因子的已证桥接；Hadamard 分解的一般声明不存在，保持阻塞。
+    L4: 初等因子部分可独立复现；Hadamard 分解仍是未形式化扩展。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能说出 Hadamard 分解的形式与次数约束。
+    L2: 能补全句式并指出零自由因子的作用。
+    L3: 完成已证部分的桥接并明确其范围；不计作 Hadamard 分解证明完成。
+    L4: 已证部分和 Hadamard 分解部分分别评估，禁止把已证部分当定理证明。
+  generic_formal_status: blocked_declaration_absent
+- id: ch09-zero-distribution
+  name: 整函数的零点分布与增长
+  label: 定理 9.5（零点分布）
+  statement: 整函数的零点在紧集上有限；零点的阶与因子分解的次数一致；零点处存在 f(z) = (z − z₀)^m g(z) 的局部分解
+  lean_name: Statements.Ch09.zeros_finite_on_compact
+  source: 第 9 章 单元五
+  text_anchor: 定理 9.5
+  difficulty: 4
+  depends:
+  - ch09-laurent-expansion
+  steps:
+  - id: ch09-zero-distribution-01
+    kind: proof
+    lemma: 紧集上零点有限
+    intent: 说明整函数的零点不会在紧集上聚集。
+    difficulty: 3
+    depends:
+    - ch09-laurent-expansion-01
+    hints:
+    - 若零点在紧集上有无限聚集点，则该处成为奇点
+    - 但整函数处处全纯，没有奇点
+    - 这正是"孤立零点"定理的紧集版本
+    distractors:
+    - 把结论写成"零点必在无穷远处"
+    - 忘记需要区域是紧的
+  - id: ch09-zero-distribution-02
+    kind: proof
+    lemma: 零点阶与因子次数一致
+    intent: 说明解析函数因子分解中零点的次数恰等于零点的阶。
+    difficulty: 4
+    depends:
+    - ch09-zero-distribution-01
+    hints:
+    - 因子分解给出 f = g·∏(z − a_k)^{m_k}
+    - 比较两侧在 a_k 处的阶
+    - 故 m_k 等于零点的阶
+    distractors:
+    - 认为阶至多是 m_k
+    - 忽略重根的情形
+  - id: ch09-zero-distribution-03
+    kind: proof
+    lemma: 零点处的局部分解
+    intent: 说明在零点附近函数可写成 (z − z₀)^m 乘一个处处非零的解析函数。
+    difficulty: 4
+    depends:
+    - ch09-zero-distribution-02
+    hints:
+    - 由零点的阶可提取出最大幂次
+    - 提取后剩余函数在该点非零
+    - 这给出零点附近的正规写法
+    distractors:
+    - 认为剩余函数在该点仍为零
+    - 忽略需要区域连通
+  layers:
+    L1: 问『整函数的零点能否在紧集上无限聚集』；选项：不能 / 能 / 取决于阶。
+    L2: 用『孤立零点定理 + 紧性 ⇒ 有限』句式补全。
+    L3: 正式桥接题；按现有 step 使用规范声明，见题库。
+    L4: 已证定理的独立证明练习；完成接口桥接不等于独立构造。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能说出零点分布的三条结论并解释孤立性定理的作用。
+    L2: 能补全句式并指出紧性的作用。
+    L3: 规范题面中一个桥接空编译通过，并解释必要假设。
+    L4: 独立构造与标准公理审计通过；按真实证明范围评估。
+  formal_status: proved_standard_axioms
+- id: ch09-mittag-leffler
+  name: Mittag–Leffler 定理与亚纯函数部分分式
+  label: 定理 9.6（Mittag–Leffler）
+  statement: 给定无聚点的极点集与主部，存在亚纯函数复现它们；构造用减去主部多项式保证收敛
+  lean_name: Statements.Ch09.mittag_leffler_remainder
+  source: 第 9 章 单元六
+  text_anchor: 定理 9.6
+  difficulty: 5
+  depends:
+  - ch09-weierstrass
+  steps:
+  - id: ch09-mittag-leffler-01
+    kind: proof
+    lemma: 减去主部后的余项恒等式
+    intent: 说明减去主部多项式后余项具有可控的高阶零点。
+    difficulty: 4
+    depends:
+    - ch09-weierstrass-01
+    hints:
+    - 把 1/(z − a) 展开成关于 a 的幂级数
+    - 减去前 n 项后余项是 z^{n+1} 除以 a^{n+1}(z − a)
+    - 余项在 z = 0 附近有高阶零点，故可求和
+    distractors:
+    - 把主部记成主项
+    - 忽略 a ≠ 0 的前提
+  - id: ch09-mittag-leffler-02
+    kind: proof
+    lemma: 主部的递推
+    intent: 说明多减一项时余项的阶升高一阶，收敛性随之改善。
+    difficulty: 4
+    depends:
+    - ch09-mittag-leffler-01
+    hints:
+    - P_{n+1} = P_n − z^{n+1}/a^{n+2}
+    - 即每多减一项，余项多一个 z 的幂次
+    - 这是"按需要挑 n 使级数收敛"的机制
+    distractors:
+    - 认为递推是加法
+    - 忽略指数的递增方向
+  layers:
+    L1: 问『Mittag–Leffler 构造中为什么要减去多项式』；选项：保证收敛 / 凑主部 / 无需理由。
+    L2: 用『减去前 n 项后余项含 z^{n+1}，故可求和』句式补全。
+    L3: 正式桥接题；按现有 step 使用规范声明，见题库。
+    L4: 已证定理的独立证明练习；完成接口桥接不等于独立构造。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能说明减去多项式的作用与余项的阶。
+    L2: 能补全句式并写出余项的形状。
+    L3: 规范题面中一个桥接空编译通过，并解释必要假设。
+    L4: 独立构造与标准公理审计通过；按真实证明范围评估。
+  formal_status: proved_standard_axioms
+- id: ch09-gamma-product
+  name: Gamma 函数的 Weierstrass 乘积形式
+  label: 定理 9.7（Gamma 乘积形式）
+  statement: 1/Γ(z) = z e^{γz} ∏_{n≥1} (1 + z/n) e^{−z/n}，其中 γ 为 Euler 常数
+  lean_name: null
+  source: 第 9 章 单元七
+  text_anchor: 定理 9.7
+  difficulty: 5
+  depends:
+  - ch09-weierstrass
+  steps:
+  - id: ch09-gamma-product-01
+    kind: conceptual
+    lemma: 乘积形式的构造
+    intent: 说明 Gamma 乘积形式的各部分分别承担什么角色。
+    difficulty: 4
+    depends:
+    - ch09-weierstrass-03
+    hints:
+    - z 因子负责 Gamma 的极点 0
+    - e^{−z/n} 是收敛因子，抵消 (1 + z/n) 的低阶项
+    - e^{γz} 负责常数因子的规范化
+    distractors:
+    - 漏掉收敛因子
+    - 认为 e^{γz} 负责极点
+  - id: ch09-gamma-product-02
+    kind: conceptual
+    lemma: 常数因子的确定
+    intent: 说明 Euler 常数如何由归一化条件定出。
+    difficulty: 4
+    depends:
+    - ch09-gamma-product-01
+    hints:
+    - 乘积整体只差一个常数因子
+    - 用 Γ(1) = 1 定出这个因子
+    - 取对数即得 Euler 常数的定义
+    distractors:
+    - 认为常数因子可以任意取
+    - 把 Euler 常数与 π 混淆
+  layers:
+    L1: 问『Gamma 乘积形式中 e^{γz} 的作用』；选项：常数规范化 / 补偿极点 / 保证收敛。
+    L2: 用『乘积只差常数因子，用 Γ(1)=1 定出』句式补全。
+    L3: 只开放初等因子的已证桥接；Gamma 乘积形式的一般声明不存在，保持阻塞。
+    L4: 初等因子部分可独立复现；Gamma 乘积形式仍是未形式化扩展。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能说出 Gamma 乘积形式各部分的作用。
+    L2: 能补全句式并说明归一化条件。
+    L3: 完成已证部分的桥接并明确其范围；不计作乘积形式证明完成。
+    L4: 已证部分和乘积形式部分分别评估，禁止把已证部分当定理证明。
+  generic_formal_status: blocked_declaration_absent

@@ -1,0 +1,78 @@
+# 复分析互动教材 · 仓库忽略规则
+#
+# 原则：源码、课程内容与发布元数据进仓库；构建缓存、学习数据、构建产物与运行期状态不进仓库。
+
+# ---- 构建缓存（体量大，可由本机重新构建） ----
+.lake/
+.lake.lock
+**/.lake/
+**/.lake.lock
+_attempt_tmp/
+_proof_verification/
+_quiz_tmp/
+
+# ---- 依赖（由依赖锁定文件重建） ----
+node_modules/
+**/node_modules/
+**/node_modules/.cache/
+
+# ---- 学习者数据（含个人学习记录，绝不入库） ----
+server/data/
+**/server/data/
+local-learner.json
+*.corrupt-*
+
+# ---- 构建与发布产物 ----
+build/
+Channel5-Local/
+Channel5-Local.prev/
+.update-state/
+*.prev/
+
+# ---- 运行期日志与临时文件 ----
+*.log
+*.tmp
+*.c5tmp
+tmp/
+temp/
+_e2e.out
+_vj_local.out
+_vl.out
+
+# ---- 其它发行与安装产物 ----
+Dist_Installer*/
+Dist_Windows*/
+Output_Beta*/
+Box_for_Test/
+winapp_build/installer/out/
+
+# ---- 版权参考书（仅本地查阅，不入库） ----
+Text/
+
+# ---- 工具工作区（第三方虚拟环境、运行期产物、调试截图、废弃实验产物） ----
+.codeartsdoer/ocr-env/
+.codeartsdoer/temp/
+.codeartsdoer/shots/
+.codeartsdoer/webui-material/review/
+.codeartsdoer/webui-material/assets/
+.codeartsdoer/specs/lena_formalization_attempt/
+.zcode/
+
+# ---- 编辑器与系统文件 ----
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini
+
+# ---- 明确保留（不被上面的规则误伤） ----
+# 版本号单一事实源：必须入库，供打包与发布脚本读取
+!VERSION
+# 发布元数据：版本记录、量化口径登记、更新说明模板与各版本说明
+!release/
+!release/**
+# 维护者工具：打包、校验、更新、发布脚本
+!tools/update/
+!tools/update/**
+# 前端构建产物：随仓库发布，便于无构建环境直接启动（体积可控，且与源码同版本）
+!Channal_5_Windows/web/dist/
+!Channal_5_Windows/web/dist/**

@@ -1,0 +1,443 @@
+# Ch08: 共形映射。定理与步骤 id 与 Statements/Ch08.lean、Chapters/Ch08.lean 一一对应。
+chapter: 8
+chapter_key: ch08
+title: 共形映射
+entry_layer: L3
+source:
+  textbook: 01_教材正文/_units/ch08
+  statements: 02_形式化实现/Statements/Ch08.lean
+  proofs: 02_形式化实现/Chapters/Ch08.lean
+  lean_toolchain: v4.34.1
+layers:
+  L1:
+    name: 纸笔层
+    audience: 全体学生
+    enabled: true
+    description: 只给出命题、当前目标与候选引理；学生用自然语言说明下一步，或从选项中选出关键引理。无需安装任何工具。
+    answer_form: 选择 / 一句话
+    grading: 选项匹配或人工
+  L2:
+    name: 受控自然语言层（Verbose Lean 中文短语）
+    audience: 选学
+    enabled: true
+    description: 用固定句式引用定义与已证引理，写出证明骨架。
+    answer_form: 中文短语
+    grading: 人工
+  L3:
+    name: Lean 填空层
+    audience: 选学（C 层）
+    enabled: true
+    description: 在骨架中填入 tactic 名或引理名；本地编译器即时校验。
+    answer_form: 代码片段
+    grading: 编译器
+  L4:
+    name: 从零构造层
+    audience: 拔高
+    enabled: true
+    description: 仅给命题，学生独立写出完整 Lean 证明。
+    answer_form: 完整 Lean 证明
+    grading: 编译器
+theorems:
+- id: ch08-conformal-def
+  name: 保角与共形映射的几何性质
+  label: 定义 8.1（保角映射）
+  statement: f 全纯且 f′(z₀)≠0 ⇒ f 在 z₀ 保角且保定向，伸缩率为 |f′(z₀)|、旋转角为 arg f′(z₀)；非零复线性映射是共形映射
+  lean_name: Statements.Ch08.conformal_amplitwist
+  source: 第 8 章 单元一
+  text_anchor: 定义 8.1
+  difficulty: 2
+  depends: []
+  steps:
+  - id: ch08-conformal-def-01
+    kind: proof
+    lemma: 全纯 + 导数非零 ⇒ 保角且保定向
+    intent: 说明保角映射的伸缩率与旋转角都是局部量，与方向无关。
+    difficulty: 2
+    depends: []
+    hints:
+    - 映射在一点附近可写成"相似 + 高阶余项"的形式
+    - 相似部分把方向 θ 映为 θ+arg f′(z₀)，长度乘 |f′(z₀)|
+    - 故夹角大小与方向都被保持
+    distractors:
+    - 把伸缩率写成 |f(z₀)|
+    - 以为保角只保持夹角大小、可以反转方向
+  - id: ch08-conformal-def-02
+    kind: library-bridge
+    lemma: 非零复线性映射是共形映射
+    intent: 确认复线性映射作为实线性映射时自动保角。
+    difficulty: 2
+    depends:
+    - ch08-conformal-def-01
+    hints:
+    - 复线性映射在 ℝ² 上就是"乘一个复数"，天然保角
+    - 非零条件保证它不是常值映射
+    - 这解释了为什么共形映射的研究对象是全纯映射
+    distractors:
+    - 忘记非零条件
+    - 把结论写成"任意实线性映射都保角"
+  layers:
+    L1: 问『保角映射的伸缩率由什么决定』；选项：|f′(z₀)| / |f(z₀)| / Re f′(z₀)。
+    L2: 用『映射在一点附近是相似变换，伸缩率为 |f′(z₀)|、旋转角为 arg f′(z₀)』句式补全。
+    L3: 正式桥接题；按现有 step 使用规范声明，见题库。
+    L4: 已证定理的独立证明练习；完成接口桥接不等于独立构造。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能说出伸缩率与旋转角各由什么给出，并解释保角与保定向的区别。
+    L2: 能补全句式并指出相似变换这一局部结构。
+    L3: 规范题面中一个桥接空编译通过，并解释必要假设。
+    L4: 独立构造与标准公理审计通过；按真实证明范围评估。
+  formal_status: proved_standard_axioms
+- id: ch08-mobius-crossratio
+  name: Möbius 变换与交比
+  label: 定理 8.1（交比不变性）
+  statement: 交比 [z₁,z₂;z₃,z₄] = (z₁−z₃)(z₂−z₄)/((z₁−z₄)(z₂−z₃)) 在任意 Möbius 变换下不变
+  lean_name: Statements.Ch08.mobius_crossratio
+  source: 第 8 章 单元二
+  text_anchor: 定理 8.1
+  difficulty: 3
+  depends: []
+  steps:
+  - id: ch08-mobius-crossratio-01
+    kind: definition
+    lemma: 交比的定义
+    intent: 确认交比是四点构成的不变量候选。
+    difficulty: 2
+    depends: []
+    hints:
+    - 交比由四点按"交叉相减再相除"的方式组成
+    - 它只依赖于四点的相对位置，不依赖于坐标的选择
+    - 分母非零要求四点两两不同
+    distractors:
+    - 把交比的分子分母写反
+    - 忽略四点互异的条件
+  - id: ch08-mobius-crossratio-02
+    kind: proof
+    lemma: 交比在 Möbius 变换下不变
+    intent: 说明交比是 Möbius 变换下的完全不变量。
+    difficulty: 3
+    depends:
+    - ch08-mobius-crossratio-01
+    hints:
+    - 关键恒等式是 w(x) − w(y) = (ad−bc)(x−y)/((cx+d)(cy+d))
+    - 代入交比后，行列式因子与分母因子全部相消
+    - 余下的就是原四点的交比
+    distractors:
+    - 只验证了在某些特殊点上成立就断言一般成立
+    - 忘记行列式非零这一前提
+  layers:
+    L1: 问『交比在 Möbius 变换下是否改变』；选项：不变 / 变号 / 变为倒数。
+    L2: 用『差的恒等式代入交比后所有因子相消』句式补全。
+    L3: 正式桥接题；按现有 step 使用规范声明，见题库。
+    L4: 已证定理的独立证明练习；完成接口桥接不等于独立构造。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能写出交比并说明它为何是四点的不变量。
+    L2: 能补全句式并指出相消的是哪些因子。
+    L3: 规范题面中一个桥接空编译通过，并解释必要假设。
+    L4: 独立构造与标准公理审计通过；按真实证明范围评估。
+  formal_status: proved_standard_axioms
+- id: ch08-mobius-group
+  name: Möbius 变换的群结构、不动点与四类分类
+  label: 定理 8.2（群结构与分类）
+  statement: Möbius 变换在复合下成群，由平移/伸缩旋转/反演生成；不动点由 cz²+(d−a)z−b=0 给出，按规范化迹分抛物/椭圆/双曲/斜驶四类
+  lean_name: null
+  source: 第 8 章 单元三
+  text_anchor: 定理 8.2
+  difficulty: 4
+  depends:
+  - ch08-mobius-crossratio
+  steps:
+  - id: ch08-mobius-group-01
+    kind: conceptual
+    lemma: 复合对应矩阵乘法
+    intent: 说明 Möbius 变换的复合由系数矩阵的乘法给出。
+    difficulty: 3
+    depends:
+    - ch08-mobius-crossratio-02
+    hints:
+    - 复合两个分式线性变换等价于把两个系数矩阵相乘
+    - 逆变换对应伴随矩阵
+    - 这正是"生成元分解"这一说法的代数来源
+    distractors:
+    - 认为复合对应矩阵的加法
+    - 忽略行列式非零的可逆性条件
+  - id: ch08-mobius-group-02
+    kind: conceptual
+    lemma: 不动点与四类分类
+    intent: 说明不动点方程给出变换的标准形与分类判据。
+    difficulty: 4
+    depends:
+    - ch08-mobius-group-01
+    hints:
+    - 不动点满足一个二次方程，至多两个
+    - 归一化行列式为 1 后，迹决定变换类型
+    - 抛物型的标准形是平移，其余三类可化为 w = λz
+    distractors:
+    - 把分类判据写成行列式的符号
+    - 认为不动点总是两个不同实根
+  layers:
+    L1: 问『Möbius 变换的复合对应系数矩阵的什么运算』；选项：乘法 / 加法 / 逐点相乘。
+    L2: 用『复合对应矩阵乘法，逆对应伴随矩阵』句式补全。
+    L3: 只开放交比不变性的已证桥接；群结构与分类的一般声明不存在，保持阻塞。
+    L4: 交比部分可独立复现；群结构与分类仍是未形式化扩展。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能说出复合与矩阵乘法的对应关系，并给出不动点方程。
+    L2: 能补全句式并说明分类判据是归一化后的迹。
+    L3: 完成交比部分的桥接并明确其范围；不计作群结构证明完成。
+    L4: 交比部分和群结构部分分别评估，禁止把交比当群结构。
+  generic_formal_status: blocked_declaration_absent
+- id: ch08-riemann-map
+  name: Riemann 映射定理
+  label: 定理 8.3（Riemann 映射定理）
+  statement: "任何非空、单连通且不等于整个复平面的区域 Ω，都存在双全纯映射 f : Ω → 𝔻；指定 f(z₀)=0 与 f′(z₀)>0 后唯一"
+  lean_name: null
+  source: 第 8 章 单元四
+  text_anchor: 定理 8.3
+  difficulty: 5
+  depends:
+  - ch08-mobius-group
+  steps:
+  - id: ch08-riemann-map-01
+    kind: conceptual
+    lemma: 存在性（正规族 + 平方根技巧）
+    intent: 说明 Riemann 映射定理存在性证明的两步骨架。
+    difficulty: 5
+    depends:
+    - ch08-mobius-group-02
+    hints:
+    - 第一步：把 Ω 到 𝔻 的全纯函数用正规族取极值函数
+    - 第二步：若不满射，用平方根技巧造出模更大的函数，得到矛盾
+    - 单连通性保证开方可以取单值分支
+    distractors:
+    - 认为存在性可由 Möbius 变换直接给出
+    - 忽略"单连通"是开方单值的必要条件
+  - id: ch08-riemann-map-02
+    kind: conceptual
+    lemma: 唯一性与圆盘自同构
+    intent: 说明映射的唯一性条件与圆盘自同构的自由度。
+    difficulty: 4
+    depends:
+    - ch08-riemann-map-01
+    hints:
+    - 两个映射之复合是圆盘的自同构
+    - 圆盘自同构有三个实参数（旋转 + 两个方向的平移）
+    - 条件"映到 0"与"导数为正"恰好消掉其中两个
+    distractors:
+    - 认为唯一性条件只有一个
+    - 把圆盘自同构的参数量说成两个
+  layers:
+    L1: 问『Riemann 映射定理要求的区域条件』；选项：单连通且非空 / 连通 / 有界。
+    L2: 用『正规族取极值函数 + 平方根技巧证满射』句式补全。
+    L3: 只开放交比与保角性的已证桥接；映射存在性与唯一性的一般声明不存在，保持阻塞。
+    L4: 交比部分可独立复现；映射存在性仍是未形式化扩展。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能说出定理的三个区域条件与唯一性条件。
+    L2: 能补全句式并指出平方根技巧的作用。
+    L3: 完成已证部分的桥接并明确其范围；不计作映射定理证明完成。
+    L4: 已证部分和映射定理部分分别评估，禁止把已证部分当定理证明。
+  generic_formal_status: blocked_declaration_absent
+- id: ch08-schwarz-reflection
+  name: Schwarz 反射原理
+  label: 定理 8.4（反射原理）
+  statement: 全纯函数若在实轴上的一段取实值，则可跨实轴反射延拓为全纯函数
+  lean_name: Statements.Ch08.schwarz_reflection
+  source: 第 8 章 单元五
+  text_anchor: 定理 8.4
+  difficulty: 3
+  depends:
+  - ch08-riemann-map
+  steps:
+  - id: ch08-schwarz-reflection-01
+    kind: definition
+    lemma: 反射构造
+    intent: 确认反射构造在上半平面上与原函数一致。
+    difficulty: 2
+    depends: []
+    hints:
+    - 反射的定义是"取共轭后再映回"
+    - 在上半平面上反射等于恒等，因此反射值就是原函数值
+    - 在下半平面上反射给出镜像的共轭值
+    distractors:
+    - 把反射写成"取负号"
+    - 认为反射在下半平面上也等于原函数
+  - id: ch08-schwarz-reflection-02
+    kind: proof
+    lemma: 反射延拓的存在性与全纯性
+    intent: 说明反射延拓存在且在全区域上全纯。
+    difficulty: 4
+    depends:
+    - ch08-schwarz-reflection-01
+    hints:
+    - 前提有三：区域关于实轴对称、上半部分可微、实轴上取实值
+    - 拼接出的函数在实轴两侧都全纯，由可微性延拓定理得到整体全纯
+    - 实轴上的实值条件正是保证两侧拼接连续的关键
+    distractors:
+    - 以为只要区域对称就够了
+    - 忘记实轴上取实值这一条件
+  layers:
+    L1: 问『反射原理的三个前提』；选项：区域对称 + 上半可微 + 实轴取实值 / 只要求区域对称 / 只要求连续。
+    L2: 用『反射是取共轭后映回，上半保持原值、下半给出镜像』句式补全。
+    L3: 正式桥接题；按现有 step 使用规范声明，见题库。
+    L4: 已证定理的独立证明练习；完成接口桥接不等于独立构造。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能说出反射原理的三个前提并解释实值条件的作用。
+    L2: 能补全句式并说明反射在上下半平面的取值。
+    L3: 规范题面中一个桥接空编译通过，并解释必要假设。
+    L4: 独立构造与标准公理审计通过；按真实证明范围评估。
+  formal_status: proved_standard_axioms
+- id: ch08-sc-formula
+  name: Schwarz–Christoffel 变换
+  label: 定理 8.5（SC 公式）
+  statement: f(z) = A + C∫^z ∏(ζ−a_k)^{α_k−1}dζ 把上半平面映到多边形内部，顶点指数为 α_k−1 且满足 ∑(α_k−1) = −2
+  lean_name: null
+  source: 第 8 章 单元六
+  text_anchor: 定理 8.5
+  difficulty: 5
+  depends:
+  - ch08-schwarz-reflection
+  steps:
+  - id: ch08-sc-formula-01
+    kind: computation
+    lemma: 顶点指数的记账
+    intent: 说明顶点指数为何是内角减一，以及指数和为何被锁定。
+    difficulty: 4
+    depends:
+    - ch08-schwarz-reflection-02
+    hints:
+    - 绕顶点转过的角度被被积函数乘以指数倍
+    - 保角要求像侧内角等于 α_kπ，故指数为 α_k−1
+    - 多边形内角和给出 ∑(α_k−1) = −2
+    distractors:
+    - 把指数记成 α_k
+    - 忽略指数和的约束
+  - id: ch08-sc-formula-02
+    kind: conceptual
+    lemma: 自由参数与典型特例
+    intent: 说明 SC 公式中哪些量自由、哪些量被数据决定。
+    difficulty: 4
+    depends:
+    - ch08-sc-formula-01
+    hints:
+    - 顶点原像 a_k 可任取，因为上半平面的 Möbius 自同构有三个实参数
+    - A 决定平移，C 决定尺度与旋转
+    - 条带对应两个无穷远顶点、指数 −1 与 −1
+    distractors:
+    - 认为顶点内角是自由参数
+    - 忘记 A 与 C 分别管平移与尺度
+  layers:
+    L1: 问『SC 公式中顶点指数是内角还是内角减一』；选项：内角减一 / 内角 / 内角加倍。
+    L2: 用『绕顶点转角被乘以指数倍，保角要求指数为 α_k−1』句式补全。
+    L3: 只开放反射原理的已证桥接；SC 公式的一般声明不存在，保持阻塞。
+    L4: 反射部分可独立复现；SC 公式仍是未形式化扩展。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能说出顶点指数与内角的关系，并解释指数和为何是 −2。
+    L2: 能补全句式并说明记账过程。
+    L3: 完成已证部分的桥接并明确其范围；不计作 SC 公式证明完成。
+    L4: 已证部分和 SC 公式部分分别评估，禁止把已证部分当定理证明。
+  generic_formal_status: blocked_declaration_absent
+- id: ch08-harmonic-conformal
+  name: 调和函数与共形映射
+  label: 定理 8.6（调和性的复分析写法）
+  statement: 全纯函数的实部与虚部都是调和函数；圆盘上的调和函数存在全纯的共轭调和函数
+  lean_name: Statements.Ch08.holomorphic_real_imag_harmonic
+  source: 第 8 章 单元七
+  text_anchor: 定理 8.6
+  difficulty: 3
+  depends:
+  - ch08-conformal-def
+  steps:
+  - id: ch08-harmonic-conformal-01
+    kind: proof
+    lemma: Cauchy–Riemann 方程即无旋与不可压
+    intent: 说明全纯函数的实虚部调和这一结论的物理含义。
+    difficulty: 3
+    depends:
+    - ch08-conformal-def-01
+    hints:
+    - C-R 方程给出实部与虚部的一阶偏导之间的对应
+    - 这恰好是二维场"无旋且不可压"的解析写法
+    - 故全纯函数的实虚部都是调和函数
+    distractors:
+    - 把结论说成"只有实部调和"
+    - 以为调和性需要额外假设
+  - id: ch08-harmonic-conformal-02
+    kind: proof
+    lemma: 共轭调和函数的存在
+    intent: 说明调和函数在圆盘上能找到全纯的"伙伴"。
+    difficulty: 4
+    depends:
+    - ch08-harmonic-conformal-01
+    hints:
+    - 给定调和函数 u，可构造全纯函数 F 使 Re F = u
+    - F 的虚部就是 u 的共轭调和函数
+    - 圆盘上该构造可用 Schwarz 积分给出
+    distractors:
+    - 认为共轭调和函数在任意区域上都存在
+    - 忽略区域需要单连通
+  layers:
+    L1: 问『Cauchy–Riemann 方程在物理上对应什么』；选项：无旋 + 不可压 / 有旋 + 可压 / 无关。
+    L2: 用『C-R 方程是二维场无旋与不可压的解析写法，故实虚部皆调和』句式补全。
+    L3: 正式桥接题；按现有 step 使用规范声明，见题库。
+    L4: 已证定理的独立证明练习；完成接口桥接不等于独立构造。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能说出调和性的物理含义与共轭调和函数的作用。
+    L2: 能补全句式并指出 C-R 方程的角色。
+    L3: 规范题面中一个桥接空编译通过，并解释必要假设。
+    L4: 独立构造与标准公理审计通过；按真实证明范围评估。
+  formal_status: proved_standard_axioms
+- id: ch08-poisson-dirichlet
+  name: Poisson 公式与 Dirichlet 问题
+  label: 定理 8.7（Poisson 公式）
+  statement: 圆盘上以 u₀ 为边界值的调和函数由 Poisson 积分给出：u(w) = (1/2π)∫₀^{2π} P_{rw}(θ) u₀(re^{iθ}) dθ
+  lean_name: Statements.Ch08.poisson_unit_disk
+  source: 第 8 章 单元七
+  text_anchor: 定理 8.7
+  difficulty: 3
+  depends:
+  - ch08-harmonic-conformal
+  steps:
+  - id: ch08-poisson-dirichlet-01
+    kind: proof
+    lemma: 圆盘上的 Poisson 公式
+    intent: 说明圆盘上 Dirichlet 问题的闭式解由 Poisson 积分给出。
+    difficulty: 3
+    depends:
+    - ch08-harmonic-conformal-01
+    hints:
+    - Poisson 核是圆盘上"边界的影子"
+    - 核在边界上退化为 Dirac 质量，于是边界值被原样搬运到内部
+    - 该积分给出唯一的调和延拓
+    distractors:
+    - 把核写成常数（那样无法携带边界信息）
+    - 忘记归一化因子
+  - id: ch08-poisson-dirichlet-02
+    kind: proof
+    lemma: 一般圆上的 Poisson 公式
+    intent: 说明圆盘公式可平移到任意圆心。
+    difficulty: 3
+    depends:
+    - ch08-poisson-dirichlet-01
+    hints:
+    - 把圆盘公式做一次平移与伸缩即得一般圆的公式
+    - 核中出现的两个距离项分别是到边界点与到场的点
+    - 这也解释了为什么共形映射能把复杂区域的解搬回圆盘
+    distractors:
+    - 认为核只依赖半径不依赖圆心
+    - 把两个距离项写反
+  layers:
+    L1: 问『Poisson 核的作用是什么』；选项：把边界值搬运到内部 / 求导数 / 计算弧长。
+    L2: 用『核在边界上退化为 Dirac 质量，故边界值被原样搬运』句式补全。
+    L3: 正式桥接题；按现有 step 使用规范声明，见题库。
+    L4: 已证定理的独立证明练习；完成接口桥接不等于独立构造。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能写出 Poisson 核的形态并说明它如何携带边界数据。
+    L2: 能补全句式并说明核在边界上的极限行为。
+    L3: 规范题面中一个桥接空编译通过，并解释必要假设。
+    L4: 独立构造与标准公理审计通过；按真实证明范围评估。
+  formal_status: proved_standard_axioms

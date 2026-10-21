@@ -1,0 +1,113 @@
+# Channel 3 · 章节任务清单 · ch04　Cauchy 积分公式及其推论
+#
+# 本文件是本章「一个学习任务 + 若干证明任务」的唯一事实源。
+# 字段与校验规则见 00_生产规范/章节任务清单规范.md。
+# proofTasks[].stepId 必须命中 proof-ir，entryId 必须命中 proof-ir 条目，unitId 必须命中教材单元索引。
+
+chapterKey: ch04
+title: Cauchy 积分公式及其推论
+studyTask:
+  taskId: ch04-study
+  title: 本章教材精读
+  summary: 以 Cauchy 积分公式为核心，推出 Liouville 定理、代数基本定理、最大模原理与 Morera 定理。
+  unitIds:
+    - ch04-u01
+    - ch04-u02
+    - ch04-u03
+    - ch04-u04
+    - ch04-u05
+    - ch04-u06
+    - ch04-u07
+    - ch04-u08
+proofTasks:
+  - order: 1
+    stepId: ch04-cauchy-formula-01
+    entryId: ch04-cauchy-formula
+    unitId: ch04-u01
+    title: 挖洞圆环：用 Cauchy 定理把外圆积分转移到内圆，利用 f 在挖洞…
+    difficulty: 3
+    layer: L3
+  - order: 2
+    stepId: ch04-cauchy-formula-02
+    entryId: ch04-cauchy-formula
+    unitId: ch04-u01
+    title: 由积分等式 ∮ f ζ/(ζ-z) = 2πi·f(z) 解出 f(z)
+    difficulty: 2
+    layer: L3
+  - order: 3
+    stepId: ch04-higher-deriv-03
+    entryId: ch04-higher-deriv
+    unitId: ch04-u02
+    title: 对 Cauchy 公式关于 z 求 n 阶导数，被积函数对 z 逐次求…
+    difficulty: 3
+    noQuiz: true
+    layer: L2
+  - order: 4
+    stepId: ch04-cauchy-estimate-07
+    entryId: ch04-cauchy-estimate
+    unitId: ch04-u03
+    title: 用高阶导数公式 + ML 不等式：|f^{(n)}(z₀)| ≤ n!…
+    difficulty: 2
+    layer: L2
+  - order: 5
+    stepId: ch04-liouville-04
+    entryId: ch04-liouville
+    unitId: ch04-u04
+    title: 有界整函数是常数：令 R→∞，Cauchy 估计给出 f'(z) ≤…
+    difficulty: 2
+    layer: L3
+  - order: 6
+    stepId: ch04-fta-05
+    entryId: ch04-fta
+    unitId: ch04-u04
+    title: 反证法：假设 P(z) 无零点，则 1/P 是有界整函数，由 Liou…
+    difficulty: 3
+    noQuiz: true
+    layer: L2
+  - order: 7
+    stepId: ch04-max-mod-06
+    entryId: ch04-max-mod
+    unitId: ch04-u05
+    title: 闭圆盘上的最大值在边界上：若 f 在内部某点取最大值，则 f 为常数
+    difficulty: 2
+    noQuiz: true
+    layer: L1
+  - order: 8
+    stepId: ch04-max-mod-region-08
+    entryId: ch04-max-mod-region
+    unitId: ch04-u05
+    title: 由圆盘版 + 连通性推出 f 为常数：若 |f| 在某点取最大值，则该…
+    difficulty: 3
+    noQuiz: true
+    layer: L1
+  - order: 9
+    stepId: ch04-morera-09
+    entryId: ch04-morera
+    unitId: ch04-u06
+    title: 由矩形围道积分为零推出原函数存在，再推出全纯：用矩形 Goursat…
+    difficulty: 4
+    layer: L3
+  - order: 10
+    stepId: ch04-uniform-conv-10
+    entryId: ch04-uniform-conv
+    unitId: ch04-u06
+    title: 用 Morera + 一致收敛下积分与极限交换：对任意矩形围道，∫ f…
+    difficulty: 4
+    noQuiz: true
+    layer: L1
+  - order: 11
+    stepId: ch04-parametric-int-11
+    entryId: ch04-parametric-int
+    unitId: ch04-u07
+    title: 在 Ω 内取小圆盘，以 Cauchy 估计控制导数，受控积分求导得到…
+    difficulty: 4
+    noQuiz: true
+    layer: L1
+  - order: 12
+    stepId: ch04-schwarz-reflect-12
+    entryId: ch04-schwarz-reflect
+    unitId: ch04-u07
+    title: 实轴实值保证反射拼接连续
+    difficulty: 4
+    noQuiz: true
+    layer: L2

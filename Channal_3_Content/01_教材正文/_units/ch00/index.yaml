@@ -1,0 +1,60 @@
+chapterKey: ch00
+title: Lean 4 与形式化数学入门
+segment: lean
+order: 0
+units:
+  - unitId: ch00-u01
+    order: 1
+    title: 命题即类型，证明即项
+    objectives:
+      - 理解"命题是类型、证明是项"的核心隐喻，能区分命题与证明
+      - 能认出证明目标与假设在 Lean 界面中的位置
+      - 明白类型检查通过就意味着证明无漏洞
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: []
+    conceptual: true
+  - unitId: ch00-u02
+    order: 2
+    title: 四板斧之 ring 与 norm_num
+    objectives:
+      - 会用 ring 判定复数环恒等式，理解它为何不必展开实虚部
+      - 会用 norm_num 完成具体数值计算
+      - 能判断一个目标该交给 ring 还是 norm_num
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch00-add-comm, ch00-mul-distrib, ch00-norm-num, ch00-exercise-mul-comm]
+  - unitId: ch00-u03
+    order: 3
+    title: 四板斧之 field_simp 与 linarith
+    objectives:
+      - 会用 field_simp 通分并清去分母，理解其对分母非零前提的依赖
+      - 会用 linarith 处理实数线性（不）等式
+      - 能说明为什么复数模的不等式推理常常先化归为实数线性关系
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch00-field-simp, ch00-linarith, ch00-exercise-frac-mul]
+  - unitId: ch00-u04
+    order: 4
+    title: 四拼装之 apply 与 exact
+    objectives:
+      - 会用 exact 直接交出手上已有的项
+      - 会用 apply 把目标替换成引理的前提，理解"倒着推"
+      - 能区分何时用 apply、何时用 exact
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch00-conj-conj, ch00-normsq-nonneg]
+  - unitId: ch00-u05
+    order: 5
+    title: 四拼装之 rw 与 calc
+    objectives:
+      - 会用 rw 按等式引理重写目标中的一处
+      - 会用 calc 写出贴近纸笔习惯的等式链
+      - 能把一段纸笔推导翻译成 calc 链
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch00-calc, ch00-rw]
+  - unitId: ch00-u06
+    order: 6
+    title: 复数类型 ℂ 与 Complex.ext
+    objectives:
+      - 认识复数类型 ℂ 及其实部、虚部两个分量
+      - 会用 Complex.ext 把复数相等拆成实部、虚部两个目标
+      - 能完整证明 z\bar z = |z|^2 并把结果用于相量叠加
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch00-ext-crit, ch00-mul-conj, ch00-normsq-add, ch00-conj-conj, ch00-normsq-nonneg]

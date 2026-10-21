@@ -1,0 +1,125 @@
+# Channel 3 · 章节任务清单 · ch06　留数辐角原理与实积分计算
+#
+# 本文件是本章「一个学习任务 + 若干证明任务」的唯一事实源。
+# 字段与校验规则见 00_生产规范/章节任务清单规范.md。
+# proofTasks[].stepId 必须命中 proof-ir，entryId 必须命中 proof-ir 条目，unitId 必须命中教材单元索引。
+
+chapterKey: ch06
+title: 留数辐角原理与实积分计算
+studyTask:
+  taskId: ch06-study
+  title: 本章教材精读
+  summary: 掌握留数的定义与计算、辐角原理与 Rouché 定理，并用留数计算各类实积分。
+  unitIds:
+    - ch06-u01
+    - ch06-u02
+    - ch06-u03
+    - ch06-u04
+    - ch06-u05
+    - ch06-u06
+    - ch06-u07
+    - ch06-u08
+proofTasks:
+  - order: 1
+    stepId: ch06-residue-def-01
+    entryId: ch06-residue-def
+    unitId: ch06-u01
+    title: 留数 = Laurent 系数 a₋₁ 的定义性展开
+    difficulty: 1
+    noQuiz: true
+    layer: L1
+  - order: 2
+    stepId: ch06-residue-thm-01
+    entryId: ch06-two-pi-i
+    unitId: ch06-u01
+    title: 确认归一化因子非零：2 ≠ 0、π ≠ 0、i ≠ 0，三者乘积非零
+    difficulty: 1
+    layer: L3
+  - order: 3
+    stepId: ch06-residue-thm-01b
+    entryId: ch06-two-pi-i
+    unitId: ch06-u01
+    title: 2πi 与其倒数相乘为 1（可除环中的标准约去）
+    difficulty: 1
+    layer: L1
+  - order: 4
+    stepId: ch06-residue-thm-02
+    entryId: ch06-residue-thm
+    unitId: ch06-u01
+    title: 已证正式接口：核对真实假设后桥接
+    difficulty: 3
+    layer: L3
+  - order: 5
+    stepId: ch06-simple-pole-01
+    entryId: ch06-simple-pole
+    unitId: ch06-u02
+    title: 已证正式接口：核对真实假设后桥接
+    difficulty: 2
+    noQuiz: true
+    layer: L2
+  - order: 6
+    stepId: ch06-pole-order-01
+    entryId: ch06-pole-order
+    unitId: ch06-u02
+    title: 已证正式接口：核对真实假设后桥接
+    difficulty: 3
+    layer: L2
+  - order: 7
+    stepId: ch06-infinity-01
+    entryId: ch06-infinity
+    unitId: ch06-u03
+    title: 已证正式接口：核对真实假设后桥接
+    difficulty: 4
+    layer: L3
+  - order: 8
+    stepId: ch06-argument-principle-01
+    entryId: ch06-argument-principle
+    unitId: ch06-u04
+    title: 已证正式接口：核对真实假设后桥接
+    difficulty: 3
+    layer: L3
+  - order: 9
+    stepId: ch06-rouche-01
+    entryId: ch06-rouche
+    unitId: ch06-u04
+    title: 已证正式接口：核对真实假设后桥接
+    difficulty: 3
+    layer: L3
+  - order: 10
+    stepId: ch06-argument-principle-02
+    entryId: ch06-fta
+    unitId: ch06-u04
+    title: 已证正式接口：核对真实假设后桥接
+    difficulty: 2
+    noQuiz: true
+    layer: L2
+  - order: 11
+    stepId: ch06-real-rational-01
+    entryId: ch06-real-rational
+    unitId: ch06-u05
+    title: 纸笔一般方法保留
+    difficulty: 3
+    noQuiz: true
+    layer: L2
+  - order: 12
+    stepId: ch06-trig-rational-01
+    entryId: ch06-trig-rational
+    unitId: ch06-u05
+    title: 纸笔一般方法保留
+    difficulty: 3
+    noQuiz: true
+    layer: L1
+  - order: 13
+    stepId: ch06-jordan-01
+    entryId: ch06-jordan
+    unitId: ch06-u06
+    title: 纸笔一般方法保留
+    difficulty: 4
+    layer: L1
+  - order: 14
+    stepId: ch06-multivalued-01
+    entryId: ch06-multivalued
+    unitId: ch06-u07
+    title: 纸笔一般方法保留
+    difficulty: 4
+    layer: L3

@@ -1,0 +1,287 @@
+# 题库（quiz-bank）：Ch12 · 椭圆函数引论
+# schema 对应 design.md §2.3.2；stepId 必须存在于 proof-ir（加载器校验对齐）。
+# 防泄露分层：answer/candidates/reference/blanks/l2check 仅服务端内存持有，永不下发。
+chapter_key: ch12
+steps:
+  # ---------------- ℘ 的周期性与奇偶性 ----------------
+  - stepId: ch12-periodic-01
+    title: 关卡：℘ 的双周期性
+    skeleton: |
+      open Filter Topology
+      -- ℘ 沿格点平移不变。
+      example (L : PeriodPair) (z : ℂ) (l : ↥L.lattice) :
+          L.weierstrassP (z + ↑l) = L.weierstrassP z := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 填入给出 ℘ 周期性的引理
+        match: exact
+        answer: "exact L.weierstrassP_add_coe z l"
+    reference:
+      code: |
+        open Filter Topology
+        example (L : PeriodPair) (z : ℂ) (l : ↥L.lattice) :
+            L.weierstrassP (z + ↑l) = L.weierstrassP z := by
+          exact L.weierstrassP_add_coe z l
+      walkthrough:
+        - "℘ 定义为格点上的和，平移把格点集映为自身。"
+        - "求和项之间一一对应，因此取值不变。"
+    blanks:
+      - layer: L1
+        slotKey: wp-period
+        prompt: 判断：℘ 沿格点平移保持不变，因此是椭圆函数。
+        answer: "沿格点平移不变"
+      - layer: L2
+        slotKey: wp-period-why
+        prompt: 用一句话说明周期性为什么成立。
+        answer: "平移把格点集映为自身，求和项一一对应"
+    l2check:
+      type: keywords
+      mustInclude: ["格点"]
+      mustExclude: []
+
+  - stepId: ch12-parity-02
+    title: 关卡：℘ 的偶性
+    skeleton: |
+      open Filter Topology
+      -- ℘ 是偶函数。
+      example (L : PeriodPair) (z : ℂ) : L.weierstrassP (-z) = L.weierstrassP z := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 填入给出 ℘ 偶性的引理
+        match: exact
+        answer: "exact L.weierstrassP_neg z"
+    reference:
+      code: |
+        open Filter Topology
+        example (L : PeriodPair) (z : ℂ) : L.weierstrassP (-z) = L.weierstrassP z := by
+          exact L.weierstrassP_neg z
+      walkthrough:
+        - "格点集关于原点对称。"
+        - "换元 z ↦ −z 后求和项重新配对，得到相等。"
+    blanks:
+      - layer: L1
+        slotKey: wp-parity
+        prompt: 判断：℘ 是偶函数。
+        answer: "偶函数"
+      - layer: L2
+        slotKey: wp-parity-why
+        prompt: 用一句话说明偶性的来源。
+        answer: "格点集关于原点对称，换元后求和项重新配对"
+    l2check:
+      type: keywords
+      mustInclude: ["对称"]
+      mustExclude: []
+
+  - stepId: ch12-deriv-periodic-03
+    title: 关卡：℘′ 的双周期性
+    skeleton: |
+      open Filter Topology
+      -- ℘′ 同样沿格点平移不变。
+      example (L : PeriodPair) (z : ℂ) (l : ↥L.lattice) :
+          L.derivWeierstrassP (z + ↑l) = L.derivWeierstrassP z := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 填入给出 ℘′ 周期性的引理
+        match: exact
+        answer: "exact L.derivWeierstrassP_add_coe z l"
+    reference:
+      code: |
+        open Filter Topology
+        example (L : PeriodPair) (z : ℂ) (l : ↥L.lattice) :
+            L.derivWeierstrassP (z + ↑l) = L.derivWeierstrassP z := by
+          exact L.derivWeierstrassP_add_coe z l
+      walkthrough:
+        - "℘′ 是 ℘ 的逐项导数，同样的换元给出相同的配对。"
+        - "因此 ℘′ 也是椭圆函数。"
+    blanks:
+      - layer: L1
+        slotKey: wpd-period
+        prompt: 判断：℘′ 也是双周期函数。
+        answer: "也是双周期函数"
+      - layer: L2
+        slotKey: wpd-period-why
+        prompt: 用一句话说明 ℘′ 周期性的来源。
+        answer: "逐项求导后用同样的换元重新配对"
+    l2check:
+      type: keywords
+      mustInclude: ["换元"]
+      mustExclude: []
+
+  # ---------------- 代数微分方程与极点阶 ----------------
+  - stepId: ch12-ode-04
+    title: 关卡：Weierstrass 代数微分方程
+    skeleton: |
+      open Filter Topology
+      -- ℘′² = 4℘³ − g₂℘ − g₃。
+      example (L : PeriodPair) (z : ℂ) (hz : z ∉ (L.lattice : Set ℂ)) :
+          L.derivWeierstrassP z ^ 2 = 4 * L.weierstrassP z ^ 3 - L.g₂ * L.weierstrassP z - L.g₃ := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 填入给出 Weierstrass 代数微分方程的引理
+        match: exact
+        answer: "exact L.derivWeierstrassP_sq z hz"
+    reference:
+      code: |
+        open Filter Topology
+        example (L : PeriodPair) (z : ℂ) (hz : z ∉ (L.lattice : Set ℂ)) :
+            L.derivWeierstrassP z ^ 2 = 4 * L.weierstrassP z ^ 3 - L.g₂ * L.weierstrassP z - L.g₃ := by
+          exact L.derivWeierstrassP_sq z hz
+      walkthrough:
+        - "用 ℘″ = 6℘² − g₂/2，乘以 ℘′ 后积分。"
+        - "积分常数由 ℘ 在无穷远处的展开定出。"
+    blanks:
+      - layer: L1
+        slotKey: wp-ode
+        prompt: 判断：℘′² = 4℘³ − g₂℘ − g₃。
+        answer: "4℘³ − g₂℘ − g₃"
+      - layer: L2
+        slotKey: wp-ode-why
+        prompt: 用一句话说明该方程的意义。
+        answer: "℘′ 可用 ℘ 的多项式表示，℘ 由两个常数决定"
+    l2check:
+      type: keywords
+      mustInclude: ["常数"]
+      mustExclude: []
+
+  - stepId: ch12-pole-05
+    title: 关卡：℘ 在格点处的极点阶
+    skeleton: |
+      open Filter Topology
+      -- 每个格点处是二阶极点。
+      example (L : PeriodPair) (l₀ : ℂ) (hl₀ : l₀ ∈ (L.lattice : Set ℂ)) :
+          meromorphicOrderAt L.weierstrassP l₀ = -2 := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 填入给出 ℘ 极点阶的引理
+        match: exact
+        answer: "exact L.order_weierstrassP l₀ hl₀"
+    reference:
+      code: |
+        open Filter Topology
+        example (L : PeriodPair) (l₀ : ℂ) (hl₀ : l₀ ∈ (L.lattice : Set ℂ)) :
+            meromorphicOrderAt L.weierstrassP l₀ = -2 := by
+          exact L.order_weierstrassP l₀ hl₀
+      walkthrough:
+        - "主项 1/(z − λ)² 给出二阶极点。"
+        - "其余格点的贡献在 λ 处解析，不改变极点阶。"
+    blanks:
+      - layer: L1
+        slotKey: wp-pole
+        prompt: 判断：℘ 在每个格点处是二阶极点。
+        answer: "二阶极点"
+      - layer: L2
+        slotKey: wp-pole-why
+        prompt: 用一句话说明极点阶的来源。
+        answer: "主项 1/(z − λ)² 给出二阶极点，其余项在 λ 处解析"
+    l2check:
+      type: keywords
+      mustInclude: ["主项"]
+      mustExclude: []
+
+  # ---------------- 解析性与亚纯性 ----------------
+  - stepId: ch12-analytic-06
+    title: 关卡：℘ 在格点之外的解析性
+    skeleton: |
+      open Filter Topology
+      -- 去掉格点后 ℘ 解析。
+      example (L : PeriodPair) : AnalyticOnNhd ℂ L.weierstrassP (↑L.lattice)ᶜ := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 填入给出 ℘ 解析性的引理
+        match: exact
+        answer: "exact L.analyticOnNhd_weierstrassP"
+    reference:
+      code: |
+        open Filter Topology
+        example (L : PeriodPair) : AnalyticOnNhd ℂ L.weierstrassP (↑L.lattice)ᶜ := by
+          exact L.analyticOnNhd_weierstrassP
+      walkthrough:
+        - "级数在格点之外局部一致收敛。"
+        - "一致收敛保证逐项求和与逐项求导都合法。"
+    blanks:
+      - layer: L1
+        slotKey: wp-analytic
+        prompt: 判断：℘ 在去掉格点后的区域上处处解析。
+        answer: "去掉格点后解析"
+      - layer: L2
+        slotKey: wp-analytic-why
+        prompt: 用一句话说明一致收敛的作用。
+        answer: "保证逐项求和与逐项求导合法"
+    l2check:
+      type: keywords
+      mustInclude: ["一致收敛"]
+      mustExclude: []
+
+  - stepId: ch12-meromorphic-07
+    title: 关卡：℘ 的亚纯性
+    skeleton: |
+      open Filter Topology
+      -- ℘ 是整平面上的亚纯函数。
+      example (L : PeriodPair) : Meromorphic L.weierstrassP := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 填入给出 ℘ 亚纯性的引理
+        match: exact
+        answer: "exact L.meromorphic_weierstrassP"
+    reference:
+      code: |
+        open Filter Topology
+        example (L : PeriodPair) : Meromorphic L.weierstrassP := by
+          exact L.meromorphic_weierstrassP
+      walkthrough:
+        - "解析性加上格点处的孤立极点即给出亚纯性。"
+        - "这是「椭圆函数是亚纯函数」这一类的样板。"
+    blanks:
+      - layer: L1
+        slotKey: wp-meromorphic
+        prompt: 判断：℘ 在整个复平面上是亚纯函数。
+        answer: "整个复平面上亚纯"
+      - layer: L2
+        slotKey: wp-meromorphic-why
+        prompt: 用一句话说明亚纯性由什么给出。
+        answer: "格点外解析加上格点处的孤立极点"
+    l2check:
+      type: keywords
+      mustInclude: ["孤立极点"]
+      mustExclude: []
+
+  - stepId: ch12-deriv-08
+    title: 关卡：形式导数与 ℘′ 一致
+    skeleton: |
+      open Filter Topology
+      -- 形式导数恒等于逐项定义的 ℘′。
+      example (L : PeriodPair) : deriv L.weierstrassP = L.derivWeierstrassP := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 填入给出 deriv ℘ = ℘′ 的引理
+        match: exact
+        answer: "exact L.deriv_weierstrassP"
+    reference:
+      code: |
+        open Filter Topology
+        example (L : PeriodPair) : deriv L.weierstrassP = L.derivWeierstrassP := by
+          exact L.deriv_weierstrassP
+      walkthrough:
+        - "逐项求导后与 ℘′ 的级数一致。"
+        - "这是一个全等式，在格点处作为垃圾值也成立。"
+    blanks:
+      - layer: L1
+        slotKey: wp-deriv
+        prompt: 判断：deriv ℘ 与 ℘′ 处处相等。
+        answer: "处处相等"
+      - layer: L2
+        slotKey: wp-deriv-why
+        prompt: 用一句话说明这个等式为什么可以放心使用。
+        answer: "逐项求导后两者级数一致，是全等式"
+    l2check:
+      type: keywords
+      mustInclude: ["逐项"]
+      mustExclude: []

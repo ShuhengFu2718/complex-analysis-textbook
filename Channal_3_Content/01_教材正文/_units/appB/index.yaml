@@ -1,0 +1,50 @@
+chapterKey: appB
+title: 单连通性与 Jordan 曲线定理（阅读材料）
+segment: analysis
+order: 14
+units:
+  - unitId: appB-u01
+    order: 1
+    title: 单连通性的等价刻画
+    objectives:
+      - 会定义区域与单连通性，并陈述四种等价刻画
+      - 会说明「有洞」如何破坏路径无关性与原函数存在性
+      - 会说明单连通与逐点单连通的区别
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [appb-simply-connected]
+  - unitId: appB-u02
+    order: 2
+    title: 缠绕数与指数映射
+    objectives:
+      - 会定义绕数并说明其整数性与局部常值性
+      - 会说明绕数与留数、辐角原理的统一
+      - 会说明绕数的加性与同伦不变性
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [appb-winding]
+  - unitId: appB-u03
+    order: 3
+    title: Jordan 曲线定理
+    objectives:
+      - 会陈述 Jordan 曲线定理与 Schoenflies 定理
+      - 会说明内部连通性的证明难点
+      - 会说明该定理在留数定理证明中的位置
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [appb-jordan]
+  - unitId: appB-u04
+    order: 4
+    title: Cauchy 定理的一般形式
+    objectives:
+      - 会陈述绕数加权的 Cauchy 定理与积分公式
+      - 会说明 Cauchy 公式为何不需要区域单连通
+      - 会说明闭曲线分解定理的作用
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [appb-cauchy-general]
+  - unitId: appB-u05
+    order: 5
+    title: 留数定理与 Jordan 曲线的注记
+    objectives:
+      - 会陈述留数定理的 Jordan 形式与绕数加权形式
+      - 会说明辐角原理与 Rouché 定理作为留数定理特例的结构
+      - 会给出围道—绕数—留数—积分的统一图景
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [appb-residue-jordan]

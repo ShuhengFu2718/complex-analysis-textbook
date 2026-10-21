@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400" role="img">
+  <title>复数加法的平行四边形法则：z1 与 z2 相加等于两条向量首尾相接后的合成向量</title>
+  <defs>
+    <marker id="arw-0002-a" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L7,3 L0,6 Z" style="fill: var(--viz-axis)"/>
+    </marker>
+    <marker id="arw-0002-o" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L7,3 L0,6 Z" style="fill: var(--viz-object)"/>
+    </marker>
+    <marker id="arw-0002-r" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L7,3 L0,6 Z" style="fill: var(--viz-result)"/>
+    </marker>
+  </defs>
+
+  <g style="stroke: var(--viz-grid); stroke-width: 1; stroke-dasharray: 3 5">
+    <line x1="35" y1="20" x2="35" y2="380"/>
+    <line x1="90" y1="20" x2="90" y2="380"/>
+    <line x1="145" y1="20" x2="145" y2="380"/>
+    <line x1="200" y1="20" x2="200" y2="380"/>
+    <line x1="255" y1="20" x2="255" y2="380"/>
+    <line x1="310" y1="20" x2="310" y2="380"/>
+    <line x1="365" y1="20" x2="365" y2="380"/>
+    <line x1="420" y1="20" x2="420" y2="380"/>
+    <line x1="475" y1="20" x2="475" y2="380"/>
+    <line x1="530" y1="20" x2="530" y2="380"/>
+    <line x1="585" y1="20" x2="585" y2="380"/>
+    <line x1="35" y1="20" x2="585" y2="20"/>
+    <line x1="35" y1="75" x2="585" y2="75"/>
+    <line x1="35" y1="130" x2="585" y2="130"/>
+    <line x1="35" y1="185" x2="585" y2="185"/>
+    <line x1="35" y1="240" x2="585" y2="240"/>
+    <line x1="35" y1="295" x2="585" y2="295"/>
+    <line x1="35" y1="350" x2="585" y2="350"/>
+  </g>
+
+  <line x1="45" y1="240" x2="600" y2="240" style="stroke: var(--viz-axis); stroke-width: 2" marker-end="url(#arw-0002-a)"/>
+  <line x1="200" y1="375" x2="200" y2="35" style="stroke: var(--viz-axis); stroke-width: 2" marker-end="url(#arw-0002-a)"/>
+  <text x="612" y="245" style="fill: var(--viz-axis); font-size: 15px; font-family: sans-serif; font-style: italic">Re</text>
+  <text x="208" y="45" style="fill: var(--viz-axis); font-size: 15px; font-family: sans-serif; font-style: italic">Im</text>
+  <text x="192" y="259" style="fill: var(--viz-axis); font-size: 14px; font-family: sans-serif; text-anchor: end">O</text>
+
+  <path d="M 200 240 L 310 212.5 L 354 124.5 L 244 152 Z" style="fill: var(--viz-region); fill-opacity: 0.5; stroke: none"/>
+
+  <line x1="244" y1="152" x2="354" y2="124.5" style="stroke: var(--viz-emphasis); stroke-width: 1.6; stroke-dasharray: 6 4"/>
+  <line x1="310" y1="212.5" x2="354" y2="124.5" style="stroke: var(--viz-emphasis); stroke-width: 1.6; stroke-dasharray: 6 4"/>
+
+  <line x1="200" y1="240" x2="310" y2="212.5" style="stroke: var(--viz-object); stroke-width: 2.2" marker-end="url(#arw-0002-o)"/>
+  <line x1="200" y1="240" x2="244" y2="152" style="stroke: var(--viz-object); stroke-width: 2.2" marker-end="url(#arw-0002-o)"/>
+  <line x1="200" y1="240" x2="354" y2="124.5" style="stroke: var(--viz-result); stroke-width: 2.6" marker-end="url(#arw-0002-r)"/>
+
+  <circle cx="200" cy="240" r="3.5" style="fill: var(--viz-axis)"/>
+  <circle cx="310" cy="212.5" r="5" style="fill: var(--viz-object)"/>
+  <circle cx="244" cy="152" r="5" style="fill: var(--viz-object)"/>
+  <circle cx="354" cy="124.5" r="5.5" style="fill: var(--viz-result)"/>
+
+  <text x="316" y="234" style="fill: var(--viz-object); font-size: 15px; font-family: sans-serif">z₁</text>
+  <text x="222" y="146" style="fill: var(--viz-object); font-size: 15px; font-family: sans-serif; text-anchor: end">z₂</text>
+  <text x="364" y="120" style="fill: var(--viz-result); font-size: 15px; font-family: sans-serif">z₁ + z₂</text>
+  <text x="330" y="330" style="fill: var(--viz-emphasis); font-size: 13px; font-family: sans-serif">虚线为平移副本，四边构成平行四边形</text>
+</svg>

@@ -1,0 +1,632 @@
+---
+title: "第 4 章　Cauchy 积分公式及其推论"
+subtitle: "复分析形式化互动教程 · 核心层"
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    code-fold: true
+    html-math-method: mathjax
+  pdf:
+    documentclass: book
+    number-sections: true
+---
+
+# 第 4 章　Cauchy 积分公式及其推论
+
+## 4.0 章首导航
+
+<!-- 模块 1：章首导航 -->
+
+**几何与物理全景。** 第 3 章告诉我们：若 $f$ 在一个围道所围区域内处处全纯，则沿围道的积分必定为零——这是 Cauchy 定理。本章要问一个更精细的问题：**如果围道内部有一个奇点 $z_0$，积分会给出什么？** 答案是惊人的——它直接给出了 $f$ 在 $z_0$ 处的函数值：
+
+$$f(z_0)=\frac{1}{2\pi i}\oint_\gamma\frac{f(z)}{z-z_0}\,dz.$$
+
+这就是 **Cauchy 积分公式**。它告诉我们：**全纯函数在区域内部的值由它在边界上的值完全决定**——这和实分析里"函数在一点的值可以和边界毫无关系"形成鲜明对比。
+
+**物理直觉先行。** 在二维静电场里，电势 $\phi$ 满足 Laplace 方程 $\Delta\phi=0$（调和函数）。调和函数有一个著名的**Poisson 积分公式**：区域内部的电势完全由边界上的电势分布决定——这正是 Cauchy 积分公式的实部版本。全纯函数的"刚性"在物理里表现为：**边界条件完全锁定了内部解**。
+
+**本章问题引入。**
+- 如何从 Cauchy 定理"挖洞"得到积分公式？
+- 为什么全纯函数**无穷次可微**，而实可微函数可以一阶导数就停？
+- **Cauchy 估计**如何给出对函数增长率的硬约束？
+- **Liouville 定理**：为什么有界整函数只能是常数？这如何推出**代数基本定理**？
+- **最大模原理**：全纯函数的模为什么不能在内部取最大值？
+- **Morera 定理**：Cauchy 定理的逆定理是否成立？
+- 一致收敛的全纯函数列极限是否仍全纯？含参积分何时全纯？
+
+**学习目标（对应大纲 1.3 的 A/B/C 编号）。**
+
+- **A1–A2（数学，必达）**：掌握 Cauchy 积分公式与高阶导数公式；会用 Cauchy 估计证明 Liouville 定理、代数基本定理、最大模原理；理解 Morera 定理及其与 Cauchy 定理的互逆关系；了解一致收敛保持全纯性与含参积分的全纯性。
+- **B1（物理，必达）**：建立"Cauchy 积分公式 = Poisson 积分公式"的对应，理解全纯函数的"因果性"（边界决定内部），为第 12 章共形映射求解边值问题埋线。
+- **C0–C2（形式化，选学分层）**：读得懂积分公式证明骨架（C0，纸笔填空）；能在 B 层用受控自然语言补全 Liouville→代基本定理的证明（C1）；能用 `apply`/`exact`/`calc` 补全 Lean 关卡（C2）。
+
+**与前后章的衔接。**
+本章**承**第 3 章：Cauchy 定理（圆盘/矩形版）是积分公式的直接前提，基本积分 $\oint dz/z=2\pi i$ 是公式的"种子"。
+本章**启**第 5 章：高阶导数公式 + 圆盘内原函数 → Taylor 展开；Cauchy 估计 → 收敛半径估计；第 6 章：Cauchy 估计 + Laurent 展开 → 留数估计 → 实积分计算。
+
+---
+
+## 4.1 正文论述
+
+<!-- 模块 2：正文论述 -->
+
+### 4.1.1 Cauchy 积分公式
+
+**定理 4.1（Cauchy 积分公式）。**
+设 $f$ 在包含闭圆盘 $\overline{D(z_0,r)}$ 的开集上全纯，$z\in D(z_0,r)$。则
+
+$$f(z)=\frac{1}{2\pi i}\oint_{\partial D(z_0,r)}\frac{f(\zeta)}{\zeta-z}\,d\zeta.$$
+
+**证明骨架（填空 4.1）。**
+
+**步骤 1（挖洞圆环）。** 固定 $z\in D(z_0,r)$。令 $\varepsilon>0$ 足够小使 $\overline{D(z,\varepsilon)}\subset D(z_0,r)$。考虑区域 $\Omega_\varepsilon=D(z_0,r)\setminus\overline{D(z,\varepsilon)}$。函数 $\zeta\mapsto f(\zeta)/(\zeta-z)$ 在 $\Omega_\varepsilon$ 上全纯（唯一奇点 $\zeta=z$ 被挖去了）。
+
+**步骤 2（用 Cauchy 定理）。** 由第 3 章 Cauchy 定理（圆盘/矩形版），沿 $\Omega_\varepsilon$ 的正向边界积分为零。$\Omega_\varepsilon$ 的边界由外圆周 $\partial D(z_0,r)$ 与内圆周 $\partial D(z,\varepsilon)$ 组成（内圆周取**顺时针**方向），故
+
+$$\oint_{\partial D(z_0,r)}\frac{f(\zeta)}{\zeta-z}\,d\zeta-\oint_{\partial D(z,\varepsilon)}\frac{f(\zeta)}{\zeta-z}\,d\zeta=0,$$
+
+即
+
+$$\oint_{\partial D(z_0,r)}\frac{f(\zeta)}{\zeta-z}\,d\zeta=\oint_{\partial D(z,\varepsilon)}\frac{f(\zeta)}{\zeta-z}\,d\zeta.$$
+
+> **填空 4.1〔L1〕**〔step `ch04-cauchy-formula-01`〕为什么内圆周的积分前面是**减号**？
+> ____
+> <details><summary>提示</summary>内圆周取顺时针方向（相对 $\Omega_\varepsilon$ 是正向边界），参数化时相当于把正向积分乘以 $-1$。</details>
+
+**步骤 3（化归为 $f(z)\cdot\oint d\zeta/(\zeta-z)$）。** 把 $f(\zeta)$ 写成 $f(z)+[f(\zeta)-f(z)]$：
+
+$$\oint_{\partial D(z,\varepsilon)}\frac{f(\zeta)}{\zeta-z}\,d\zeta=f(z)\oint_{\partial D(z,\varepsilon)}\frac{d\zeta}{\zeta-z}+\oint_{\partial D(z,\varepsilon)}\frac{f(\zeta)-f(z)}{\zeta-z}\,d\zeta.$$
+
+第一项由第 3 章定理 3.9（基本积分）得 $f(z)\cdot 2\pi i$。
+
+**步骤 4（误差项趋于零）。** 由 $f$ 在 $z$ 处连续，对任意 $\delta>0$，当 $\varepsilon$ 足够小时 $|f(\zeta)-f(z)|<\delta$ 对所有 $\zeta\in\partial D(z,\varepsilon)$ 成立。由 ML 不等式：
+
+$$\left|\oint_{\partial D(z,\varepsilon)}\frac{f(\zeta)-f(z)}{\zeta-z}\,d\zeta\right|\le\frac{\delta}{\varepsilon}\cdot 2\pi\varepsilon=2\pi\delta.$$
+
+令 $\varepsilon\to0$，误差项趋于 $0$，故
+
+$$\oint_{\partial D(z_0,r)}\frac{f(\zeta)}{\zeta-z}\,d\zeta=f(z)\cdot 2\pi i,$$
+
+即 $f(z)=\frac{1}{2\pi i}\oint\frac{f(\zeta)}{\zeta-z}\,d\zeta$。$\square$
+
+> **填空 4.2〔L2〕**〔step `ch04-cauchy-formula-02`〕步骤 4 中 ML 不等式的 $M$ 取 $\delta/\varepsilon$ 还是 $\delta$？曲线长度 $L$ 是多少？
+> ____
+> <details><summary>提示</summary>在 $\partial D(z,\varepsilon)$ 上 $|\zeta-z|=\varepsilon$，故 $|\frac{f(\zeta)-f(z)}{\zeta-z}|\le\delta/\varepsilon$；$L=2\pi\varepsilon$。两者相乘恰好消去 $\varepsilon$。</details>
+
+**注 4.1（积分公式的"刚性"）。** 定理 4.1 是全纯函数"刚性"的根源：$f$ 在**内部一点**的值由它在**整个边界**上的值完全决定。这在实分析里完全没有对应——一个实可微函数在一点的值可以和边界毫无关系。物理上，这对应**边界条件完全锁定了内部解**（Poisson 积分公式）。
+
+### 4.1.2 高阶导数公式
+
+Cauchy 积分公式不仅给出 $f(z)$，还把 $f^{(n)}(z)$ 写成积分形式——全纯函数**无穷次可微**。
+
+**定理 4.2（高阶导数公式 / Cauchy 微分公式）。**
+设 $f$ 在包含闭圆盘 $\overline{D(z_0,r)}$ 的开集上全纯，$z\in D(z_0,r)$，$n\ge 1$。则
+
+$$f^{(n)}(z)=\frac{n!}{2\pi i}\oint_{\partial D(z_0,r)}\frac{f(\zeta)}{(\zeta-z)^{n+1}}\,d\zeta.$$
+
+**证明思路。** 对定理 4.1 的公式关于 $z$ 求 $n$ 阶导数。被积函数 $f(\zeta)/(\zeta-z)$ 关于 $z$ 在 $|z|<|\zeta-z_0|$ 内解析，由**含参积分求导定理**（定理 4.8）可把导数移到积分号内：
+
+$$\frac{d^n}{dz^n}\left(\frac{1}{\zeta-z}\right)=\frac{(-1)^n\cdot n!}{(-1)^n(\zeta-z)^{n+1}}=\frac{n!}{(\zeta-z)^{n+1}}.$$
+
+于是
+
+$$f^{(n)}(z)=\frac{n!}{2\pi i}\oint_{\partial D(z_0,r)}\frac{f(\zeta)}{(\zeta-z)^{n+1}}\,d\zeta.$$
+
+含参积分求导的严格论证需要一致收敛性，见 4.1.5 节。$\square$
+
+**推论 4.1（全纯 ⇒ 无穷次可微）。** 全纯函数在定义域内**无穷次可微**（$C^\infty$）。这与实分析形成鲜明对比：实可微函数可以在一阶导数后就停止（例如 $f(x)=|x|$ 在 $x=0$ 不可导，但即使 $C^1$ 函数也可以不是 $C^2$）。
+
+> **填空 4.3〔L2〕**〔step `ch04-higher-deriv-03`〕为什么实分析里 $C^1$ 不蕴含 $C^2$，而全纯 $C^1$ 蕴含 $C^\infty$？
+> ____
+> <details><summary>提示</summary>全纯函数的导数由积分公式给出，积分公式中分母的幂次随 $n$ 增加而增加，但只要 $|\zeta-z|>0$，积分仍然收敛。实分析没有这种"积分表示"工具。</details>
+
+### 4.1.3 Cauchy 估计与 Liouville 定理
+
+高阶导数公式给出对导数模的硬约束。
+
+**定理 4.3（Cauchy 估计）。**
+设 $f$ 在包含闭圆盘 $\overline{D(z_0,R)}$ 的开集上全纯，且 $|f(z)|\le M$ 对所有 $z\in\partial D(z_0,R)$ 成立。则对所有 $n\ge 0$，
+
+$$\left|f^{(n)}(z_0)\right|\le\frac{n!\,M}{R^n}.$$
+
+**证明。** 由定理 4.2，
+
+$$\left|f^{(n)}(z_0)\right|=\frac{n!}{2\pi}\left|\oint_{\partial D(z_0,R)}\frac{f(\zeta)}{(\zeta-z_0)^{n+1}}\,d\zeta\right|.$$
+
+在 $\partial D(z_0,R)$ 上 $|f(\zeta)|\le M$，$|\zeta-z_0|=R$，故被积函数模 $\le M/R^{n+1}$。由 ML 不等式：
+
+$$\left|f^{(n)}(z_0)\right|\le\frac{n!}{2\pi}\cdot\frac{M}{R^{n+1}}\cdot 2\pi R=\frac{n!\,M}{R^n}.\quad\square$$
+
+〔step `ch04-cauchy-estimate-07`〕（高阶导数积分表示 + ML 估计 + 化简）
+
+**定理 4.4（Liouville 定理）。**
+设 $f$ 是**整函数**（entire function，**提案**），即 $f$ 在 $\mathbb{C}$ 上全纯。若 $f$ 有界（存在 $M>0$ 使 $|f(z)|\le M$ 对所有 $z\in\mathbb{C}$），则 $f$ 是常数。
+
+**证明骨架（填空 4.4）。** 对任意 $z_0\in\mathbb{C}$ 和任意 $R>0$，由 Cauchy 估计（$n=1$）：
+
+$$|f'(z_0)|\le\frac{1!\cdot M}{R}.$$
+
+令 $R\to\infty$，得 $|f'(z_0)|=0$，故 $f'(z_0)=0$。由 $z_0$ 任意，$f'\equiv 0$，故 $f$ 是常数。$\square$
+
+> **填空 4.4〔L1〕**〔step `ch04-liouville-04`〕为什么 Liouville 定理中令 $R\to\infty$ 就能得到 $f'(z_0)=0$？
+> ____
+> <details><summary>提示</summary>$M$ 是全局有界常数，与 $R$ 无关。$|f'(z_0)|\le M/R$ 对所有 $R$ 成立，唯一可能是 $|f'(z_0)|=0$。</details>
+
+### 4.1.4 代数基本定理
+
+Liouville 定理的一个辉煌应用是证明**代数基本定理**。
+
+**定理 4.5（代数基本定理 / Fundamental Theorem of Algebra）。**
+设 $P(z)=a_nz^n+a_{n-1}z^{n-1}+\cdots+a_0$ 是非常数复系数多项式（$a_n\ne 0$，$n\ge 1$）。则 $P$ 在 $\mathbb{C}$ 中至少有一个零点（从而由因式分解完全分解为一次因式之积）。
+
+**证明骨架（填空 4.5，完整证明）。**
+**反证法。** 假设 $P$ 在 $\mathbb{C}$ 上无零点，则 $f(z)=1/P(z)$ 是整函数。
+
+**步骤 1（证明 $f$ 有界）。** 当 $|z|\to\infty$ 时，$|P(z)|\ge|a_n||z|^n-|a_{n-1}||z|^{n-1}-\cdots-|a_0|\to\infty$，故 $|f(z)|\to 0$。因此存在 $R>0$ 使 $|z|>R$ 时 $|f(z)|\le 1$。在闭圆盘 $\overline{D(0,R)}$ 上，连续函数 $|f|$ 取到最大值 $M_0$。令 $M=\max\{M_0,1\}$，则 $|f(z)|\le M$ 对所有 $z\in\mathbb{C}$ 成立。
+
+**步骤 2（用 Liouville）。** $f$ 是有界整函数，由 Liouville 定理，$f$ 是常数，故 $P$ 是常数，与 $n\ge 1$ 矛盾。$\square$
+
+> **填空 4.5〔L2〕**〔step `ch04-fta-05`〕步骤 1 中为什么 $|P(z)|\to\infty$ 能推出 $|f(z)|\to 0$？为什么需要在闭圆盘上取最大值 $M_0$ 再与 $1$ 取 $\max$？
+> ____
+> <details><summary>提示</summary>$f=1/P$，故 $|P|\to\infty\Rightarrow|f|\to 0$。取 $\max\{M_0,1\}$ 保证在 $|z|\le R$ 和 $|z|>R$ 两个区域上界统一为 $M$。</details>
+
+**推论 4.2（完全分解）。** 非常数 $n$ 次复系数多项式 $P$ 可唯一分解为
+
+$$P(z)=a_n(z-z_1)(z-z_2)\cdots(z-z_n),$$
+
+其中 $z_1,\dots,z_n\in\mathbb{C}$ 是 $P$ 的零点（计重数）。
+
+### 4.1.5 最大模原理
+
+Cauchy 估计的另一个推论是**最大模原理**：全纯函数的模不能在区域内部取到严格最大值。
+
+**定理 4.6（最大模原理 / Maximum Modulus Principle）。**
+设 $f$ 在区域 $\Omega$ 上全纯。若存在 $z_0\in\Omega$ 使 $|f(z_0)|\ge|f(z)|$ 对所有 $z\in\Omega$ 成立，则 $f$ 在 $\Omega$ 上是常数。
+
+等价地：非常数全纯函数的模在区域内**没有**局部最大值。
+
+**证明骨架（填空 4.6）。** 设 $z_0\in\Omega$，取 $r>0$ 使 $\overline{D(z_0,r)}\subset\Omega$。由 Cauchy 积分公式（$n=0$）：
+
+$$f(z_0)=\frac{1}{2\pi}\int_0^{2\pi}f(z_0+re^{i\theta})\,d\theta.$$
+
+取模并用积分三角不等式：
+
+$$|f(z_0)|\le\frac{1}{2\pi}\int_0^{2\pi}|f(z_0+re^{i\theta})|\,d\theta\le\frac{1}{2\pi}\int_0^{2\pi}|f(z_0)|\,d\theta=|f(z_0)|.$$
+
+因此所有不等号都是等号，故 $|f(z_0+re^{i\theta})|=|f(z_0)|$ 对所有 $\theta$ 成立（由 $f$ 连续）。由 $r$ 任意，$|f|$ 在 $D(z_0,r)$ 上为常数。再用**恒等定理**（第 5 章）或直接论证可得 $f$ 在 $\Omega$ 上为常数。$\square$（对应 step `ch04-max-mod-region-08`）
+
+> **填空 4.6〔L2〕**〔step `ch04-max-mod-06`〕为什么 $|f(z_0)|\le\frac{1}{2\pi}\int|f|\,d\theta\le|f(z_0)|$ 中所有不等号都是等号？
+> ____
+> <details><summary>提示</summary>左端是积分三角不等式 $|\int h|\le\int|h|$；右端是假设 $|f|\le|f(z_0)|$。等号链意味着 $|f(z_0+re^{i\theta})|=|f(z_0)|$ 几乎处处成立，由连续性处处成立。</details>
+
+**推论 4.3（边界取最大值）。** 设 $f$ 在区域 $\Omega$ 上全纯且在 $\overline{\Omega}$ 上连续。若 $f$ 非常数，则 $|f|$ 在 $\overline{\Omega}$ 上的最大值必在边界 $\partial\Omega$ 上取到。
+
+### 4.1.6 Morera 定理
+
+Cauchy 定理的逆定理：如果积分恒为零，函数是否一定全纯？答案是肯定的。
+
+**定理 4.7（Morera 定理）。**
+设 $f$ 在区域 $\Omega$ 上连续，且对 $\Omega$ 内**任意**矩形围道 $\partial R$ 有 $\oint_{\partial R}f\,dz=0$，则 $f$ 在 $\Omega$ 上全纯。
+
+**证明思路（略证，详细见形式化）。** 由矩形围道积分为零，先证明 $f$ 在 $\Omega$ 内有原函数 $F$（沿轴平行折线定义 $F$，路径无关性由矩形 Goursat 保证）。$F$ 全纯且 $F'=f$，故 $f$ 是全纯函数 $F$ 的导数，从而 $f$ 全纯。$\square$（对应 step `ch04-morera-09`）
+
+> **注 4.2（Morera 与 Cauchy 的互逆）。** Cauchy 定理：$f$ 全纯 $\Rightarrow$ 围道积分为零。Morera 定理：围道积分为零 $\Rightarrow$ $f$ 全纯。两者合起来说：**在矩形围道意义下，"全纯"等价于"积分恒为零"**。这是全纯函数的一种"积分刻画"。
+
+### 4.1.7 一致收敛与含参积分
+
+全纯性在一致收敛下保持。
+
+**定理 4.8（一致收敛保持全纯性）。**
+设 $\{f_n\}$ 是区域 $\Omega$ 上的一列全纯函数，在 $\Omega$ 的任意紧子集上**一致收敛**（uniform convergence，**提案**）到 $f$。则 $f$ 在 $\Omega$ 上全纯，且 $f_n^{(k)}\to f^{(k)}$ 在任意紧子集上一致收敛（对所有 $k\ge 0$）。
+
+**证明思路。** 由一致收敛，$f$ 连续。对任意矩形围道 $\partial R\subset\Omega$，$\oint f_n\,dz=0$（Cauchy 定理）。由一致收敛，积分与极限交换：$\oint f\,dz=\lim\oint f_n\,dz=0$。由 Morera 定理，$f$ 全纯。导数的一致收敛由 Cauchy 估计 + 一致收敛推出。$\square$（对应 step `ch04-uniform-conv-10`）
+
+**定理 4.9（含参积分的全纯性）。**
+设 $X$ 是测度空间，$\mu$ 是测度。设 $f:\Omega\times X\to\mathbb{C}$ 满足：
+1. 对每个 $x\in X$，$z\mapsto f(z,x)$ 在 $\Omega$ 上全纯；
+2. 对每个 $z\in\Omega$，$x\mapsto f(z,x)$ 可积；
+3. 对任意 $z_0\in\Omega$，存在邻域 $U$ 与可积函数 $g:X\to[0,\infty)$ 使 $\int_X g\,d\mu<\infty$ 且 $|f(z,x)|\le g(x)$ 对所有 $z\in U,\ x\in X$ 成立。
+
+则 $F(z)=\int_X f(z,x)\,d\mu(x)$ 在 $\Omega$ 上全纯，且
+
+$$F^{(n)}(z)=\int_X\frac{\partial^n f}{\partial z^n}(z,x)\,d\mu(x).$$
+
+**证明思路。** 用 Cauchy 积分公式把 $f(z,x)$ 写成积分表示，再对 $x$ 积分。由控制收敛定理，积分与围道积分交换，得到 $F$ 的 Cauchy 积分表示，从而 $F$ 全纯。$\square$（对应 step `ch04-parametric-int-11`）
+
+### 4.1.8 Schwarz 反射原理（初步）
+
+**定理 4.10（Schwarz 反射原理 / Schwarz reflection principle，初步）。**
+设 $\Omega$ 是关于实轴对称的区域（即 $z\in\Omega\Rightarrow\bar z\in\Omega$），$\Omega^+=\Omega\cap\{\operatorname{Im}z>0\}$，$I=\Omega\cap\mathbb{R}$。设 $f$ 在 $\Omega^+$ 上全纯，在 $\Omega^+\cup I$ 上连续，且 $f(I)\subset\mathbb{R}$。则 $f$ 可**解析延拓**（analytic continuation，**提案**）到整个 $\Omega$：
+
+$$F(z)=\begin{cases} f(z), & z\in\Omega^+\cup I,\\ \overline{f(\bar z)}, & z\in\Omega^-. \end{cases}$$
+
+$F$ 在 $\Omega$ 上全纯。
+
+**证明思路。** 在 $\Omega^-$ 上定义 $F(z)=\overline{f(\bar z)}$。由 $f$ 全纯与共轭的保调和性，$F$ 在 $\Omega^-$ 上全纯。在实轴 $I$ 上，由 $f(I)\subset\mathbb{R}$ 知 $F(z)=f(z)=\overline{f(z)}$，故 $F$ 连续。再用 Morera 定理验证 $F$ 在穿过实轴时围道积分为零，从而 $F$ 全纯。$\square$（对应 step `ch04-schwarz-reflect-12`）
+
+### 4.1.9 Runge 定理（选读）
+
+::: {.callout-tip title="选读 · Runge 定理"}
+**定理（Runge 定理，陈述级）。** 设 $K$ 是 $\mathbb{C}$ 中的紧集，$f$ 在 $K$ 的某邻域上全纯。则 $f$ 可以用有理函数（极点在 $\mathbb{C}\setminus K$ 中）在 $K$ 上**一致逼近**。
+
+若 $\mathbb{C}\setminus K$ 是连通的，则 $f$ 可以用**多项式**一致逼近。
+
+**物理意义。** Runge 定理说明：任何局部全纯函数可以用"极点在远处"的有理函数（或多项式）任意好地逼近。这在数值分析中是**有理逼近**与**模型降阶**的理论基础——例如用 Padé 逼近近似 Green 函数。
+
+**形式化状态。** Runge 定理的完整证明依赖"极点移动"与 Cauchy 积分估计，本教程仅作陈述级说明，详细证明见 Stein Ch 3.4（原书 Ch 1.5）。
+:::
+
+---
+
+## 4.2 知识卡片
+
+<!-- 模块 3：知识卡片 -->
+
+| 中文术语 | English | 符号 |
+|---|---|---|
+| Cauchy 积分公式 | Cauchy integral formula | $f(z)=\frac{1}{2\pi i}\oint\frac{f(\zeta)}{\zeta-z}\,d\zeta$ |
+| 高阶导数公式 | Cauchy's differentiation formula | $f^{(n)}(z)=\frac{n!}{2\pi i}\oint\frac{f(\zeta)}{(\zeta-z)^{n+1}}\,d\zeta$ |
+| Cauchy 估计 | Cauchy estimates | $|f^{(n)}(z_0)|\le n!M/R^n$ |
+| 整函数 | entire function | — |
+| Liouville 定理 | Liouville's theorem | — |
+| 代数基本定理 | fundamental theorem of algebra | — |
+| 最大模原理 | maximum modulus principle | — |
+| Morera 定理 | Morera's theorem | — |
+| 一致收敛 | uniform convergence | $f_n\rightrightarrows f$ |
+| 含参积分 | parametric integral | $F(z)=\int_X f(z,x)\,d\mu(x)$ |
+| 解析延拓 | analytic continuation | — |
+| Schwarz 反射原理 | Schwarz reflection principle | — |
+| Runge 定理 | Runge's theorem | 选读 |
+
+**易错点对照。**
+
+| 易错说法 | 正确理解 |
+|---|---|
+| "Cauchy 积分公式只适用于圆周" | 公式对**任何**正向简单闭围道成立，圆盘版是特例；本教程统一用圆盘/矩形。 |
+| "全纯函数的导数由极限定义，与实分析一样" | 全纯函数的导数有**积分表示**（定理 4.2），这是它无穷次可微的根源。 |
+| "Liouville 定理说有界全纯函数是常数" | 必须是**整函数**（在 $\mathbb{C}$ 上全纯）；在有界区域上全纯且有界不蕴含常数（例如 $f(z)=z$ 在 $D(0,1)$ 上）。 |
+| "最大模原理说 $|f\|$ 在边界取最大值" | 非常数全纯函数的 $|f|$ **不能**在内部取最大值；若在闭区域上连续，则最大值必在边界。 |
+| "Morera 定理是 Cauchy 定理的简单逆" | 需要**所有**矩形围道积分为零，而不仅是某一条；且需要 $f$ 连续。 |
+| "一致收敛保持全纯性，所以逐项求导没问题" | 还需要**紧致一致收敛**（在任意紧子集上一致收敛），逐点收敛不够。 |
+
+---
+
+## 4.3 例题
+
+<!-- 模块 4：例题 -->
+
+**例 4.1（计算：用 Cauchy 积分公式求积分）。**
+计算 $\displaystyle\oint_{\partial D(0,2)}\frac{e^z}{z-1}\,dz$。
+
+**解：** $e^z$ 在 $\mathbb{C}$ 上全纯，$z_0=1\in D(0,2)$。由 Cauchy 积分公式（定理 4.1）：
+
+$$\oint_{\partial D(0,2)}\frac{e^z}{z-1}\,dz=2\pi i\cdot e^1=2\pi i\,e.$$
+
+注意：若围道是 $\partial D(0,1/2)$，则 $z_0=1$ 不在圆内，被积函数在圆内全纯，积分为 $0$。$\square$
+
+**例 4.2（概念辨析：Cauchy 估计 vs 实际增长率）。**
+设 $f(z)=e^z$，用 Cauchy 估计说明为什么 $e^z$ 不可能是多项式。
+
+**解：** $e^z$ 是整函数。在 $\partial D(0,R)$ 上 $|e^z|=e^{\operatorname{Re}z}\le e^R$。由 Cauchy 估计（$n=0$）：$|e^z|\le e^R$ 对所有 $|z|\le R$ 成立——这是平凡的。
+
+关键在**导数**：$f^{(n)}(0)=1$ 对所有 $n$ 成立。若 $f$ 是 $d$ 次多项式，则 $f^{(d+1)}\equiv 0$。由 Cauchy 估计，$|f^{(d+1)}(0)|\le (d+1)!\,e^R/R^{d+1}\to 0$ 当 $R\to\infty$，矛盾。$\square$
+
+**例 4.3（物理应用：Poisson 积分公式 = Cauchy 的实部）。**
+设 $f=u+iv$ 在 $D(0,R)$ 上全纯，在 $\overline{D(0,R)}$ 上连续。证明 $u$ 在圆内由边界值决定：
+
+$$u(z_0)=\frac{1}{2\pi}\int_0^{2\pi}u(Re^{i\theta})\cdot\frac{R^2-|z_0|^2}{|Re^{i\theta}-z_0|^2}\,d\theta.$$
+
+**解：** 由 Cauchy 积分公式，$f(z_0)=\frac{1}{2\pi i}\oint_{|z|=R}\frac{f(z)}{z-z_0}\,dz$。把 $z=Re^{i\theta}$，$f=u+iv$ 代入，分离实部即得 Poisson 核。这是**二维 Dirichlet 问题**的显式解：给定边界上的电势（或温度），内部电势（或温度）由 Poisson 积分完全决定。$\square$
+
+**例 4.4（综合：最大模求最值）。**
+设 $f(z)=z^2+1$ 在 $\overline{D(0,2)}$ 上。求 $|f|$ 在闭圆盘上的最大值与最小值。
+
+**解：** $f$ 是非常数全纯函数，由最大模原理，$|f|$ 的最大值必在边界 $|z|=2$ 上取到。在边界上 $|z|=2$：
+
+$$|f(z)|=|z^2+1|\le|z|^2+1=5,$$
+
+等号在 $z^2$ 与 $1$ 同向时取到，即 $z^2=4$ 时 $z=\pm 2$，$|f(\pm 2)|=5$。
+
+最小值：由最小模原理（若 $f$ 在圆盘内无零点），最小值也在边界上。$f(z)=0$ 的零点为 $z=\pm i$，都在圆盘内部。在 $z=i$ 处 $|f(i)|=0$ 是最小值。$\square$
+
+**例 4.5（综合：Liouville 证多项式增长）。**
+设 $f$ 是整函数，且 $|f(z)|\le C(1+|z|^n)$ 对所有 $z$ 成立。证明 $f$ 是次数 $\le n$ 的多项式。
+
+**解：** 对任意 $z_0\in\mathbb{C}$ 和 $R>0$，由 Cauchy 估计（$k>n$）：
+
+$$|f^{(k)}(z_0)|\le\frac{k!}{R^k}\cdot\sup_{|z-z_0|=R}|f(z)|\le\frac{k!}{R^k}\cdot C(1+|z_0|+R)^n.$$
+
+令 $R\to\infty$，右端 $\sim R^{n-k}\to 0$（因 $k>n$），故 $f^{(k)}(z_0)=0$ 对所有 $k>n$。由 $z_0$ 任意，$f^{(k)}\equiv 0$ 对所有 $k>n$，故 $f$ 是次数 $\le n$ 的多项式。$\square$
+
+---
+
+## 4.4 物理锚点专栏：Poisson 积分与调和边值
+
+<!-- 模块 5：物理锚点专栏 -->
+
+::: {.callout-note title="物理锚点专栏 4.1　Poisson 积分与解析延拓的"因果性""}
+
+**情境。** 二维静电场的电势 $\phi(x,y)$ 满足 Laplace 方程 $\Delta\phi=0$（调和函数）。给定**边界**上的电势分布，求**内部**的电势——这就是**Dirichlet 边值问题**。
+
+**Cauchy → Poisson。** 设 $f=u+iv$ 在 $D(0,R)$ 上全纯。由 Cauchy 积分公式：
+
+$$f(z_0)=\frac{1}{2\pi i}\oint_{|z|=R}\frac{f(z)}{z-z_0}\,dz=\frac{1}{2\pi}\int_0^{2\pi}f(Re^{i\theta})\frac{Re^{i\theta}}{Re^{i\theta}-z_0}\,d\theta.$$
+
+分离实部，得到 **Poisson 积分公式**：
+
+$$u(z_0)=\frac{1}{2\pi}\int_0^{2\pi}u(Re^{i\theta})\cdot\frac{R^2-|z_0|^2}{|Re^{i\theta}-z_0|^2}\,d\theta.$$
+
+**物理含义。** Poisson 核 $P(R,\theta,z_0)=\frac{R^2-|z_0|^2}{|Re^{i\theta}-z_0|^2}$ 是**边界对内部的"权重"**：
+- 当 $z_0$ 靠近边界某点 $Re^{i\theta_0}$ 时，Poisson 核在 $\theta_0$ 附近尖锐化——内部点靠近边界时，它"看到"的边界贡献主要来自最近的边界段。
+- 这正是**因果性**的复分析版：**边界完全决定了内部**，没有任何"自由参数"。
+
+**与解析延拓的联系。** 若 $f$ 在实轴的一段上取实值，则 Schwarz 反射原理（定理 4.10）把 $f$ 延拓到下半平面——这在物理里对应"把实轴上的测量值解析延拓到复平面"，是**色散关系**（Kramers–Kronig，第 6 章）的数学基础。
+
+**可复用的结论。**
+- 二维 Dirichlet 问题有**唯一解**：Poisson 积分。
+- 全纯函数的实部（调和函数）由边界值完全决定——这解释了为什么**解析信号**（analytic signal，**提案**）的实部与虚部通过 Hilbert 变换耦合。
+:::
+
+---
+
+## 4.5 形式化深化（选学）
+
+<!-- 模块 6：形式化深化 -->
+
+### 4.5.1 B 层：Verbose Lean 填空（受控自然语言）
+
+下面用"中文受控自然语言"重述 **Liouville 定理 → 代数基本定理** 的证明。请补出方括号中的定理引用。
+
+```
+命题 FTA. 非常数复系数多项式 P 在 ℂ 中至少有一个零点。
+证明（反证法）。
+步骤 1. 假设 P 无零点。令 f = 1/P，则 f 是整函数（【 A 】）。
+步骤 2. 当 |z| → ∞ 时，|P(z)| → ∞，故 |f(z)| → 0。
+        因此存在 R > 0 使 |z| > R 时 |f(z)| ≤ 1。
+        在闭圆盘 D̄(0,R) 上，连续函数 |f| 取到最大值 M₀。
+        令 M = max{M₀, 1}，则 |f(z)| ≤ M 对所有 z ∈ ℂ 成立（【 B 】）。
+步骤 3. f 是有界整函数，由【 C 】，f 是常数，故 P 是常数，与假设矛盾。
+```
+
+[ A ]、[ B ]、[ C ] 的候选：
+(a) Morera 定理；(b) Liouville 定理；(c) 整函数的倒数仍是整函数；(d) 有界性 + 闭圆盘上取最值；(e) Cauchy 积分公式。
+
+> <details><summary>答案</summary>[ A ]=（整函数的倒数仍是整函数，因为无零点），[ B ]=（有界性 + 闭圆盘上取最值），[ C ]=Liouville 定理。</details>
+
+### 4.5.2 C 层：Lean 关卡（2–4 关）
+
+与本章 Proof IR 的 step id 一一对应。
+
+**关卡 C1（难度 1，Cauchy 积分公式的"挖洞"步骤）。** 参考下列完整解答；交互题库模板要求填写正确的引理：
+
+```{.lean}
+import Mathlib
+import Chapters
+open Complex Metric Set MeasureTheory
+open ComplexToolkit.Chapter2
+open scoped Interval Topology
+
+
+/-- 圆周上 1/(ζ - z) 的积分：基本积分 2πi。 -/
+example (z₀ : ℂ) {r : ℝ} (hr : 0 < r) :
+    (∮ ζ in C(z₀, r), (ζ - z₀)⁻¹) = 2 * Real.pi * I := by
+  -- 提示：Mathlib 有 circleIntegral_sub_inv_smul 系列引理
+  exact Ch03Proof.circleIntegral_inv z₀ r hr
+```
+
+**关卡 C2（难度 2，Cauchy 估计）。** 参考下列完整解答；交互题库模板要求填写 Mathlib 的 Cauchy 估计引理：
+
+```{.lean}
+import Mathlib
+import Chapters
+open Complex Metric Set MeasureTheory
+open ComplexToolkit.Chapter2
+open scoped Interval Topology
+
+
+/-- Cauchy 估计：|f⁽ⁿ⁾(z₀)| ≤ n! M / Rⁿ。 -/
+example (f : ℂ → ℂ) (z₀ : ℂ) {R M : ℝ} (hR : 0 < R)
+    (hd : DifferentiableOn ℂ f (closedBall z₀ R))
+    (hbound : ∀ z ∈ sphere z₀ R, ‖f z‖ ≤ M) (n : ℕ) :
+    -- 2026-10-07 P1 修复：标识符可含 `!`，`n!` 被词法为未知标识符（open Nat 亦无法激活该记号，须写 `(n)!`）；按审计备选方案改写为 Nat.factorial n
+    ‖iteratedDeriv n f z₀‖ ≤ Nat.factorial n * M / R ^ n := by
+  -- 提示：Mathlib 有 norm_iteratedDeriv_le_of_forall_mem_sphere_norm_le
+  exact Ch04Proof.cauchy_estimate f z₀ hR hd hbound n
+```
+
+**关卡 C3（难度 2，Liouville 定理）。** 参考下列完整解答；交互题库模板要求填写 Mathlib 的 Liouville 引理：
+
+```{.lean}
+import Mathlib
+import Chapters
+open Complex Metric Set MeasureTheory
+open ComplexToolkit.Chapter2
+open scoped Interval Topology
+
+
+/-- Liouville 定理：有界整函数是常数。 -/
+example (f : ℂ → ℂ) (hf : Differentiable ℂ f)
+    (hbdd : ∃ M, ∀ z, ‖f z‖ ≤ M) :
+    ∃ c, ∀ z, f z = c := by
+  -- 提示：Mathlib 有 Differentiable.exists_const_forall_eq_of_bounded
+  exact Ch04Proof.liouville f hf hbdd
+```
+
+**关卡 C4（难度 1，最大模原理）。** 参考下列完整解答；交互题库模板要求填写 Mathlib 的最大模引理：
+
+```{.lean}
+import Mathlib
+import Chapters
+open Complex Metric Set MeasureTheory
+open ComplexToolkit.Chapter2
+open scoped Interval Topology
+
+
+/-- 最大模原理：闭圆盘上的最大值在边界上。 -/
+example (f : ℂ → ℂ) (z₀ : ℂ) {R : ℝ} (hR : 0 ≤ R)
+    (hd : DifferentiableOn ℂ f (closedBall z₀ R)) :
+    ‖f z₀‖ ≤ ⨆ (z ∈ sphere z₀ R), ‖f z‖ := by
+  -- 提示：Mathlib 有 norm_le_of_forall_mem_frontier_norm_le
+  exact Ch04Proof.maximum_modulus f z₀ hR hd
+```
+
+> 说明：C 层使用受限 tactic 集与 Mathlib 白名单；学生填空由 quiz-bank 模板标记承载，正式库不提供 universal 占位声明。对应 Proof IR 见 `03_步骤元数据/proof-ir/Ch04.yaml`。
+
+---
+
+## 4.6 习题
+
+<!-- 模块 7：习题 · 26 题；计算 40%、概念 30%、物理 20%、形式化 10% -->
+
+### A. 计算题（★—★★，共 10 题）
+
+**4.1（★）** 计算 $\displaystyle\oint_{\partial D(0,3)}\frac{\cos z}{z-1}\,dz$。
+
+**4.2（★）** 计算 $\displaystyle\oint_{\partial D(0,2)}\frac{e^z}{z^2+1}\,dz$（提示：先分解部分分式）。
+
+**4.3（★）** 计算 $\displaystyle\oint_{\partial D(0,1)}\frac{dz}{z^2-2z+2}$（提示：判别零点位置）。
+
+**4.4（★）** 沿 $\partial D(0,2)$ 计算 $\displaystyle\oint\frac{z^3}{z-1/2}\,dz$。
+
+**4.5（★★）** 计算 $\displaystyle\oint_{\partial D(0,1)}\frac{\sin z}{z^3}\,dz$（提示：用高阶导数公式，$n=2$）。
+
+**4.6（★★）** 计算 $\displaystyle\oint_{\partial D(0,2)}\frac{z^2+1}{(z-1)(z-2)}\,dz$（提示：用 Cauchy 积分公式分别求两个奇点）。
+
+**4.7（★★）** 设 $f(z)=\oint_{\partial D(0,1)}\frac{e^\zeta}{\zeta-z}\,d\zeta$。求 $f(0)$、$f'(0)$、$f''(0)$。
+
+**4.8（★★）** 计算 $\displaystyle\oint_{\partial D(0,1)}\frac{\log z}{z+1}\,dz$（提示：$\log z$ 取主支，注意分支切割）。
+
+**4.9（★★）** 设 $f$ 在 $D(0,2)$ 上全纯且 $|f|\le 3$。估计 $|f^{(5)}(0)|$ 的上界。
+
+**4.10（★★）** 用 Cauchy 积分公式验证 $\displaystyle\oint_{\partial D(0,1)}z^n\,dz=0$ 对所有 $n\ge 0$。
+
+### B. 概念题（★—★★★，共 8 题）
+
+**4.11（★）** 判断："若 $f$ 在圆盘上全纯，则 $f$ 在圆盘内任意点的值由边界上的值完全决定。" 说明理由。
+
+**4.12（★）** 叙述 Cauchy 积分公式与高阶导数公式，并说明为什么全纯函数无穷次可微。
+
+**4.13（★★）** 设 $f$ 是整函数且 $\operatorname{Re}f(z)\le M$ 对所有 $z$ 成立。证明 $f$ 是常数（提示：考虑 $e^f$）。
+
+**4.14（★★）** 举例说明：最大模原理中"非常数"条件不可缺（常数函数显然在内部取最大值）。
+
+**4.15（★★）** 设 $f$ 在 $D(0,1)$ 上全纯且在 $\overline{D(0,1)}$ 上连续，$|f(z)|=1$ 对所有 $|z|=1$ 成立。证明 $f$ 是常数或有 $f(z)=c\prod_{k=1}^n\frac{z-a_k}{1-\bar a_k z}$（Blaschke 积，**提案**）。
+
+**4.16（★★）** 设 $f$ 在区域 $\Omega$ 上全纯，$|f|$ 在 $\Omega$ 上是常数。证明 $f$ 是常数（提示：对 $f$ 用最大模原理与最小模原理）。
+
+**4.17（★★★）** 用 Liouville 定理证明：若 $f$ 是整函数且 $|f(z)|\le C|z|^n$ 对所有 $z$ 成立，则 $f$ 是次数 $\le n$ 的多项式。
+
+**4.18（★★★）** 设 $f_n$ 是区域 $\Omega$ 上的一列全纯函数，在 $\Omega$ 上一致收敛到 $f$。证明 $f$ 全纯（提示：用 Morera 定理 + 一致收敛下积分与极限交换）。
+
+### C. 物理应用题（★—★★，共 5 题）
+
+**4.19（★）** 二维静电场中，电势 $\phi$ 满足 $\Delta\phi=0$。用 Poisson 积分公式说明：给定边界上的电势，内部电势完全确定。
+
+**4.20（★）** 设 $f=u+iv$ 全纯，$u$ 是温度场。解释为什么"温度场的极值必在边界上"（最大模原理的物理意义）。
+
+**4.21（★★）** 用 Schwarz 反射原理说明：若实轴上的一段是等温线（$u=\text{常数}$），则温度场可以解析延拓到下半平面。
+
+**4.22（★★）** 解析信号（analytic signal）的实部与虚部通过 Hilbert 变换耦合。用 Cauchy 积分公式说明：为什么解析信号的实部完全决定了虚部（直到一个常数）。
+
+**4.23（★★）** 讨论：Liouville 定理如何说明"没有有界的振荡模式"——为什么在无穷远处衰减的响应函数（如 Green 函数）必有奇点（极点）？
+
+### D. 形式化题（★—★★，共 3 题）
+
+**4.24（★）** 在关卡 C1 处填入正确的 Mathlib 引理，完成 $\oint dz/z=2\pi i$ 的形式化，并说明 `circleIntegral_sub_inv_smul` 的参数含义。
+
+**4.25（★★）** 在关卡 C2 处填入 `norm_iteratedDeriv_le_of_forall_mem_sphere_norm_le`，说明它与 Cauchy 估计定理陈述的对应关系（$n!$、$M$、$R^n$ 分别对应什么）。
+
+**4.26（★★★）** 填空完成 Liouville 定理的 Lean 证明骨架：用 `Differentiable.exists_const_forall_eq_of_bounded` 桥接（`Chapters/Ch04.lean` 编译所用；同族引理 `apply_eq_apply_of_bounded` 为 `f z = f w` 型），并说明为什么"有界整函数是常数"在形式化中对应"有界性 + 存在常数"。
+
+---
+
+## 4.7 本章小结与延伸阅读
+
+<!-- 模块 8：本章小结与延伸阅读 -->
+
+**知识地图。**
+
+```mermaid
+graph TD
+  A["4.1.1 Cauchy 积分公式"] --> B["4.1.2 高阶导数公式"]
+  B --> C["4.1.3 Cauchy 估计"]
+  C --> D["4.1.3 Liouville 定理"]
+  D --> E["4.1.4 代数基本定理"]
+  C --> F["4.1.5 最大模原理"]
+  A --> G["4.1.6 Morera 定理"]
+  B --> H["4.1.7 一致收敛保持全纯"]
+  H --> I["4.1.7 含参积分全纯"]
+  A --> J["4.1.8 Schwarz 反射"]
+  J --> K["解析延拓"]
+  K --> L["第 6 章 色散关系"]
+  D --> M["第 5 章 Taylor 展开"]
+  G --> N["第 6 章 留数定理（逆定理）"]
+  F --> O["第 12 章 共形映射最值"]
+```
+
+**一句话回顾。** 全纯函数由边界值完全决定（Cauchy 积分公式），无穷次可微（高阶导数公式），增长率受硬约束（Cauchy 估计），有界整函数必为常数（Liouville），多项式必有零点（代数基本定理），模不能在内部取最大值（最大模原理），积分恒为零则函数全纯（Morera）。
+
+**与前后章的接口。**
+- 向后引用：第 3 章 Cauchy 定理、基本积分 $\oint dz/z=2\pi i$。
+- 向前接口：第 5 章 Taylor 展开（高阶导数公式 + 圆盘内原函数）；第 6 章留数定理（Cauchy 估计 + Laurent）、代数基本定理的留数证明、Kramers–Kronig 色散关系（Schwarz 反射）；第 12 章共形映射求解 Dirichlet 问题（Poisson 积分）。
+
+**延伸阅读。**
+
+| 来源 | 对应内容 |
+|---|---|
+| Stein–Shakarchi《Complex Analysis》 | Ch 2.4（Cauchy 积分公式）；Ch 2.5（Liouville、最大模、Morera、Schwarz 反射） |
+| Needham《Visual Complex Analysis》 | Ch 8：Cauchy 积分公式的几何图像；Poisson 积分的物理直觉 |
+| 谭小江《复变函数简明教程》 | 第四章：Cauchy 积分公式与高阶导数，中文符号习惯可对照 |
+| 梁昆淼《数学物理方法》 | §…… Poisson 积分公式与 Dirichlet 问题，调和函数的边值问题 |
+
+> **形式化状态提示。** 本章 `Statements/Ch04.lean` 覆盖全部核心定理；`Chapters/Ch04.lean` 中 Cauchy 积分公式、高阶导数公式、Cauchy 估计、Liouville、代数基本定理、最大模原理桥接 Mathlib，Morera 引用 `ComplexToolkit.Morera`（自研，statement-only），一致收敛与含参积分为选读证明。
+
+### 本轮形式接口对齐示例（完整证明）
+
+含参积分结论仅在控制条件所在 Ω 内全纯；当前 formal 接口保留全局逐参数可微/可积的较强前提。Schwarz 原签名保留，正式证明用矩形沿实轴分割、公共边抵消与 Morera 粘合。
+
+**`parametric_integral_holomorphic`**〔step `ch04-parametric-int-11`〕
+
+```{.lean}
+import Mathlib
+import Chapters
+open Complex Metric Set MeasureTheory
+open ComplexToolkit.Chapter2
+open scoped Interval Topology
+
+-- @step:ch04-parametric-int-11
+
+example
+    (f : ℂ → ℝ → ℂ) (Ω : Set ℂ) (hΩ : IsOpen Ω)
+    (h_holo : ∀ x, Differentiable ℂ (fun z => f z x))
+    (h_int : ∀ z, Integrable (f z) volume)
+    (h_dom : ∃ g : ℝ → ℝ, Integrable g volume ∧
+      ∀ z ∈ Ω, ∀ x, ‖f z x‖ ≤ g x) :
+    DifferentiableOn ℂ (fun z => ∫ x, f z x) Ω := by
+  exact Ch04Proof.parametric_integral_holomorphic f Ω hΩ h_holo h_int h_dom
+```
+
+**`schwarz_reflection`**〔step `ch04-schwarz-reflect-12`〕
+
+```{.lean}
+import Mathlib
+import Chapters
+open Complex Metric Set MeasureTheory
+open ComplexToolkit.Chapter2
+open scoped Interval Topology
+
+-- @step:ch04-schwarz-reflect-12
+
+example
+    (f : ℂ → ℂ) (Ω : Set ℂ) (hΩ : IsOpen Ω)
+    (hsym : ∀ z ∈ Ω, star z ∈ Ω)
+    (h_holo : DifferentiableOn ℂ f (Ω ∩ {z | 0 < z.im}))
+    (h_cont : ContinuousOn f (Ω ∩ {z | 0 ≤ z.im}))
+    (h_real : ∀ z ∈ Ω ∩ {z | z.im = 0}, (f z).im = 0) :
+    ∃ F : ℂ → ℂ,
+      (∀ z ∈ Ω ∩ {z | 0 ≤ z.im}, F z = f z) ∧
+      (∀ z ∈ Ω ∩ {z | z.im < 0}, F z = star (f (star z))) ∧
+      DifferentiableOn ℂ F Ω := by
+  exact Ch04Proof.schwarz_reflection f Ω hΩ hsym h_holo h_cont h_real
+```

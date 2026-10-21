@@ -1,0 +1,132 @@
+# Channel 3 · 章节任务清单 · ch00　Lean 4 与形式化数学入门
+#
+# 本文件是本章「一个学习任务 + 若干证明任务」的唯一事实源。
+# 字段与校验规则见 00_生产规范/章节任务清单规范.md。
+# proofTasks[].stepId 必须命中 proof-ir，entryId 必须命中 proof-ir 条目，unitId 必须命中教材单元索引。
+
+chapterKey: ch00
+title: Lean 4 与形式化数学入门
+studyTask:
+  taskId: ch00-study
+  title: 本章教材精读
+  summary: 建立「命题即类型、证明即项」的基本直觉，并掌握复数恒等式的四种基本战术。
+  unitIds:
+    - ch00-u01
+    - ch00-u02
+    - ch00-u03
+    - ch00-u04
+    - ch00-u05
+    - ch00-u06
+proofTasks:
+  - order: 1
+    stepId: ch00-add-comm-01
+    entryId: ch00-add-comm
+    unitId: ch00-u02
+    title: 识别目标为复数环上的恒等式，用 ring 一步判定
+    difficulty: 1
+    layer: L3
+  - order: 2
+    stepId: ch00-mul-distrib-01
+    entryId: ch00-mul-distrib
+    unitId: ch00-u02
+    title: 分配律是任意环的公理，ring 在环层面直接判定，无需展开 re/im
+    difficulty: 1
+    layer: L3
+  - order: 3
+    stepId: ch00-norm-num-01
+    entryId: ch00-norm-num
+    unitId: ch00-u02
+    title: 把 re/im 代换为具体数字后做数值计算
+    difficulty: 1
+    layer: L3
+  - order: 4
+    stepId: ch00-exercise-mul-comm-01
+    entryId: ch00-exercise-mul-comm
+    unitId: ch00-u02
+    title: 乘法交换律是环恒等式，ring 一步判定（换用引理 exact mul…
+    difficulty: 1
+    layer: L3
+  - order: 5
+    stepId: ch00-field-simp-01
+    entryId: ch00-field-simp
+    unitId: ch00-u03
+    title: 先由 field_simp 清分母，再用 ring 合并
+    difficulty: 2
+    layer: L3
+  - order: 6
+    stepId: ch00-linarith-01
+    entryId: ch00-linarith
+    unitId: ch00-u03
+    title: 实数线性等式组的自动求解
+    difficulty: 1
+    layer: L3
+  - order: 7
+    stepId: ch00-exercise-frac-mul-01
+    entryId: ch00-exercise-frac-mul
+    unitId: ch00-u03
+    title: 由 field_simp 清分母（hz、hw 授权），再 ring 合并
+    difficulty: 1
+    layer: L3
+  - order: 8
+    stepId: ch00-conj-conj-01
+    entryId: ch00-conj-conj
+    unitId: ch00-u04
+    title: 用 ext 拆开，再 simp 两次共轭即得
+    difficulty: 2
+    layer: L3
+  - order: 9
+    stepId: ch00-normsq-nonneg-01
+    entryId: ch00-normsq-nonneg
+    unitId: ch00-u04
+    title: 直接复用 标准数学库 现成引理
+    difficulty: 1
+    layer: L1
+  - order: 10
+    stepId: ch00-rw-01
+    entryId: ch00-rw
+    unitId: ch00-u05
+    title: 用 zero_add 重写 0 + z，随后平凡关闭
+    difficulty: 1
+    layer: L1
+  - order: 11
+    stepId: ch00-calc-01
+    entryId: ch00-calc
+    unitId: ch00-u05
+    title: 用 calc 写出一步等式链，右端引用 Complex.add_re
+    difficulty: 1
+    layer: L1
+  - order: 12
+    stepId: ch00-mul-conj-01
+    entryId: ch00-mul-conj
+    unitId: ch00-u06
+    title: 复数相等拆成实部、虚部两个目标
+    difficulty: 2
+    layer: L3
+  - order: 13
+    stepId: ch00-mul-conj-02
+    entryId: ch00-mul-conj
+    unitId: ch00-u06
+    title: 实部分支：展开为 z.re² + z.im²，再由 ring 收尾
+    difficulty: 2
+    layer: L1
+  - order: 14
+    stepId: ch00-mul-conj-03
+    entryId: ch00-mul-conj
+    unitId: ch00-u06
+    title: 虚部分支：展开后交叉项相消为 0，由 ring 收尾
+    difficulty: 2
+    layer: L1
+  - order: 15
+    stepId: ch00-ext-crit-01
+    entryId: ch00-ext-crit
+    unitId: ch00-u06
+    title: 把目标 `z = w` 换成两个子目标，再用两条假设 exact 交差
+    difficulty: 1
+    layer: L1
+  - order: 16
+    stepId: ch00-normsq-add-01
+    entryId: ch00-normsq-add
+    unitId: ch00-u06
+    title: 把两边都展开成 z.re、z.im、w.re、w.im 的实数多项式，…
+    difficulty: 2
+    layer: L1

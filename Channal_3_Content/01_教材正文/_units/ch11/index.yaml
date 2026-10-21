@@ -1,0 +1,59 @@
+chapterKey: ch11
+title: 渐近方法
+segment: analysis
+order: 11
+units:
+  - unitId: ch11-u01
+    order: 1
+    title: 渐近记号与渐近级数
+    objectives:
+      - 掌握渐近等价、O 记号与渐近级数的定义与相互关系
+      - 会判断渐近级数为何不收敛，以及由此产生的使用陷阱
+      - 会用主项加余项的结构组织一次渐近分析
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch11-asymptotic-notation]
+  - unitId: ch11-u02
+    order: 2
+    title: Laplace 方法：局部极值主导
+    objectives:
+      - 会识别 Laplace 型积分并定位其指数部分的极值点
+      - 会区分内点极值（n^{-1/2}）、端点极值（n^{-1}）与退化极值（n^{-1/3}）
+      - 会说明复相位版本中 e^{±iπ/4} 因子的来源
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch11-laplace, ch11-gaussian-integral]
+  - unitId: ch11-u03
+    order: 3
+    title: Stirling 公式的证明
+    objectives:
+      - 会用「取对数—Euler–Maclaurin 精化—Wallis 乘积定常数」三步证明 Stirling 公式
+      - 会说明 π 为何出现在阶乘的渐近中
+      - 会区分数量级、相对精度与绝对精度三个层次
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch11-stirling]
+  - unitId: ch11-u04
+    order: 4
+    title: Bessel 函数及其渐近
+    objectives:
+      - 掌握 Bessel 函数的级数定义、积分表示与 Bessel 方程
+      - 会说明大自变量渐近中振幅与相位的来源
+      - 会解释为什么实轴上的 Laplace 方法对 Bessel 不适用
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch11-bessel]
+  - unitId: ch11-u05
+    order: 5
+    title: Airy 函数与转折点
+    objectives:
+      - 掌握 Airy 方程、Airy 函数与其基本渐近
+      - 会说明转折点概念以及 x^{-1/4} 幂次损失的来源
+      - 会说明转折点匹配在 WKB 近似中的作用
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch11-airy]
+  - unitId: ch11-u06
+    order: 6
+    title: 分拆函数与 Hardy–Ramanujan 渐近
+    objectives:
+      - 会用生成函数编码分拆数并说明其自然边界
+      - 会说明 Hardy–Ramanujan 渐近中 π 的来源
+      - 会说明 Rademacher 展开如何把渐近变成高精度算法
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch11-hardy-ramanujan]

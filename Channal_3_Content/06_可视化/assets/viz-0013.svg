@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400" role="img">
+  <title>Mobius 变换的圆直线保持性：过极点的圆映为直线，一般圆映为圆</title>
+  <defs>
+    <marker id="arw-0013-a" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L7,3 L0,6 Z" style="fill: var(--viz-axis)"/>
+    </marker>
+    <marker id="arw-0013-e" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L7,3 L0,6 Z" style="fill: var(--viz-emphasis)"/>
+    </marker>
+  </defs>
+
+  <g style="stroke: var(--viz-grid); stroke-width: 1; stroke-dasharray: 3 5">
+    <line x1="60" y1="40" x2="60" y2="350"/>
+    <line x1="120" y1="40" x2="120" y2="350"/>
+    <line x1="180" y1="40" x2="180" y2="350"/>
+    <line x1="240" y1="40" x2="240" y2="350"/>
+    <line x1="300" y1="40" x2="300" y2="350"/>
+    <line x1="420" y1="40" x2="420" y2="350"/>
+    <line x1="480" y1="40" x2="480" y2="350"/>
+    <line x1="540" y1="40" x2="540" y2="350"/>
+    <line x1="600" y1="40" x2="600" y2="350"/>
+    <line x1="60" y1="40" x2="330" y2="40"/>
+    <line x1="60" y1="105" x2="330" y2="105"/>
+    <line x1="60" y1="170" x2="330" y2="170"/>
+    <line x1="60" y1="235" x2="330" y2="235"/>
+    <line x1="60" y1="300" x2="330" y2="300"/>
+    <line x1="60" y1="350" x2="330" y2="350"/>
+    <line x1="390" y1="40" x2="600" y2="40"/>
+    <line x1="390" y1="105" x2="600" y2="105"/>
+    <line x1="390" y1="170" x2="600" y2="170"/>
+    <line x1="390" y1="235" x2="600" y2="235"/>
+    <line x1="390" y1="300" x2="600" y2="300"/>
+    <line x1="390" y1="350" x2="600" y2="350"/>
+  </g>
+
+  <line x1="70" y1="205" x2="320" y2="205" style="stroke: var(--viz-axis); stroke-width: 1.6" marker-end="url(#arw-0013-a)"/>
+  <line x1="170" y1="340" x2="170" y2="70" style="stroke: var(--viz-axis); stroke-width: 1.6" marker-end="url(#arw-0013-a)"/>
+  <line x1="390" y1="205" x2="600" y2="205" style="stroke: var(--viz-axis); stroke-width: 1.6" marker-end="url(#arw-0013-a)"/>
+  <line x1="480" y1="340" x2="480" y2="70" style="stroke: var(--viz-axis); stroke-width: 1.6" marker-end="url(#arw-0013-a)"/>
+
+  <circle cx="250" cy="205" r="80" style="fill: none; stroke: var(--viz-object); stroke-width: 2.4"/>
+  <circle cx="170" cy="205" r="55" style="fill: none; stroke: var(--viz-emphasis); stroke-width: 2; stroke-dasharray: 7 5"/>
+
+  <line x1="540" y1="100" x2="540" y2="310" style="stroke: var(--viz-result); stroke-width: 2.4"/>
+  <circle cx="450" cy="205" r="55" style="fill: none; stroke: var(--viz-emphasis); stroke-width: 2; stroke-dasharray: 7 5"/>
+
+  <circle cx="170" cy="205" r="4" style="fill: var(--viz-axis)"/>
+  <circle cx="480" cy="205" r="4" style="fill: var(--viz-axis)"/>
+
+  <line x1="336" y1="205" x2="386" y2="205" style="stroke: var(--viz-emphasis); stroke-width: 2" marker-end="url(#arw-0013-e)"/>
+  <text x="361" y="196" style="fill: var(--viz-emphasis); font-size: 12px; font-family: sans-serif; text-anchor: middle">z ↦ w</text>
+
+  <text x="160" y="60" style="fill: var(--viz-axis); font-size: 14px; font-family: sans-serif; text-anchor: middle">z 平面</text>
+  <text x="490" y="60" style="fill: var(--viz-axis); font-size: 14px; font-family: sans-serif; text-anchor: middle">w 平面</text>
+
+  <text x="158" y="222" style="fill: var(--viz-axis); font-size: 13px; font-family: sans-serif; text-anchor: end">O</text>
+  <text x="468" y="222" style="fill: var(--viz-axis); font-size: 13px; font-family: sans-serif; text-anchor: end">O</text>
+
+  <text x="250" y="302" style="fill: var(--viz-object); font-size: 13px; font-family: sans-serif; text-anchor: middle">过极点 O 的圆</text>
+  <text x="120" y="278" style="fill: var(--viz-emphasis); font-size: 13px; font-family: sans-serif; text-anchor: middle">一般圆</text>
+  <text x="548" y="105" style="fill: var(--viz-result); font-size: 13px; font-family: sans-serif">直线（像）</text>
+  <text x="450" y="278" style="fill: var(--viz-emphasis); font-size: 13px; font-family: sans-serif; text-anchor: middle">圆（像）</text>
+
+  <text x="76" y="382" style="fill: var(--viz-emphasis); font-size: 13px; font-family: sans-serif">Möbius 变换把广义圆映为广义圆，过极点的圆退化为直线</text>
+</svg>

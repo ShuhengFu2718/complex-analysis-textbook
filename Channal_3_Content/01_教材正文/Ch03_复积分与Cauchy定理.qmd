@@ -1,0 +1,697 @@
+---
+title: "第 3 章　复积分与 Cauchy 定理"
+subtitle: "复分析形式化互动教程 · 核心层"
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    code-fold: true
+    html-math-method: mathjax
+  pdf:
+    documentclass: book
+    number-sections: true
+---
+
+# 第 3 章　复积分与 Cauchy 定理
+
+## 3.0 章首导航
+
+<!-- 模块 1：章首导航 -->
+
+**几何与物理全景。** 在第 2 章里，我们把"全纯"压缩成一句话：$f$ 在每一点都有一个复线性近似
+$\Delta f = f'(z_0)\,\Delta z$，也就是一次**局部伸缩—旋转（amplitwist）**。那是一个**纯局部**的陈述。
+本章要做的是把它"沿一条路径累加起来"，看它会给出什么**整体**结论。答案出乎意料地强：
+
+> **核心口号（本章的主定理）。** 若 $f$ 在一个围道 $\gamma$ 所围成的区域内部处处全纯，
+> 那么沿 $\gamma$ 的积分必定为零：
+> $$\oint_\gamma f(z)\,dz = 0.$$
+
+这条定理（Cauchy 定理）是整个复分析的"心脏"。它把第 2 章的局部假设放大为全局约束，接着会在第 4 章
+催生 Cauchy 积分公式、Liouville 定理、最大模原理，再在第 5、6 章长出 Taylor/Laurent 展开与留数理论。
+换句话说，**没有本章就没有后面的一切**。
+
+**物理直觉先行。** 你在大一力学/电学里已经见过几乎一模一样的事实：重力场、静电场这类**保守场**（conservative field）
+沿闭合路径做的功为零，等价于"做功只依赖于起点和终点"（路径无关）。复积分 $\oint_\gamma f\,dz$ 可以拆成
+一个"环量"（circulation）加 $i$ 倍的一个"通量"（flux）（两项均为**提案**术语，见 §3.3），所以
+"全纯函数沿闭围道积分为零"和"保守场沿闭路径做功为零"是同一个几何事实的两种语言。本章会把这条类比
+一路用到底。
+
+**本章问题引入。** 沿一条**分段 $C^1$ 曲线**（piecewise $C^1$ curve）的复积分怎么定义、怎么估计？
+在什么条件下积分**独立于路径**？什么样的函数$f$能像实分析里那样拥有**原函数**（primitive）$F$ 使 $F'=f$？
+当 $\gamma$ 内部"没有奇点"时，为什么积分必然为零？
+
+**学习目标（对应大纲 1.3 的 A/B/C 编号）。**
+
+- **A1–A2（数学，必达）**：掌握沿分段 $C^1$ 曲线复积分的定义与基本性质；会用**积分估值**（estimation lemma, ML）；
+  理解并会陈述**原函数—路径无关—闭围道积分为零**三者等价；理解并会证明**Goursat 定理**（三角形/矩形版）
+  与**Cauchy 定理**（圆盘/矩形版）；会算 $\oint dz/z$、$\oint dz/(z-a)$ 等基本积分。
+- **B1（物理，必达）**：建立"复积分 = 环量 + $i\,$通量"的解读，把 Cauchy 定理与保守场/路径无关打通，
+  为第 6 章"用留数算实积分"和第 12 章"势流"预埋物理图像。
+- **C0–C2（形式化，选学分层）**：读得懂本章证明骨架（C0，纸笔填空）；能在 B 层用受控自然语言补全定理引用型证明
+  （C1）；能用 `apply`/`exact`/`calc` 等 tactic 补全 C 层 Lean 关卡（C2）。
+
+**与前后章的衔接。**
+本章**承**第 2 章：全纯（$\texttt{DifferentiableOn}\ \mathbb{C}$）是本章全部定理的假设；区域（连通开集）、
+开圆盘 $D(z_0,r)$、圆周 $\partial D(z_0,r)$ 等拓扑记号来自第 1 章。
+本章**启**第 4 章：Cauchy 定理是 Cauchy 积分公式的直接前提，第 4 章所有推论（Liouville、最大模、Morera）
+都是它的孩子；第 5 章的 Taylor 展开、第 6 章的留数定理也都要回头调用本章的圆盘版 Cauchy 定理。
+
+> **全书约定（务必记住）。** 遵循大纲 1.4 的范围决策，本教程**只使用矩形围道与圆周围道**，
+> **不引入**一般曲线围道的完整理论（链、同调、紧支上同调等记号一律禁用）。凡是需要一般围道的地方，
+> 我们都用"矩形/圆周 + 拼接 + 极限"来替代，这既是 Stein 的原始风格，也是 Mathlib 目前能形式化的范围。
+
+---
+
+## 3.1 正文论述
+
+<!-- 模块 2：正文论述 -->
+
+### 3.1.1 复积分的定义
+
+**定义 3.1（曲线 / 分段 $C^1$ 曲线 / 围道）。**
+一条**曲线**（curve）是指连续映射 $\gamma:[a,b]\to\mathbb{C}$。若 $\gamma$ 在 $[a,b]$ 上连续可微且
+$\gamma'$ 连续，称为 **$C^1$ 曲线**；若存在分点 $a=t_0<t_1<\cdots<t_n=b$，使 $\gamma$ 在每个
+$[t_{j-1},t_j]$ 上都是 $C^1$ 的，则称 $\gamma$ 为**分段 $C^1$ 曲线**（piecewise $C^1$ curve）。
+若还有 $\gamma(a)=\gamma(b)$（闭曲线），就称 $\gamma$ 为**围道**（contour）。
+若围道在其内区域边界上按**逆时针**方向行走，则称它是**正向的**（positively oriented）。
+
+我们把曲线 $\gamma$ 的**长度**记为 $L(\gamma)$，即 $L(\gamma)=\int_a^b|\gamma'(t)|\,dt$
+（分段时逐段相加）。圆周 $\partial D(z_0,r)$ 的长度显然是 $2\pi r$。
+
+**定义 3.2（沿曲线的复积分）。**
+设 $f$ 在曲线 $\gamma$ 的像上连续，$\gamma$ 为分段 $C^1$ 曲线。定义
+
+$$\int_\gamma f(z)\,dz \;=\; \int_a^b f\bigl(\gamma(t)\bigr)\,\gamma'(t)\,dt,$$
+
+右端是实区间上复值函数的 Riemann 积分（在每一 $C^1$ 小段上作积分再求和）。当 $\gamma$ 是闭围道时，
+常把记号写成 $\oint_\gamma f(z)\,dz$。
+
+这个定义是实分析里"第二类曲线积分 $\int P\,dx+Q\,dy$"的复数版；$\gamma'(t)$ 的出现意味着我们要把
+$f$ 沿**切方向**的贡献累加。下面的性质是定义与实积分性质的直接翻译，证明从略。
+
+**命题 3.1（基本性质）。** 设 $\gamma$ 为分段 $C^1$ 曲线，$f,g$ 在 $\gamma$ 上连续。
+
+1. **线性**：$\displaystyle\int_\gamma(\alpha f+\beta g)\,dz=\alpha\int_\gamma f\,dz+\beta\int_\gamma g\,dz$，$\alpha,\beta\in\mathbb{C}$。
+2. **反向变号**：记 $\gamma^-$ 为把参数反向得到的曲线，则 $\displaystyle\int_{\gamma^-}f\,dz=-\int_\gamma f\,dz$。
+3. **拼接可加**：若 $\gamma=\gamma_1+\gamma_2$（先走 $\gamma_1$ 再走 $\gamma_2$，即**拼接**（concatenation，**提案**）），
+   则 $\displaystyle\int_\gamma f\,dz=\int_{\gamma_1}f\,dz+\int_{\gamma_2}f\,dz$。
+4. **长度公式**：$\displaystyle L(\gamma)=\int_a^b|\gamma'(t)|\,dt$。
+
+### 3.1.2 积分估值（ML 不等式）
+
+实分析里有一条极其实用、但常被忽略的不等式：积分的模不超过"最大值 × 长度"。复积分里它同样是主力工具。
+
+**定理 3.1（积分估值 / estimation lemma，ML 不等式）。**
+设 $f$ 在分段 $C^1$ 曲线 $\gamma$ 上连续，若存在常数 $M\ge 0$ 使
+$\sup_{z\in\gamma}|f(z)|\le M$，则
+
+$$\boxed{\;\Bigl|\int_\gamma f(z)\,dz\Bigr|\;\le\;M\cdot L(\gamma).\;}$$
+
+**证明骨架（填空 3.1）。**
+由定义 $\int_\gamma f\,dz=\int_a^b f(\gamma(t))\gamma'(t)\,dt$（先设 $\gamma$ 为 $C^1$，分段情形逐段相加）。
+对实区间上的复值积分用"积分的模不超过模的积分"：
+
+$$\Bigl|\int_a^b f(\gamma(t))\gamma'(t)\,dt\Bigr|
+\;\le\;\int_a^b\bigl|f(\gamma(t))\bigr|\cdot\bigl|\gamma'(t)\bigr|\,dt .$$
+
+把 $\bigl|f(\gamma(t))\bigr|$ 换成常数上界 $M$，得到
+$\int_a^b M|\gamma'(t)|\,dt=M\int_a^b|\gamma'(t)|\,dt=M\,L(\gamma)$。$\square$
+
+> **填空 3.1〔L1〕**〔step `ch03-ml-est-01`〕在第一步不等式
+> $\bigl|\int_a^b f(\gamma(t))\gamma'(t)\,dt\bigr|\le\int_a^b\bigl|f(\gamma(t))\bigr|\cdot|\gamma'(t)|\,dt$
+> 中，右端的模是否需要 $f$、$\gamma'$ 的连续性？把被积函数模拆成两个因子用什么不等式？
+> ____
+> <details><summary>提示</summary>复值函数 $h(t)$ 的模积分不等式 $|\int h|\le\int|h|$；再用 $|AB|=|A||B|$。</details>
+
+一句话总结：**ML 不等式告诉我们，只要 $|f|$ 有界、曲线够短，积分就小。** 这一点在 3.1.5 小节用四等分
+"挤死"积分、在 Goursat 定理里把误差压到零时都要反复使用。
+
+### 3.1.3 原函数与路径无关
+
+实分析里，"$f$ 有原函数"与"$f$ 的积分与路径无关"是同一件事的两面。复分析里依然如此，而且它正是
+Cauchy 定理的等价形式。
+
+**定义 3.3（原函数）。** 设 $f$ 在区域 $\Omega$ 上连续。若存在 $\Omega$ 上全纯的 $F$ 使
+$F'(z)=f(z)$ 对一切 $z\in\Omega$ 成立，则称 $F$ 是 $f$ 在 $\Omega$ 上的**原函数**（primitive / antiderivative）。
+
+**定理 3.2（复积分的微积分基本定理）。**
+设 $F$ 在区域 $\Omega$ 上全纯且 $F'=f$，$\gamma:[a,b]\to\Omega$ 为分段 $C^1$ 曲线，则
+
+$$\int_\gamma f(z)\,dz = F\bigl(\gamma(b)\bigr)-F\bigl(\gamma(a)\bigr).$$
+
+特别地，若 $\gamma$ 是闭围道，则 $\oint_\gamma f\,dz=0$。
+
+**证明骨架。** 先设 $\gamma$ 为 $C^1$。记 $\varphi(t)=F(\gamma(t))$。由链式法则（实变量 $t$，
+$F$ 复可微故实可微）$\varphi'(t)=F'(\gamma(t))\,\gamma'(t)=f(\gamma(t))\,\gamma'(t)$。
+于是由实分析的微积分基本定理，
+
+$$\int_\gamma f\,dz=\int_a^b\varphi'(t)\,dt=\varphi(b)-\varphi(a)=F(\gamma(b))-F(\gamma(a)).$$
+
+分段情形逐段相加、中间项相消即可。（对应 step `ch03-primitive-02`）$\square$
+
+注意证明里 $\gamma$ 是**实参数**曲线，我们只用了 $F$ 作为 $\mathbb{R}^2\to\mathbb{R}^2$ 的实可微性，
+而全纯保证了这一点。这个"把复积分拉到实参数上再回收"的模式会在全章反复出现。
+
+**定理 3.3（路径无关 ⇔ 原函数存在 ⇔ 闭围道积分为零）。**
+设 $f$ 在区域 $\Omega$ 上连续。以下三条等价：
+
+1. $f$ 在 $\Omega$ 上有原函数；
+2. 对 $\Omega$ 内任意两条同起点、同终点的分段 $C^1$ 曲线 $\gamma_1,\gamma_2$，$\int_{\gamma_1}f\,dz=\int_{\gamma_2}f\,dz$（**路径无关**，path independence）；
+3. 对 $\Omega$ 内任意闭围道 $\gamma$，$\oint_\gamma f\,dz=0$。
+
+**证明骨架。** $(1)\Rightarrow(2)$ 由定理 3.2，两边都等于 $F(\text{终点})-F(\text{起点})$。
+$(2)\Rightarrow(3)$ 把闭围道拆成两条同端点曲线，用路径无关。$(3)\Rightarrow(1)$ 是核心：固定 $z_0\in\Omega$，
+因 $\Omega$ 是区域，可用折线连接（先用矩形折线），定义
+
+$$F(z)=\int_{z_0}^{z}f(\zeta)\,d\zeta \quad(\text{沿任一从 }z_0\text{ 到 }z\text{ 的曲线}),$$
+
+由 (3) 知此值不依赖所选曲线。再证 $F'=f$：对充分小的 $h$，
+
+$$\frac{F(z+h)-F(z)}{h}-f(z)=\frac{1}{h}\int_{[z,z+h]}\bigl[f(\zeta)-f(z)\bigr]\,d\zeta,$$
+
+由 $f$ 连续，右端随 $h\to0$ 趋于 $0$，故 $F'(z)=f(z)$。$\square$
+
+> **填空 3.2〔L1〕**〔step `ch03-path-independence-01`〕在 $(3)\Rightarrow(1)$ 中，为什么定义 $F$ 时幂
+> $\frac{1}{h}\int_{[z,z+h]}[f(\zeta)-f(z)]\,d\zeta$ 会趋于 $0$？用哪个估计把 $|f(\zeta)-f(z)|$ 压到任意小？
+> ____
+> <details><summary>提示</summary>$f$ 在 $z$ 连续 ⇒ 当 $|h|$ 小时 $|f(\zeta)-f(z)|<\varepsilon$；再对线段 $[z,z+h]$ 用 ML 不等式，得 $\le\varepsilon|h|$ 再除以 $|h|$。</details>
+
+定理 3.3 是本章的"总纲"：**Cauchy 定理要做的，就是证明全纯函数在好的区域上满足条件 (3)**，
+于是立刻得到原函数与路径无关。反过来，圆盘内原函数存在性（定理 3.6）也是从条件 (3) 出发，用矩形版
+Goursat 建立路径无关。
+
+### 3.1.4 从矩形到三角形：Goursat 定理
+
+现在进入核心。Cauchy 定理的早期证明（Cauchy 本人）额外假设 $f'$ 连续；**Goursat 的关键贡献是去掉这条假设**，
+只用"$f$ 复可微"就得到结论。由于本教程把"全纯"直接定义为复可微（第 2 章），我们采用 Goursat 路线。
+先证明最几何、最好用的**矩形版**，它也正好是 Mathlib 采用的接口。
+
+**定理 3.4（Goursat 定理，矩形版）。**
+设 $f$ 在开集 $\Omega$ 上全纯，闭矩形 $R\subset\Omega$（边与坐标轴平行），$\partial R$ 为其正向边界，则
+
+$$\oint_{\partial R} f(z)\,dz=0.$$
+
+证明思路（Stein 的经典四等分法）：把矩形四等分，取积分模最大的子矩形，迭代得到嵌套矩形列
+$R\supset R_1\supset R_2\supset\cdots$，其交为一点 $z_0$。记 $\eta_k=\oint_{\partial R_k}f\,dz$。
+四条子矩形边界之和在原矩形内部的公共边上**两两抵消**（方向相反），故
+$\eta_0=\sum_{j=1}^4\eta^{(j)}$，从而 $|\eta_k|\le4|\eta_{k+1}|$，即 $|\eta_0|\le4^k|\eta_k|$。
+在 $z_0$ 处把 $f$ 展成"线性主部 + 可控误差"：
+
+$$f(z)=f(z_0)+f'(z_0)(z-z_0)+\rho(z),\qquad
+|\rho(z)|\le\varepsilon_k|z-z_0|.$$
+
+常数项与线性项在闭围道上的积分由定理 3.2 分别给出 $0$（常数原函数 $f(z_0)z$，线性项原函数
+$f'(z_0)(z-z_0)^2/2$）。再用 ML 不等式：$|\eta_k|\le\varepsilon_k\,L(\partial R_k)^2
+=\varepsilon_k\,L(\partial R_0)^2/4^k$。于是 $|\eta_0|\le4^k\varepsilon_k L^2/4^k=\varepsilon_kL^2\to0$，
+故 $\eta_0=0$。
+
+> **填空 3.3〔L2〕**〔step `ch03-goursat-rect-04`〕四等分时，为什么必须选**积分模最大**的子矩形？
+> 关键不等式 $|\eta_k|\le4|\eta_{k+1}|$ 从哪里来？____
+> <details><summary>提示</summary>四个子矩形边界积分之和等于父矩形边界积分（内部公共边抵消）；取模最大者，其模不小于平均 $\frac14|\eta_k|$，故 $|\eta_{k+1}|\ge\frac14|\eta_k|$。</details>
+
+**定理 3.5（Goursat 定理，三角形版）。**
+设 $f$ 在开集 $\Omega$ 上全纯，闭三角形 $T\subset\Omega$，则 $\oint_{\partial T}f\,dz=0$。
+
+**证明思路。** 与矩形完全平行：取三边中点把 $T$ 分成四个全等小三角形，选 $|\oint|$ 最大者迭代，
+嵌套三角形的"直径"以 $1/2$ 缩小，面积以 $1/4$ 缩小，公共边抵消给出 $|\eta_0|\le4^k|\eta_k|$；
+在极限点 $z_0$ 用线性主部与 $|\rho(z)|\le\varepsilon|z-z_0|$ 估计，得 $|\eta_0|\le\varepsilon\,L^2\to0$。
+细节与定理 3.4 同构。（对应 step `ch03-goursat-tri-03`）$\square$
+
+**注 3.1（为什么"三角形"与"矩形"都要）。** 三角形版通常是教科书的出发点（四等分最自然），
+但本章后续（圆盘内原函数存在性、Mathlib 接口）一律使用矩形版。为兼顾数学传统与形式化现实，
+两个版本都给出；读者只需掌握矩形版即可完成任务 3.6、3.7。
+
+### 3.1.5 圆盘内的原函数与 Cauchy 定理
+
+**定理 3.6（圆盘内原函数存在性）。**
+设 $f$ 在开圆盘 $D(z_0,r)$ 上全纯，则 $f$ 在 $D(z_0,r)$ 上有原函数。
+
+**证明骨架。** 思路是定理 3.3 的 $(3)\Rightarrow(1)$，其中条件 (3) 用矩形版 Goursat 来建立。
+
+1. 对任意 $z\in D(z_0,r)$，令 $\Gamma_z$ 为从 $z_0$ 竖直走到 $\operatorname{Re}z$ 再水平走到 $z$ 的"轴平行折线"，
+   定义
+   $$F(z)=\int_{\Gamma_z}f(\zeta)\,d\zeta .$$
+2. **（路径无关性）** 对任意两条轴平行折线 $\Gamma,\Gamma'$ 连接 $z_0,z$，若它们围成一个矩形 $R$，
+   则 $\Gamma-\Gamma'=\partial R$，由定理 3.4（矩形 Goursat）$\oint_{\partial R}f=0$，故两折线积分相等。
+   对更一般的折线用拼接与逐矩形归纳。因此 $F(z)$ 良定义。
+3. **（求导）** 固定 $z$，取小 $h$ 使水平线段 $[z,z+h]\subset D(z_0,r)$。由 $F$ 的定义（先走 $\Gamma_z$ 再走水平段）
+   $$F(z+h)-F(z)=\int_{[z,z+h]}f(\zeta)\,d\zeta,$$
+   于是同定理 3.3 的估计得 $F'(z)=f(z)$。$\square$
+
+**定理 3.7（Cauchy 定理，圆盘版）。**
+设 $f$ 在包含闭圆盘 $\overline{D(z_0,r)}$ 的开集上全纯，则
+
+$$\oint_{\partial D(z_0,r)} f(z)\,dz=0.$$
+
+**证明骨架（填空 3.5）。** 由定理 3.6，$f$ 在 $D(z_0,r)$ 上有原函数 $F$。圆周 $\partial D(z_0,r)$
+是一条闭围道，但它是否包含在 $F$ 的**定义区域**内？——这正是圆盘版相对"纯圆盘内"的要点。严格做法有两条：
+
+- **（逼近法）** 对 $0<\rho<r$，闭圆盘 $\overline{D(z_0,\rho)}$ 上 $f$ 有原函数 $F_\rho$，故
+  $\oint_{\partial D(z_0,\rho)}f\,dz=0$。再令 $\rho\nearrow r$，由 $f$ 在 $\overline{D(z_0,r)}$ 上连续
+  与一致收敛，得 $\oint_{\partial D(z_0,r)}f\,dz=0$。
+- **（直接法）** 在圆盘内构造原函数 $F$，并说明 $F$ 可连续延拓到闭圆盘边界（因为 $f$ 在闭圆盘上连续、
+  积分对边界连续依赖），再用定理 3.2。
+
+两种做法的共同点是：**把"边界上的积分"化归为"内部圆上的积分 + 极限"**。$\square$
+
+> **填空 3.4〔L2〕**〔step `ch03-disk-hasPrimitives-05`〕在定理 3.6 的路径无关步骤中，
+> 两条连接 $z_0,z$ 的轴平行折线所围的图形如何分解成若干矩形？为什么逐块用矩形 Goursat 后
+> 相邻公共边的积分会抵消？____
+> <details><summary>提示</summary>把两条折线围成的阶梯形区域切成有限个并排小矩形；每个小矩形边界积分为 0，相加时内部竖边方向相反、两两抵消，只剩外边界 $\Gamma-\Gamma'$。</details>
+
+> **填空 3.5〔L3〕**〔step `ch03-cauchy-disk-05`〕补全"圆盘版 Cauchy 定理"的证明骨架：
+> ① 先对半径 $\rho<r$ 用定理 3.6 得到原函数，从而 $\oint_{\partial D(z_0,\rho)}f\,dz=$ ____；
+> ② 再对 $\rho\to r^-$ 取极限，说明积分连续依赖半径，得到 $\oint_{\partial D(z_0,r)}f\,dz=$ ____。
+> <details><summary>提示</summary>① $0$（由定理 3.2，闭围道上原函数积分相消）；② $0$（积分是 $\rho$ 的连续函数，在 $[0,r]$ 上一致连续，极限保持为 0）。</details>
+
+**定理 3.8（Cauchy 定理，矩形版）。**
+设 $f$ 在包含闭矩形 $R$ 的开集上全纯，则 $\oint_{\partial R}f\,dz=0$。
+
+这其实就是定理 3.4 在"闭矩形含于开集"情形下的重述，无需重复证明。它是后续所有矩形围道计算的依据。（对应 step `ch03-cauchy-rect-01`）
+
+**定理 3.9（Cauchy 定理，导出形式 / 基本积分）。**
+设圆周 $\partial D(a,r)$ 正向，$a\in\mathbb{C}$，$n\in\mathbb{Z}$。则
+
+$$\oint_{\partial D(a,r)}(z-a)^n\,dz =
+\begin{cases}
+2\pi i, & n=-1,\\[2pt]
+0, & n\neq -1.
+\end{cases}$$
+
+**证明。** 参数化 $z=a+re^{i\theta},\ 0\le\theta\le 2\pi$，则 $dz=ire^{i\theta}d\theta$，
+
+$$\oint_{\partial D(a,r)}(z-a)^n\,dz=\int_0^{2\pi}r^ne^{in\theta}\,ire^{i\theta}\,d\theta
+=ir^{n+1}\int_0^{2\pi}e^{i(n+1)\theta}\,d\theta.$$
+
+当 $n\neq-1$，$m=n+1\neq0$，$\int_0^{2\pi}e^{im\theta}d\theta=\frac{e^{im\theta}}{im}\big|_0^{2\pi}=0$；
+当 $n=-1$，$m=0$，积分为 $\int_0^{2\pi}i\,d\theta=2\pi i$。（对应 step `ch03-circle-inv-06`）$\square$
+
+> **注 3.2。** $n\ge0$ 时 $n\neq-1$，所以 $\oint_{\partial D(a,r)}(z-a)^n\,dz=0$，这与"多项式
+> 处处全纯、在任何圆周上积分为零"一致。$n=-1$ 是唯一的例外，它标志着 $z\mapsto1/(z-a)$ 在 $a$ 处有奇点，
+> Cauchy 定理**不适用**，于是留下 $2\pi i$ 这个"非零净贡献"。第 6 章的留数理论正是围绕这一现象建立的。
+
+**与对数分支的联系（一句话，详细见形式化）。** 由定理 3.9，$\oint_{\partial D(a,r)}\frac{dz}{z-a}=2\pi i$。
+若形式上做原函数计算会得到 $[\log(z-a)]$，绕一圈多出 $2\pi i$，这正是**辐角多值性**（第 1 章）在积分层面的体现。
+正式接口使用正向单位圆的基本积分；退化矩形 `rectangle 0 1` 不包围原点，不能表示此结论。（对应 step `ch03-log-branch-01`）
+
+### 3.1.6 小结：本章的逻辑链条
+
+$$\underbrace{\text{定义复积分}}_{\S3.1.1}\;\Rightarrow\;
+\underbrace{\text{ML 估计}}_{\S3.1.2}\;\Rightarrow\;
+\underbrace{\text{FTC、路径无关}}_{\S3.1.3}\;\Rightarrow\;
+\underbrace{\text{Goursat（矩形/三角）}}_{\S3.1.4}\;\Rightarrow\;
+\underbrace{\text{圆盘原函数}}_{\S3.1.5}\;\Rightarrow\;
+\underbrace{\text{Cauchy 定理}}_{\S3.1.5}$$
+
+---
+
+## 3.2 知识卡片
+
+<!-- 模块 3：知识卡片 -->
+
+| 中文术语 | English | 符号 |
+|---|---|---|
+| 曲线 | curve / path | $\gamma$ |
+| 分段 $C^1$ 曲线 | piecewise $C^1$ curve | — |
+| 围道 | contour | $\gamma$（分段 $C^1$ 闭曲线） |
+| 正向（逆时针） | positively oriented | — |
+| 围道积分 | contour integral | $\oint_\gamma f\,dz$ |
+| 积分估值 | estimation lemma (ML) | $\lvert\int_\gamma f\rvert\le M\cdot L$ |
+| 原函数 | primitive / antiderivative | $F,\ F'=f$ |
+| 路径无关 | path independence | — |
+| 星形区域 | star-shaped domain | — |
+| 柯西定理 | Cauchy's theorem | 圆盘/矩形版 |
+| 古尔萨定理 | Goursat's theorem | 三角形/矩形 |
+| 矩形围道 | rectangular contour | $\partial R$ |
+
+**易错点对照。**
+
+| 易错说法 | 正确理解 |
+|---|---|
+| "Cauchy 定理对任何闭曲线都成立" | 成立的前提是**围道所围区域内无处奇点**；本书只在圆盘/矩形上使用。 |
+| "$n=-1$ 也应得 0" | $1/(z-a)$ 在 $a$ 有奇点，定理 3.9 给出 $2\pi i$，是留数理论的起点。 |
+| "原函数存在只由 $f$ 全纯保证" | 还需**区域单连通/圆盘（星形）**；环形区域上 $1/z$ 全纯却无原函数。 |
+| "ML 估值中的 $M$ 是 $f$ 的最大值" | 是 $\gamma$ 上 $|f|$ 的**上界**，可大于实际最大值。 |
+
+---
+
+## 3.3 例题
+
+<!-- 模块 4：例题 -->
+
+**例 3.1（计算：直接参数化求积分）。**
+计算 $\displaystyle\oint_{\partial D(0,1)}\bar z\,dz$。
+
+**解：** 参数化 $z=e^{i\theta}$，$0\le\theta\le2\pi$，则 $\bar z=e^{-i\theta}$，$dz=ie^{i\theta}d\theta$，
+$$\oint\bar z\,dz=\int_0^{2\pi}e^{-i\theta}\,ie^{i\theta}d\theta=\int_0^{2\pi}i\,d\theta=2\pi i.$$
+这**不**与 Cauchy 定理矛盾，因为 $\bar z$ 不是全纯函数（第 2 章：它不满足 C–R 方程）。$\square$
+
+**例 3.2（概念辨析：全纯 vs 积分零）。**
+设 $\Omega=\mathbb{C}\setminus\{0\}$，$f(z)=1/z$。$f$ 在 $\Omega$ 上全纯，能否断定 $\oint_{\partial D(0,1)}f\,dz=0$？
+
+**解：** 不能。$\Omega$ 不是圆盘也不是矩形（它有一个洞），Cauchy 定理的两条几何前提都不满足。
+直接计算（定理 3.9 取 $n=-1$）得 $\oint=2\pi i\ne0$。这说明**"全纯"不足以推出积分零，区域的拓扑（是否有洞）同样关键**；
+这也解释了为什么定理 3.6 只声称在**圆盘**内原函数存在。$\square$
+
+**例 3.3（物理应用：环量/通量解读）。**
+设 $f=u+iv$，$\gamma$ 为闭围道，用实线积分写出 $\oint_\gamma f\,dz$ 的实部与虚部，并解释物理含义。
+
+**解：** $dz=dx+idy$，故
+$$\oint_\gamma f\,dz=\oint_\gamma(u\,dx-v\,dy)+i\oint_\gamma(u\,dy+v\,dx).$$
+实部是向量场 $(u,-v)$ 沿 $\gamma$ 的**环量**（circulation，**提案**），虚部是向量场 $(u,v)$ 的**通量**（flux，**提案**）。
+若 $f$ 全纯且围道内无奇点，两者同时为零——这正对应二维无散无旋场（保守场 + 不可压缩流）的经典结论。$\square$
+
+**例 3.4（综合：矩形围道上的多项式积分）。**
+设 $R$ 为闭矩形，$P(z)$ 为多项式，用 Cauchy 定理证明 $\oint_{\partial R}P(z)\,dz=0$，并直接验证 $P(z)=z^2$、$R=[0,1]\times[0,1]$ 的情形。
+
+**解：** 多项式处处全纯（第 2 章），故由定理 3.8（矩形 Cauchy）积分为零。
+直接验证：$\oint_{\partial R}z^2\,dz$。四条边分别参数化，例如下边 $z=x,\ dz=dx$，$\int_0^1x^2dx=\tfrac13$；
+右边 $z=iy$…逐边求和。结果确实为 $0$（可用原函数 $z^3/3$ 沿闭曲线回到起点来解释）。$\square$
+
+**例 3.5（综合：ML 估计求极限）。**
+设 $\gamma_R$ 是半径为 $R$ 的上半圆周。证明 $\displaystyle\lim_{R\to\infty}\int_{\gamma_R}\frac{dz}{z^2+1}=0$。
+
+**解：** 在 $\gamma_R$ 上，$|z|=R$，故 $|z^2+1|\ge||z^2|-1|=R^2-1$（逆三角不等式），于是
+$|1/(z^2+1)|\le1/(R^2-1)$。又 $L(\gamma_R)=\pi R$。由 ML 不等式，
+$$\Bigl|\int_{\gamma_R}\frac{dz}{z^2+1}\Bigr|\le\frac{1}{R^2-1}\cdot\pi R=\frac{\pi R}{R^2-1}\to0. \square$$
+这是第 6 章"围道加闭合"技巧（Jordan 引理）的雏形。
+
+---
+
+## 3.4 物理锚点：保守场、路径无关与复积分
+
+<!-- 模块 5：物理锚点专栏 -->
+
+::: {.callout-note title="物理锚点专栏 3.1　保守场与路径无关"}
+**情境。** 在电学里，静电场 $\vec E$ 做的功 $W=\int_\gamma\vec E\cdot d\vec\ell$ 与路径无关，只依赖起终点电位差：
+$W=q[\phi(\vec r_1)-\phi(\vec r_2)]$。等价的说法是 $\oint\vec E\cdot d\vec\ell=0$。路径无关 ⇒ 存在标量势 $\phi$，
+这正是实分析的"原函数"。
+
+**与本章的对应。** 把二维平面看成复平面，$\vec E=(E_x,E_y)$ 对应复函数 $f=E_x-iE_y$。
+（在无源无旋的二维区域上）$f$ 是**全纯**的——它的实虚部满足 C–R 方程，且分别是彼此共轭的调和函数（第 2 章）。
+于是：
+
+| 物理 | 复分析（本章） |
+|---|---|
+| 做功只依赖起终点 | 积分路径无关（定理 3.3 条件 2） |
+| 存在标量势 $\phi$ | 存在原函数 $F$（定理 3.6） |
+| 闭路径做功为零 | $\oint_\gamma f\,dz=0$（Cauchy 定理） |
+| 区域有洞时环量非零 | $\oint dz/z=2\pi i\ne0$（定理 3.9） |
+
+**可复用的结论。** 只要 $f$ 在一个**无洞**区域（圆盘/矩形）上全纯，我们就得到"保守场"式的路径无关性，
+从而可以像求电位一样定义原函数；而**有洞**区域上出现的非零环量（$2\pi i$）正是第 6 章留数与第 12 章势流中"点涡/点源"的来源。
+**记住：$2\pi i$ 不是数学怪癖，它就是物理里的最小环量量子。**
+:::
+
+---
+
+## 3.5 形式化深化（选学）
+
+<!-- 模块 6：形式化深化 -->
+
+### 3.5.1 B 层：Verbose Lean 填空（受控自然语言）
+
+下面用"中文受控自然语言"重述**积分估值（ML）**的证明。请补出方括号中的定理引用。
+
+```
+命题 ML. 设 f 在分段 C¹ 曲线 γ 上连续，M ≥ 0，且 ∀ z ∈ γ, ‖f z‖ ≤ M。
+证明 |∫_γ f dz| ≤ M · L(γ).
+步骤 1. 由复积分定义展开：|∫_γ f dz| = |∫ₐᵇ f(γ(t))·γ'(t) dt|。
+步骤 2. 由【 A 】（复值积分的模不等式），≤ ∫ₐᵇ ‖f(γ(t))‖·‖γ'(t)‖ dt。
+步骤 3. 由【 B 】，把 ‖f(γ(t))‖ 换成上界 M：≤ ∫ₐᵇ M·‖γ'(t)‖ dt。
+步骤 4. 常数提出积分，得 M·∫ₐᵇ‖γ'(t)‖dt = M·L(γ)。
+```
+
+[ A ]、[ B ] 的候选：
+(a) 三角不等式 $\|z+w\|\le\|z\|+\|w\|$；
+(b) $\|\int h\|\le\int\|h\|$；
+(c) 逆三角不等式；
+(d) 假设"$\forall z\in\gamma,\ \|f(z)\|\le M$"。
+
+> <details><summary>答案</summary>[ A ]=(b)，[ B ]=(d)。</details>
+
+### 3.5.2 C 层：Lean 关卡（2–4 关）
+
+与本章 Proof IR 的 step id 一一对应。可直接放进 `Statements/Ch03.lean` 的 `example` 或作为关卡提交。
+
+**关卡 C1（难度 1，ML 不等式的换元步骤）。** 参考下列完整解答；交互题库模板要求填写正确的表达式：
+
+```{.lean}
+import Mathlib
+import Chapters
+open Complex Metric Set MeasureTheory
+open ComplexToolkit.Chapter2
+open scoped Interval Topology
+
+
+-- 2026-10-07 P1 修复：显式绑定 γ'（原块使用 γ' t 但从未绑定，autoImplicit false 下报 Unknown identifier）
+example (f : ℂ → ℂ) (γ γ' : ℝ → ℂ) (a b M : ℝ) (hab : a ≤ b)
+    (hM : ∀ t ∈ Set.Icc a b, ‖f (γ t)‖ ≤ M)
+    (hγ : ∀ t ∈ Set.Icc a b, ‖γ' t‖ = 1) :
+    ‖∫ t in a..b, f (γ t) * γ' t‖ ≤ M * (b - a) := by
+  have h1 : ∀ t ∈ Set.Icc a b, ‖f (γ t) * γ' t‖ ≤ M := by
+    intro t ht
+    rw [norm_mul, hγ t ht, mul_one]
+    exact hM t ht
+  -- 填空：对区间积分用常界估计
+  have h := intervalIntegral.norm_integral_le_of_norm_le_const (C := M)
+    (fun t ht => h1 t (by rw [← Set.uIcc_of_le hab]; exact Set.uIoc_subset_uIcc ht))
+  rwa [abs_of_nonneg (sub_nonneg.mpr hab)] at h
+```
+
+**关卡 C2（难度 2，矩形版 Goursat 接口）。** 参考下列完整解答；交互题库模板要求填写 Mathlib 的矩形 Cauchy–Goursat 引理，完成桥接：
+
+```{.lean}
+import Mathlib
+import Chapters
+open Complex Metric Set MeasureTheory
+open ComplexToolkit.Chapter2
+open scoped Interval Topology
+
+
+example (f : ℂ → ℂ) (z w : ℂ) (s : Set ℂ) (hs : s.Countable)
+    (hc : ContinuousOn f (ComplexToolkit.rectangle z w))
+    (hd : ∀ x ∈ ComplexToolkit.rectangle z w \ s, DifferentiableAt ℂ f x) :
+    -- TODO: 核验 Mathlib 引理签名（`DifferentiableAt ℂ` vs `DifferentiableAt ℝ`）与 `•`/`*` 记法
+    -- 矩形四条边积分之和为零（Mathlib 原始结论）
+    ((∫ x in z.re..w.re, f (x + z.im * I)) - (∫ x in z.re..w.re, f (x + w.im * I))
+      + I * (∫ y in z.im..w.im, f (w.re + y * I))
+      - I * (∫ y in z.im..w.im, f (z.re + y * I))) = 0 := by
+  exact Ch03Proof.goursat_rect f z w s hs hc hd
+```
+
+**关卡 C3（难度 2，圆盘版 Cauchy 定理接口）。** 参考下列完整解答；交互题库模板要求填写 Mathlib 的圆周 Cauchy 引理：
+
+```{.lean}
+import Mathlib
+import Chapters
+open Complex Metric Set MeasureTheory
+open ComplexToolkit.Chapter2
+open scoped Interval Topology
+
+
+example (f : ℂ → ℂ) (c : ℂ) {R : ℝ} (hR : 0 ≤ R) (s : Set ℂ) (hs : s.Countable)
+    (hd : ∀ z ∈ ball c R \ s, DifferentiableAt ℂ f z)
+    (hc : ContinuousOn f (closedBall c R)) :
+    (∮ z in C(c, R), f z) = 0 := by
+  exact Ch03Proof.cauchy_disk f c hR s hs hd hc
+```
+
+**关卡 C4（难度 1，基本积分 $\oint dz/z$）。** 参考下列完整解答；交互题库模板要求填写正确的值：
+
+```{.lean}
+import Mathlib
+import Chapters
+open Complex Metric Set MeasureTheory
+open ComplexToolkit.Chapter2
+open scoped Interval Topology
+
+
+example : (∮ z in C((0 : ℂ), 1), (z)⁻¹) = 2 * Real.pi * I := by
+  -- 提示：Mathlib 有 circleIntegral_sub_inv_smul 相关引理
+  exact Ch03Proof.logBranch_integral
+```
+
+> 说明：这里显示完整解答；学生练习的空位由 quiz-bank 模板承载，正式库不提供任意命题的 Hole 证明。对应 Proof IR 保留原 step ID。
+
+---
+
+## 3.6 习题
+
+<!-- 模块 7：习题 · 24 题；计算约 40%、概念约 30%、物理约 20%、形式化约 10% -->
+
+### A. 计算题（★—★★，共 10 题）
+
+**3.1（★）** 沿直线段 $\gamma$ 从 $0$ 到 $1+i$，计算 $\int_\gamma z\,dz$。
+
+**3.2（★）** 沿单位圆周正向，计算 $\oint_{\partial D(0,1)}z^n\,dz$（$n\in\mathbb{Z}$），并指出 $n$ 取何值时非零。
+
+**3.3（★）** 沿圆周 $|z-a|=r$ 正向，计算 $\oint\dfrac{dz}{z-a}$。
+
+**3.4（★）** 计算 $\oint_{\partial D(0,2)}\dfrac{dz}{z-1}$（注意 $1$ 在圆内、$0$ 在圆内而 $2i$ 在圆上/外？先判断被积函数的奇点位置）。
+
+**3.5（★★）** 计算 $\oint_{\partial D(0,1)}\dfrac{dz}{(z-2)(z-1/2)}$，说明用 Cauchy 定理消去哪一部分。
+
+**3.6（★★）** 沿矩形 $\partial R$，$R=[0,1]\times[0,1]$，分别计算 $\oint z\,dz$、$\oint z^2\,dz$、$\oint e^z\,dz$，并解释为何都为 $0$。
+
+**3.7（★★）** 沿上半圆周 $|z|=R$ 从 $R$ 到 $-R$，用 ML 不等式证明 $\left|\int\dfrac{e^{iz}}{z}\,dz\right|\le\pi$（$R$ 充分大时给出更精确的界）。
+
+**3.8（★★）** 计算 $\oint_{\partial D(0,3)}\dfrac{z^2+1}{z(z-1)}\,dz$ 的提示：先用 Cauchy 定理把圆盘内奇点分离。
+
+**3.9（★★）** 设 $F(z)=\int_{\gamma_z}\dfrac{d\zeta}{\zeta}$，$\gamma_z$ 为从 $1$ 到 $z$ 左半平面内的轴平行折线。说明 $F'(z)=1/z$，并求出 $F(-1)$。
+
+**3.10（★★）** 用参数化直接验证例 3.4 中 $\oint_{\partial R}z^2\,dz=0$，写出四条边的完整计算。
+
+### B. 概念题（★—★★★，共 7 题）
+
+**3.11（★）** 判断："若 $f$ 在区域 $\Omega$ 上全纯且在一条闭围道上积分为零，则 $f$ 在 $\Omega$ 上有原函数。" 说明理由。
+
+**3.12（★）** 叙述并比较 Cauchy 定理与 Goursat 定理的假设差异。
+
+**3.13（★★）** 证明：若 $f,g$ 在圆盘上全纯，则对任意闭围道 $\oint(f'g+fg')\,dz=0$。
+
+**3.14（★★）** 设 $f$ 在 $D(0,1)$ 上全纯且 $|f|\le1$。用 ML 不等式估计 $\left|\oint_{|z|=r}f(z)\,dz\right|$。
+
+**3.15（★★）** 举例说明：区域有洞时，全纯函数可以没有原函数（用 $1/z$）。
+
+**3.16（★★★）** 证明："$f$ 在圆盘 $D$ 上全纯 ⇒ 对任意闭围道 $\gamma\subset D$，$\oint_\gamma f\,dz=0$" 不能直接由 Cauchy 定理得出，而需先说明 $\gamma$ 可由有限个矩形围道"套住"——给出你的论证或指出需要补充的拓扑假设。
+
+**3.17（★★★）** 用 Goursat 四等分法证明：若 $f$ 在开集 $\Omega$ 上连续且对每个闭三角形 $\oint_{\partial T}f=0$，则 $f$ 全纯（Morera 的三角形版，预告第 4 章）。
+
+### C. 物理应用题（★—★★，共 5 题）
+
+**3.18（★）** 二维静电场复势 $f=E_x-iE_y$ 在无源区全纯。解释为什么"无源区绕任意闭合路径的环量为零"，并指出有源时哪一步失效。
+
+**3.19（★）** 流体力学中复势 $W=\phi+i\psi$，$dW/dz$ 全纯。把 $dW/dz$ 的围道积分实部/虚部解释为环量与源/汇强度。
+
+**3.20（★★）** 点涡在原点，复势速度场 $v=1/z$（除原点外全纯）。计算绕原点一周的环量，并说明这个 $2\pi i$ 在物理上代表什么。
+
+**3.21（★★）** 用"路径无关"说明：平面无旋无散场（保角场）的功与路径无关，可定义电位。
+
+**3.22（★★）** 讨论：为什么第 6 章能用留数算实积分，而这一工具的核心正是本章的"$2\pi i$ 例外"？给出一个物理例子（如阻尼振子响应积分）的定性描述。
+
+### D. 形式化题（★—★★，共 2 题）
+
+**3.23（★）** 在题库模板的填空处填入正确的 Mathlib 引理，完成 ML 估值关卡 C1（见 §3.5.2），并解释 `norm_mul` 的作用。
+
+**3.24（★★）** 填空完成关卡 C2：用 `Complex.integral_boundary_rect_eq_zero_of_differentiable_on_off_countable` 桥接矩形 Goursat，说明 `ContinuousOn` 与 `DifferentiableAt ℝ` 两条假设各自对应正文中的哪一句。
+
+---
+
+## 3.7 本章小结与延伸阅读
+
+<!-- 模块 8：本章小结与延伸阅读 -->
+
+**知识地图。**
+
+```mermaid
+graph TD
+  A["3.1 复积分定义"] --> B["3.1.2 ML 估值"]
+  B --> C["3.1.3 原函数 / FTC"]
+  C --> D["3.1.3 路径无关 ⇔ 原函数"]
+  D --> E["3.1.4 Goursat: 矩形/三角"]
+  E --> F["3.1.5 圆盘内原函数存在"]
+  F --> G["3.1.5 Cauchy 定理 (圆盘/矩形)"]
+  G --> H["3.1.5 基本积分 ∮dz/z = 2πi"]
+  K["第 2 章 全纯/C-R"] --> A
+  G -.-> L["第 4 章 积分公式/Liouville"]
+  H -.-> M["第 6 章 留数"]
+```
+
+**一句话回顾。** 全纯函数在**无洞**区域（圆盘/矩形）上沿闭围道的积分为零；这等价于路径无关、
+等价于存在原函数；唯一的"漏网之鱼"是 $1/(z-a)$ 给出的 $2\pi i$，它成为留数理论的种子。
+
+**与前后章的接口。**
+- 向后引用：第 1 章的圆周/圆盘记号、第 2 章的"全纯 = 复可微"。
+- 向前接口：定理 3.7（圆盘 Cauchy）是第 4 章 Cauchy 积分公式的直接前提；
+  定理 3.6（圆盘原函数）在第 5 章用于 Taylor 展开；定理 3.9 是第 6 章留数定理的原型。
+
+**延伸阅读。**
+
+| 来源 | 对应内容 |
+|---|---|
+| Stein–Shakarchi《Complex Analysis》 | Ch 1.3（沿曲线积分）；Ch 2.1（Goursat）；Ch 2.2（Cauchy 定理）；Ch 2.3（原函数与对数） |
+| Needham《Visual Complex Analysis》 | Ch 6–7：把复积分读成"沿路径的复位移累加"，几何图像极佳 |
+| 谭小江《复变函数简明教程》 | 第三章：Cauchy 定理与不定积分，中文符号习惯可对照 |
+| 梁昆淼《数学物理方法》 | §…… 复变函数积分与柯西定理；保守场/环量物理图像 |
+
+> **形式化接口提示。** 本章真实证明与修订签名见下列 SSOT 示例；总体教材验收以最终公开声明公理审计为准。
+
+### 本轮形式接口对齐示例（完整证明）
+
+FTC 的形式接口显式要求被积函数可积，教材分段 C¹ 曲线逐段满足该条件。路径等价对区域内全部合法有限分段闭曲线成立，不固定零长度区间；不需额外单连通假设。三条三角形边积分各自加括号。对数积分使用正向单位圆，原 rectangle 0 1 退化陈述为假。
+
+**`ftc_of_hasDerivAt`**〔step `ch03-primitive-02`〕
+
+```{.lean}
+import Mathlib
+import Chapters
+open Complex Metric Set MeasureTheory
+open ComplexToolkit.Chapter2
+open scoped Interval Topology
+
+-- @step:ch03-primitive-02
+
+example
+    (F f : ℂ → ℂ) (γ : ℝ → ℂ) {a b : ℝ}
+    (hF : ∀ z, HasDerivAt F (f z) z)
+    (hγ : ∀ t, HasDerivAt γ (deriv γ t) t)
+    (hint : IntervalIntegrable (fun t => f (γ t) * deriv γ t) MeasureTheory.volume a b) :
+    (∫ t in a..b, f (γ t) * deriv γ t) = F (γ b) - F (γ a) := by
+  exact Ch03Proof.ftc_of_hasDerivAt F f γ hF hγ hint
+```
+
+**`path_independence`**〔step `ch03-path-independence-01`〕
+
+```{.lean}
+import Mathlib
+import Chapters
+open Complex Metric Set MeasureTheory
+open ComplexToolkit.Chapter2
+open scoped Interval Topology
+
+-- @step:ch03-path-independence-01
+
+example
+    (f : ℂ → ℂ) (Ω : Set ℂ)
+    (ho : IsOpen Ω) (hconn : IsPreconnected Ω) (hc : ContinuousOn f Ω) :
+    Ch03Proof.HasPrimitivesOn f Ω ↔ ComplexToolkit.ClosedIntegralsVanish Ω f := by
+  exact Ch03Proof.path_independence f Ω ho hconn hc
+```
+
+**`goursat_triangle`**〔step `ch03-goursat-tri-03`〕
+
+```{.lean}
+import Mathlib
+import Chapters
+open Complex Metric Set MeasureTheory
+open ComplexToolkit.Chapter2
+open scoped Interval Topology
+
+-- @step:ch03-goursat-tri-03
+
+example (f : ℂ → ℂ) (Ω : Set ℂ) (p q r : ℂ)
+    (hΩ : IsOpen Ω)
+    (hT : convexHull ℝ ({p, q, r} : Set ℂ) ⊆ Ω)
+    (hd : DifferentiableOn ℂ f Ω) :
+    (∫ t in (0 : ℝ)..1, f (p + (t : ℂ) * (q - p)) * (q - p)) +
+    (∫ t in (0 : ℝ)..1, f (q + (t : ℂ) * (r - q)) * (r - q)) +
+    (∫ t in (0 : ℝ)..1, f (r + (t : ℂ) * (p - r)) * (p - r)) = 0 := by
+  exact Ch03Proof.goursat_triangle f Ω p q r hΩ hT hd
+```
+
+**`logBranch_integral`**〔step `ch03-log-branch-01`〕
+
+```{.lean}
+import Mathlib
+import Chapters
+open Complex Metric Set MeasureTheory
+open ComplexToolkit.Chapter2
+open scoped Interval Topology
+
+-- @step:ch03-log-branch-01
+
+example :
+    (∮ z in C(0, 1), z⁻¹) = 2 * Real.pi * I := by
+  exact Ch03Proof.logBranch_integral
+```

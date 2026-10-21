@@ -1,0 +1,497 @@
+---
+title: "第 0 章　Lean 4 与形式化数学入门"
+subtitle: "复分析形式化互动教程 · 核心层"
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    code-fold: true
+    html-math-method: mathjax
+  pdf:
+    documentclass: book
+    number-sections: true
+---
+
+# 第 0 章　Lean 4 与形式化数学入门
+
+## 0.1 章首导航（模块一）
+
+复分析（complex analysis）的主干是一串"命题—证明"：Cauchy 定理、Cauchy 积分公式、留数定理、最大模原理……传统学法是把它们抄在纸上、反复演算，但演算对不对，往往要等到考试扣分、或物理模型给出荒谬结果时才知道。形式化（formalization，提案）做了另一件事：把每一步推导交给计算机检查，只要编译器（compiler）通过，结论就一定在公理与定义的意义下成立。
+
+本章的位置很特殊：它**不属于** Stein–Shakarchi 的复分析正文，而是一间"工具房"。我们不急于用它重证复分析定理，而是先带你获得读、写"机器可检验证明"的最低能力，使你在后续任何一章都能选择走进选学的**形式化深化**。对完全不想碰代码的同学，本章也可只走纸笔层（L1），把它当作一次"证明结构解剖课"。
+
+**本章问题**：一个数学证明，怎样才能被机器"读懂"？物理专业的学生，如何在不修一门类型论课的前提下，快速用上 Lean 4 与 Mathlib？
+
+**学习目标**（对应 Channel 1 大纲 1.3 的 C 层目标）：
+
+- **C0（全体，经纸笔填空达成）**：能读"命题—证明"的形式化骨架，分清**目标（goal，提案）**与**假设（hypothesis，提案）**，并说出下一步用到哪条引理。
+- **C2（选学，本章主体）**：能用 `apply`/`exact`/`rw`/`calc` 与 `ring`/`norm_num`/`field_simp`/`linarith` 八件常用工具，补全复分析所需的 Lean 证明填空。
+- **C1（受控自然语言层）**：本章**不设**。第 0 章是纯粹的 C 层入口，因此跳过 B 层，纸笔层（L1）与 Lean 代码层（L3）之间直接衔接。
+
+**与前后章的衔接**：第 0 章独立，可在任意时刻进入，不依赖任何复分析知识。本章建立的两件武器——复数类型 `ℂ` 上的 `ring` 恒等式演算，以及用 `Complex.ext` 把复数相等拆成实部/虚部——将在第 1 章《复数与复平面》的形式化深化中被直接复用；`Complex.normSq`（模的平方）则是第 1 章三角不等式与极坐标讨论的形式化基础。
+
+---
+
+## 0.2 正文论述（模块二）
+
+### 0.2.1 命题即类型，证明即项
+
+初学者常被 Lean 的语法吓退，其实它的哲学只有两句话。第一句叫**命题即类型（propositions as types，提案）**：一个数学命题，在 Lean 里被当作一个"类型"来看待。例如命题"$z+w=w+z$"本身就是一个类型，记作
+
+$$
+z + w = w + z .
+$$
+
+第二句叫**证明即项（proofs as terms，提案）**：这个命题的一个证明，就是上述类型的一个"元素"（术语叫作**项**，term）。于是"证明一个命题"与"构造一个特定类型的元素"是同一件事。
+
+这两句话合起来有一个惊人的推论：**检验一个证明是否正确，等价于检验一个项是否属于某个类型**。而"项是否属于类型"这件事，恰恰是编译器的本职。所以 Lean 不需要理解"数学意义"，它只需要做类型检查；只要类型检查通过，证明就没有漏洞。
+
+> **一句话直觉**：命题是"容器"，证明是"装进容器的东西"。类型检查器检查的是"这个盖子配不配这个盒子"，而不是"里面的数学对不对"——但正因为配对了，数学就对了。
+
+我们不必立刻相信这个哲学，本章只需借助它理解 Lean 的界面：你写下一行行**策略（tactic，提案）**，每一行都在改变当前待证的**目标（goal，提案）**，直到目标被消解完毕。
+
+### 0.2.2 为什么物理生不必先学依值类型论
+
+严格的 Lean 底层是**依值类型论（dependent type theory，提案）**，它允许类型依赖于元素，比如"长度恰为 $n$ 的向量类型"。这确实是一门硬课。好消息是：**你完全不需要先学它**。
+
+这正是自然数游戏 NNG4（Natural Number Game 4，提案）的路线。NNG4 把 Lean 包装成闯关游戏，玩家在第 1 关只需要知道"相等命题可以用 `rfl` 关闭"，在第 5 关学会 `rw`，在第 10 关学会归纳法；至于这些策略背后是构造子、消去子还是宇宙层级，完全被隐藏。复分析所需的形式化难度远低于组织论，因此本书形式化线**默认走 NNG4 路线**：先会用，再懂理。
+
+具体到本章，你只需掌握八件工具，我们称之为"四板斧 + 四拼装"。
+
+### 0.2.3 四板斧：`ring` / `norm_num` / `field_simp` / `linarith`
+
+这四条策略覆盖了复分析教材中 80% 的"代数收尾"工作。
+
+| 策略 | 用途 | 典型触发场景 | 复分析中的角色 |
+|---|---|---|---|
+| `ring` | 判定环上的多项式恒等式 | 目标只用 `+ − ×` 和变量 | 复数四则运算、$z\overline{z}$ 展开 |
+| `norm_num` | 数值计算 | 目标含具体数字 | 验证模平方 $\|3+4i\|^2=25$ |
+| `field_simp` | 化简含除法的等式 | 目标出现 `/` 或 `⁻¹` | 分式函数化简、$1/z$ 运算 |
+| `linarith` | 线性（不）等式推理 | 目标为实数的线性关系 | 模的非负性、实数估计 |
+
+**板斧一：`ring`。** 只要目标是一个**环恒等式**——等号两边都只由变量通过加法、减法、乘法拼成——`ring` 就能一次性判定。例如复数加法的交换律：
+
+```{.lean}
+example (z w : ℂ) : z + w = w + z := by
+  ring
+```
+
+它不需要你展开 `ℂ` 的定义，因为 `ℂ` 早已被注册为一个环（field，域）。`ring` 也不怕长式子：$(z+w)^2 = z^2 + 2zw + w^2$ 这种在复分析里反复出现的恒等式，一律交给它。
+
+**板斧二：`norm_num`。** 它的工作是"把数字算出来"。例如要确认 $3+4i$ 这个相量（phasor，提案）的模平方为 25：
+
+```{.lean}
+-- 填空 0.6〔L1〕：请说明这里为什么可以直接用数值计算，而不用手工展开定义。
+-- step id: ch00-norm-num-01
+example : Complex.normSq (3 + 4 * Complex.I) = 25 := by
+  norm_num [Complex.normSq_apply, Complex.add_re, Complex.add_im, Complex.mul_re,
+    Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im]
+```
+
+> **填空 0.6〔L1〕** 上面的证明用 `norm_num` 关闭。请用一句话说明 `Complex.normSq` 计算 $|3+4i|^2$ 时，实部、虚部分别被代换成什么数。
+> <details><summary>提示</summary>回忆 `Complex.normSq z = (Re z)² + (Im z)²`。分别求 `Re(3+4i)` 与 `Im(3+4i)`，再代入。</details>
+
+**板斧三：`field_simp`。** 复分析里到处都是分式，比如 $1/z$。`field_simp` 的作用是"通分并清掉分母"，把含除法的目标化为不含除法的目标；在使用前，它需要知道分母不为零。例如：
+
+```{.lean}
+-- 填空 0.7〔L1〕：清分母之后，目标化成了哪一类恒等式？
+-- step id: ch00-field-simp-01
+example (z w : ℂ) (hz : z ≠ 0) : (z + w) / z = 1 + w / z := by
+  -- ？ 2026-10-07 P1 修复：Mathlib v4.34.1 中 field_simp 已独立闭合本目标，删去原尾随 `ring`（否则报 No goals to be solved）
+  field_simp
+```
+
+<!-- ？ 2026-10-07 P1 修复：v4.34.1 中 field_simp 清分母后通常已自动收尾，原问答"第二行还要跟一条 ring"与当前版本行为不符，同步更正 -->
+> **填空 0.7〔L1〕** 请说明 `field_simp` 之后目标变成了哪个不含分式的等式；为什么本题一条 `field_simp` 就能直接闭合目标？
+> <details><summary>提示</summary>`field_simp` 把等式两边同乘 `z`（由 `hz : z ≠ 0` 授权）清掉分母，化为整式恒等式并自动判定闭合。在 Mathlib v4.34.1 中 `field_simp` 通常已一步收尾；若在更复杂的目标中仍有残留代数式，再补一条 `ring`。</details>
+
+**板斧四：`linarith`。** 处理实数的线性（不）等式。例如由 $x+y=3$ 与 $x=1$ 推出 $y=2$：
+
+```{.lean}
+-- 填空 0.8〔L1〕：这是线性等式组，交给哪把板斧？
+-- step id: ch00-linarith-01
+example (x y : ℝ) (h1 : x + y = 3) (h2 : x = 1) : y = 2 := by
+  linarith
+```
+
+> **填空 0.8〔L1〕** `linarith` 能处理非线性关系吗？为什么复数的模不等式推理常常要先转成实数的线性关系？
+> <details><summary>提示</summary>`linarith` 只懂加法和数乘。复数的模是实数，但它与复数运算的关系（如三角不等式）不是线性的，需要先借助既有引理把问题化归为实数的线性不等式，再交给 `linarith`。</details>
+
+### 0.2.4 四拼装：`apply` / `exact` / `rw` / `calc`
+
+四板斧负责"关闭"目标，四拼装负责"组织"证明。
+
+- **`exact`**：如果你手上正好有目标类型的一个项（假设或已知引理），用 `exact` 直接交出去。例如从 `hr : Re z = Re w` 直接给出 `Re z = Re w`：`exact hr`。
+- **`apply`**：如果你想用一条引理 `h : P → Q` 来证目标 `Q`，用 `apply h` 会把目标换成 `P`。这是"倒着推"。
+- **`rw`**：**重写（rewrite，提案）**。用一条等式引理把目标中出现的一处替换掉。例如 `rw [zero_add]` 把 `0 + z` 换成 `z`：
+
+```{.lean}
+-- 填空 0.9〔L1〕：`zero_add` 的作用是什么？它重写了目标的哪一部分？
+-- step id: ch00-rw-01
+example (z : ℂ) : (0 + z).re = z.re := by
+  rw [zero_add]
+```
+
+> **填空 0.9〔L1〕** 请指出 `rw [zero_add]` 之后目标变成了什么。
+> <details><summary>提示</summary>`zero_add z : 0 + z = z`。重写后目标为 `z.re = z.re`，随后自动被 `rfl` 关闭（`rw` 在完成重写时会尝试关闭平凡目标）。</details>
+
+- **`calc`**：把证明写成"等式链"，最贴近纸笔习惯：
+
+```{.lean}
+-- 填空 0.10〔L1〕：请补上 `calc` 链第一步所用的引理名。
+-- step id: ch00-calc-01
+example (z w : ℂ) : (z + w).re = z.re + w.re := by
+  calc (z + w).re = z.re + w.re := Complex.add_re z w
+```
+
+> **填空 0.10〔L1〕** 这一步用到的引理 `Complex.add_re` 陈述了什么？为什么它恰好让等式链成立？
+> <details><summary>提示</summary>`Complex.add_re z w : (z + w).re = z.re + w.re`，正是"和的实部等于实部之和"，因此一步即到。</details>
+
+### 0.2.5 复数类型 `ℂ` 与 `Complex.ext`
+
+Mathlib 中的复数类型写作 `ℂ`（中缀记号），其底层是一个结构体，持有实部 `re` 与虚部 `im` 两个实数。要**证明两个复数相等**，最常用的是外延性引理 `Complex.ext`：
+
+$$
+\text{若 } \operatorname{Re} z = \operatorname{Re} w \text{ 且 } \operatorname{Im} z = \operatorname{Im} w \text{，则 } z = w .
+$$
+
+在 Lean 中，它的用法是 `apply Complex.ext`，把"复数相等"这一个目标拆成"实部相等"与"虚部相等"两个目标。下面这个复恒等式 $z\overline{z}=|z|^2$ 就是典型的"先拆分、再 `ring`"：
+
+```{.lean}
+open scoped ComplexConjugate -- ？ 2026-10-07 P1 修复：v4.34.1 中 conj 为 ComplexConjugate 作用域记号，须先开启本作用域
+-- 填空 0.3〔L1〕：为什么复数相等要用 Complex.ext 拆成两个目标？
+-- 填空 0.4〔L1〕：实部分支展开后，需要哪把板斧收尾？
+-- step id: ch00-mul-conj-01 / ch00-mul-conj-02 / ch00-mul-conj-03
+example (z : ℂ) : z * conj z = (Complex.normSq z : ℂ) := by
+  apply Complex.ext
+  · simp only [Complex.mul_re, Complex.conj_re, Complex.conj_im, Complex.normSq_apply,
+      Complex.ofReal_re]
+    ring
+  · simp only [Complex.mul_im, Complex.conj_re, Complex.conj_im, Complex.ofReal_im]
+    ring
+```
+
+> **填空 0.3〔L1〕** `apply Complex.ext` 之后，Lean 给出了几个目标？分别是什么？
+> <details><summary>提示</summary>两个：`(z * conj z).re = (normSq z : ℂ).re` 与 `(z * conj z).im = (normSq z : ℂ).im`。</details>
+>
+> **填空 0.4〔L1〕** 实部分支经 `simp only` 展开后，得到一个关于 `z.re`、`z.im` 的多项式等式，应当交给哪把板斧？为什么？
+> <details><summary>提示</summary>交给 `ring`。因为展开后只剩加减乘，是环恒等式。虚部分支同理，展开后交叉项相消。</details>
+
+---
+
+## 0.3 知识卡片（模块三）
+
+| 中文 | English | 符号 / Lean 记号 | 备注 |
+|---|---|---|---|
+| 形式化 | formalization（提案） | — | 把数学证明写为机器可检验的形式 |
+| 命题即类型 | propositions as types（提案） | — | 命题 = 类型 |
+| 证明即项 | proofs as terms（提案） | — | 证明 = 该类型的项 |
+| 策略 | tactic（提案） | `ring`, `rw`… | 操作目标的指令 |
+| 目标 | goal（提案） | `⊢` | 待证结论 |
+| 假设 | hypothesis（提案） | `h : …` | 已给条件 |
+| 重写 | rewrite（提案） | `rw [h]` | 按等式替换 |
+| 依值类型论 | dependent type theory（提案） | — | Lean 底层，本章不要求 |
+| 自然数游戏 | Natural Number Game 4（提案） | NNG4 | 入门闯关教程 |
+| 复数集 | set of complex numbers | `ℂ` | 第 0–1 章 |
+| 复数 | complex number | `z, w` | |
+| 实部 | real part | `Complex.re` | |
+| 虚部 | imaginary part | `Complex.im` | |
+| 共轭 | complex conjugate | `conj` / `star` | |
+| 模的平方 | squared modulus | `Complex.normSq` | $z\overline{z}$，取值在 `ℝ` |
+| 相量 | phasor（提案） | — | 用复数表示同频正弦量 |
+| 叠加原理 | superposition principle（提案） | — | 线性系统响应可相加 |
+| 干涉项 | interference term（提案） | $2(\operatorname{Re} z\operatorname{Re} w+\operatorname{Im} z\operatorname{Im} w)$ | 叠加强度中的交叉项 |
+
+> **易错点**：`Complex.normSq z` 是**实数** $|z|^2$，而 `Complex.norm z` 是实数 $|z|$。写成 `(Complex.normSq z : ℂ)` 是把实数强制转换为复数，这一步在 $z\overline{z}=|z|^2$ 中不可省略。
+
+---
+
+## 0.4 例题（模块四）
+
+**例 0.1（计算·`ring` 证复数恒等式）** 证明 $(z+w)^2 = z^2 + 2zw + w^2$。
+
+解：这是纯环恒等式，直接交给 `ring`：
+
+```{.lean}
+example (z w : ℂ) : (z + w) ^ 2 = z ^ 2 + 2 * z * w + w ^ 2 := by
+  ring
+```
+
+**例 0.2（概念辨析·命题 vs 证明）** "`z + w = w + z` 是一个命题"与"`add_comm z w` 是这个命题的一个证明"，这两句话在 Lean 中分别对应什么？
+
+解：前者对应一个**类型**（命题即类型）；后者对应该类型的一个**项**（证明即项）。`add_comm z w` 的类型正是 `z + w = w + z`，因此它是该命题的证明。注意：这句话的"证明"是 Mathlib 已给出的、关于任意环的交换律，与 `ring` 现场判定是两条不同的路径，都合法。
+
+**例 0.3（物理应用·相量叠加）** 两个同频相量的复振幅为 $z$ 与 $w$，求叠加后强度的表达式，并用 `ring` 验证其干涉分解。
+
+解：叠加相量为 $z+w$，强度为 $|z+w|^2$。由 $|z+w|^2 = (z+w)(\overline{z}+\overline{w})$ 展开，得
+
+$$
+|z+w|^2 = |z|^2 + |w|^2 + 2\bigl(\operatorname{Re}z\,\operatorname{Re}w+\operatorname{Im}z\,\operatorname{Im}w\bigr).
+$$
+
+后一项即**干涉项**。形式化见 §0.5 与填空 0.11。
+
+**例 0.4（综合·`Complex.ext`）** 已知 $\operatorname{Re}z=\operatorname{Re}w$ 且 $\operatorname{Im}z=\operatorname{Im}w$，证明 $z=w$。
+
+解：这正是 `Complex.ext` 的逆用，先 `apply Complex.ext` 再 `exact` 给出两个假设：
+
+```{.lean}
+-- @step:ch00-ext-crit-01 用 Complex.ext 把 z = w 拆成实部、虚部两个子目标，再用假设 hr、hi 交差
+example (z w : ℂ) (hr : z.re = w.re) (hi : z.im = w.im) : z = w := by
+  apply Complex.ext
+  · exact hr
+  · exact hi
+```
+
+**例 0.5（综合·`field_simp`）** 证明当 $z\neq 0$ 时 $\dfrac{z+w}{z}=1+\dfrac{w}{z}$。
+
+<!-- ？ 2026-10-07 P1 修复：v4.34.1 中 field_simp 已独立闭合本目标，解说与代码同步删去"再 ring 收尾" -->
+解：`field_simp` 清分母即闭合目标（在 Mathlib v4.34.1 中它通常一步收尾；若仍有残留代数式，再补 `ring`）：
+
+```{.lean}
+example (z w : ℂ) (hz : z ≠ 0) : (z + w) / z = 1 + w / z := by
+  -- ？ 2026-10-07 P1 修复：Mathlib v4.34.1 中 field_simp 已独立闭合本目标，删去原尾随 `ring`（否则报 No goals to be solved）
+  field_simp
+```
+
+---
+
+## 0.5 物理锚点专栏（模块五）
+
+::: {.callout-note title="物理锚点：相量与叠加原理"}
+在交流电路与波动光学中，一个角频率为 $\omega$、振幅为 $A$、初相为 $\varphi$ 的实信号，常写成
+
+$$
+A\cos(\omega t+\varphi) = \operatorname{Re}\!\bigl(A\,e^{i(\omega t+\varphi)}\bigr).
+$$
+
+我们称复数 $\tilde A = A e^{i\varphi}$ 为该信号的**相量**：它把"随时间振荡"的部分 $e^{i\omega t}$ 分离出去，只保留"幅度与相位"。
+
+**叠加原理**是线性系统的基本事实：两路同频信号之和，仍是同频信号，其相量等于两相量之和。因此若 $\tilde z,\tilde w$ 为两相量，叠加相量为 $\tilde z+\tilde w$，叠加强度为
+
+$$
+|\tilde z+\tilde w|^2 = |\tilde z|^2 + |\tilde w|^2 + 2\bigl(\operatorname{Re}\tilde z\,\operatorname{Re}\tilde w+\operatorname{Im}\tilde z\,\operatorname{Im}\tilde w\bigr).
+$$
+
+前两项是各自强度，末项是**干涉项**：当两相量正交（干涉项为零）时，强度直接相加；同相时干涉项最大。本节的形式化验证（填空 0.11）给出的正是这条公式——它在后续第 1 章将反复出现，也是量子力学中概率幅叠加、光干涉计算的共同骨架。
+
+**可复用的物理结论**：同频相量叠加后，强度 = 各自强度之和 + 干涉项；"勾股式"强度相加只在两相量正交时成立。
+:::
+
+---
+
+## 0.6 形式化深化（模块六 · 本章主体）
+
+> 本章即 **C 层入口**，不设 B 层（受控自然语言）。下面给出五道**关卡（level，提案）**，每关都提供 Lean 骨架与填空；完成即可认为达到目标 C2。
+
+### 关卡 0.1（`ring`）：复数四则运算恒等式
+
+**任务**：证明复数的乘法对加法的分配律 $(z+w)u = zu+wu$（选出正确板斧）。
+
+```{.lean}
+-- 填空 0.2〔L1〕：目标只含 + 与 *，应当一次交给哪把板斧？
+-- step id: ch00-mul-distrib-01
+example (z w u : ℂ) : (z + w) * u = z * u + w * u := by
+  ring
+```
+
+> **填空 0.2〔L1〕** 请说明为什么这里不需要展开 `ℂ` 的实部、虚部。
+> <details><summary>提示</summary>因为分配律是任意环都满足的公理，`ℂ` 被注册为域，`ring` 在环层面直接判定，无需深入到 `re/im`。</details>
+>
+> **解析注记（选板斧口径）**：本题以"选出正确板斧"判分。注意：引用 Mathlib 现成引理与 `ring` 现场判定是两条不同的路径，均为合法证明——例 0.2 即以 `add_comm z w` 与 `ring` 对交换律说明了双路径均合法；因此"选板斧"型题只考板斧选择，不以"唯一证明路径"判分。
+
+### 关卡 0.2（`Complex.ext` + `ring`）：共轭与模平方
+
+**任务**：证明 $z\overline{z}=|z|^2$（即 `z * conj z = (Complex.normSq z : ℂ)`）。骨架见 §0.2.5，填空 0.3 与 0.4。
+
+```{.lean}
+open scoped ComplexConjugate -- ？ 2026-10-07 P1 修复：v4.34.1 中 conj 为 ComplexConjugate 作用域记号，须先开启本作用域
+example (z : ℂ) : z * conj z = (Complex.normSq z : ℂ) := by
+  apply Complex.ext
+  · -- @step:ch00-mul-conj-02  实部分支
+    simp only [Complex.mul_re, Complex.conj_re, Complex.conj_im, Complex.normSq_apply,
+      Complex.ofReal_re]
+    ring
+  · -- @step:ch00-mul-conj-03  虚部分支
+    simp only [Complex.mul_im, Complex.conj_re, Complex.conj_im, Complex.ofReal_im]
+    ring
+```
+
+### 关卡 0.3（`norm_num`）：验证模
+
+**任务**：验证 $|3+4i|^2=25$。骨架见 §0.2.3 填空 0.6。
+
+```{.lean}
+example : Complex.normSq (3 + 4 * Complex.I) = 25 := by
+  -- 引理名已核验（静态，源码存在，均位于 Mathlib/Basic/Complex/Basic.lean，namespace Complex）：
+  -- Complex.normSq_apply(:516), Complex.add_re(:170), Complex.add_im(:174), Complex.mul_re(:215),
+  -- Complex.mul_im(:219), Complex.ofReal_re(:89), Complex.ofReal_im(:93), Complex.I_re(:244), Complex.I_im(:248)
+  norm_num [Complex.normSq_apply, Complex.add_re, Complex.add_im, Complex.mul_re,
+    Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im]
+```
+
+<!-- ？ 2026-10-07 P1 修复：v4.34.1 中 field_simp 已独立闭合填空 0.7 的目标，关卡名同步去掉"+ ring" -->
+### 关卡 0.4（`field_simp`）：分式化简
+
+**任务**：证明当 $z\ne 0$ 时 $\dfrac{z+w}{z}=1+\dfrac{w}{z}$。骨架见 §0.2.3 填空 0.7。
+
+### 关卡 0.5（物理锚点·叠加强度）
+
+**任务**：形式化验证叠加强度的干涉分解。
+
+```{.lean}
+-- 填空 0.11〔L1〕：展开 normSq 后，左右两边都是实数的多项式，交给哪把板斧？
+-- step id: ch00-normsq-add-01
+example (z w : ℂ) :
+    Complex.normSq (z + w) =
+      Complex.normSq z + Complex.normSq w + 2 * (z.re * w.re + z.im * w.im) := by
+  simp only [Complex.normSq_apply, Complex.add_re, Complex.add_im]
+  ring
+```
+
+> **填空 0.11〔L1〕** 请先手算验证：当 $z=3,\ w=4i$ 时，干涉项 $2(\operatorname{Re}z\operatorname{Re}w+\operatorname{Im}z\operatorname{Im}w)$ 等于多少？这说明两相量是否正交？
+> <details><summary>提示</summary>$\operatorname{Re}z=3,\operatorname{Im}z=0,\operatorname{Re}w=0,\operatorname{Im}w=4$，干涉项 $=2(3\cdot 0+0\cdot 4)=0$。故正交，强度可"勾股相加"：$9+16=25$。</details>
+
+---
+
+## 0.7 习题（模块七）
+
+### ★ 基础（游戏与识别）
+
+1. **NNG4 前 8 关（游戏）**：在自然数游戏中完成以下 8 关，建立"目标—策略"手感：
+   - 第 1–3 关（Tutorial）：`rfl`（自反相等）、`rw`（重写）、`exact`（精确给出）；
+   - 第 4–5 关（Addition World）：`zero_add`、`succ_add` 的归纳证明；
+   - 第 6–8 关（Addition World）：`add_comm`、`add_assoc`、`add_right_comm`。
+   完成后记录：哪一关第一次需要你"先 `rw` 再 `rfl`"？为什么单靠 `rfl` 不够？
+
+2. **识别板斧**：为下列目标各选一条最合适的策略（`ring`/`norm_num`/`field_simp`/`linarith`）：
+   - (a) `(z + w) + u = z + (w + u)`（`z w u : ℂ`）；
+   - (b) `Complex.normSq (1 + 2 * Complex.I) = 5`；
+   - (c) `(z * w) / z = w`（`z : ℂ`，`z ≠ 0`）；
+   - (d) `x + y = 3 → x = 1 → y = 2`（`x y : ℝ`）。
+
+3. **目标与假设**：给定 `h : z = w`，目标为 `z.re = w.re`。写出用 `rw` 解决它的两行证明。
+
+### ★★ 复数四则运算 Lean 填空（5 题）
+
+4. 补全加法交换律：
+
+   ```{.lean}
+   -- step id: ch00-add-comm-01
+   example (z w : ℂ) : z + w = w + z := by
+     ring
+   ```
+
+5. 补全乘法交换律（把 `ring` 换成更具体的引理亦可）：
+
+   ```{.lean}
+   -- step id: ch00-exercise-mul-comm-01
+   example (z w : ℂ) : z * w = w * z := by
+     ring
+   ```
+
+6. 补全共轭的对合性：
+
+   ```{.lean}
+   open scoped ComplexConjugate -- ？ 2026-10-07 P1 修复：v4.34.1 中 conj 为 ComplexConjugate 作用域记号，须先开启本作用域
+   -- step id: ch00-conj-conj-01
+   example (z : ℂ) : conj (conj z) = z := by
+     apply Complex.ext <;> simp [Complex.conj_re, Complex.conj_im]
+   ```
+
+7. 补全模平方的非负性：
+
+   ```{.lean}
+   -- step id: ch00-normsq-nonneg-01
+   example (z : ℂ) : 0 ≤ Complex.normSq z := Complex.normSq_nonneg z
+   ```
+
+8. 补全分式化简：$\dfrac{1}{z}\cdot\dfrac{1}{w}=\dfrac{1}{zw}$（`z ≠ 0`，`w ≠ 0`）。
+
+   ```{.lean}
+   -- step id: ch00-exercise-frac-mul-01
+   example (z w : ℂ) (hz : z ≠ 0) (hw : w ≠ 0) : (1 / z) * (1 / w) = 1 / (z * w) := by
+     -- ？ 2026-10-07 P1 修复：Mathlib v4.34.1 中 field_simp 已独立闭合本目标，删去原尾随 `ring`（否则报 No goals to be solved）
+     field_simp
+   ```
+
+### ★ 纸笔（读懂证明骨架，3 题）
+
+9. **读骨架**：下面是 $z\overline{z}=|z|^2$ 的证明骨架，请用纸笔写出两个分支各自的中间目标：
+
+   ```{.lean}
+   open scoped ComplexConjugate -- ？ 2026-10-07 P1 修复：v4.34.1 中 conj 为 ComplexConjugate 作用域记号，须先开启本作用域
+   example (z : ℂ) : z * conj z = (Complex.normSq z : ℂ) := by
+     apply Complex.ext
+     · simp only [Complex.mul_re, Complex.conj_re, Complex.conj_im, Complex.normSq_apply,
+         Complex.ofReal_re]
+       ring
+     · simp only [Complex.mul_im, Complex.conj_re, Complex.conj_im, Complex.ofReal_im]
+       ring
+   ```
+
+   分别写出第一个 `·` 与第二个 `·` 之前，Lean 展示的完整目标（Hint：用 `Complex.mul_re`、`Complex.mul_im` 的陈述）。
+
+10. **读骨架**：下面是叠加强度公式的证明，请指出 `simp only [...]` 这一步把 `normSq` 与 `add` 分别展开成了什么，并说明为什么最后可以只用 `ring`。
+
+    ```{.lean}
+    example (z w : ℂ) :
+        Complex.normSq (z + w) =
+          Complex.normSq z + Complex.normSq w + 2 * (z.re * w.re + z.im * w.im) := by
+      simp only [Complex.normSq_apply, Complex.add_re, Complex.add_im]
+      ring
+    ```
+
+11. **读骨架**：下面是 `Complex.ext` 判据的证明，请说明 `apply Complex.ext` 之后"目标从 1 个变成 2 个"意味着什么，以及为什么两条 `exact` 恰好完成证明。
+
+    ```{.lean}
+    example (z w : ℂ) (hr : z.re = w.re) (hi : z.im = w.im) : z = w := by
+      apply Complex.ext
+      · exact hr
+      · exact hi
+    ```
+
+### ★★★ 拓展（选做）
+
+12. 用 `Complex.ext` 与 `ring` 证明：$\operatorname{Re}(z\overline{w})=\operatorname{Re}(w\overline{z})$。
+
+13. 把本章"叠加强度"公式推广到三相加：写出 $|z+w+u|^2$ 的干涉分解，并说明其中哪些是两两干涉项。
+
+---
+
+## 0.8 本章小结与延伸阅读（模块八）
+
+**知识地图**
+
+```{mermaid}
+flowchart TD
+  A[命题即类型 / 证明即项] --> B[目标 goal 与假设 hypothesis]
+  B --> C[四板斧 ring / norm_num / field_simp / linarith]
+  B --> D[四拼装 apply / exact / rw / calc]
+  C --> E[复恒等式与分式化简]
+  D --> F[拆分目标与等式链]
+  E --> G[Complex.ext 拆分实虚部]
+  F --> G
+  G --> H[Complex.normSq / conj]
+  H --> I[相量叠加与干涉项]
+  I --> J[第 1 章 复数与复平面]
+```
+
+**要点回顾**
+
+1. 命题是类型，证明是项；类型检查即证明检验。
+2. 物理生走 NNG4 路线：先会用，不必先学依值类型论。
+3. 四板斧负责"关闭"（`ring`/`norm_num`/`field_simp`/`linarith`），四拼装负责"组织"（`apply`/`exact`/`rw`/`calc`）。
+4. 复数相等用 `Complex.ext` 拆成实部、虚部两个目标；$z\overline{z}=|z|^2$ 是"先拆分、再 `ring`"的样板。
+5. 相量的叠加强度 = 各自强度 + 干涉项，正交时退化为"勾股相加"。
+
+**延伸阅读**
+
+- **NNG4**（Natural Number Game 4）：零基础 Lean 闯关，完成前 8 关即可进入本章 C 层。
+- **《Theorem Proving in Lean 4》**：官方教材；本章只读了第 2–3 章就够用。
+- **Mathlib 文档**：检索 `Complex.ext`、`Complex.normSq`、`Complex.conj` 的陈述与用例。
+- **Stein–Shakarchi《Complex Analysis》**：第 0 章无对应页码；本章工具将在第 1 章 §1.1 复数运算与几何表示处首次派上用场（见第 1 章正文）。
+
+---
+
+> **交稿自检**：本章为选学入口，8 模块齐全；术语与符号均取自 SSOT 两表（新术语已标"（提案）"）；全部填空位已绑定 `ch00-…` step id 并登记于 `03_步骤元数据/proof-ir/Ch00.yaml`；形式化陈述见 `02_形式化实现/Statements/Ch00.lean`，规范证明见 `02_形式化实现/Chapters/Ch00.lean`。

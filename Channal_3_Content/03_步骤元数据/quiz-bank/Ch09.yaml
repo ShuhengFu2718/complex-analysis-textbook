@@ -1,0 +1,474 @@
+# 题库（quiz-bank）：Ch09 · 整函数
+# schema 对应 design.md §2.3.2；stepId 必须存在于 proof-ir（加载器校验对齐）。
+# 防泄露分层：answer/candidates/reference/blanks/l2check 仅服务端内存持有，永不下发。
+chapter_key: ch09
+steps:
+  # ---------------- Laurent 展开 ----------------
+  - stepId: ch09-laurent-expansion-01
+    title: 关卡：Laurent 展开的存在性
+    skeleton: |
+      open Complex Filter Topology
+      -- 全纯函数在环域上必有 Laurent 展开，且部分和一致收敛。
+      example {f : ℂ → ℂ} {c : ℂ} {r R : ℝ}
+          (hr : 0 ≤ r) (hR : r < R)
+          (hf : AnalyticOn ℂ f {w | r < dist w c ∧ dist w c < R}) :
+          ∃ a : ℤ → ℂ,
+            (∀ z ∈ {w | r < dist w c ∧ dist w c < R},
+              HasSum (fun n : ℕ => a n * (z - c) ^ n +
+                a (-(n + 1)) * (z - c) ^ (-(n + 1) : ℤ)) (f z)) ∧
+              (∀ K : Set ℂ, K ⊆ {w | r < dist w c ∧ dist w c < R} → IsCompact K →
+                TendstoUniformlyOn (fun N : ℕ => fun z =>
+                  (∑ n ∈ Finset.range N, a n * (z - c) ^ n) +
+                  ∑ n ∈ Finset.range N, a (-(n + 1)) * (z - c) ^ (-(n + 1) : ℤ))
+                  f atTop K) := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 填入给出展开存在性的引理（带区间与解析条件）
+        match: exact
+        answer: "exact ComplexToolkit.laurent_expansion hr hR hf"
+    reference:
+      code: |
+        open Complex Filter Topology
+        example {f : ℂ → ℂ} {c : ℂ} {r R : ℝ}
+            (hr : 0 ≤ r) (hR : r < R)
+            (hf : AnalyticOn ℂ f {w | r < dist w c ∧ dist w c < R}) :
+            ∃ a : ℤ → ℂ,
+              (∀ z ∈ {w | r < dist w c ∧ dist w c < R},
+                HasSum (fun n : ℕ => a n * (z - c) ^ n +
+                  a (-(n + 1)) * (z - c) ^ (-(n + 1) : ℤ)) (f z)) ∧
+                (∀ K : Set ℂ, K ⊆ {w | r < dist w c ∧ dist w c < R} → IsCompact K →
+                  TendstoUniformlyOn (fun N : ℕ => fun z =>
+                    (∑ n ∈ Finset.range N, a n * (z - c) ^ n) +
+                    ∑ n ∈ Finset.range N, a (-(n + 1)) * (z - c) ^ (-(n + 1) : ℤ))
+                    f atTop K) := by
+          exact ComplexToolkit.laurent_expansion hr hR hf
+      walkthrough:
+        - "先在小圆上取系数，再证部分和在大圆环上一致收敛。"
+        - "一致收敛是逐项运算合法的关键。"
+    blanks:
+      - layer: L1
+        slotKey: laurent-unique
+        prompt: 判断：Laurent 展开是否唯一。
+        answer: "唯一"
+      - layer: L2
+        slotKey: laurent-converge
+        prompt: 用一句话说明为什么需要一致收敛。
+        answer: "一致收敛保证逐项积分与逐项求导的合法性"
+    l2check:
+      type: keywords
+      mustInclude: ["一致收敛"]
+      mustExclude: []
+
+  - stepId: ch09-laurent-expansion-02
+    title: 关卡：Laurent 展开的唯一性
+    skeleton: |
+      open Complex Filter Topology
+      -- 两组系数给出同一个函数的展开，则两组系数相同。
+      example {f : ℂ → ℂ} {c : ℂ} {r R : ℝ}
+          (hr : 0 ≤ r) (hR : r < R)
+          (hf : AnalyticOn ℂ f {w | r < dist w c ∧ dist w c < R}) {a b : ℤ → ℂ}
+          (ha : ∀ z ∈ {w | r < dist w c ∧ dist w c < R},
+            HasSum (fun m : ℕ => a m * (z - c) ^ m +
+              a (-(m + 1)) * (z - c) ^ (-(m + 1) : ℤ)) (f z))
+          (hb : ∀ z ∈ {w | r < dist w c ∧ dist w c < R},
+            HasSum (fun m : ℕ => b m * (z - c) ^ m +
+              b (-(m + 1)) * (z - c) ^ (-(m + 1) : ℤ)) (f z)) : a = b := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 填入给出展开唯一性的引理（带两组系数的前提）
+        match: exact
+        answer: "exact ComplexToolkit.laurent_unique hr hR hf ha hb"
+    reference:
+      code: |
+        open Complex Filter Topology
+        example {f : ℂ → ℂ} {c : ℂ} {r R : ℝ}
+            (hr : 0 ≤ r) (hR : r < R)
+            (hf : AnalyticOn ℂ f {w | r < dist w c ∧ dist w c < R}) {a b : ℤ → ℂ}
+            (ha : ∀ z ∈ {w | r < dist w c ∧ dist w c < R},
+              HasSum (fun m : ℕ => a m * (z - c) ^ m +
+                a (-(m + 1)) * (z - c) ^ (-(m + 1) : ℤ)) (f z))
+            (hb : ∀ z ∈ {w | r < dist w c ∧ dist w c < R},
+              HasSum (fun m : ℕ => b m * (z - c) ^ m +
+                b (-(m + 1)) * (z - c) ^ (-(m + 1) : ℤ)) (f z)) : a = b := by
+          exact ComplexToolkit.laurent_unique hr hR hf ha hb
+      walkthrough:
+        - "逐个比较系数即可得两组系数相同。"
+        - "这是「解析函数由其级数唯一决定」的 Laurent 版本。"
+    blanks:
+      - layer: L1
+        slotKey: laurent-unique-why
+        prompt: 用一句话说明唯一性如何得到。
+        answer: "两组系数给出同一展开，逐个比较系数"
+      - layer: L2
+        slotKey: laurent-unique-mod
+        prompt: 判断：展开是否只相差一个整函数就唯一。
+        answer: "不是，系数逐项唯一"
+    l2check:
+      type: keywords
+      mustInclude: ["唯一"]
+      mustExclude: []
+
+  - stepId: ch09-laurent-expansion-03
+    title: 关卡：Laurent 系数由围道积分给出
+    skeleton: |
+      open Complex Filter Topology
+      -- Laurent 系数可用圆周上的围道积分算出。
+      example {f : ℂ → ℂ} {c : ℂ} {r R : ℝ}
+          (hr : 0 ≤ r) (hR : r < R)
+          (hf : AnalyticOn ℂ f {w | r < dist w c ∧ dist w c < R})
+          (a : ℤ → ℂ)
+          (ha : ∀ z ∈ {w | r < dist w c ∧ dist w c < R},
+            HasSum (fun m : ℕ => a m * (z - c) ^ m +
+              a (-(m + 1)) * (z - c) ^ (-(m + 1) : ℤ)) (f z))
+          (n : ℤ) {ρ : ℝ} (hρ1 : r < ρ) (hρ2 : ρ < R) :
+          a n = (2 * ↑Real.pi * I)⁻¹ * circleIntegral (fun w => f w / (w - c) ^ (n + 1)) c ρ := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 填入给出系数公式的引理（带系数序列与积分半径条件）
+        match: exact
+        answer: "exact ComplexToolkit.laurent_coeff_formula hr hR hf a ha n hρ1 hρ2"
+    reference:
+      code: |
+        open Complex Filter Topology
+        example {f : ℂ → ℂ} {c : ℂ} {r R : ℝ}
+            (hr : 0 ≤ r) (hR : r < R)
+            (hf : AnalyticOn ℂ f {w | r < dist w c ∧ dist w c < R})
+            (a : ℤ → ℂ)
+            (ha : ∀ z ∈ {w | r < dist w c ∧ dist w c < R},
+              HasSum (fun m : ℕ => a m * (z - c) ^ m +
+                a (-(m + 1)) * (z - c) ^ (-(m + 1) : ℤ)) (f z))
+            (n : ℤ) {ρ : ℝ} (hρ1 : r < ρ) (hρ2 : ρ < R) :
+            a n = (2 * ↑Real.pi * I)⁻¹ * circleIntegral (fun w => f w / (w - c) ^ (n + 1)) c ρ := by
+          exact ComplexToolkit.laurent_coeff_formula hr hR hf a ha n hρ1 hρ2
+      walkthrough:
+        - "把展开代回围道积分后逐项积分，只有对应指数的一项存活。"
+        - "这使 Laurent 展开成为可计算的工具。"
+    blanks:
+      - layer: L1
+        slotKey: coeff-form
+        prompt: 写出 Laurent 系数的计算方式。
+        answer: "aₙ=(1/2πi)∮ f(w)/(w−c)^{n+1} dw"
+      - layer: L2
+        slotKey: coeff-why
+        prompt: 用一句话说明为什么积分只剩一项。
+        answer: "其余指数的积分因指数不同而为零"
+    l2check:
+      type: keywords
+      mustInclude: ["积分"]
+      mustExclude: []
+
+  # ---------------- Weierstrass 初等因子 ----------------
+  - stepId: ch09-weierstrass-01
+    title: 关卡：初等因子的零点唯一
+    skeleton: |
+      open Complex
+      -- 初等因子在单位圆上只以 w = 1 为零点。
+      example {p : ℕ} {w : ℂ} (hw : ‖w‖ = 1) :
+          ComplexToolkit.weierstrassFactor p w = 0 ↔ w = 1 := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 填入给出零点判定的引理（带模为 1 的条件）
+        match: exact
+        answer: "exact ComplexToolkit.weierstrassFactor_eq_zero_iff hw"
+    reference:
+      code: |
+        open Complex
+        example {p : ℕ} {w : ℂ} (hw : ‖w‖ = 1) :
+            ComplexToolkit.weierstrassFactor p w = 0 ↔ w = 1 := by
+          exact ComplexToolkit.weierstrassFactor_eq_zero_iff hw
+      walkthrough:
+        - "初等因子是「1 − w」乘上一个指数因子，指数因子恒不为零。"
+        - "所以零点只能来自 1 − w，即 w = 1。"
+    blanks:
+      - layer: L1
+        slotKey: factor-zero
+        prompt: 写出初等因子的零点。
+        answer: "w = 1"
+      - layer: L2
+        slotKey: factor-zero-why
+        prompt: 用一句话说明零点为何唯一。
+        answer: "指数因子恒不为零，零点只能来自 1 − w"
+    l2check:
+      type: keywords
+      mustInclude: ["指数"]
+      mustExclude: []
+
+  - stepId: ch09-weierstrass-02
+    title: 关卡：初等因子在 1 处取零
+    skeleton: |
+      open Complex
+      -- 初等因子在 w = 1 处取零。
+      example (p : ℕ) : ComplexToolkit.weierstrassFactor p 1 = 0 := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 填入给出该取零结论的引理
+        match: exact
+        answer: "exact ComplexToolkit.weierstrassFactor_one p"
+    reference:
+      code: |
+        open Complex
+        example (p : ℕ) : ComplexToolkit.weierstrassFactor p 1 = 0 := by
+          exact ComplexToolkit.weierstrassFactor_one p
+      walkthrough:
+        - "把 w = 1 代入定义，1 − w 直接为零，指数因子有限故乘积为零。"
+        - "这保证「想要的零点一定被造出来」。"
+    blanks:
+      - layer: L1
+        slotKey: factor-one
+        prompt: 确认初等因子在 w = 1 处取零（是/否）。
+        answer: "是"
+      - layer: L2
+        slotKey: factor-one-why
+        prompt: 用一句话说明为何在 1 处取零。
+        answer: "1 − w 在 w = 1 处为零，指数因子有限"
+    l2check:
+      type: keywords
+      mustInclude: ["取零"]
+      mustExclude: []
+
+  - stepId: ch09-weierstrass-03
+    title: 关卡：收敛因子的模控制
+    skeleton: |
+      open Complex
+      -- 初等因子的模：|E_p(w)| = |1 − w|·e^{Re Σ}。
+      example {p : ℕ} {w : ℂ} :
+          ‖ComplexToolkit.weierstrassFactor p w‖
+            = ‖1 - w‖ * Real.exp ((∑ k ∈ Finset.range p, (w ^ (k + 1)) / (k + 1 : ℂ)).re) := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 填入给出该模公式的引理
+        match: exact
+        answer: "exact ComplexToolkit.norm_weierstrass_on_unit_circle"
+    reference:
+      code: |
+        open Complex
+        example {p : ℕ} {w : ℂ} :
+            ‖ComplexToolkit.weierstrassFactor p w‖
+              = ‖1 - w‖ * Real.exp ((∑ k ∈ Finset.range p, (w ^ (k + 1)) / (k + 1 : ℂ)).re) := by
+          exact ComplexToolkit.norm_weierstrass_on_unit_circle
+      walkthrough:
+        - "复指数的模一般不是 1，而是 e^{Re z}。"
+        - "这一项正是收敛因子要控制的部分：它把对数的主部抵消掉。"
+    blanks:
+      - layer: L1
+        slotKey: exp-mod
+        prompt: 写出复指数模的公式。
+        answer: "|e^z| = e^{Re z}"
+      - layer: L2
+        slotKey: convergence-role
+        prompt: 用一句话说明收敛因子的作用。
+        answer: "压住乘积在单位圆上的增长，使无穷乘积收敛"
+    l2check:
+      type: keywords
+      mustInclude: ["收敛", "增长"]
+      mustExclude: []
+
+  # ---------------- 零点分布 ----------------
+  - stepId: ch09-zero-distribution-01
+    title: 关卡：紧集上零点有限
+    skeleton: |
+      open Complex
+      -- 整函数的零点在紧集上有限。
+      example {f : ℂ → ℂ} {K : Set ℂ}
+          (hK : IsCompact K) (hconn : IsConnected K) (hf : AnalyticOnNhd ℂ f K)
+          {x : ℂ} (hx : x ∈ K) (hfx : f x ≠ 0) :
+          {z | z ∈ K ∧ f z = 0}.Finite := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 填入给出该结论的引理（带紧性、连通性与解析条件）
+        match: exact
+        answer: "exact ComplexToolkit.GlobalSeriesSupport.finite_zeros_on_compact_connected hK hconn hf hx hfx"
+    reference:
+      code: |
+        open Complex
+        example {f : ℂ → ℂ} {K : Set ℂ}
+            (hK : IsCompact K) (hconn : IsConnected K) (hf : AnalyticOnNhd ℂ f K)
+            {x : ℂ} (hx : x ∈ K) (hfx : f x ≠ 0) :
+            {z | z ∈ K ∧ f z = 0}.Finite := by
+          exact ComplexToolkit.GlobalSeriesSupport.finite_zeros_on_compact_connected hK hconn hf hx hfx
+      walkthrough:
+        - "若零点在紧集上无限聚集，该处会成为奇点。"
+        - "但整函数处处全纯，没有奇点。"
+    blanks:
+      - layer: L1
+        slotKey: zeros-finite
+        prompt: 回答：整函数的零点能否在紧集上无限聚集？
+        answer: "不能"
+      - layer: L2
+        slotKey: zeros-isolated
+        prompt: 用一句话说明理由。
+        answer: "零点是孤立点，紧集上孤立点集有限"
+    l2check:
+      type: keywords
+      mustInclude: ["孤立"]
+      mustExclude: []
+
+  - stepId: ch09-zero-distribution-02
+    title: 关卡：零点阶与因子次数一致
+    skeleton: |
+      open Complex
+      -- 因子分解中零点的次数恰等于零点的阶。
+      example {f : ℂ → ℂ} {K : Set ℂ}
+          (hf : AnalyticOnNhd ℂ f K) {z : ℂ} (hz : z ∈ K) :
+          (MeromorphicOn.divisor f K) z = ↑(analyticOrderNatAt f z) := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 填入给出该等式的引理（带解析条件与点位条件）
+        match: exact
+        answer: "exact ComplexToolkit.GlobalSeriesSupport.analytic_divisor_eq_nat_order hf hz"
+    reference:
+      code: |
+        open Complex
+        example {f : ℂ → ℂ} {K : Set ℂ}
+            (hf : AnalyticOnNhd ℂ f K) {z : ℂ} (hz : z ∈ K) :
+            (MeromorphicOn.divisor f K) z = ↑(analyticOrderNatAt f z) := by
+          exact ComplexToolkit.GlobalSeriesSupport.analytic_divisor_eq_nat_order hf hz
+      walkthrough:
+        - "因子分解给出 f = g·∏(z − a_k)^{m_k}。"
+        - "比较两侧在 a_k 处的阶，故 m_k 等于零点的阶。"
+    blanks:
+      - layer: L1
+        slotKey: order-match
+        prompt: 判断：因子分解中零点的次数是否恰等于零点的阶。
+        answer: "是"
+      - layer: L2
+        slotKey: order-compare
+        prompt: 用一句话说明如何比较。
+        answer: "比较两侧在该点处的阶"
+    l2check:
+      type: keywords
+      mustInclude: ["阶"]
+      mustExclude: []
+
+  - stepId: ch09-zero-distribution-03
+    title: 关卡：零点处的局部分解
+    skeleton: |
+      open Complex
+      -- 零点附近 f(z) = (z − z₀)^m·g(z)，g 在该点非零。
+      example {f : ℂ → ℂ} {Ω : Set ℂ}
+          (hΩ : IsOpen Ω) (hconn : IsPreconnected Ω) (hf : AnalyticOn ℂ f Ω)
+          (z₀ : ℂ) (hz₀ : z₀ ∈ Ω) (hfz₀ : f z₀ = 0)
+          (hnot : ∃ z ∈ Ω, f z ≠ 0) :
+          ∃ m g, 0 < m ∧ ∃ r > 0,
+            Metric.ball z₀ r ⊆ Ω ∧
+              (∀ z ∈ Metric.ball z₀ r, f z = (z - z₀) ^ m * g z) ∧
+                AnalyticOn ℂ g (Metric.ball z₀ r) ∧ g z₀ ≠ 0 := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 填入给出局部分解的引理（带全部前提条件）
+        match: exact
+        answer: "exact ComplexToolkit.order_of_zero_connected hΩ hconn hf z₀ hz₀ hfz₀ hnot"
+    reference:
+      code: |
+        open Complex
+        example {f : ℂ → ℂ} {Ω : Set ℂ}
+            (hΩ : IsOpen Ω) (hconn : IsPreconnected Ω) (hf : AnalyticOn ℂ f Ω)
+            (z₀ : ℂ) (hz₀ : z₀ ∈ Ω) (hfz₀ : f z₀ = 0)
+            (hnot : ∃ z ∈ Ω, f z ≠ 0) :
+            ∃ m g, 0 < m ∧ ∃ r > 0,
+              Metric.ball z₀ r ⊆ Ω ∧
+                (∀ z ∈ Metric.ball z₀ r, f z = (z - z₀) ^ m * g z) ∧
+                  AnalyticOn ℂ g (Metric.ball z₀ r) ∧ g z₀ ≠ 0 := by
+          exact ComplexToolkit.order_of_zero_connected hΩ hconn hf z₀ hz₀ hfz₀ hnot
+      walkthrough:
+        - "由零点的阶可提取出最大幂次，提取后剩余函数在该点非零。"
+        - "这给出零点附近的正规写法。"
+    blanks:
+      - layer: L1
+        slotKey: local-form
+        prompt: 写出零点附近的函数形式。
+        answer: "f(z)=(z−z₀)^m g(z)，且 g(z₀)≠0"
+      - layer: L2
+        slotKey: local-why
+        prompt: 用一句话说明为什么要提取最大幂次。
+        answer: "提取后剩余函数在该点非零，才能称 m 为零点阶"
+    l2check:
+      type: keywords
+      mustInclude: ["非零"]
+      mustExclude: []
+
+  # ---------------- Mittag–Leffler ----------------
+  - stepId: ch09-mittag-leffler-01
+    title: 关卡：减去主部后的余项恒等式
+    skeleton: |
+      open Complex
+      -- 1/(z−a) 减去主部多项式后，余项含 z^{n+1} 因子。
+      example {a z : ℂ} {n : ℕ} (ha : a ≠ 0) (hz : z ≠ a) :
+          1 / (z - a) - ComplexToolkit.principalPart a n z
+            = z ^ (n + 1) / (a ^ (n + 1) * (z - a)) := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 填入给出该余项恒等式的引理（带两个非零条件）
+        match: exact
+        answer: "exact ComplexToolkit.principalPart_remainder ha hz"
+    reference:
+      code: |
+        open Complex
+        example {a z : ℂ} {n : ℕ} (ha : a ≠ 0) (hz : z ≠ a) :
+            1 / (z - a) - ComplexToolkit.principalPart a n z
+              = z ^ (n + 1) / (a ^ (n + 1) * (z - a)) := by
+          exact ComplexToolkit.principalPart_remainder ha hz
+      walkthrough:
+        - "把 1/(z−a) 展开成关于 a 的幂级数，减去前 n 项后余项即上式。"
+        - "余项在 z = 0 附近有高阶零点，故可求和。"
+    blanks:
+      - layer: L1
+        slotKey: ml-purpose
+        prompt: 回答：Mittag–Leffler 构造中减去多项式是为了什么？
+        answer: "保证级数收敛"
+      - layer: L2
+        slotKey: ml-remainder
+        prompt: 用一句话说明余项为什么可求和。
+        answer: "余项含 z^{n+1} 因子，在原点附近有高阶零点"
+    l2check:
+      type: keywords
+      mustInclude: ["收敛"]
+      mustExclude: []
+
+  - stepId: ch09-mittag-leffler-02
+    title: 关卡：主部的递推
+    skeleton: |
+      open Complex
+      -- 多减一项，余项多一个 z 的幂次。
+      example (a : ℂ) (n : ℕ) (z : ℂ) :
+          ComplexToolkit.principalPart a (n + 1) z
+            = ComplexToolkit.principalPart a n z - z ^ (n + 1) / a ^ (n + 2) := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 填入给出主部递推的引理
+        match: exact
+        answer: "exact ComplexToolkit.principalPart_succ a n z"
+    reference:
+      code: |
+        open Complex
+        example (a : ℂ) (n : ℕ) (z : ℂ) :
+            ComplexToolkit.principalPart a (n + 1) z
+              = ComplexToolkit.principalPart a n z - z ^ (n + 1) / a ^ (n + 2) := by
+          exact ComplexToolkit.principalPart_succ a n z
+      walkthrough:
+        - "每多减一项，余项多一个 z 的幂次。"
+        - "这是「按需要挑 n 使级数收敛」的机制。"
+    blanks:
+      - layer: L1
+        slotKey: ml-succ
+        prompt: 判断：主部递推是加法还是减法。
+        answer: "减法"
+      - layer: L2
+        slotKey: ml-succ-why
+        prompt: 用一句话说明递推带来的好处。
+        answer: "余项的阶升高一阶，收敛性随之改善"
+    l2check:
+      type: keywords
+      mustInclude: ["递推", "阶"]
+      mustExclude: []

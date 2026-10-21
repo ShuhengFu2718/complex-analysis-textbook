@@ -1,0 +1,732 @@
+---
+title: "第 6 章　留数、辐角原理与实积分计算"
+subtitle: "复分析形式化互动教程 · 核心层"
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    code-fold: true
+    html-math-method: mathjax
+  pdf:
+    documentclass: book
+    number-sections: true
+---
+
+# 1　章首导航
+
+## 1.1 一幅全景图：把积分"折叠"到奇点上
+
+前五章我们做了一件看似奢侈的事：从"复可导"这一条局部假设出发，建立起 Cauchy 定理、Cauchy 积分公式、Taylor 与 Laurent 展开。到了本章，这些投资迎来**第一次大规模变现**。物理专业的学生真正每天都在用的复分析工具，几乎全部集中在这一章：**用留数计算实积分**。
+
+几何上，本章的主张图片极其简单。设 $f$ 在一条**闭合围道** $\gamma$ 内部除了有限个孤立奇点外全纯。Cauchy 定理告诉我们：如果围道内**没有**奇点，$\oint_\gamma f\,dz = 0$。一旦围道内捕获了奇点，积分就不再为零，而它的值**完全由奇点处的局部信息决定**——仿佛整个围道的"环绕"只剩下一组离散的权重。这就是**留数定理（residue theorem）**的精神：
+
+$$
+\oint_{\gamma} f(z)\,dz \;=\; 2\pi i \sum_{s} n(\gamma, s)\,\operatorname{Res}(f, s),
+$$
+
+其中 $n(\gamma, s)$ 是围道 $\gamma$ 关于 $s$ 的**绕数**（winding number），$\operatorname{Res}(f, s)$ 是 $f$ 在 $s$ 处的留数。物理图像是：**积分器只"感知"到被围道套住的奇点，每个奇点按绕数加权计数，其余一切都抵消。**
+
+## 1.2 本章要回答的问题
+
+- 留数究竟是什么？为什么偏偏是 Laurent 系数 $a_{-1}$？
+- 留数定理为什么成立？它与第 3、4、5 章的结论如何衔接？
+- 如何快速计算简单极点、$m$ 阶极点乃至无穷远点的留数？
+- 辐角原理与 Rouché 定理如何"数零点/极点"，又怎样一步导出代数基本定理？
+- 如何用"围道加闭合（contour closing）"这一招，把 $\int_{-\infty}^{\infty}$、$\int_0^{2\pi}$ 甚至多值函数的积分一一拿下？
+- 这些技巧在物理中对应什么？（Kramers–Kronig 色散关系、Green 函数极点=共振/传播子）
+
+## 1.3 学习目标（对应大纲 1.3）
+
+**A（数学知识）**
+- A3-a　掌握留数定义（Laurent 系数 $a_{-1}$）与留数定理（矩形/圆周围道）。
+- A3-b　掌握简单极点、$m$ 阶极点、无穷远点的留数公式。
+- A3-c　理解并会陈述/使用辐角原理与 Rouché 定理，能由辐角原理导出代数基本定理。
+- A3-d　掌握用留数计算四类实积分：有理函数、三角有理式、Fourier 型（含约当引理）、多值函数积分。
+
+**B（物理应用）**
+- B1　能用留数计算共振积分、Fourier 型响应积分与色散关系。
+- B2　理解"极点位置 = 共振/束缚态能级"，认识 Green 函数与传播子的极点结构。
+
+**C（形式化素养）**
+- C0　读懂留数定理与辐角原理的形式化骨架（纸笔填空，全体）。
+- C2　在 Lean 中补全留数归一化因子、简单极点公式等受限填空（选学）。
+- C3　理解"留数/辐角原理为自研内部包 `ComplexToolkit`"的意义（拔高）。
+
+## 1.4 与前后章的衔接
+
+本章是"积分—级数—留数"主线的收束点。它**依赖**：第 3 章的 Cauchy 定理与矩形围道、第 4 章的 Cauchy 积分公式（挖洞论证）、第 5 章的 Laurent 展开与孤立奇点分类。留数定理的证明思路正是"把 Cauchy 积分公式用在 Laurent 系数上"。本章**服务**于：第 7 章 Fourier 变换的反演积分、第 9 章 Gamma/Zeta 的函数方程（用围道积分与留数）、第 8 章的整函数零点计数，以及后续数学物理方法课程中的共振积分、色散关系与传播子。术语与符号一律沿用 `术语中英对照表.md` 与 `符号表.md`。
+
+---
+
+# 2　正文论述
+
+## 2.1 留数：Laurent 系数的中心地位
+
+### 2.1.1 定义
+
+设 $f$ 在 $z_0$ 有**孤立奇点**（isolated singularity），于是存在 $R>0$，使得 $f$ 在**去心圆盘** $D(z_0,R)\setminus\{z_0\}$ 上全纯。由第 5 章的 Laurent 定理，$f$ 在该去心圆盘上有唯一的 Laurent 展开
+
+$$
+f(z)=\sum_{n\in\mathbb{Z}} a_n (z-z_0)^n,\qquad a_n=\frac{1}{2\pi i}\oint_{\partial D(z_0,r)}\frac{f(\zeta)}{(\zeta-z_0)^{n+1}}\,d\zeta,\quad 0<r<R.
+$$
+
+**定义 6.1（留数）**　$f$ 在 $z_0$ 处的**留数（residue）**定义为 Laurent 展开中 $(z-z_0)^{-1}$ 项的系数：
+
+$$
+\operatorname{Res}(f,z_0) \;:=\; a_{-1} \;=\; \frac{1}{2\pi i}\oint_{\partial D(z_0,r)} f(\zeta)\,d\zeta,\qquad 0<r<R.
+$$
+
+定义右端的积分与 $r$ 的选择无关（Laurent 系数公式的推论，见第 5 章）。于是留数是一个**纯粹的局部量**，却通过一个**围道积分**表达——这一"局部 ⇔ 全局"的对偶，正是全章的技术引擎。
+
+> **填空 6.1〔L1〕**（step `ch06-residue-def-01`）留数之所以是 $a_{-1}$ 而非别的系数，原因是：$\oint_{\partial D}\zeta^{n}\,d\zeta$ 当且仅当 $n=\_\_\_\_$ 时非零，此时积分值为 $\_\_\_\_$。因此圆周积分在 Laurent 求和后只剩一项。
+> <details><summary>提示</summary>对 $\zeta=re^{i\theta}$ 直接计算 $\int_0^{2\pi} r^n e^{in\theta}\, i r e^{i\theta}\,d\theta$，仅当 $n+1=0$ 时积分不振荡消失。</details>
+
+### 2.1.2 可去奇点的留数为零
+
+若 $z_0$ 是**可去奇点（removable singularity）**，则 Laurent 展开中 $n<0$ 的项全部为零，特别地 $a_{-1}=0$。这与"留数只测量真正的奇异贡献"一致。极点与本质奇点则一般给出非零留数。
+
+## 2.2 留数定理
+
+### 2.2.1 矩形围道版
+
+我们全书统一使用**矩形围道**与**圆周围道**（见符号表与撰写规范 §6）。设 $R$ 为闭矩形，$\partial R$ 为其正向边界。
+
+**定理 6.2（留数定理，矩形围道）**　设 $f$ 在 $\overline{R}$ 上除有限点集 $S=\{z_1,\dots,z_k\}\subset R^\circ$ 外全纯，则
+
+$$
+\oint_{\partial R} f(z)\,dz \;=\; 2\pi i \sum_{j=1}^{k}\operatorname{Res}(f,z_j).
+$$
+
+**形式化条件校准**　正向矩形由左下角 $z$ 与右上角 $w$ 确定，要求 $\operatorname{Re}z<\operatorname{Re}w$、$\operatorname{Im}z<\operatorname{Im}w$；奇点必须严格在内部。定理允许本性孤立奇点，不能把它缩成仅适用于极点的命题。正式证明将全部负 Laurent 尾写成整个逆坐标函数，减去有限个尾后延拓余项，再用 Cauchy 定理、四边 FTC 和基本绕数积分求和。纸笔挖洞路线仍可用于理解定向抵消。
+
+更一般地，对不经过任何奇点的正向闭矩形围道 $\partial R$，
+
+$$
+\oint_{\partial R} f(z)\,dz \;=\; 2\pi i \sum_{s\in S} n(\partial R,s)\,\operatorname{Res}(f,s),
+$$
+
+而 $s$ 位于矩形内部时 $n(\partial R,s)=1$，位于外部时 $n=0$。
+
+**证明骨架（挖洞 + Cauchy 定理）**
+
+第一步：把每个奇点用一个小正方形（或小圆盘）"挖出来"。取两两不交的小闭正方形 $Q_j\ni z_j$，$Q_j\subset R^\circ$。则 $f$ 在 $R\setminus\bigcup_j Q_j^\circ$ 上全纯。
+
+第二步：对多连通区域 $R\setminus\bigcup_j Q_j^\circ$ 用第 3 章的 Cauchy 定理（矩形边界 + 内洞边界的组合围道），得到
+
+$$
+\oint_{\partial R} f\,dz \;=\; \sum_{j=1}^k \oint_{\partial Q_j} f\,dz .
+$$
+
+（沿每条人工割缝的两次积分方向相反、互相抵消。）
+
+第三步：在每个 $Q_j$ 内把 $f$ 展开为 Laurent 级数并逐项积分，由定义 6.1 得 $\oint_{\partial Q_j} f\,dz = 2\pi i\,\operatorname{Res}(f,z_j)$。合并即得结论。
+
+> **填空 6.2〔L2〕**（step `ch06-residue-thm-02`）第二步中人工割缝积分抵消的关键，是两条相邻边界被**相反定向**遍历；第三步中，只有 Laurent 展开的 $n=\_\_\_\_$ 项对小正方形积分有贡献，贡献值为 $\_\_\_\_$。
+> <details><summary>提示</summary>割缝抵消用路径积分的方向反转；逐项积分用 2.1.1 中的正交性。</details>
+
+用相似论证（把矩形替换为圆盘、把 $\partial Q_j$ 替换为同心小圆）可得圆周围道版：若 $f$ 在闭圆盘 $\overline{D(z_0,r)}$ 上除内部有限个奇点 $S$ 外全纯，则
+
+$$
+\oint_{\partial D(z_0,r)} f\,dz \;=\; 2\pi i\sum_{s\in S}\operatorname{Res}(f,s).
+$$
+
+### 2.2.2 为什么"绕数加权"是自然的
+
+对固定的奇点 $s$，函数 $1/(z-s)$ 在去心邻域内的"基本积分"是 $2\pi i$。任意在 $s$ 附近全纯的部分（$n\neq -1$ 的幂）对闭围道积分均为零。因此围道每绕 $s$ 一圈，就贡献一份 $2\pi i\,a_{-1}^{(s)}$，绕 $n$ 圈贡献 $n$ 份。这正是绕数出现的几何理由：**留数定理 = 局部奇异贡献被绕数加权求和。**
+
+## 2.3 留数的计算
+
+### 2.3.1 简单极点
+
+**定理 6.3（简单极点留数公式）**　设 $z_0$ 是 $f$ 的**简单极点（simple pole）**，则
+
+$$
+\operatorname{Res}(f,z_0)=\lim_{z\to z_0}(z-z_0)f(z).
+$$
+
+更常用地：若 $f=p/q$，$p,q$ 在 $z_0$ 附近全纯，$p(z_0)\neq 0$，$q(z_0)=0$，$q'(z_0)\neq 0$（即 $q$ 在 $z_0$ 有简单零点），则
+
+$$
+\operatorname{Res}\!\left(\frac{p}{q},z_0\right)=\frac{p(z_0)}{q'(z_0)}.
+$$
+
+**证明骨架**　$z_0$ 为简单极点 ⇒ $g(z):=(z-z_0)f(z)$ 在 $z_0$ 附近全纯且可延拓到 $z_0$。由定义 6.1 及 Laurent 展开 $f(z)=a_{-1}(z-z_0)^{-1}+a_0+a_1(z-z_0)+\cdots$ 得 $g(z)=a_{-1}+a_0(z-z_0)+\cdots$，故 $\lim_{z\to z_0}g(z)=a_{-1}=\operatorname{Res}(f,z_0)$。当 $f=p/q$ 且 $q$ 有简单零点时，$(z-z_0)f(z)=(z-z_0)p(z)/q(z)\to p(z_0)/q'(z_0)$（用 $q$ 的 Taylor 首项）。
+
+> **填空 6.3〔L2〕**（step `ch06-simple-pole-01`）$q(z)=(z-z_0)\,q'(z_0)+O((z-z_0)^2)$，故 $(z-z_0)/q(z)\to \_\_\_\_$，于是 $\operatorname{Res}(p/q,z_0)=\_\_\_\_$。
+> <details><summary>提示</summary>对 $q$ 在 $z_0$ 作 Taylor 展开，保留一次项。</details>
+
+### 2.3.2 $m$ 阶极点
+
+**定理 6.4（$m$ 阶极点留数公式）**　设 $z_0$ 是 $f$ 的 **$m$ 阶极点（pole of order $m$）**，即 $g(z):=(z-z_0)^m f(z)$ 在 $z_0$ 附近全纯且 $g(z_0)\neq 0$，则
+
+$$
+\operatorname{Res}(f,z_0)=\frac{1}{(m-1)!}\,g^{(m-1)}(z_0).
+$$
+
+**证明骨架**　由 $f(z)=g(z)(z-z_0)^{-m}$ 及 $g$ 在 $z_0$ 的 Taylor 展开 $g(z)=\sum_{j\ge 0}\frac{g^{(j)}(z_0)}{j!}(z-z_0)^j$，得 Laurent 展开中 $(z-z_0)^{-1}$ 项来自 $j=m-1$：
+
+$$
+f(z)=\sum_{j\ge 0}\frac{g^{(j)}(z_0)}{j!}(z-z_0)^{j-m},\quad j-m=-1 \iff j=m-1 .
+$$
+
+故 $a_{-1}=g^{(m-1)}(z_0)/(m-1)!$。
+
+> **填空 6.4〔L2〕**（step `ch06-pole-order-01`）当 $m=1$ 时公式退化为 $g(z_0)$，与 6.3 一致；一般 $m$ 时需对 $g$ 求 $\_\_\_\_$ 阶导数并除以 $\_\_\_\_$。
+> <details><summary>提示</summary>就是令最后一个下标满足 $j-m=-1$。</details>
+
+### 2.3.3 无穷远点留数
+
+设 $f$ 在 $|z|>R_0$ 上除 $\infty$ 外全纯（即 $f$ 在该区域可用含负幂的"$\infty$ 处 Laurent 展开"表示），定义
+
+$$
+\operatorname{Res}(f,\infty) \;:=\; -\frac{1}{2\pi i}\oint_{\partial D(0,R)} f(z)\,dz,\qquad R>R_0,
+$$
+
+其中圆周取正向。注意定义前的**负号**——它是所有符号错误的头号来源。
+
+**已实现的坐标定义**　$\operatorname{Res}(f,\infty)=-\operatorname{Res}_{w=0}(w^{-2}f(1/w))$。形式化总和定理保留“$f$ 在复平面亚纯、有限集合覆盖全部非复可微点”的前提，不要求 $f$ 在无穷远亚纯；例如整个余项可以在无穷远有本性奇点，其无穷远留数仍为零。下面扩充复平面亚纯版本是这一结论的特殊情况。
+
+**定理 6.5（留数总和为零）**　若 $f$ 在扩充复平面 $\hat{\mathbb{C}}$ 上亚纯，其全部奇点为有限点 $z_1,\dots,z_k$ 与 $\infty$，则
+
+$$
+\sum_{j=1}^{k}\operatorname{Res}(f,z_j)+\operatorname{Res}(f,\infty)=0.
+$$
+
+**证明思路**　取 $R$ 充分大，使 $|z|=R$ 包围所有有限奇点。由留数定理 $\oint_{\partial D(0,R)}f\,dz=2\pi i\sum_j\operatorname{Res}(f,z_j)$，而按定义该积分又等于 $-2\pi i\,\operatorname{Res}(f,\infty)$，移项即得。若 $f$ 在 $\infty$ 处展开为 $f(z)=\sum_{n\le N}a_n z^n$，则 $\operatorname{Res}(f,\infty)=-a_{-1}$（可在 $w=1/z$ 下验证）。
+
+> **填空 6.5〔L2〕**（step `ch06-infinity-01`）无穷远点留数的定义含负号，是因为沿 $|z|=R$ 的正向绕行在 $w=1/z$ 下对应绕 $w=0$ 的 $\_\_\_\_$ 方向；因此在 $\infty$ 处展开时 $\operatorname{Res}(f,\infty)=\_\_\_\_$（用 $a_{-1}$ 表示）。
+> <details><summary>提示</summary>$w=1/z$ 将大圆周的外侧映射到 $w=0$ 的邻域，但保持还是反转定向？代入 $dz=-dw/w^2$ 检查。</details>
+
+## 2.4 辐角原理与 Rouché 定理
+
+### 2.4.1 辐角原理
+
+设 $f$ 在矩形 $R$ 上**亚纯（meromorphic）**，即在 $R$ 内除有限个极点外全纯，边界 $\partial R$ 上既无零点也无极点。记 $Z$ 为 $f$ 在 $R$ 内零点个数（计重数），$P$ 为极点个数（计重数），统称 $Z-P$ 由**零点/极点阶**（order）带符号计数。
+
+**定理 6.6（辐角原理）**　在上述条件下
+
+$$
+\frac{1}{2\pi i}\oint_{\partial R}\frac{f'(z)}{f(z)}\,dz \;=\; Z-P .
+$$
+
+**形式化计数校准**　边界使用几何集合 `frontier (rectangle z w)`，并要求该处解析且非零；积分使用实际 `logDeriv f = deriv f / f`。右端以 `MeromorphicOn.divisor` 的有符号局部阶数求和实现教材的 $Z-P$。零点贡献正阶数，极点贡献负阶数。极点处给总函数任意赋值不会改变该计数；因此不能把任意亚纯函数的极点数定义成总函数 `1/f` 的解析零点数。
+
+几何上，左端等于 $\partial R$ 在映射 $f$ 下的像关于原点的绕数：$f$ 沿 $\partial R$ 走一圈，其辐角的总变化量除以 $2\pi$ 就是 $Z-P$。这就是"**辐角原理（argument principle）**"之名的由来：**数辐角绕原点的圈数，等价于数内部零点减极点。**
+
+**证明骨架**　设 $z_0$ 是 $f$ 的 $k$ 重零点，则 $f(z)=(z-z_0)^k h(z)$，$h(z_0)\neq 0$ 全纯，于是
+
+$$
+\frac{f'(z)}{f(z)}=\frac{k}{z-z_0}+\frac{h'(z)}{h(z)},
+$$
+
+其中 $h'/h$ 在 $z_0$ 附近全纯（无奇点），故对围道积分只贡献零；$k/(z-z_0)$ 贡献 $2\pi i\,k$。对 $k$ 重极点同理得 $-k/(z-z_0)$，贡献 $-2\pi i\,k$。把围道内所有零点、极点相加，再由留数定理即得
+
+$$
+\oint_{\partial R}\frac{f'}{f}\,dz=2\pi i\,(Z-P). \qquad\blacksquare
+$$
+
+> **填空 6.6〔L2〕**（step `ch06-argument-principle-01`）$k$ 重零点处 $f'/f$ 的主部是 $k/(z-z_0)$，其围道积分为 $2\pi i k$；$k$ 重极点处主部是 $\_\_\_\_$，积分为 $\_\_\_\_$。两者相减正好实现"零点减极点"。
+> <details><summary>提示</summary>极点处 $f=(z-z_0)^{-k}h$，求对数导数。</details>
+
+### 2.4.2 Rouché 定理
+
+**定理 6.7（Rouché 定理）**　设 $f,g$ 在 $\overline{R}$ 上全纯，且在边界 $\partial R$ 上满足 $|g(z)|<|f(z)|$。则 $f$ 与 $f+g$ 在 $R$ 内零点个数相同（计重数）。
+
+**证明骨架**　考虑单参数族 $f_t:=f+t\,g$，$t\in[0,1]$。由 $|g|<|f|$ 于 $\partial R$，当 $t\in[0,1]$ 时 $|t g|<|f|$，故 $f_t$ 在 $\partial R$ 上无零点，于是
+
+$$
+N(t):=\frac{1}{2\pi i}\oint_{\partial R}\frac{f_t'}{f_t}\,dz
+$$
+
+良定义且**关于 $t$ 连续**；又由辐角原理 $N(t)\in\mathbb{Z}$，连续取整数值的函数必为常数，故 $N(0)=N(1)$，即 $f$ 与 $f+g$ 零点数相同。
+
+> **填空 6.7〔L2〕**（step `ch06-rouche-01`）Rouché 证明中，$N(t)$ 关于 $t$ 连续的原因是 $\partial R$ 上 $|f_t|\ge |f|-t|g|> \_\_\_\_$，被积函数一致有界；$N(t)$ 连续又只取整数值，故为 $\_\_\_\_$。
+> <details><summary>提示</summary>$|f|-t|g|\ge|f|-|g|>0$；连续整值函数在连通集上恒定。</details>
+
+**已验证的另一条证明路线**　严格边界不等式使 $(f+g)/f=1+g/f$ 位于右半平面。连续性给出包含实际四条边的开邻域，主值 $L=\log((f+g)/f)$ 在该邻域单值，且 $L'=\operatorname{logDeriv}(f+g)-\operatorname{logDeriv}f$。四边 FTC 使差的围道积分为零，再用辐角原理与解析函数的阶数计数得到同零点数。正式 Lean 证明采用这条路线；上面的同伦整值连续证明保留为纸笔路线。正式前提是开邻域 $V$ 包含闭矩形，$f,g$ 在 $V$ 全纯；不等式只要求在真实边界成立。
+
+### 2.4.3 用辐角原理证明代数基本定理
+
+**定理 6.8（代数基本定理）**　每个次数 $n\ge 1$ 的复系数多项式 $P$ 在 $\mathbb{C}$ 中至少有一个根。
+
+**证明骨架**　写 $P(z)=z^n+R(z)$，其中 $R$ 次数 $\le n-1$。取 $r$ 充分大，使圆周 $|z|=r$ 上 $|R(z)|<|z^n|$。在圆周围道（圆周围道版辐角原理）上应用 Rouché 定理（令 $f=z^n$，$g=R$），得 $P$ 与 $z^n$ 在 $D(0,r)$ 内零点数相同。而 $z^n$ 在 $0$ 处有 $n$ 重零点，故 $P$ 在 $D(0,r)$ 内恰有 $n$ 个零点（计重数），特别地至少一个。
+
+> **填空 6.8〔L2〕**（step `ch06-argument-principle-02`）由 Rouché 得 $P$ 与 $z^n$ 零点数相同，均为 $\_\_\_\_$；这正是代数基本定理，且附带给出"$n$ 次多项式恰有 $n$ 个根（计重数）"。这里用到 $r$ 充分大时 $|R(z)|<|z|^n$，因为 $\_\_\_\_$ 项被 $z^n$ 主导。
+> <details><summary>提示</summary>利用次数：$|R(z)|/|z|^n\to 0$（$|z|\to\infty$）。</details>
+
+## 2.5 用留数计算实积分
+
+本节是物理生的"工具箱"，也是本章练习的重心。核心手法可归纳为一句话：**把实轴上的积分补上一段趋于零的弧（围道加闭合），使实积分等于某个闭围道积分的极限，再用留数定理读出答案。**
+
+### 2.5.1 有理函数
+
+设 $P,Q$ 为实系数多项式，$Q$ 在实轴上无零点，$\deg Q\ge \deg P+2$。取上半平面大矩形/大圆弧围道 $\Gamma_R=[-R,R]\cup C_R$，$C_R$ 为上半圆周。因 $\deg Q\ge\deg P+2$，有 $|P/Q|=O(|z|^{-2})$，故 $\bigl|\int_{C_R} P/Q\,dz\bigr|\le \pi R\cdot O(R^{-2})\to 0$。于是
+
+$$
+\int_{-\infty}^{\infty}\frac{P(x)}{Q(x)}\,dx \;=\; 2\pi i\sum_{\operatorname{Im} z_j>0}\operatorname{Res}\!\left(\frac{P}{Q},z_j\right).
+$$
+
+**例（贯穿本章）**　$\displaystyle\int_{-\infty}^{\infty}\frac{dx}{1+x^2}$。上半平面内唯一极点 $z=i$ 为简单极点，$\operatorname{Res}\bigl(\frac{1}{1+z^2},i\bigr)=\frac{1}{2i}=-\frac{i}{2}$。故积分 $=2\pi i\cdot(-\frac{i}{2})=\pi$。
+
+> **填空 6.9〔L2〕**（step `ch06-real-rational-01`）对 $\int_{-\infty}^{\infty}\frac{dx}{1+x^2}$，需验证 $C_R$ 上积分趋于零：$\bigl|\int_{C_R}\frac{dz}{1+z^2}\bigr|\le \pi R\cdot \sup_{C_R}\frac{1}{|1+z^2|}\le \pi R\cdot \frac{1}{\_\_\_\_}\to 0$（对 $R>1$）。代入留数得积分值为 $\_\_\_\_$。
+> <details><summary>提示</summary>用 $|1+z^2|\ge |z|^2-1=R^2-1$ 作 ML 估计。</details>
+
+### 2.5.2 三角有理式
+
+设 $R(\cos\theta,\sin\theta)$ 为三角有理式。令 $z=e^{i\theta}$，则
+
+$$
+\cos\theta=\frac{z+z^{-1}}{2},\quad \sin\theta=\frac{z-z^{-1}}{2i},\quad d\theta=\frac{dz}{iz},
+$$
+
+$\theta:0\to 2\pi$ 对应单位圆周 $|z|=1$ 正向一周。于是
+
+$$
+\int_0^{2\pi} R(\cos\theta,\sin\theta)\,d\theta \;=\; \oint_{|z|=1} R\!\left(\frac{z+z^{-1}}{2},\frac{z-z^{-1}}{2i}\right)\frac{dz}{iz},
+$$
+
+右端是单位圆内极点留数之和乘以 $2\pi i$。
+
+**例**　$\displaystyle\int_0^{2\pi}\frac{d\theta}{a+b\cos\theta}=\frac{2\pi}{\sqrt{a^2-b^2}}$（$a>|b|\ge 0$）。代入后被积函数化为 $\frac{2}{i}\frac{dz}{bz^2+2az+b}$，当 $b=0$ 时积分直接为 $2\pi/a$；以下取 $b\ne0$。其两根之积为 $1$，仅 $z_+=\frac{-a+\sqrt{a^2-b^2}}{b}$ 落在单位圆内，变换后的被积函数留数为 $\frac{2}{i b(z_+-z_-)}=\frac{1}{i\sqrt{a^2-b^2}}$，最终得 $\frac{2\pi}{\sqrt{a^2-b^2}}$。
+
+> **填空 6.10〔L2〕**（step `ch06-trig-rational-01`）两根之积为 $1$、之和为 $-2a/b$，故恰有 $\_\_\_\_$ 个根在单位圆内；由 $z_+-z_-=\frac{2\sqrt{a^2-b^2}}{b}$ 得该极点留数为 $\_\_\_\_$。
+> <details><summary>提示</summary>设两根为 $z_\pm$，$|z_+z_-|=1$，且 $a>|b|$ 使 $|z_+|<1<|z_-|$。</details>
+
+### 2.5.3 Fourier 型积分与约当引理
+
+形如 $\int_{-\infty}^{\infty} f(x)e^{iax}\,dx$（$a>0$，$f$ 在实轴上无奇点）的积分，需用**约当引理（Jordan's lemma）**而非普通 ML 估计来闭合上半圆周。
+
+**引理 6.9（约当引理）**　设 $f$ 在上半平面（除有限极点外）连续，且 $|f(z)|\to 0$（$|z|\to\infty$，$\operatorname{Im} z\ge 0$），则对 $a>0$，
+
+$$
+\lim_{R\to\infty}\int_{C_R} f(z)e^{iaz}\,dz=0,\qquad C_R:\ z=Re^{i\theta},\ \theta\in[0,\pi].
+$$
+
+**证明思路**　在 $C_R$ 上 $e^{iaz}=e^{iaR\cos\theta}e^{-aR\sin\theta}$，模为 $e^{-aR\sin\theta}$。用 $\sin\theta\ge \frac{2}{\pi}\theta$（$0\le\theta\le\pi/2$）得 $\int_{C_R}|e^{iaz}||dz|\le 2R\int_0^{\pi/2}e^{-2aR\theta/\pi}\,d\theta=\frac{\pi}{a}(1-e^{-aR})\le \frac{\pi}{a}$，与 $R$ 无关；再乘 $\sup_{C_R}|f(z)|\to 0$，即得结论。**关键差别：指数衰减 $e^{-aR\sin\theta}$ 提供的可积性远强于 $1/R^2$。**
+
+**例（Jordan）**　$\displaystyle\int_{-\infty}^{\infty}\frac{\cos x}{1+x^2}\,dx=\frac{\pi}{e}$。考虑 $\oint_{[-R,R]+C_R}\frac{e^{iz}}{1+z^2}\,dz$，上半平面极点为 $z=i$，留数 $\frac{e^{i\cdot i}}{2i}=\frac{e^{-1}}{2i}$，故围道积分 $=2\pi i\cdot\frac{e^{-1}}{2i}=\frac{\pi}{e}$。由约当引理圆弧贡献为零；再取实部即得 $\frac{\pi}{e}$。
+
+> **填空 6.11〔L2〕**（step `ch06-jordan-01`）取 $f(z)=\frac{1}{1+z^2}$、$a=1$，约当引理给出圆弧积分 $\to \_\_\_\_$；极点 $i$ 处留数为 $\_\_\_\_$；故 $\int_{-\infty}^{\infty}\frac{\cos x}{1+x^2}dx=\operatorname{Re}\frac{\pi}{e}=\frac{\pi}{e}$。若换成 $\frac{\sin x}{x}$，则需处理实轴上的极点，采用 $\_\_\_\_$（术语：柯西主值）。
+> <details><summary>提示</summary>$e^{i\cdot i}=e^{-1}$；$\sin x/x$ 在 $x=0$ 有可去奇点，用 $e^{iz}/z$ 并缩进围道取主值。</details>
+
+**形式化范围**　上面的代表性余弦积分已由 Fourier 反演与指数核的变换真证；它不依赖一般约当引理。一般 `ComplexToolkit.jordan_lemma` 尚无声明，其纸笔估计作为未形式化扩展保留，不得由这个积分例子宣称已完成。
+
+### 2.5.4 多值函数积分（键孔围道）
+
+对含 $x^{a-1}$（$0<a<1$）等的积分，不能直接闭合，因为 $z^{a-1}$ 是**多值函数**。办法是取**键孔围道（keyhole contour）（提案）**：沿正实轴上缘（辐角 $\to 0$）出发，绕大圆一周，再沿正实轴下缘（辐角 $\to 2\pi$）返回，中间绕开原点的小圆。上下岸因辐角相差 $2\pi$ 而给出 $z^{a-1}$ 的不同分支值。
+
+**例**　$\displaystyle\int_0^{\infty}\frac{x^{a-1}}{1+x}\,dx=\frac{\pi}{\sin \pi a}$，$0<a<1$。围道内仅极点 $z=-1$，其留数为 $(-1)^{a-1}=e^{i\pi(a-1)}$。上岸积分 $\to I$，下岸积分 $\to -e^{2\pi i(a-1)}I$，大圆、小圆贡献为零，于是
+
+$$
+\bigl(1-e^{2\pi i(a-1)}\bigr)I=2\pi i\,e^{i\pi(a-1)}\ \Longrightarrow\ I=\frac{\pi}{\sin\pi a}.
+$$
+
+特别地 $a=\frac12$ 给出 $\int_0^\infty \frac{dx}{\sqrt{x}(1+x)}=\pi$。
+
+> **填空 6.12〔L2〕**（step `ch06-multivalued-01`）键孔围道上下岸积分之比由 $z^{a-1}$ 的辐角差决定，比值因数为 $e^{2\pi i(a-1)}$；解出 $I=\frac{2\pi i\,e^{i\pi(a-1)}}{1-e^{2\pi i(a-1)}}=\frac{\pi}{\sin\pi a}$。当 $a=\frac12$ 时得 $I=\_\_\_\_$；若函数为整数幂则多值性消失，可直接用 $\_\_\_\_$。
+> <details><summary>提示</summary>用 $e^{2\pi i(a-1)}=e^{2\pi i a}$ 与 $1-e^{2\pi ia}=-2ie^{i\pi a}\sin\pi a$ 化简。</details>
+
+---
+
+**形式化范围**　$\int_0^\infty x^{a-1}/(1+x)\,dx=\pi/\sin(\pi a)$（$0<a<1$）已通过 $x=t/(1-t)$ 代换、Beta 积分与 Gamma 反射公式证明。一般多值函数围道积分声明 `ComplexToolkit.multivalued_integral` 尚不存在；上面的键孔推导仍是纸笔方法，不能由这个 Beta 代表例宣称一般多值积分全部完成。
+
+# 3　知识卡片
+
+## 3.1 核心概念与术语对照
+
+| 中文 | English | 符号 | 一句话要点 / 易错点 |
+|---|---|---|---|
+| 留数 | residue | $\operatorname{Res}(f,z_0)$ | $=$ Laurent 系数 $a_{-1}$；局部量 |
+| 留数定理 | residue theorem | — | $\oint_{\partial R}f\,dz=2\pi i\sum n(\gamma,s)\operatorname{Res}(f,s)$；勿漏 $2\pi i$ |
+| 简单极点 | simple pole | — | $\operatorname{Res}=\lim_{z\to z_0}(z-z_0)f(z)$；$p/q$ 时 $=p(z_0)/q'(z_0)$ |
+| $m$ 阶极点 | pole of order $m$ | — | $\operatorname{Res}=\frac{1}{(m-1)!}g^{(m-1)}(z_0)$，$g=(z-z_0)^m f$ |
+| 绕数 | winding number / index | $n(\gamma,z_0)$ | 围道绕点的圈数；决定加权 |
+| 辐角原理 | argument principle | — | $\frac{1}{2\pi i}\oint f'/f=N_{0}-N_{p}$ |
+| 鲁歇定理 | Rouché's theorem | — | $|g|<|f|$ 于 $\partial R$ ⇒ $f,f+g$ 同零点数 |
+| 约当引理 | Jordan's lemma | — | $e^{iaz}$ 的角向指数衰减 ⇒ 上半圆弧 $\to 0$ |
+| 柯西主值 | Cauchy principal value | $\mathrm{P.V.}\int$ | 对称挖洞取极限；处理实轴极点 |
+| 傅里叶型积分 | Fourier-type integral | $\int f(x)e^{iax}dx$ | 配 Jordan 闭合，取实/虚部 |
+| 色散关系 | dispersion relation | Kramers–Kronig | 解析性 + 留数给出的实虚部互推 |
+
+## 3.2 易错点清单
+
+1. **$2\pi i$ 与正负号**：留数定理常数是 $2\pi i$；无穷远点留数定义带**负号**。
+2. **哪些极点在内**：先画围道，再数上/下半平面。实轴上的极点要用主值（缩进）。
+3. **阶数判断**：先确认极点的阶数，再套公式；$g$ 必须是 $(z-z_0)^m f(z)$ 且可全纯延拓。
+4. **三角有理式**：别忘 $d\theta=dz/(iz)$ 的 $1/i$ 因子。
+5. **多值函数**：必须先选定分支（割线），键孔围道上下岸取值不同。
+6. **Rouché 严格不等号**：需 $|g|<|f|$ **严格**成立，且 $f$ 在边界无零点。
+
+---
+
+# 4　例题
+
+## 例 6.1（计算·有理函数与重极点）
+
+计算 $\displaystyle\int_{-\infty}^{\infty}\frac{dx}{(1+x^2)^2}$。
+
+被积函数在 $z=\pm i$ 有二阶极点。取上半平面极点 $z=i$，$g(z)=(z-i)^2 f(z)=\frac{1}{(z+i)^2}$。由定理 6.4，
+
+$$
+\operatorname{Res}(f,i)=\frac{1}{1!}\,g'(i)=\frac{d}{dz}\frac{1}{(z+i)^2}\Big|_{z=i}=\frac{-2}{(2i)^3}=\frac{-2}{-8i}=\frac{1}{4i}=-\frac{i}{4}.
+$$
+
+故积分 $=2\pi i\cdot(-\frac{i}{4})=\frac{\pi}{2}$。
+
+## 例 6.2（概念辨析·留数 vs 绕数）
+
+**问**：若闭围道 $\gamma$ 绕简单极点 $s$ 两圈但取负向，$\oint_\gamma \frac{dz}{z-s}$ 是多少？
+
+**答**：$n(\gamma,s)=-2$，故积分 $=2\pi i\cdot(-2)\cdot\operatorname{Res}(\frac{1}{z-s},s)=2\pi i\cdot(-2)=-4\pi i$。**要点：留数是局部数据，绕数才是围道信息，两者相乘才决定积分。**
+
+## 例 6.3（综合·Rouché 判根）
+
+证明 $P(z)=z^6+5z^4+1$ 在 $|z|<1$ 内恰有 $4$ 个零点（计重数），在 $1<|z|<2$ 内有 $2$ 个零点。
+
+**解**：在 $|z|=1$ 上，取 $f=5z^4$，$g=z^6+1$，则 $|g|\le 2<5=|f|$。Rouché 给出 $P$ 与 $5z^4$ 在 $|z|<1$ 内零点数相同，均为 $4$。在 $|z|=2$ 上，取 $f=z^6$，$g=5z^4+1$，$|g|\le 5\cdot 16+1=81<64=|f|$，故 $P$ 与 $z^6$ 在 $|z|<2$ 内有 $6$ 个零点；减去单位圆内 $4$ 个，得环域 $1<|z|<2$ 内 $2$ 个。
+
+## 例 6.4（物理应用·阻尼振子响应积分）
+
+阻尼谐振子的因果响应函数（见专栏 2）为 $G(\omega)=\dfrac{1}{\omega_0^2-\omega^2-2i\gamma\omega}$（$\gamma>0$，$\omega_0>\gamma$）。求响应 $G(t)=\dfrac{1}{2\pi}\displaystyle\int_{-\infty}^{\infty}G(\omega)e^{-i\omega t}\,d\omega$（$t>0$）。
+
+极点为 $\omega_\pm=\pm\sqrt{\omega_0^2-\gamma^2}-i\gamma$，均在下半平面。对 $t>0$，$e^{-i\omega t}$ 在下半平面指数衰减，故**向下闭合**（顺时针）。由留数定理，积分 $=-2\pi i\sum_{\text{下半}} \operatorname{Res}\cdot e^{-i\omega t}/(2\pi)$。简单极点留数
+
+$$
+\operatorname{Res}\Big|_{\omega_\pm}=\frac{1}{-2\omega_\pm-2i\gamma}=\frac{-1}{2\omega_\pm+2i\gamma}.
+$$
+
+合并得 $G(t)=e^{-\gamma t}\dfrac{\sin(\sqrt{\omega_0^2-\gamma^2}\,t)}{\sqrt{\omega_0^2-\gamma^2}}$（$t>0$）：**极点实部差 = 振荡频率，虚部 = 衰减率。这正是"极点位置 = 共振频率与寿命"的最简模型。**
+
+## 例 6.5（综合·Fourier 与 Bessel 型积分）
+
+计算 $\displaystyle\int_{-\infty}^{\infty}\frac{x\sin x}{x^2+1}\,dx$。
+
+考虑 $\oint \frac{z e^{iz}}{z^2+1}dz$，上半平面极点 $z=i$，留数 $\frac{i e^{i\cdot i}}{2i}=\frac{e^{-1}}{2}$，围道积分 $=2\pi i\cdot\frac{e^{-1}}{2}=\pi i e^{-1}$。实轴部分 $=\int\frac{x\cos x}{x^2+1}dx+i\int\frac{x\sin x}{x^2+1}dx$，前者因被积函数为奇函数而为零，故所求 $=\operatorname{Im}(\pi i e^{-1})=\pi/e$。
+
+---
+
+# 5　物理锚点专栏
+
+::: {.callout-note title="专栏 6-1　Kramers–Kronig 色散关系：解析性 = 因果性"}
+设线性响应函数 $\chi(\omega)$ 描述介质对频率为 $\omega$ 的驱动的响应。**因果性**（响应不先于驱动）等价于 $\chi$ 在闭上半平面 $\overline{\operatorname{Im}\omega\ge 0}$ 全纯、在 $|\omega|\to\infty$ 时 $\chi\to 0$。对实频率 $\omega_0$，考察
+
+$$
+\oint \frac{\chi(\omega)}{\omega-\omega_0}\,d\omega
+$$
+
+沿"实轴（在 $\omega_0$ 处缩进半圆）$+$ 上半大圆弧"的围道。大圆弧贡献为零；缩进半圆贡献 $i\pi\,\chi(\omega_0)$（主值减半留数）；实轴部分贡献主值积分。由留数定理（实轴以上无奇点，围道不含 $\omega_0$ 本身），得
+
+$$
+\mathrm{P.V.}\!\int_{-\infty}^{\infty}\frac{\chi(\omega)}{\omega-\omega_0}\,d\omega \;=\; i\pi\,\chi(\omega_0).
+$$
+
+取实部与虚部（并用物理实信号条件 $\chi(-\omega)=\overline{\chi(\omega)}$），即得 **Kramers–Kronig 关系**：
+
+$$
+\operatorname{Re}\chi(\omega_0)=\frac{1}{\pi}\,\mathrm{P.V.}\!\int_{-\infty}^{\infty}\frac{\operatorname{Im}\chi(\omega)}{\omega-\omega_0}\,d\omega,\qquad
+\operatorname{Im}\chi(\omega_0)=-\frac{1}{\pi}\,\mathrm{P.V.}\!\int_{-\infty}^{\infty}\frac{\operatorname{Re}\chi(\omega)}{\omega-\omega_0}\,d\omega.
+$$
+
+**可复用结论**：介质的折射率（$\operatorname{Re}\chi$）与吸收（$\operatorname{Im}\chi$）不是独立量，而由留数/主值积分互推。这是光学、凝聚态与高能物理中色散关系的统一来源。
+:::
+
+::: {.callout-note title="专栏 6-2　Green 函数极点 = 共振 / 传播子"}
+Green 函数（响应核）在频域通常是形式 $G(\omega)=\dfrac{1}{D(\omega)}$ 的有理或亚纯函数，其**极点位置**编码了系统的物理谱：
+
+- **阻尼振子**：$D(\omega)=\omega_0^2-\omega^2-2i\gamma\omega$，极点在 $\pm\sqrt{\omega_0^2-\gamma^2}-i\gamma$；实部 $=$ 振荡频率，虚部 $=$ 衰减率（寿命 $\tau=1/(2\gamma)$）。
+- **场论传播子**：标量传播子 $G(p)=\dfrac{i}{p^2-m^2+i\varepsilon}$，极点 $p^2=m^2$ 对应质量为 $m$ 的粒子；留数给出态归一化。
+- **束缚态与共振**：$D$ 的实轴下方近旁极点 $=$ 共振；虚轴上极点 $=$ 束缚态/衰减模。
+
+用留数对频率积分（如例 6.4）可得时域响应，其衰减/振荡直接由极点读出。**物理结论：算 Green 函数 $\Leftrightarrow$ 找极点 $\Leftrightarrow$ 定谱。** 这正是本章留数技术在高能、凝聚态与光学中的核心地位。
+:::
+
+::: {.callout-tip title="选读"}
+一般（非矩形/非圆周）围道的同调理论、对数分支的完整构造、以及多值积分的严格收敛证明超出本章主线范围，仅供有兴趣的读者参考。本章所有闭合论证均可归结为"矩形/圆周围道 + 估计 + 留数"。
+:::
+
+---
+
+# 6　形式化深化（选学）
+
+留数、正向矩形留数定理、有符号辐角原理、Rouché、实际无穷远留数和，以及下列四个代表性实积分已有规范证明。代码使用正式 SSOT 接口；每个代码块都是带前置导入的完整示例。一般约当引理与一般多值围道公式没有对应声明，仍单独标记为未形式化扩展。
+
+## 6.1 L2 受控自然语言
+
+保留 `ch06-residue-def-01`、`ch06-simple-pole-01`：由去心邻域等式确认最低负幂系数为 $r$，再把局部条件传给简单极点留数公式。
+
+```{.lean}
+import Mathlib
+import ComplexToolkit
+import Statements.Ch06
+open Complex ComplexToolkit Set Filter MeasureTheory
+open scoped Topology BigOperators Interval
+
+example (f : ℂ → ℂ) (z₀ r : ℂ)
+    (hf : ∀ᶠ z in 𝓝[≠] z₀, f z = r / (z - z₀)) :
+    ComplexToolkit.residue f z₀ = r := by
+  exact ComplexToolkit.residue_simplePole f z₀ r hf
+```
+
+## 6.2 L3 Lean 关卡（原 C6-1–C6-4）
+
+四个原关卡编号保持不变；题库以一个真实桥接空训练接口的假设和结论。
+
+<!-- step id: ch06-residue-thm-01b -->
+
+**C6-1 归一化因子**（原 step `ch06-residue-thm-01`）。
+
+```{.lean}
+import Mathlib
+import ComplexToolkit
+import Statements.Ch06
+open Complex ComplexToolkit Set Filter MeasureTheory
+open scoped Topology BigOperators Interval
+
+example : (2 : ℂ) * (Real.pi : ℂ) * Complex.I ≠ 0 := by
+  exact Complex.two_pi_I_ne_zero
+```
+
+**C6-2 简单极点**（原 step `ch06-simple-pole-01`）。
+
+```{.lean}
+import Mathlib
+import ComplexToolkit
+import Statements.Ch06
+open Complex ComplexToolkit Set Filter MeasureTheory
+open scoped Topology BigOperators Interval
+
+example (f : ℂ → ℂ) (z₀ r : ℂ)
+    (hf : ∀ᶠ z in 𝓝[≠] z₀, f z = r / (z - z₀)) :
+    ComplexToolkit.residue f z₀ = r := by
+  exact ComplexToolkit.residue_simplePole f z₀ r hf
+```
+
+**C6-3 正向矩形留数定理**（原 step `ch06-residue-thm-02`）。
+
+```{.lean}
+import Mathlib
+import ComplexToolkit
+import Statements.Ch06
+open Complex ComplexToolkit Set Filter MeasureTheory
+open scoped Topology BigOperators Interval
+
+example
+    (f : Complex → Complex) (z w : Complex) (S : Finset Complex)
+    (hz : z.re < w.re) (hw : z.im < w.im)
+    (hf : DifferentiableOn Complex f (rectangle z w \ (S : Set Complex)))
+    (hS : ∀ c ∈ S, z.re < c.re ∧ c.re < w.re ∧ z.im < c.im ∧ c.im < w.im) :
+    boundaryRectIntegral f z w = 2 * Real.pi * I * (∑ c ∈ S, residue f c) := by
+  exact ComplexToolkit.rectangle_residue_theorem f z w S hz hw hf hS
+```
+
+**C6-4 有符号辐角原理**（原 step `ch06-argument-principle-01`）。
+
+```{.lean}
+import Mathlib
+import ComplexToolkit
+import Statements.Ch06
+open Complex ComplexToolkit Set Filter MeasureTheory
+open scoped Topology BigOperators Interval
+
+example
+    (f : Complex → Complex) (z w : Complex)
+    (hz : z.re < w.re) (hw : z.im < w.im)
+    (hf : MeromorphicOn f (rectangle z w))
+    (hb : ∀ c ∈ frontier (rectangle z w), AnalyticAt Complex f c ∧ f c ≠ 0) :
+    boundaryRectIntegral (logDeriv f) z w =
+      2 * Real.pi * I * ((∑ᶠ c ∈ rectangle z w, MeromorphicOn.divisor f (rectangle z w) c : Int) : Complex) := by
+  exact ComplexToolkit.argument_principle f z w hz hw hf hb
+```
+
+C6-4 的两个继续练习复用原注册 step：Rouché 的严格不等式只在真实边界，无穷远总和不增加无穷远亚纯假设。
+
+**`ch06-rouche-01`**
+
+```{.lean}
+import Mathlib
+import ComplexToolkit
+import Statements.Ch06
+open Complex ComplexToolkit Set Filter MeasureTheory
+open scoped Topology BigOperators Interval
+
+example
+    (f g : Complex → Complex) (z w : Complex) (V : Set Complex) (hV : IsOpen V)
+    (hz : z.re < w.re) (hw : z.im < w.im) (hKV : rectangle z w ⊆ V)
+    (hf : DifferentiableOn Complex f V) (hg : DifferentiableOn Complex g V)
+    (hsmall : ∀ p ∈ frontier (rectangle z w), norm (g p) < norm (f p)) :
+    ComplexToolkit.zeroCount f z w = ComplexToolkit.zeroCount (fun p => f p + g p) z w := by
+  exact ComplexToolkit.rouche f g z w V hV hz hw hKV hf hg hsmall
+```
+
+**`ch06-infinity-01`**
+
+```{.lean}
+import Mathlib
+import ComplexToolkit
+import Statements.Ch06
+open Complex ComplexToolkit Set Filter MeasureTheory
+open scoped Topology BigOperators Interval
+
+example (f : Complex → Complex) (S : Finset Complex)
+    (hf : MeromorphicOn f Set.univ)
+    (hS : ∀ p : Complex, ¬ DifferentiableAt Complex f p → p ∈ S) :
+    (∑ c ∈ S, residue f c) + ComplexToolkit.residueAtInfinity f = 0 := by
+  exact ComplexToolkit.sum_residues_add_infinity f S hf hS
+```
+
+## 6.3 代表性实积分与未形式化扩展分列
+
+以下示例验证的是具体积分值。Fourier 反演的余弦例与 Beta 代换例分别复用原 `ch06-jordan-01`、`ch06-multivalued-01`，不代表一般 Jordan 或多值围道定理已完成。
+
+**`ch06-real-rational-01` 的代表例**
+
+```{.lean}
+import Mathlib
+import ComplexToolkit
+import Statements.Ch06
+open Complex ComplexToolkit Set Filter MeasureTheory
+open scoped Topology BigOperators Interval
+
+example : (∫ x : ℝ, (1 + x ^ 2)⁻¹) = Real.pi := by
+  exact Statements.Ch06.integral_inv_one_add_sq
+```
+
+**`ch06-trig-rational-01` 的代表例**
+
+```{.lean}
+import Mathlib
+import ComplexToolkit
+import Statements.Ch06
+open Complex ComplexToolkit Set Filter MeasureTheory
+open scoped Topology BigOperators Interval
+
+example : (∫ θ in (0 : ℝ)..2 * Real.pi, (2 + Real.cos θ)⁻¹) = 2 * Real.pi / Real.sqrt 3 := by
+  exact ComplexToolkit.integral_inv_two_add_cos
+```
+
+**`ch06-jordan-01` 的代表例**
+
+```{.lean}
+import Mathlib
+import ComplexToolkit
+import Statements.Ch06
+open Complex ComplexToolkit Set Filter MeasureTheory
+open scoped Topology BigOperators Interval
+
+example : (∫ x : ℝ, Real.cos x * (1 + x ^ 2)⁻¹) = Real.pi / Real.exp 1 := by
+  exact ComplexToolkit.integral_cos_inv_one_add_sq
+```
+
+**`ch06-multivalued-01` 的代表例**
+
+```{.lean}
+import Mathlib
+import ComplexToolkit
+import Statements.Ch06
+open Complex ComplexToolkit Set Filter MeasureTheory
+open scoped Topology BigOperators Interval
+
+example (a : ℝ) (ha0 : 0 < a) (ha1 : a < 1) :
+    (∫ x in Set.Ioi (0 : ℝ), x ^ (a - 1) / (1 + x)) = Real.pi / Real.sin (Real.pi * a) := by
+  exact ComplexToolkit.integral_rpow_keyhole a ha0 ha1
+```
+
+修正说明：旧自由导数参数、无限参数范围 `Set.range boundaryRect`、边界奇点及 `zeroCount (1/f)` 极点计数均不再作为正式题面；自然 `zeroCount` 定义保持不变。所有示例的定理证明闭包已通过标准三公理审计；L4 从零重构需按实际证明规模另设任务，不能只完成桥接就算独立证明。
+
+---
+
+# 7　习题
+
+> 分级：★ 基础 / ★★ 中等 / ★★★ 挑战。类别比例：计算 40%、概念 30%、物理 20%、形式化 10%。
+
+## 7.1 计算题（★，12 题）
+
+**6.1** 求 $f(z)=\dfrac{z}{z^2+1}$ 在所有极点处的留数。
+**6.2** 求 $f(z)=\dfrac{1}{z^2(z-1)}$ 在 $z=0$（二阶）与 $z=1$（一阶）处的留数。
+**6.3** 计算 $\oint_{|z|=2}\dfrac{dz}{z^2-1}$。
+**6.4** 计算 $\oint_{|z|=1}\dfrac{e^z}{z^3}\,dz$。
+**6.5** 计算 $\displaystyle\int_{-\infty}^{\infty}\frac{dx}{x^2+4}$。
+**6.6** 计算 $\displaystyle\int_{-\infty}^{\infty}\frac{dx}{(x^2+1)(x^2+4)}$。
+**6.7** 计算 $\displaystyle\int_0^{2\pi}\frac{d\theta}{2+\cos\theta}$。
+**6.8** 计算 $\displaystyle\int_0^{2\pi}\frac{d\theta}{5+4\cos\theta}$。
+**6.9** 用约当引理计算 $\displaystyle\int_{-\infty}^{\infty}\frac{\cos 2x}{x^2+1}\,dx$。
+**6.10** 计算 $\displaystyle\int_{-\infty}^{\infty}\frac{x\sin x}{x^2+1}\,dx$。
+**6.11** 计算 $\displaystyle\int_0^{\infty}\frac{dx}{1+x^3}$（提示：取 $120^\circ$ 扇形围道）。
+**6.12** 用键孔围道计算 $\displaystyle\int_0^{\infty}\frac{x^{-1/2}}{1+x}\,dx$。
+
+## 7.2 概念与证明题（★★，9 题）
+
+**6.13** 完整证明简单极点留数公式（定理 6.3），补齐正文填空 6.3。
+**6.14** 解释"留数 $=$ 绕数加权的奇异贡献"，并说明为何 $n\neq -1$ 的幂对闭围道积分无贡献。
+**6.15** 证明：若 $f$ 在 $z_0$ 可去奇点，则 $\operatorname{Res}(f,z_0)=0$；反之是否成立？举例说明。
+**6.16** 证明留数总和为零（定理 6.5），并验证 $f(z)=1/(z^2+1)$ 的有限留数之和与 $\operatorname{Res}(f,\infty)$。
+**6.17** 用 Rouché 定理证明 $z^6+5z^4+1$ 在 $|z|<1$ 内恰有 $4$ 个零点。
+**6.18** 叙述辐角原理并说明"零点计重数、极点计重数"的含义。
+**6.19** 用辐角原理推导代数基本定理（补齐填空 6.8）。
+**6.20** 说明为何 $\int_{-\infty}^{\infty}\frac{\sin x}{x}\,dx$ 需要柯西主值，并求其值。
+**6.21** 举例说明 $m$ 阶极点留数公式中 $g=(z-z_0)^m f$ 的选择对结果的影响（给出两个等价选择）。
+
+## 7.3 物理应用题（★★/★★★，6 题）
+
+**6.22**（★★）阻尼振子：对 $G(\omega)=\dfrac{1}{\omega_0^2-\omega^2-2i\gamma\omega}$，用留数计算 $G(t)=\frac{1}{2\pi}\int G(\omega)e^{-i\omega t}d\omega$（$t>0$），并说明极点虚部的物理含义（寿命）。
+**6.23**（★★★）由因果性与上半平面解析性，推导 Kramers–Kronig 关系（专栏 6-1），写出缩进围道的留数/主值分解。
+**6.24**（★★）解释 Green 函数极点的物理意义：分为（i）实轴下方近旁共振极点、（ii）负虚轴束缚/衰减极点，各举一例。
+**6.25**（★★★）传播子 $G(p)=\dfrac{i}{p^2-m^2+i\varepsilon}$：说明 $\varepsilon\to0^+$ 如何选取极点一侧，并用留数写出 $\int_{-\infty}^{\infty}G(p)e^{-ipt}dp$ 的因果结构。
+**6.26**（★★）用留数计算 Yukawa 势的动量积分 $\int_{-\infty}^{\infty}\dfrac{e^{ikr}}{k^2+m^2}\,dk$，说明指数衰减与力程 $1/m$。
+**6.27**（★★）光学色散：说明为何 $\operatorname{Re}\chi$ 与 $\operatorname{Im}\chi$ 由 KK 关系互定，并给出吸收峰对应的折射率定性曲线。
+
+## 7.4 形式化题（★/★★，3 题）
+
+**6.28**（★）在 Lean 中补全 `two_pi_I_ne_zero`（关卡 C6-1），只允许使用 `norm_num`、`mul_ne_zero`、`Complex.I_ne_zero` 与实数/复数非零引理。
+**6.29**（★★）写出"简单极点留数公式"的 Lean 陈述（用 `∀ᶠ … in 𝓝[≠] z₀` 表达"在 $z_0$ 附近"），并说明它如何从 `ComplexToolkit.residue` 的定义导出。
+**6.30**（★★）补全 C6-4 的实际 `logDeriv` 桥接，解释真实边界解析且非零条件，以及有符号阶数为何不受极点处任意赋值影响。
+
+---
+
+# 8　本章小结与延伸阅读
+
+## 8.1 知识地图
+
+```{mermaid}
+graph TD
+  A["Laurent 展开 (Ch5)"] --> B["留数 Res(f,z₀)=a₋₁"]
+  B --> C["简单极点公式"]
+  B --> D["m 阶极点公式"]
+  B --> E["无穷远点留数"]
+  C --> F["留数定理 (矩形/圆周)"]
+  D --> F
+  F --> G["实积分: 有理函数"]
+  F --> H["实积分: 三角有理式"]
+  F --> I["Fourier 型 + Jordan 引理"]
+  F --> J["多值函数 + 键孔围道"]
+  F --> K["辐角原理 N₀−N_p"]
+  K --> L["Rouché 定理"]
+  K --> M["代数基本定理"]
+  F --> N["物理: KK 色散 / Green 极点"]
+```
+
+## 8.2 一句话回顾
+
+- **留数** $=\operatorname{Res}(f,z_0)=a_{-1}$，是 Laurent 展开中唯一对闭围道积分有贡献的系数；
+- **留数定理**把围道积分化为内部奇点的绕数加权和：$\oint_{\partial R}f\,dz=2\pi i\sum n\,\operatorname{Res}$；
+- **辐角原理**把 $\frac{1}{2\pi i}\oint f'/f$ 化为零点减极点计数，Rouché 与代数基本定理是它的直接推论；
+- **实积分工具箱**：有理函数（上半圆闭合）、三角有理式（$z=e^{i\theta}$）、Fourier 型（约当引理）、多值函数（键孔围道）；
+- 物理上，**极点位置 $=$ 共振频率与寿命**，留数给出响应归一化；KK 色散关系是解析性（因果性）的积分表达。
+
+## 8.3 延伸阅读
+
+| 教材 | 对应内容 | 建议阅读 |
+|---|---|---|
+| Stein–Shakarchi, *Complex Analysis* | Ch3.2 留数与辐角原理；Ch3.4 实积分 | §3.2 (95–105)，§3.4 (115–121) |
+| Needham, *Visual Complex Analysis* | 缠绕数与辐角原理几何直观 | Ch4「Transformations as Flows」相关节 |
+| 谭小江、伍胜健《复变函数简明教程》 | Laurent/留数/辐角原理简练表述 | 留数章、辐角原理章 |
+| 《数学物理方法》（梁昆淼等） | 留数算实积分、Green 函数、色散关系 | 复变函数应用章 |
+
+## 8.4 与后续章节的接口
+
+- **第 7 章（Fourier 变换）**：反演积分 $\int \hat f(\xi)e^{2\pi i x\xi}d\xi$ 的收敛与围道计算直接使用本章 Jordan 引理与留数；
+- **第 9 章（Gamma/Zeta）**：函数方程 $\xi(s)=\xi(1-s)$ 的围道证明使用键孔/矩形围道与留数；
+- **第 8 章（整函数）**：Jensen 公式与零点计数的解析工具与辐角原理同源；
+- **第 12 章（共形映射）**：Green 函数与势流解法继续使用本章"极点 $=$ 源/汇"的图像。
+
+> **形式化交接**：`Statements/Ch06.lean`（S1 陈述）、`Chapters/Ch06.lean`（S2 规范证明，本轮为缺口章）、`03_步骤元数据/proof-ir/Ch06.yaml`（Proof IR）与本章填空位 step id 一一对应；留数/辐角原理为自研内部包，待 S2 迭代。

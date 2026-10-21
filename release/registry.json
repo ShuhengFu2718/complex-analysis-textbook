@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "updReg01": {
+    "algorithm": "sha256",
+    "maxVerifyMs": 2000,
+    "measuredAt": "2026-10-18",
+    "note": "实测于本机对 994 文件 / 5.06 MB 发布包执行整包加逐文件校验，单次耗时 309–351 ms；登记值取实测上界的宽裕值，用于超时判定"
+  },
+  "updReg02": {
+    "protectedPaths": [
+      "learners/",
+      "judge/",
+      "discussions.json",
+      "local-learner.json",
+      "local-learner.json.corrupt-*"
+    ],
+    "measuredAt": "2026-10-18",
+    "note": "按实测目录枚举登记（目录以 / 结尾，文件支持 * 通配）；新增数据文件时必须同步登记。界面偏好存于浏览器本地存储，不在数据目录内。"
+  }
+}

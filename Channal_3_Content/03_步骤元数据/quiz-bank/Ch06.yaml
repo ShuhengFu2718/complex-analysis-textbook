@@ -1,0 +1,371 @@
+# PRELUDE remains Mathlib + ComplexToolkit. Existing registered step IDs; one bridge hole per new item.
+chapter_key: ch06
+steps:
+- stepId: ch06-residue-thm-01
+  title: 归一化因子非零（2πi ≠ 0）
+  skeleton: |
+    -- 对应 lemma: Chapters.Ch06.two_pi_I_ne_zero
+    -- 目标：(2:ℂ)·π·i ≠ 0；已逐因子准备 h2、hpi，最后一步合并三因子
+    example : (2 : ℂ) * (Real.pi : ℂ) * Complex.I ≠ 0 := by
+      have hpi : (Real.pi : ℂ) ≠ 0 := by
+        intro h
+        exact Real.pi_ne_zero (Complex.ofReal_injective h)
+      have h2 : (2 : ℂ) ≠ 0 := by norm_num
+      ⟦HOLE:1⟧
+  holes:
+  - key: '1'
+    prompt: '在已证 h2 : (2:ℂ)≠0 与 hpi : (π:ℂ)≠0 的前提下，填最后一步 tactic：用『域中非零元之积仍非零』的引理，把 h2、hpi 与复数单位虚元的非零事实逐层合并，闭合 (2·π)·i ≠ 0。'
+    match: exact
+    answer: exact mul_ne_zero (mul_ne_zero h2 hpi) Complex.I_ne_zero
+  reference:
+    code: |
+      example : (2 : ℂ) * (Real.pi : ℂ) * Complex.I ≠ 0 := by
+        have hpi : (Real.pi : ℂ) ≠ 0 := by
+          intro h
+          exact Real.pi_ne_zero (Complex.ofReal_injective h)
+        have h2 : (2 : ℂ) ≠ 0 := by norm_num
+        exact mul_ne_zero (mul_ne_zero h2 hpi) Complex.I_ne_zero
+    walkthrough:
+    - 目标是证明归一化因子 (2:ℂ)·π·i ≠ 0；在域 ℂ 中非零元的乘积仍非零，故只需逐因子验证 2、π、i 三者非零。
+    - 先证复数化的 π 非零：由 Real.pi 为正实数（Real.pi_ne_zero）经 Complex.ofReal 的单射性，把 (π:ℂ)=0 拉回到实的 π=0 导出矛盾。
+    - 再证 (2:ℂ)≠0，由 norm_num 直接得到。
+    - 最后用 mul_ne_zero 逐层合并：先合并 2 与 π（mul_ne_zero h2 hpi），再并入 Complex.I_ne_zero，即得三因子乘积非零。
+  blanks:
+  - layer: L1
+    slotKey: l1
+    prompt: 在留数定理里反复要把归一化因子 2πi『约去』。要合法约去它，必须先确认哪一个关键事实？并指出需要分别验证哪几个因子。
+    answer: 必须先确认 2πi ≠ 0；为此需分别验证 2 ≠ 0、π ≠ 0、i ≠ 0，三者在域 ℂ 中均非零，故其乘积仍非零。
+  - layer: L2
+    slotKey: l2
+    prompt: 用受控中文句式补全推理链：先逐因子验证（__），再由非零元乘积引理得（__），于是后续可以合法约去 2πi。
+    answer: 先逐因子验证 2、π、i 非零，再由 mul_ne_zero 得非零元乘积 (2·π)·i 非零，于是可合法约去 2πi。
+  l2check:
+    type: keywords
+    mustInclude:
+    - 逐因子
+    - 非零
+    - 乘积
+    - 约去
+    mustExclude:
+    - 直接约去
+- stepId: ch06-residue-thm-01b
+  title: 非零元的倒数约去（a⁻¹·a = 1）
+  skeleton: |
+    -- 对应 lemma: inv_mul_cancel₀（可除环标准约去；前提来自上一步 h）
+    example (h : (2 : ℂ) * Real.pi * Complex.I ≠ 0) :
+        ((2 : ℂ) * Real.pi * Complex.I)⁻¹ * ((2 : ℂ) * Real.pi * Complex.I) = 1 :=
+      ⟦HOLE:1⟧
+  holes:
+  - key: '1'
+    prompt: '在已假设 h : 2πi ≠ 0 的前提下，于 term 位置填一个引理项：可除环中『非零元与其自身倒数相乘为 1』的标准引理，并把非零假设 h 作为它的参数。'
+    match: exact
+    answer: inv_mul_cancel₀ h
+  reference:
+    code: |
+      example (h : (2 : ℂ) * Real.pi * Complex.I ≠ 0) :
+          ((2 : ℂ) * Real.pi * Complex.I)⁻¹ * ((2 : ℂ) * Real.pi * Complex.I) = 1 :=
+        inv_mul_cancel₀ h
+    walkthrough:
+    - 目标：(2πi)⁻¹ · (2πi) = 1。
+    - 在可除环（域 ℂ）中，非零元 a 满足 a⁻¹ · a = 1，对应 Mathlib 引理 inv_mul_cancel₀，其唯一前提正是 a ≠ 0。
+    - '把上一步证得的 h : 2πi ≠ 0 作为参数传入 inv_mul_cancel₀ h，即得结论；这正是后续『约去 2πi』推理的依据。'
+  blanks:
+  - layer: L1
+    slotKey: l1
+    prompt: 为什么可以在等式两边同时乘以 (2πi)⁻¹ 把 2πi 约去？这一步依赖前一步证得的哪个前提？
+    answer: 依赖 2πi ≠ 0；在可除环中只有非零元才有倒数且满足 a⁻¹·a = 1，故必须先确认 2πi ≠ 0 才能合法约去。
+  - layer: L2
+    slotKey: l2
+    prompt: 用受控句式把『约去』这一步接在前一步之后：由 2πi（__），故 (2πi)⁻¹·(2πi) = 1，完成约去。
+    answer: 由 2πi 非零，故它的倒数与它自身的乘积 (2πi)⁻¹·(2πi)=1，完成合法约去。
+  l2check:
+    type: keywords
+    mustInclude:
+    - 非零
+    - 乘积
+    - 约去
+    mustExclude:
+    - 直接约去
+- stepId: ch06-pole-order-01
+  title: m 阶极点公式的 m=1 退化
+  skeleton: |
+    -- 对应 lemma: residue_pole_order 在 m=1 时的退化（一般公式已有规范证明，本题验证 m=1 退化）
+    -- m=1 时 m-1=0：0 阶导即函数本身、0!=1，左端应化为 g z₀
+    example (g : ℂ → ℂ) (z₀ : ℂ) :
+        iteratedDeriv (1 - 1) g z₀ / (Nat.factorial (1 - 1) : ℂ) = g z₀ := by
+      ⟦HOLE:1⟧
+  holes:
+  - key: '1'
+    prompt: m=1 代入后，左端含 iteratedDeriv 0（即函数自身）与 (Nat.factorial 1 的底数 -1) 即 0! = 1。填一个能自动展开『0 阶导为自身、0!=1、再除以 1』这三处化简、一次闭合目标的
+      tactic。
+    match: exact
+    answer: simp
+  reference:
+    code: |
+      example (g : ℂ → ℂ) (z₀ : ℂ) :
+          iteratedDeriv (1 - 1) g z₀ / (Nat.factorial (1 - 1) : ℂ) = g z₀ := by
+        simp
+    walkthrough:
+    - m 阶极点留数公式在 m=1 时应退化为简单极点公式 Res = g(z₀)，本步做这个边界一致性检查。
+    - '代入 m=1：m-1 = 0，左端成为 iteratedDeriv 0 g z₀ / (Nat.factorial 0 : ℂ)。'
+    - iteratedDeriv 0 g z₀ = g z₀（0 阶导即函数自身），Nat.factorial 0 = 1，故 g z₀ / 1 = g z₀；simp 一步同时完成这三处化简。
+    - 一般 m≥1 公式已由 ComplexToolkit.residue_pole_order 证明；本微题仅考 m=1 化简。
+  blanks:
+  - layer: L1
+    slotKey: l1
+    prompt: m 阶极点留数公式中，需要对 (z-z₀)^m·f(z) 求多少阶导数、再除以几的阶乘？特别地，当 m=1 时它退化成什么？
+    answer: 求 (m-1) 阶导数，除以 (m-1)!；当 m=1 时求 0 阶导（即函数自身）、除以 0!=1，退化为 Res = g(z₀)，即简单极点公式。
+  - layer: L2
+    slotKey: l2
+    prompt: 用受控句式补全 m 阶极点公式的推导：先乘 (z-z₀)^m 消去负幂，再求（__）阶导数，取极限后除以（__）。
+    answer: 先乘 (z-z₀)^m 消去负幂，再求 (m-1) 阶导数，取极限后除以 (m-1)!（负幂下标 j-m=-1 ⇒ j=m-1）。
+  l2check:
+    type: keywords
+    mustInclude:
+    - 消去负幂
+    - m-1
+    - 导数
+    mustExclude:
+    - m!
+- stepId: ch06-residue-thm-02
+  title: 正向矩形留数定理：严格内部奇点
+  skeleton: |-
+    open Complex ComplexToolkit Set Filter
+    open scoped Topology BigOperators
+    example
+        (f : Complex → Complex) (z w : Complex) (S : Finset Complex)
+        (hz : z.re < w.re) (hw : z.im < w.im)
+        (hf : DifferentiableOn Complex f (rectangle z w \ (S : Set Complex)))
+        (hS : ∀ c ∈ S, z.re < c.re ∧ c.re < w.re ∧ z.im < c.im ∧ c.im < w.im) :
+        boundaryRectIntegral f z w = 2 * Real.pi * I * (∑ c ∈ S, residue f c) := by
+      ⟦HOLE:1⟧
+  holes:
+  - key: '1'
+    prompt: 指出正向矩形与严格内部有限集合两个必要条件。填调用正式 SSOT 定理的一行 tactic。
+    match: exact
+    answer: exact ComplexToolkit.rectangle_residue_theorem f z w S hz hw hf hS
+  reference:
+    code: |-
+      open Complex ComplexToolkit Set Filter
+      open scoped Topology BigOperators
+      example
+          (f : Complex → Complex) (z w : Complex) (S : Finset Complex)
+          (hz : z.re < w.re) (hw : z.im < w.im)
+          (hf : DifferentiableOn Complex f (rectangle z w \ (S : Set Complex)))
+          (hS : ∀ c ∈ S, z.re < c.re ∧ c.re < w.re ∧ z.im < c.im ∧ c.im < w.im) :
+          boundaryRectIntegral f z w = 2 * Real.pi * I * (∑ c ∈ S, residue f c) := by
+        exact ComplexToolkit.rectangle_residue_theorem f z w S hz hw hf hS
+    walkthrough:
+    - 指出正向矩形与严格内部有限集合两个必要条件。
+    - 边界不能含奇点；内部孤立奇点可为本性奇点，完整负尾仍被覆盖。
+  blanks:
+  - layer: L1
+    slotKey: l1
+    prompt: 指出正向矩形与严格内部有限集合两个必要条件。
+    answer: 指出正向矩形与严格内部有限集合两个必要条件。边界不能含奇点；内部孤立奇点可为本性奇点，完整负尾仍被覆盖。
+  - layer: L2
+    slotKey: l2
+    prompt: 复述题面的假设—接口—结论，并说明一个旧签名错误。
+    answer: 指出正向矩形与严格内部有限集合两个必要条件。边界不能含奇点；内部孤立奇点可为本性奇点，完整负尾仍被覆盖。
+  l2check:
+    type: keywords
+    mustInclude:
+    - 边界
+    mustExclude: []
+- stepId: ch06-argument-principle-01
+  title: 真实边界与有符号辐角原理
+  skeleton: |-
+    open Complex ComplexToolkit Set Filter
+    open scoped Topology BigOperators
+    example
+        (f : Complex → Complex) (z w : Complex)
+        (hz : z.re < w.re) (hw : z.im < w.im)
+        (hf : MeromorphicOn f (rectangle z w))
+        (hb : ∀ c ∈ frontier (rectangle z w), AnalyticAt Complex f c ∧ f c ≠ 0) :
+        boundaryRectIntegral (logDeriv f) z w =
+          2 * Real.pi * I * ((∑ᶠ c ∈ rectangle z w, MeromorphicOn.divisor f (rectangle z w) c : Int) : Complex) := by
+      ⟦HOLE:1⟧
+  holes:
+  - key: '1'
+    prompt: 将实际 logDeriv 与有符号阶数求和配对，删除自由导数。填调用正式 SSOT 定理的一行 tactic。
+    match: exact
+    answer: exact ComplexToolkit.argument_principle f z w hz hw hf hb
+  reference:
+    code: |-
+      open Complex ComplexToolkit Set Filter
+      open scoped Topology BigOperators
+      example
+          (f : Complex → Complex) (z w : Complex)
+          (hz : z.re < w.re) (hw : z.im < w.im)
+          (hf : MeromorphicOn f (rectangle z w))
+          (hb : ∀ c ∈ frontier (rectangle z w), AnalyticAt Complex f c ∧ f c ≠ 0) :
+          boundaryRectIntegral (logDeriv f) z w =
+            2 * Real.pi * I * ((∑ᶠ c ∈ rectangle z w, MeromorphicOn.divisor f (rectangle z w) c : Int) : Complex) := by
+        exact ComplexToolkit.argument_principle f z w hz hw hf hb
+    walkthrough:
+    - 将实际 logDeriv 与有符号阶数求和配对，删除自由导数。
+    - 真实边界解析非零；零点贡献正阶数，极点贡献负阶数，任意点值不改变 germ。
+  blanks:
+  - layer: L1
+    slotKey: l1
+    prompt: 将实际 logDeriv 与有符号阶数求和配对，删除自由导数。
+    answer: 将实际 logDeriv 与有符号阶数求和配对，删除自由导数。真实边界解析非零；零点贡献正阶数，极点贡献负阶数，任意点值不改变 germ。
+  - layer: L2
+    slotKey: l2
+    prompt: 复述题面的假设—接口—结论，并说明一个旧签名错误。
+    answer: 将实际 logDeriv 与有符号阶数求和配对，删除自由导数。真实边界解析非零；零点贡献正阶数，极点贡献负阶数，任意点值不改变 germ。
+  l2check:
+    type: keywords
+    mustInclude:
+    - 边界
+    mustExclude: []
+- stepId: ch06-rouche-01
+  title: Rouché：边界严格不等式与自然零点数
+  skeleton: |-
+    open Complex ComplexToolkit Set Filter
+    open scoped Topology BigOperators
+    example
+        (f g : Complex → Complex) (z w : Complex) (V : Set Complex) (hV : IsOpen V)
+        (hz : z.re < w.re) (hw : z.im < w.im) (hKV : rectangle z w ⊆ V)
+        (hf : DifferentiableOn Complex f V) (hg : DifferentiableOn Complex g V)
+        (hsmall : ∀ p ∈ frontier (rectangle z w), norm (g p) < norm (f p)) :
+        ComplexToolkit.zeroCount f z w = ComplexToolkit.zeroCount (fun p => f p + g p) z w := by
+      ⟦HOLE:1⟧
+  holes:
+  - key: '1'
+    prompt: 核对开邻域全纯，严格不等式只在真实边界。填调用正式 SSOT 定理的一行 tactic。
+    match: exact
+    answer: exact ComplexToolkit.rouche f g z w V hV hz hw hKV hf hg hsmall
+  reference:
+    code: |-
+      open Complex ComplexToolkit Set Filter
+      open scoped Topology BigOperators
+      example
+          (f g : Complex → Complex) (z w : Complex) (V : Set Complex) (hV : IsOpen V)
+          (hz : z.re < w.re) (hw : z.im < w.im) (hKV : rectangle z w ⊆ V)
+          (hf : DifferentiableOn Complex f V) (hg : DifferentiableOn Complex g V)
+          (hsmall : ∀ p ∈ frontier (rectangle z w), norm (g p) < norm (f p)) :
+          ComplexToolkit.zeroCount f z w = ComplexToolkit.zeroCount (fun p => f p + g p) z w := by
+        exact ComplexToolkit.rouche f g z w V hV hz hw hKV hf hg hsmall
+    walkthrough:
+    - 核对开邻域全纯，严格不等式只在真实边界。
+    - 单值主 log 原函数给相同 logDeriv 积分，再由实际辐角原理得计数。
+  blanks:
+  - layer: L1
+    slotKey: l1
+    prompt: 核对开邻域全纯，严格不等式只在真实边界。
+    answer: 核对开邻域全纯，严格不等式只在真实边界。单值主 log 原函数给相同 logDeriv 积分，再由实际辐角原理得计数。
+  - layer: L2
+    slotKey: l2
+    prompt: 复述题面的假设—接口—结论，并说明一个旧签名错误。
+    answer: 核对开邻域全纯，严格不等式只在真实边界。单值主 log 原函数给相同 logDeriv 积分，再由实际辐角原理得计数。
+  l2check:
+    type: keywords
+    mustInclude:
+    - 边界
+    mustExclude: []
+- stepId: ch06-infinity-01
+  title: 实际无穷远定义与留数总和
+  skeleton: |-
+    open Complex ComplexToolkit Set Filter
+    open scoped Topology BigOperators
+    example (f : Complex → Complex) (S : Finset Complex)
+        (hf : MeromorphicOn f Set.univ)
+        (hS : ∀ p : Complex, ¬ DifferentiableAt Complex f p → p ∈ S) :
+        (∑ c ∈ S, residue f c) + ComplexToolkit.residueAtInfinity f = 0 := by
+      ⟦HOLE:1⟧
+  holes:
+  - key: '1'
+    prompt: 使用原有限非复可微点覆盖，不增加无穷远亚纯假设。填调用正式 SSOT 定理的一行 tactic。
+    match: exact
+    answer: exact ComplexToolkit.sum_residues_add_infinity f S hf hS
+  reference:
+    code: |-
+      open Complex ComplexToolkit Set Filter
+      open scoped Topology BigOperators
+      example (f : Complex → Complex) (S : Finset Complex)
+          (hf : MeromorphicOn f Set.univ)
+          (hS : ∀ p : Complex, ¬ DifferentiableAt Complex f p → p ∈ S) :
+          (∑ c ∈ S, residue f c) + ComplexToolkit.residueAtInfinity f = 0 := by
+        exact ComplexToolkit.sum_residues_add_infinity f S hf hS
+    walkthrough:
+    - 使用原有限非复可微点覆盖，不增加无穷远亚纯假设。
+    - 逆坐标变换的负号和整个余项的零留数保证总和为零。
+  blanks:
+  - layer: L1
+    slotKey: l1
+    prompt: 使用原有限非复可微点覆盖，不增加无穷远亚纯假设。
+    answer: 使用原有限非复可微点覆盖，不增加无穷远亚纯假设。逆坐标变换的负号和整个余项的零留数保证总和为零。
+  - layer: L2
+    slotKey: l2
+    prompt: 复述题面的假设—接口—结论，并说明一个旧签名错误。
+    answer: 使用原有限非复可微点覆盖，不增加无穷远亚纯假设。逆坐标变换的负号和整个余项的零留数保证总和为零。
+  l2check:
+    type: keywords
+    mustInclude:
+    - 负号
+    mustExclude: []
+- stepId: ch06-jordan-01
+  title: 已证代表积分（范围限定）
+  skeleton: |-
+    open Complex ComplexToolkit Set Filter MeasureTheory
+    open scoped Topology BigOperators Interval
+    example : (∫ x : ℝ, Real.cos x * (1 + x ^ 2)⁻¹) = Real.pi / Real.exp 1 := by
+      ⟦HOLE:1⟧
+  holes:
+  - key: '1'
+    prompt: 余弦代表例由 Fourier 反演证明，一般 Jordan 引理仍未形式化。填已证代表例的正式桥接。
+    match: exact
+    answer: exact ComplexToolkit.integral_cos_inv_one_add_sq
+  reference:
+    code: |-
+      open Complex ComplexToolkit Set Filter MeasureTheory
+      open scoped Topology BigOperators Interval
+      example : (∫ x : ℝ, Real.cos x * (1 + x ^ 2)⁻¹) = Real.pi / Real.exp 1 := by
+        exact ComplexToolkit.integral_cos_inv_one_add_sq
+    walkthrough:
+    - 余弦代表例由 Fourier 反演证明，一般 Jordan 引理仍未形式化。
+  blanks:
+  - layer: L1
+    slotKey: l1
+    prompt: 本题是否证明了一般围道方法？
+    answer: 没有。余弦代表例由 Fourier 反演证明，一般 Jordan 引理仍未形式化。
+  l2check:
+    type: keywords
+    mustInclude:
+    - 代表
+    mustExclude:
+    - 一般定理已完成
+- stepId: ch06-multivalued-01
+  title: 已证代表积分（范围限定）
+  skeleton: |-
+    open Complex ComplexToolkit Set Filter MeasureTheory
+    open scoped Topology BigOperators Interval
+    example (a : ℝ) (ha0 : 0 < a) (ha1 : a < 1) :
+        (∫ x in Set.Ioi (0 : ℝ), x ^ (a - 1) / (1 + x)) = Real.pi / Real.sin (Real.pi * a) := by
+      ⟦HOLE:1⟧
+  holes:
+  - key: '1'
+    prompt: Beta 代表例由代换与反射公式证明，一般多值围道公式仍未形式化。填已证代表例的正式桥接。
+    match: exact
+    answer: exact ComplexToolkit.integral_rpow_keyhole a ha0 ha1
+  reference:
+    code: |-
+      open Complex ComplexToolkit Set Filter MeasureTheory
+      open scoped Topology BigOperators Interval
+      example (a : ℝ) (ha0 : 0 < a) (ha1 : a < 1) :
+          (∫ x in Set.Ioi (0 : ℝ), x ^ (a - 1) / (1 + x)) = Real.pi / Real.sin (Real.pi * a) := by
+        exact ComplexToolkit.integral_rpow_keyhole a ha0 ha1
+    walkthrough:
+    - Beta 代表例由代换与反射公式证明，一般多值围道公式仍未形式化。
+  blanks:
+  - layer: L1
+    slotKey: l1
+    prompt: 本题是否证明了一般围道方法？
+    answer: 没有。Beta 代表例由代换与反射公式证明，一般多值围道公式仍未形式化。
+  l2check:
+    type: keywords
+    mustInclude:
+    - 代表
+    mustExclude:
+    - 一般定理已完成

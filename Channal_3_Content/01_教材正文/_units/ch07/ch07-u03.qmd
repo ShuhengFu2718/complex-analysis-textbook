@@ -1,0 +1,158 @@
+# Beta 函数及其与 Gamma 的关系
+
+## 引入
+
+上一单元在证明反射公式时，我们顺手引入了一个二重积分换元后的中间量：
+
+$$B(p,q)=\int_0^1 u^{p-1}(1-u)^{q-1}du.$$
+
+它叫 **Beta 函数**（第一类 Euler 积分），而 $\Gamma$ 被称为**第二类 Euler 积分**。名字上的并列暗示它们关系密切，事实也确实如此：本单元将证明
+
+$$B(p,q)=\frac{\Gamma(p)\Gamma(q)}{\Gamma(p+q)}.$$
+
+这个公式是一个"计算引擎"：它把区间 $[0,1]$ 上的积分（Beta）转换成无穷区间上的积分（Gamma），而后者在整数与半整数处有大量已知值。许多在概率论、统计物理、弦论与组合学中出现的"难算积分"，一旦写成 Beta 函数就能立刻读出答案。
+
+几何直观：$B(p,q)$ 度量的是函数 $u^{p-1}(1-u)^{q-1}$ 在单位区间上的"质量"。当 $p$ 变大时质量向 $u=1$ 堆积，当 $q$ 变大时向 $u=0$ 堆积。$p,q$ 的角色在对称性 $B(p,q)=B(q,p)$（由代换 $u\mapsto1-u$ 得到）下互换。而 $\Gamma(p)\Gamma(q)/\Gamma(p+q)$ 恰好捕捉了这种"两个独立来源的份额如何按比例分配"的结构。
+
+## 严格陈述
+
+**定义 1（Beta 函数）** 对 $\operatorname{Re}p>0$、$\operatorname{Re}q>0$，定义
+$$B(p,q):=\int_0^1 u^{p-1}(1-u)^{q-1}du.$$
+
+**命题 1（收敛性与对称性）** 定义 1 的积分在 $\operatorname{Re}p>0,\operatorname{Re}q>0$ 上绝对收敛，且
+$$B(p,q)=B(q,p).$$
+
+**定理 1（Beta–Gamma 关系）** 对 $\operatorname{Re}p>0$、$\operatorname{Re}q>0$，
+$$B(p,q)=\frac{\Gamma(p)\Gamma(q)}{\Gamma(p+q)}.$$
+等式右端给出 $B$ 的解析延拓：$B(p,q)$ 在 $\mathbb{C}^2$ 上亚纯，其极点位于 $p\in\{0,-1,-2,\dots\}$ 或 $q\in\{0,-1,-2,\dots\}$ 或 $p+q\in\{0,-1,-2,\dots\}$。
+
+**推论 1（三角形式）** 对 $\operatorname{Re}p>0,\operatorname{Re}q>0$，作代换 $u=\sin^2\theta$ 得
+$$B(p,q)=2\int_0^{\pi/2}\sin^{2p-1}\theta\cos^{2q-1}\theta\,d\theta.$$
+
+**推论 2（整数参数）** 对正整数 $m,n$，
+$$B(m,n)=\frac{(m-1)!\,(n-1)!}{(m+n-1)!}.$$
+
+## 讲解与推理
+
+**第一，为什么要求 $\operatorname{Re}p>0$ 与 $\operatorname{Re}q>0$。** 在 $u\to0$ 端，$u^{p-1}(1-u)^{q-1}\sim u^{p-1}$，可积要求 $\operatorname{Re}p>0$；在 $u\to1$ 端，$u^{p-1}(1-u)^{q-1}\sim(1-u)^{q-1}$，可积要求 $\operatorname{Re}q>0$。两端的要求相互独立，所以两个条件都要。这比 $\Gamma$ 的单一条件 $\operatorname{Re}s>0$ 更能说明"奇点如何分布在参数上"。
+
+**第二，对称性的证明。** 作代换 $u=1-v$（$du=-dv$，积分限 $u:0\to1$ 对应 $v:1\to0$）：
+$$B(p,q)=\int_1^0 (1-v)^{p-1}v^{q-1}(-dv)=\int_0^1 v^{q-1}(1-v)^{p-1}dv=B(q,p).$$
+这是 Beta 函数最基本的对称性，后面反复使用。
+
+**第三，定理 1 的证明（二重积分换元）。** 从 $\Gamma$ 的乘积出发：
+$$\Gamma(p)\Gamma(q)=\int_0^\infty x^{p-1}e^{-x}dx\int_0^\infty y^{q-1}e^{-y}dy=\iint_{[0,\infty)^2}x^{p-1}y^{q-1}e^{-(x+y)}dx\,dy.$$
+作变量替换
+$$x=uv,\qquad y=u(1-v),\qquad u\in(0,\infty),\ v\in(0,1).$$
+这个变换把第一象限 $\{x>0,y>0\}$ 一一映到 $\{u>0,0<v<1\}$。计算 Jacobi 行列式：
+$$\frac{\partial(x,y)}{\partial(u,v)}=\det\begin{pmatrix}v&u\\1-v&-u\end{pmatrix}=v(-u)-u(1-v)=-uv-u+uv=-u,$$
+取绝对值得 $|J|=u$。同时 $x^{p-1}y^{q-1}=(uv)^{p-1}\big(u(1-v)\big)^{q-1}=u^{p+q-2}v^{p-1}(1-v)^{q-1}$，$e^{-(x+y)}=e^{-u}$。于是
+$$\Gamma(p)\Gamma(q)=\int_0^\infty\int_0^1 u^{p+q-2}v^{p-1}(1-v)^{q-1}e^{-u}\cdot u\,dv\,du.$$
+合并 $u$ 的幂次 $u^{p+q-2}\cdot u=u^{p+q-1}$，分离变量：
+$$\Gamma(p)\Gamma(q)=\left(\int_0^\infty u^{p+q-1}e^{-u}du\right)\left(\int_0^1 v^{p-1}(1-v)^{q-1}dv\right)=\Gamma(p+q)\,B(p,q).$$
+两边除以 $\Gamma(p+q)$（在 $\operatorname{Re}(p+q)>0$ 时非零）即得定理 1。**证明的精髓是把"两个独立指数衰减"重新参数化为"一个径向尺度 $u$ 加一个比例 $v$"。**
+
+**第四，推论 1 的推导。** 作代换 $u=\sin^2\theta$，则 $1-u=\cos^2\theta$，$du=2\sin\theta\cos\theta\,d\theta$。当 $u:0\to1$ 时 $\theta:0\to\pi/2$。代入：
+$$B(p,q)=\int_0^{\pi/2}(\sin^2\theta)^{p-1}(\cos^2\theta)^{q-1}\,2\sin\theta\cos\theta\,d\theta=2\int_0^{\pi/2}\sin^{2p-1}\theta\cos^{2q-1}\theta\,d\theta.$$
+这是计算三角积分的主力公式。
+
+**第五，整数参数。** 取 $p=m,q=n$ 为正整数，由定理 1 与 $\Gamma(m)=(m-1)!$：
+$$B(m,n)=\frac{(m-1)!(n-1)!}{(m+n-1)!}.$$
+例如 $B(2,3)=\frac{1!\cdot2!}{4!}=\frac{2}{24}=\frac1{12}$。可直接验证：$\int_0^1 u(1-u)^2du=\int_0^1(u-2u^2+u^3)du=\frac12-\frac23+\frac14=\frac{6-8+3}{12}=\frac1{12}$。一致。
+
+**第六，与反射公式的联系。** 取 $q=1-p$（$0<p<1$），则 $\Gamma(p+q)=\Gamma(1)=1$，于是
+$$\Gamma(p)\Gamma(1-p)=B(p,1-p)=\int_0^1\frac{u^{p-1}}{(1-u)^{p}}du.$$
+这正是上一单元反射公式证明中的关键一步。**所以"反射公式"与"Beta–Gamma 关系"本质上是同一件事的两种说法**，而后者更一般：它把任意两个参数的 $\Gamma$ 乘积都归结为区间积分。
+
+**第七，常见误解。**
+
+- **忘记 $\operatorname{Re}q>0$**：只写 $\operatorname{Re}p>0$ 会漏掉 $u=1$ 端的收敛条件。
+- **把 $B(p,q)$ 与 $\Gamma(p)\Gamma(q)$ 混同**：差一个 $\Gamma(p+q)$ 的因子。在 $p+q=1$ 时才恰好相等。
+- **以为 $B$ 对整数以外没有公式**：定理 1 对任意复参数成立（除去极点），这正是它的价值。
+- **在换元时漏掉 Jacobi 行列式**：二重积分换元必须乘 $|J|$，本证明中是因子 $u$；漏掉会导致结果差一个 $\Gamma(p+q)$。
+- **把 Beta 函数写成 $\int_0^\infty$**：定义区间是 $[0,1]$，不是 $[0,\infty)$。
+
+**第八，** Beta–Gamma 关系里那个"藏起来"的换元。定理 1 的结论 $B(p,q)=\Gamma(p)\Gamma(q)/\Gamma(p+q)$ 看起来像是凭空出现的，其实推导只有一步：把两个 Gamma 积分写成二重积分
+$$\Gamma(p)\Gamma(q)=\int_0^\infty\int_0^\infty x^{p-1}y^{q-1}e^{-(x+y)}\,dx\,dy,$$
+再令 $x=uv$、$y=u(1-v)$（$0<u<1$、$0<v<1$）。指数项立刻变成 $e^{-u}$，幂次变成 $u^{p-1}v^{p-1}u^{q-1}(1-v)^{q-1}$。关键在这个换元的雅可比行列式
+$$\frac{\partial(x,y)}{\partial(u,v)}=\begin{vmatrix}v & u\\ 1-v & -u\end{vmatrix}=-u,$$
+绝对值为 $u$。正是这个多出来的 $u$，与幂次里的 $u^{p+q-2}$ 合并成 $u^{p+q-1}$，恰好是被积函数的 Beta 因子；而分离出去的那一份 $u^{p+q-1}e^{-u}$ 积分后正是 $\Gamma(p+q)$。**雅可比因子不是技术细节：它恰恰是关系式里那个 $\Gamma(p+q)$ 的来源**，去掉它，关系就不成立。
+
+**第九，** 为什么 $B$ 的极点是三条线而不是一片。定理 1 说 $B(p,q)$ 在 $\mathbb{C}^2$ 上亚纯，极点位于 $p\in\{0,-1,-2,\dots\}$ 或 $q\in\{0,-1,-2,\dots\}$ 或 $p+q\in\{0,-1,-2,\dots\}$。这三条线的来历全在 Gamma 函数的极点结构上：$\Gamma(w)$ 在 $w=0,-1,-2,\dots$ 处有简单极点，残差为 $(-1)^n/n!$。于是 $\Gamma(p)\Gamma(q)/\Gamma(p+q)$ 的奇性只能来自两个分子的极点（$p$ 或 $q$ 取非正整数），或来自被 $1/\Gamma(p+q)$ 抵消后残留的奇性（$p+q$ 取非正整数）。一个更好用的看法是沿 $p+q=c$ 的方向观察 $B(p,q)$：它作为 $p$ 的函数是单周期的亚纯函数，极点恰落在 $p=0,-1,-2,\dots$ 与这条线的交点上。
+
+**第十，** 三角形式的用处。推论 1 把 $[0,1]$ 上的 Beta 积分搬到 $[0,\pi/2]$：作代换 $u=\sin^2\theta$ 即得
+$$B(p,q)=2\int_0^{\pi/2}\sin^{2p-1}\theta\cos^{2q-1}\theta\,d\theta.$$
+这一步看似只是换个写法，实际上把 Beta 积分变成了**角度可分离**的形式：被积函数是 $\sin$ 的幂乘 $\cos$ 的幂。凡是能写成"两个可分离因子的幂次乘积"的定积分，最后都归到这一条。推论 2 则是这条通路的整数特例：$B(m,n)=\frac{(m-1)!(n-1)!}{(m+n-1)!}$。
+
+**物理直觉。** 这三件事在物理里共用同一个骨架：**把一个耦合的可分离权重做坐标变换后，变换的雅可比会给出一个额外的幂次**。散射截面的角分布、电偶极子的辐射功率、多极展开的角因子，归一化时都要处理这个额外幂次，而它归结到的正是 Beta–Gamma 关系。Gamma 函数之所以无处不在，是因为它是"指数衰减"这一物理基元的积分；Beta 函数是"两个指数衰减在同一有限区间上的竞争"。自然界里凡是两个竞争过程共处一个有限区间的地方，就会看到它。
+
+## 示例
+
+**例 1（计算型：基本 Beta 值）** 计算 $B(1,1)$、$B(2,3)$、$B(1/2,1/2)$。
+
+解答：
+$$B(1,1)=\int_0^1 du=1,\qquad\text{与 } \frac{\Gamma(1)\Gamma(1)}{\Gamma(2)}=\frac{1\cdot1}{1}=1\ \text{一致}.$$
+$$B(2,3)=\frac{1!\cdot2!}{4!}=\frac{1}{12}.$$
+$$B\!\left(\tfrac12,\tfrac12\right)=\frac{\Gamma(1/2)\Gamma(1/2)}{\Gamma(1)}=\frac{\sqrt\pi\cdot\sqrt\pi}{1}=\pi.$$
+也可由三角形式验证：$B(1/2,1/2)=2\int_0^{\pi/2}d\theta=2\cdot\frac\pi2=\pi$。**三种途径互相印证。**
+
+**例 2（计算型：三角积分）** 计算 $\displaystyle\int_0^{\pi/2}\sin^4\theta\cos^6\theta\,d\theta$。
+
+解答：由推论 1，$2p-1=4\Rightarrow p=\frac52$，$2q-1=6\Rightarrow q=\frac72$。于是
+$$\int_0^{\pi/2}\sin^4\theta\cos^6\theta\,d\theta=\frac12B\!\left(\tfrac52,\tfrac72\right)=\frac12\cdot\frac{\Gamma(5/2)\Gamma(7/2)}{\Gamma(6)}.$$
+代入 $\Gamma(5/2)=\frac{3\sqrt\pi}{4}$，$\Gamma(7/2)=\frac{15\sqrt\pi}{8}$，$\Gamma(6)=5!=120$：
+$$=\frac12\cdot\frac{\frac{3\sqrt\pi}{4}\cdot\frac{15\sqrt\pi}{8}}{120}=\frac12\cdot\frac{45\pi/32}{120}=\frac12\cdot\frac{45\pi}{3840}=\frac{45\pi}{7680}=\frac{3\pi}{512}.$$
+**若用分部积分逐次降幂会极其繁琐，而 Beta 函数一步到位。** 这正是它的效率来源。
+
+**例 3（概念辨析型：$B(p,q)$ 与 $\Gamma$ 的极点结构差异）** 讨论 $B(p,q)$ 在 $p=0$ 附近的行为，并与 $\Gamma$ 对比。
+
+解答：由定理 1，
+$$B(p,q)=\frac{\Gamma(p)\Gamma(q)}{\Gamma(p+q)}.$$
+当 $p\to0$ 时，$\Gamma(p)\sim1/p$（简单极点，留数 $1$），而 $\Gamma(p+q)\to\Gamma(q)\neq0$。因此
+$$B(p,q)\sim\frac{\Gamma(q)}{\Gamma(q)}\cdot\frac1p=\frac1p.$$
+即 $B(p,q)$ 在 $p=0$ 处有**简单极点，留数 $1$**（对固定 $q$）。
+
+辨析要点：$\Gamma$ 的极点在 $0,-1,-2,\dots$；而 $B$ 的极点更复杂——当 $p$ 或 $q$ 或 $p+q$ 取非正整数时都可能出现极点。在"$p$ 与 $p+q$ 同时取非正整数"的相交处，可能出现"极点相消"，$B$ 反而有限。**这说明 $\Gamma$ 的极点结构与 $B$ 的极点结构不是简单平移关系，分子分母会互相抵消。** 用反射公式可把这种抵消算清楚，这也是维数正则化中"发散相消"的技术原型。
+
+**例 4（应用型：Beta 分布）** 概率论中 Beta 分布 $\mathrm{Beta}(a,b)$ 的密度为 $f(x)=\frac{1}{B(a,b)}x^{a-1}(1-x)^{b-1}$（$0<x<1$，$a,b>0$）。验证它是概率密度，并求 $a=b=2$ 时的期望。
+
+解答：归一化由 Beta 函数定义直接给出：
+$$\int_0^1 f(x)dx=\frac{1}{B(a,b)}\int_0^1 x^{a-1}(1-x)^{b-1}dx=\frac{B(a,b)}{B(a,b)}=1.$$
+期望为
+$$\mathbb{E}[X]=\frac{1}{B(a,b)}\int_0^1 x^{a}(1-x)^{b-1}dx=\frac{B(a+1,b)}{B(a,b)}.$$
+用定理 1：
+$$\frac{B(a+1,b)}{B(a,b)}=\frac{\Gamma(a+1)\Gamma(b)/\Gamma(a+b+1)}{\Gamma(a)\Gamma(b)/\Gamma(a+b)}=\frac{a\Gamma(a)}{a\Gamma(a)}\cdot\frac{\Gamma(a+b)}{\Gamma(a+b+1)}=\frac{a}{a+b}.$$
+取 $a=b=2$ 得 $\mathbb{E}[X]=2/4=1/2$。**物理与统计中的"先验分布""有序参数"大量使用 Beta 分布，而 $\Gamma$ 是它一切矩的通用工具。**
+
+## 要点小结
+
+对照本单元的学习目标，应掌握以下要点：
+
+1. **定义与收敛**：$B(p,q)=\int_0^1 u^{p-1}(1-u)^{q-1}du$ 在 $\operatorname{Re}p>0,\operatorname{Re}q>0$ 上收敛；两端分别对应两个收敛条件。
+2. **对称性**：$B(p,q)=B(q,p)$，由代换 $u\mapsto1-u$ 得到。
+3. **Beta–Gamma 关系**：$B(p,q)=\Gamma(p)\Gamma(q)/\Gamma(p+q)$，用二重积分换元 $x=uv,y=u(1-v)$（Jacobi 行列式 $=u$）证明；它给出 $B$ 的解析延拓与极点结构。
+4. **三角形式与整数情形**：$B(p,q)=2\int_0^{\pi/2}\sin^{2p-1}\theta\cos^{2q-1}\theta\,d\theta$；$B(m,n)=\frac{(m-1)!(n-1)!}{(m+n-1)!}$。
+5. **与其他结果的统一**：反射公式是本关系在 $q=1-p$ 时的特例，说明两条基本关系内在一致。
+
+下一单元转向数论方向，引入 Riemann Zeta 函数及其 Euler 乘积公式。
+
+## 习题与练习
+
+下面的练习不给出答案，请先独立完成，再对照要点自查。
+
+**练习 1（计算）** 计算 $B(1,1)$、$B(2,1)$、$B(1,2)$、$B(2,2)$，并与推论 2 的公式核对；由此说明为什么 $B(1,1)=1$ 不能由"非正整数"那条公式直接读出。
+
+**练习 2（计算）** 用 $u=\sin^2\theta$ 把 $\int_0^{\pi/2}\sin^3\theta\cos^3\theta\,d\theta$ 化为 Beta 积分并求值；再用 $\sin\theta\cos\theta\,d\theta=\frac12\,d(\sin^2\theta)$ 直接求值，比较两条路径的繁简。
+
+**练习 3（辨析）** 有人认为"推论 1 里的常数 $2$ 是凑出来的"。请指出若把 $\sin^{2p-1}\theta\cos^{2q-1}\theta$ 换成 $\sin^{2p}\theta\cos^{2q}\theta$，比例系数会变成多少，并说明这个系数与 $B$ 的定义如何对应。
+
+**练习 4（辨析）** 复述并解释：在 Beta–Gamma 关系的证明中，若把换元 $x=uv$、$y=u(1-v)$ 换成 $x=uv$、$y=u$，为什么等式不再成立？
+
+**练习 5（应用）** 某二维散射模型中，偏转角权重正比于 $\sin^{3}\theta\cos^{3}\theta$。求其归一化系数（提示：即 $\left(\int_0^{\pi/2}\sin^3\theta\cos^3\theta\,d\theta\right)^{-1}$ 的倍数），并说明它与 $B(2,2)$ 的关系。
+
+**自查要点**
+- Beta–Gamma 关系中雅可比因子 $u$ 的两个作用：凑出被积函数、分离出 $\Gamma(p+q)$。
+- $B$ 的极点在 $p$、$q$、$p+q$ 三条非正整数线上，来自 $\Gamma$ 的极点与 $1/\Gamma$ 的零点。
+- 三角形式的实质是"角度可分离"，是所有"幂次乘积"型积分的统一出口。
+- 物理直觉：凡是两个指数型过程在同一有限区间竞争，出现的都是 Beta 积分。
+- 分辨"定义域内收敛"与"解析延拓后的取值"：$B(p,q)$ 的积分定义只在 $\operatorname{Re}p,\operatorname{Re}q>0$ 有效，其余靠定理 1 的延拓。

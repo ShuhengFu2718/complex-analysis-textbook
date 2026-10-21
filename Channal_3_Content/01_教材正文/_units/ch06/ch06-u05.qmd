@@ -1,0 +1,233 @@
+# 用留数计算实积分（一）：有理函数与三角有理式
+
+## 引入
+
+本节开始是物理生的"工具箱"，也是本章练习的重心。核心手法可以归纳为一句话：**把实轴上的积分补上一段趋于零的弧（围道加闭合），使实积分等于某个闭围道积分的极限，再用留数定理读出答案。**
+
+本单元处理两类最基础的积分：
+- **有理函数** $\int_{-\infty}^\infty\frac{P(x)}{Q(x)}dx$：用上半平面的大半圆闭合；
+- **三角有理式** $\int_0^{2\pi}R(\cos\theta,\sin\theta)d\theta$：用单位圆代换 $z=e^{i\theta}$。
+
+掌握这两类，就掌握了"围道加闭合"的基本套路。
+
+## 严格陈述
+
+**定理 1（有理函数）** 设 $P,Q$ 为实系数多项式，$Q$ 在实轴上无零点，$\deg Q\ge\deg P+2$。则
+$$\int_{-\infty}^{\infty}\frac{P(x)}{Q(x)}\,dx=2\pi i\sum_{\operatorname{Im}z_j>0}\operatorname{Res}\left(\frac{P}{Q},z_j\right),$$
+其中求和取遍上半平面内的极点。
+
+**定理 2（三角有理式）** 设 $R(\cos\theta,\sin\theta)$ 为三角有理式。令 $z=e^{i\theta}$，则
+$$\int_0^{2\pi}R(\cos\theta,\sin\theta)\,d\theta=\oint_{|z|=1}R\left(\frac{z+z^{-1}}{2},\frac{z-z^{-1}}{2i}\right)\frac{dz}{iz}.$$
+右端是单位圆内极点留数之和乘以 $2\pi i$。
+
+## 讲解与推理
+
+**第一，有理函数的闭合技巧。** 取上半平面的大矩形/大圆弧围道 $\Gamma_R=[-R,R]\cup C_R$，$C_R$ 为上半圆周（半径 $R$）。
+
+当 $R$ 充分大时，围道包含上半平面所有极点（有限个）。由留数定理：
+$$\oint_{\Gamma_R}\frac{P}{Q}\,dz=2\pi i\sum_{\operatorname{Im}z_j>0}\operatorname{Res}\left(\frac{P}{Q},z_j\right).$$
+
+左边是 $\int_{-R}^R\frac{P}{Q}dx+\int_{C_R}\frac{P}{Q}dz$。要证明圆弧上的积分趋于零：由 $\deg Q\ge\deg P+2$，有 $|P/Q|=O(|z|^{-2})$，故
+$$\left|\int_{C_R}\frac{P}{Q}\,dz\right|\le\pi R\cdot O(R^{-2})\to0.$$
+于是令 $R\to\infty$，圆弧贡献消失，只剩实轴积分。
+
+**第二，为什么需要 $\deg Q\ge\deg P+2$。** 这个条件保证被积函数在无穷远处衰减得足够快（$O(|z|^{-2})$），使得圆弧上的积分（长度 $\pi R$）乘以衰减率后趋于零。若只差一次（$\deg Q=\deg P+1$），圆弧积分不趋于零，方法失效。
+
+**第三，三角有理式的单位圆代换。** 令 $z=e^{i\theta}$，则
+$$\cos\theta=\frac{z+z^{-1}}{2},\qquad \sin\theta=\frac{z-z^{-1}}{2i},\qquad d\theta=\frac{dz}{iz}.$$
+当 $\theta:0\to2\pi$ 时，$z$ 沿单位圆周正向走一周。于是
+$$\int_0^{2\pi}R(\cos\theta,\sin\theta)\,d\theta=\oint_{|z|=1}R\left(\frac{z+z^{-1}}{2},\frac{z-z^{-1}}{2i}\right)\frac{dz}{iz}.$$
+右端是单位圆内极点留数之和乘以 $2\pi i$。
+
+**第四，$d\theta=dz/(iz)$ 的因子。** 由 $z=e^{i\theta}$，$dz=ie^{i\theta}d\theta=iz\,d\theta$，故 $d\theta=\frac{dz}{iz}$。这个 $1/i$ 因子最容易被遗漏。
+
+**第五，判断极点位置。** 无论哪类积分，都要**先确定哪些极点在围道内**。有理函数取上半平面极点；三角有理式取单位圆内极点。位置判断错误会导致结果全错。
+
+**第六，两类积分的方法对照。** 把两类积分的方法并排，可以看出统一的"围道加闭合"骨架：
+
+| 步骤 | 有理函数 | 三角有理式 |
+|---|---|---|
+| 围道 | 上半平面大半圆 | 单位圆 |
+| 变量代换 | 无 | $z=e^{i\theta}$ |
+| 微分因子 | $dz$ | $dz/(iz)$ |
+| 取哪些极点 | $\operatorname{Im}z_j>0$ | $\lvert z_j\rvert<1$ |
+| 结果 | $2\pi i\sum\operatorname{Res}$ | $2\pi i\sum\operatorname{Res}$ |
+
+两者的差别只在"如何把实积分变成围道积分"这一步；一旦化为围道积分，都用留数定理收尾。
+
+**第七，常见误解。**
+- **忘记 $d\theta=dz/(iz)$ 的 $1/i$**：高频错误。
+- **极点位置判断错误**：把下半平面极点算进去，或把单位圆外极点算进去。
+- **忘记条件 $\deg Q\ge\deg P+2$**：不满足时圆弧不闭合，方法失效。
+- **实系数多项式的虚根成共轭对**：这可以帮助核对（上半平面极点与下半平面极点共轭）。
+
+**第八，为什么选上半平面闭合：三条理由。** "把实轴补成闭围道"这一步看似随意，其实有明确的选择依据。
+
+1. **取向账。** 闭围道必须包含实轴上从 $-R$ 到 $R$ 的一段，因为这段正是我们要的实积分。围道的整体正向（逆时针）一旦选定，实轴段的走向就被决定了：**取上半平面闭合时，实轴段从左到右（$-R\to R$），这正是实积分的自然方向**。若改取下半平面闭合，围道整体变成顺时针，实轴段必须从右到左（$R\to -R$），于是实轴段的积分等于实积分的**相反数**，最后要额外补一个负号。
+2. **衰减账。** 若被积函数含 $e^{iaz}$ 之类的指数因子，$a>0$ 时 $|e^{iaz}|=e^{-a\,\operatorname{Im}z}$ 在上半平面指数衰减（这正是下一单元约当引理的内容）。**上半平面是为 $e^{iaz}$ 准备的。**
+3. **符号账。** 上半平面闭合时围道是逆时针的，留数定理给出 $+2\pi i$；下半平面闭合时围道是顺时针的，给出 $-2\pi i$。两种约定都可以用，但**必须与实轴段的取向配套**。
+
+**结论：默认用上半平面。** 这条纪律的价值在于：一旦闭围道的取向写定，剩下的全部符号就都由留数定理决定，不必临场判断。
+
+**第九，闭合围道的完整记账。** 把有理函数情形逐项写清，避免跳步：
+
+- 围道 $\Gamma_R$：实轴段 $[-R,R]$（从左到右）$+$ 上半圆弧 $C_R$（从 $R$ 逆时针回到 $-R$）。**整条 $\Gamma_R$ 是逆时针的**。
+- 留数定理：$\displaystyle\oint_{\Gamma_R}\frac{P}{Q}dz=2\pi i\sum_{\operatorname{Im}z_j>0}\operatorname{Res}\left(\frac{P}{Q},z_j\right)$，这里 $R$ 取得足够大以包含上半平面的全部极点。
+- 拆开：$\displaystyle\int_{-R}^{R}\frac{P(x)}{Q(x)}dx+\int_{C_R}\frac{P}{Q}dz=2\pi i\sum\operatorname{Res}$。
+- 令 $R\to\infty$，圆弧项趋零，得实积分。
+
+**三处符号都要盯住**：实轴段方向（正）、$2\pi i$ 的正负（正）、实轴上的 $x$ 就是 $z$（无额外因子）。**最常丢的就是 $2\pi i$ 里的 $i$ 与实轴段的方向。**
+
+**第十，圆弧估计的精确版本。** 第一点给出的 $O(R^{-2})$ 估计可以写得更细：若 $\deg Q=\deg P+k$ 且 $k\ge2$，则当 $|z|=R$ 充分大时
+$$\left|\frac{P(z)}{Q(z)}\right|\le\frac{C\,R^{\deg P}}{c\,R^{\deg Q}}=\frac{C}{c}R^{-k}\qquad(R\gg1),$$
+其中 $C,c$ 只与系数有关。再由弧长 $\pi R$，
+$$\left|\int_{C_R}\frac{P}{Q}dz\right|\le\pi R\cdot\frac{C}{c}R^{-k}=\frac{\pi C}{c}R^{1-k}.$$
+**只有 $k\ge2$ 时右端才趋于零。** $k=1$ 时上界是常数，不趋于零，方法失效（这时必须改用别的手法，例如减去一个适当的渐近项再闭合，或改用三角有理式的单位圆方法）。
+
+**第十一，被积函数在实轴上必须没有极点。** 定理 1 的前提是"$Q$ 在实轴上无零点"。若 $Q$ 在实轴上有零点，实积分要么发散、要么需取柯西主值。标准处理是"缩进围道"：把实轴上的奇点用小半圆绕过去，半圆贡献半个留数（详见下一单元）。**在动手围道之前，先看分母在实轴上有没有零点。**
+
+**第十二，用共轭对称性自检。** 实系数多项式 $P,Q$ 的复零点成共轭对：若 $z_j$ 是上半平面的极点，则 $\overline{z_j}$ 是下半平面的极点，且
+$$\operatorname{Res}\left(\frac{P}{Q},\overline{z_j}\right)=\overline{\operatorname{Res}\left(\frac{P}{Q},z_j\right)}.$$
+因此上半平面留数之和必为 $2\pi i$ 乘一个"实结构"的量，最终的实积分必为实数。**若算出的积分带有虚部（且被积函数在实轴上是实值），几乎一定是符号或共轭处理出了错。** 这是最省事的自检。
+
+**第十三，常见误解（续）。**
+- **以为闭合方向可以随便选**：方向可以换，但实轴段的取向必须配套改，符号才不会错。
+- **只检查 $Q$ 在实轴上无零点，却忘了 $P/Q$ 在实轴上是否连续**：$P,Q$ 有公因子时，$Q$ 的零点是可去的，条件自动满足。
+- **把 $\deg Q\ge\deg P+2$ 记成 $\deg Q>\deg P$**：差一次时方法失效（第十点）。
+- **在三角有理式中忘记 $d\theta=dz/(iz)$ 的 $1/i$**：高频错误。
+
+## 示例
+
+**例 1（有理函数）** 计算 $\displaystyle\int_{-\infty}^{\infty}\frac{dx}{1+x^2}$。
+
+解答：$P=1$，$Q=1+x^2$，$\deg Q=2\ge\deg P+2=2$（恰好满足）。$Q$ 的零点为 $z=\pm i$，上半平面内只有 $z=i$（简单极点）。
+
+留数：
+$$\operatorname{Res}\left(\frac{1}{1+z^2},i\right)=\frac{1}{2i}=-\frac i2.$$
+（用 $p/q$ 形式：$\frac{p(i)}{q'(i)}=\frac{1}{2i}$。）
+
+由定理 1：
+$$\int_{-\infty}^{\infty}\frac{dx}{1+x^2}=2\pi i\cdot\left(-\frac i2\right)=2\pi i\cdot\frac{-i}{2}=\pi.$$
+
+验证圆弧估计：$|1+z^2|\ge R^2-1$，$\left|\int_{C_R}\right|\le\frac{\pi R}{R^2-1}\to0$。
+
+**例 2（有理函数：二阶极点）** 计算 $\displaystyle\int_{-\infty}^{\infty}\frac{dx}{(1+x^2)^2}$。
+
+解答：被积函数在 $z=\pm i$ 有二阶极点。取上半平面极点 $z=i$（$m=2$）。$g(z)=(z-i)^2f(z)=\frac{1}{(z+i)^2}$。
+$$\operatorname{Res}(f,i)=\frac{1}{1!}g'(i)=\frac{d}{dz}\frac{1}{(z+i)^2}\Big|_{z=i}=\frac{-2}{(2i)^3}=\frac{-2}{-8i}=\frac{1}{4i}=-\frac i4.$$
+故
+$$\int_{-\infty}^{\infty}\frac{dx}{(1+x^2)^2}=2\pi i\cdot\left(-\frac i4\right)=\frac{\pi}{2}.$$
+
+**例 3（三角有理式）** 计算 $\displaystyle\int_0^{2\pi}\frac{d\theta}{a+b\cos\theta}$（$a>|b|\ge0$）。
+
+解答：令 $z=e^{i\theta}$，$\cos\theta=\frac{z+z^{-1}}{2}$，$d\theta=\frac{dz}{iz}$。
+$$\int_0^{2\pi}\frac{d\theta}{a+b\cos\theta}=\oint_{|z|=1}\frac{1}{a+b\frac{z+z^{-1}}{2}}\cdot\frac{dz}{iz}=\oint_{|z|=1}\frac{2\,dz}{i(bz^2+2az+b)}.$$
+
+分母 $bz^2+2az+b=0$ 的两根 $z_\pm$ 满足 $z_+z_-=1$（常数项/首项）。因 $a>|b|$，恰好**一个根**在单位圆内（设为 $z_+$）。该根的留数：
+$$\operatorname{Res}=\frac{2}{i}\cdot\frac{1}{2bz_++2a}=\frac{2}{i}\cdot\frac{1}{b(z_+-z_-)}.$$
+由 $z_+-z_-=\frac{2\sqrt{a^2-b^2}}{b}$，得留数为 $\frac{1}{i\sqrt{a^2-b^2}}$。故
+$$\int_0^{2\pi}\frac{d\theta}{a+b\cos\theta}=2\pi i\cdot\frac{1}{i\sqrt{a^2-b^2}}=\frac{2\pi}{\sqrt{a^2-b^2}}.$$
+
+**例 4（三角有理式）** 计算 $\displaystyle\int_0^{2\pi}\frac{d\theta}{2+\cos\theta}$。
+
+解答：这是例 3 中 $a=2$、$b=1$ 的情形。由公式：
+$$\int_0^{2\pi}\frac{d\theta}{2+\cos\theta}=\frac{2\pi}{\sqrt{4-1}}=\frac{2\pi}{\sqrt3}.$$
+
+**例 5（计算型：四次分母的实积分）** 计算 $\displaystyle\int_{-\infty}^{\infty}\frac{dx}{x^4+1}$。
+
+解答：$P=1$，$Q=z^4+1$，$\deg Q=4\ge\deg P+2=3$，条件满足。$Q$ 的四个零点为 $z^4=-1$：
+$$z_1=\frac{1+i}{\sqrt2},\quad z_2=\frac{-1+i}{\sqrt2},\quad z_3=\frac{-1-i}{\sqrt2},\quad z_4=\frac{1-i}{\sqrt2}.$$
+上半平面内的是 $z_1,z_2$。两者都是简单极点，用 $p/q$ 形式：$p=1$，$q=z^4+1$，$q'=4z^3$。由 $z_k^4=-1$ 得 $z_k^3=-1/z_k$，故
+$$\operatorname{Res}\left(\frac{1}{z^4+1},z_k\right)=\frac{1}{4z_k^3}=-\frac{z_k}{4}.$$
+两个留数之和：
+$$-\frac{z_1+z_2}{4}=-\frac{\frac{1+i-1+i}{\sqrt2}}{4}=-\frac{2i/\sqrt2}{4}=-\frac{i}{2\sqrt2}.$$
+由定理 1：
+$$\int_{-\infty}^{\infty}\frac{dx}{x^4+1}=2\pi i\cdot\left(-\frac{i}{2\sqrt2}\right)=\frac{2\pi}{2\sqrt2}=\frac{\pi}{\sqrt2}.$$
+（自检：$\frac{1}{x^4+1}$ 是偶函数、处处为正，积分应为正实数，与 $\pi/\sqrt2>0$ 一致。）
+
+**例 6（应用型：阻尼振子的共振曲线、品质因数与留数权重）** 经典受迫阻尼振子
+$$m\ddot x+b\dot x+kx=F_0\cos\omega t$$
+的稳态解由响应函数给出。取 $e^{-i\omega t}$ 约定，令
+$$\chi(z)=\frac{1}{k-mz^2-ibz}.$$
+要求：(a) 求极点并读出共振频率与衰减率；(b) 求留数并解释其物理意义；(c) 由留数写出冲激响应 $g(t)$，并说明它与稳态振幅、共振曲线的关系。
+
+解答：
+
+**(a) 极点 → 频率与衰减。** 令 $D(z)=k-mz^2-ibz=0$：
+$$mz^2+ibz-k=0\ \Longrightarrow\ z=\frac{-ib\pm\sqrt{4mk-b^2}}{2m}.$$
+在弱阻尼条件 $4mk>b^2$ 下记 $\Omega=\frac{\sqrt{4mk-b^2}}{2m}$、$\gamma=\frac{b}{2m}$，则
+$$z_\pm=\pm\Omega-i\gamma .$$
+**两个极点都在下半平面**，这与因果性一致。实部 $\pm\Omega$ 给出共振频率（$\Omega\to\sqrt{k/m}=\omega_0$ 当阻尼趋零），虚部 $-\gamma$ 给出衰减率，寿命 $\tau=1/\gamma$。
+
+**(b) 留数 → 共振强度。** $D'(z)=-2mz-ib$，注意 $2m\gamma=b$，故 $D'(z_+)=-2m\Omega$、$D'(z_-)=2m\Omega$。两个都是简单极点：
+$$c_+:=\operatorname{Res}(\chi,z_+)=-\frac{1}{2m\Omega},\qquad c_-:=\operatorname{Res}(\chi,z_-)=\frac{1}{2m\Omega}.$$
+**留数的绝对值 $\frac{1}{2m\Omega}$ 就是该共振的"振子强度"：它给出共振在总响应中所占的份额。** 阻尼越大（$\gamma$ 越大），$\Omega$ 略减，强度略增；无阻尼极限下强度最大。
+
+**(c) 留数 → 冲激响应；共振曲线。** 对 $t>0$，把
+$$g(t)=\frac{1}{2\pi}\int_{-\infty}^{\infty}\chi(\omega)e^{-i\omega t}\,d\omega$$
+的围道取在下半平面（$e^{-i\omega t}$ 在 $\operatorname{Im}\omega<0$ 指数衰减），围道为顺时针定向，故 $g(t)=-i\sum_j c_je^{-iz_jt}$。代入 $e^{-iz_+t}=e^{-i\Omega t-\gamma t}$、$e^{-iz_-t}=e^{i\Omega t-\gamma t}$：
+$$g(t)=-i\left(-\frac{e^{-i\Omega t-\gamma t}}{2m\Omega}+\frac{e^{i\Omega t-\gamma t}}{2m\Omega}\right)=\frac{e^{-\gamma t}\sin\Omega t}{m\Omega}.$$
+**这是标准阻尼振子的冲激响应：衰减率 $\gamma$、频率 $\Omega$、振幅系数 $1/(m\Omega)$——全部由极点与留数读出。**
+
+稳态振幅则直接由 $\chi(\omega)$ 给出。记 $A=k-m\omega^2$、$B=b\omega$，则
+$$\chi(\omega)=\frac{A+iB}{A^2+B^2},\qquad
+|x_{ss}|=\frac{F_0}{\sqrt{(k-m\omega^2)^2+b^2\omega^2}},\qquad
+\varphi(\omega)=\arctan\frac{b\omega}{k-m\omega^2}.$$
+其中 $\varphi$ 是位移相对驱动力的**滞后角**（在 $\omega=\omega_0$ 附近趋于 $\pi/2$，即共振时位移落后力四分之一周期，这是共振的标志性特征）。由 $|x_{ss}|$ 的极大值在 $\omega\approx\omega_0$ 处取到 $F_0/(b\omega_0)$，得**品质因数**
+$$Q=\frac{m\omega_0}{b}=\frac{\omega_0}{2\gamma}.$$
+
+**(d) 三者的统一读法。** 极点位置给出"共振在哪里、多快衰减"；留数给出"共振多强"；把两者按 $e^{-iz_jt}$ 组合并对频率积分，就得到时域的完整响应。**这就是"算 Green 函数 $\Leftrightarrow$ 找极点 $\Leftrightarrow$ 定谱"的最简模型。** 相比之下，纯实变量方法要分别解振子方程、画共振曲线、再另找办法定 $Q$；留数法一次给出全部。
+
+**例 7（概念辨析型：闭合方向与符号账）** 对 $\displaystyle\int_{-\infty}^{\infty}\frac{dx}{x^2+1}$，分别用上半平面闭合与下半平面闭合计算，并说明为什么两种做法给出同一个答案；再指出初学者最常犯的符号错误是什么。
+
+解答：
+
+**上半平面闭合。** 围道 $\Gamma_R=[-R,R]\cup C_R$，实轴段从左到右，整体逆时针。圆弧贡献趋于零（$|1/(1+z^2)|=O(R^{-2})$）。留数定理：
+$$\int_{-\infty}^{\infty}\frac{dx}{1+x^2}=2\pi i\operatorname{Res}\left(\frac{1}{1+z^2},i\right)=2\pi i\cdot\frac{1}{2i}=\pi.$$
+实轴段方向与实积分方向一致，取正号。
+
+**下半平面闭合。** 此时围道整体为**顺时针**，实轴段必须从右到左（$R\to-R$）。留数定理给出
+$$\oint_{\Gamma_R^{下}}\frac{dz}{1+z^2}=-2\pi i\operatorname{Res}\left(\frac{1}{1+z^2},-i\right)=-2\pi i\cdot\frac{1}{-2i}=-\pi.$$
+而此时实轴段等于 $\int_R^{-R}\frac{dx}{1+x^2}=-\int_{-R}^{R}\frac{dx}{1+x^2}$。于是
+$$-\int_{-\infty}^{\infty}\frac{dx}{1+x^2}=-\pi\ \Longrightarrow\ \int_{-\infty}^{\infty}\frac{dx}{1+x^2}=\pi.$$
+**两种方向给出同一个答案，因为围道取向与实轴段取向是配套变化的。**
+
+**最常犯的错误**：取上半平面闭合（围道逆时针、$+2\pi i$），却把实轴段写成 $\int_R^{-R}$，于是得到 $-\pi$。**错误的根源是把"围道取向"与"实轴段取向"分开处理。** 可靠的习惯是：写下围道时同时写下实轴段的起止点。
+
+## 要点小结
+
+对照本单元的学习目标，应掌握以下要点：
+
+1. **有理函数**：$\deg Q\ge\deg P+2$ 时，用上半平面大半圆闭合，积分 $=2\pi i\sum_{\operatorname{Im}z_j>0}\operatorname{Res}$。圆弧积分用 $|P/Q|=O(R^{-2})$ 证明趋于零。
+2. **三角有理式**：令 $z=e^{i\theta}$，$\cos\theta=\frac{z+z^{-1}}{2}$、$\sin\theta=\frac{z-z^{-1}}{2i}$、$d\theta=\frac{dz}{iz}$，化为单位圆积分。
+3. **极点位置**：有理函数取上半平面、三角有理式取单位圆内。位置判断是关键。
+4. **常见错误**：遗漏 $1/i$ 因子、极点位置判断错误。
+
+下一单元讲 Fourier 型积分与约当引理。
+
+## 习题与练习
+
+下面的练习不给出答案，请先独立完成，再对照要点自查。
+
+**练习 1（计算型）** 计算
+$$\int_{-\infty}^{\infty}\frac{x^2}{x^4+1}\,dx,$$
+并与 $\displaystyle\int_{-\infty}^{\infty}\frac{dx}{x^4+1}$ 的结果比较；再用代换 $x=1/t$ 独立验证二者相等。
+
+**练习 2（计算型）** 计算
+$$\int_0^{2\pi}\frac{d\theta}{5+3\cos\theta}.$$
+请先做单位圆代换并判断极点在单位圆内外的情形，再给出结果。
+
+**练习 3（概念辨析）** 对同一个实积分，分别用上半平面闭合与下半平面闭合各做一次。说明两种做法为什么给出相同答案，并指出初学者最容易犯的符号错误是什么。三角有理式的单位圆代换中，$d\theta$ 与 $dz$ 的关系因子是什么，漏掉它会导致什么后果？
+
+**练习 4（概念辨析）** 为什么有理函数情形要求 $\deg Q\ge\deg P+2$？请写出圆弧估计的推导，并说明若只差一次会发生什么。实系数被积函数的结果必为实数这一点，能否用共轭对称性给出解释？
+
+**练习 5（应用型）** 对受迫阻尼振子 $m\ddot x+b\dot x+kx=F_0\cos\omega t$：(a) 写出响应函数 $\chi(z)=\frac{1}{k-mz^2-ibz}$ 的两个极点，并用它们表示共振频率、衰减率与寿命；(b) 求两个极点处的留数，并说明其绝对值的物理含义；(c) 由留数写出冲激响应 $g(t)$，并说明它与稳态振幅公式的一致性；(d) 给出品质因数 $Q$ 的表达式，并说明它与共振线宽之间的关系。
+
+**自查要点**
+- 能否说清默认在上半平面闭合的三条理由（取向、衰减、符号）？
+- 能否完整写出"实轴段 + 圆弧"的记账，并指出最容易丢失的三处符号？
+- 能否说明 $\deg Q\ge\deg P+2$ 的必要性，以及失效时该怎么办？
+- 三角有理式中是否每次都检查了 $d\theta=dz/(iz)$ 的因子？是否用共轭对称性或"结果应为实数"做过自检？
+- 能否把阻尼振子的共振频率、衰减率、寿命、品质因数与留数强度逐项对应？
+
+以上练习可在本章的证明任务中逐条对应，把纸面推导变成可检验的证明步骤。

@@ -1,0 +1,409 @@
+# Ch11: 渐近方法。定理与步骤 id 与 Statements/Ch11.lean、Chapters/Ch11.lean 一一对应。
+chapter: 11
+chapter_key: ch11
+title: 渐近方法
+entry_layer: L3
+source:
+  textbook: 01_教材正文/_units/ch11
+  statements: 02_形式化实现/Statements/Ch11.lean
+  proofs: 02_形式化实现/Chapters/Ch11.lean
+  lean_toolchain: v4.34.1
+layers:
+  L1:
+    name: 纸笔层
+    audience: 全体学生
+    enabled: true
+    description: 只给出命题、当前目标与候选引理；学生用自然语言说明下一步，或从选项中选出关键引理。无需安装任何工具。
+    answer_form: 选择 / 一句话
+    grading: 选项匹配或人工
+  L2:
+    name: 受控自然语言层（Verbose Lean 中文短语）
+    audience: 选学
+    enabled: true
+    description: 用固定句式引用定义与已证引理，写出证明骨架。
+    answer_form: 中文短语
+    grading: 人工
+  L3:
+    name: Lean 填空层
+    audience: 选学（C 层）
+    enabled: true
+    description: 在骨架中填入 tactic 名或引理名；本地编译器即时校验。
+    answer_form: 代码片段
+    grading: 编译器
+  L4:
+    name: 从零构造层
+    audience: 拔高
+    enabled: true
+    description: 仅给命题，学生独立写出完整 Lean 证明。
+    answer_form: 完整 Lean 证明
+    grading: 编译器
+theorems:
+- id: ch11-asymptotic-notation
+  name: 渐近记号与渐近级数
+  label: 定理 11.1（渐近等价与渐近级数）
+  statement: f ~ g 表示 f 与 g 之比趋于 1；f = g + O(h) 表示 |f − g| 被 h 控制；渐近级数可以逐项截断但一般不收敛
+  lean_name: null
+  source: 第 11 章 单元一
+  text_anchor: 定理 11.1
+  difficulty: 2
+  depends: []
+  steps:
+  - id: ch11-asymptotic-01
+    kind: conceptual
+    lemma: 渐近等价与渐近阶
+    intent: 说明渐近等价、渐近上界与渐近级的区别与相互关系。
+    difficulty: 2
+    depends: []
+    hints:
+    - f ~ g 是比值趋于 1，比 f = O(g) 弱
+    - f = g + O(h) 把误差显式剥离出来
+    - 渐近级数是"逐项截断误差可控"而非"级数收敛"
+    distractors:
+    - 把 f ~ g 理解成 f − g 趋于 0
+    - 把 O 记号理解成等号
+  - id: ch11-asymptotic-02
+    kind: conceptual
+    lemma: 渐近级数的使用与陷阱
+    intent: 说明渐近级数可以逐项计算但不收敛，以及由此产生的"求和悖论"。
+    difficulty: 3
+    depends:
+    - ch11-asymptotic-01
+    hints:
+    - 逐项积分或逐项求导会破坏收敛性
+    - 因此由渐近级数"求和"得到的是发散级数
+    - 实践中只能取有限项并控制余项
+    distractors:
+    - 认为渐近级数本身就是收敛级数
+    - 认为可以把它当作幂级数逐项求值
+  layers:
+    L1: 问『f ~ g 表示什么』；选项：比值趋于 1 / 差趋于 0 / 商有界。
+    L2: 用『f ~ g 是比值趋于 1，O 记号给出误差上界』句式补全。
+    L3: 只开放 Gauss 积分等已证桥接；渐近记号的一般声明不存在，保持阻塞。
+    L4: 已证部分可独立复现；渐近级数理论仍是未形式化扩展。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能区分渐近等价、O 记号与渐近级数。
+    L2: 能补全句式并说明渐近级数为何不收敛。
+    L3: 完成已证部分的桥接并明确其范围；不计作渐近级数理论证明完成。
+    L4: 已证部分和渐近级数部分分别评估，禁止把已证部分当定理证明。
+  generic_formal_status: blocked_declaration_absent
+- id: ch11-stirling
+  name: Stirling 公式与阶乘的渐近
+  label: 定理 11.2（Stirling 公式）
+  statement: n! ~ √(2πn)(n/e)^n；等价地，Stirling 序列 n!/√(2n)(n/e)^n 趋于 √π
+  lean_name: Statements.Ch11.factorial_asymptotic
+  source: 第 11 章 单元三
+  text_anchor: 定理 11.2
+  difficulty: 4
+  depends:
+  - ch11-asymptotic-notation
+  steps:
+  - id: ch11-stirling-01
+    kind: proof
+    lemma: 阶乘的渐近等价
+    intent: 确认阶乘与其主导渐近等价：n! ~ √(2πn)(n/e)^n。
+    difficulty: 4
+    depends:
+    - ch11-asymptotic-01
+    hints:
+    - 先估计对数和，再取指数还原
+    - Wallis 乘积给出 √π 这个常数
+    - 指数型因子 (n/e)^n 来自 log n! 的主项 n log n − n
+    distractors:
+    - 漏掉 √(2πn) 这一因子
+    - 把常数写成 e 而不是 π
+  - id: ch11-stirling-02
+    kind: proof
+    lemma: Stirling 序列的极限
+    intent: 说明 Stirling 序列的极限恰为 √π。
+    difficulty: 3
+    depends:
+    - ch11-stirling-01
+    hints:
+    - 序列被归一化到趋于 1 的比值
+    - 极限由 Wallis 乘积公式定出
+    - 这一步是 Stirling 公式中 √(2π) 的来源
+    distractors:
+    - 认为极限是 1
+    - 漏掉条件 n ≠ 0
+  - id: ch11-stirling-03
+    kind: proof
+    lemma: 单调下界
+    intent: 说明 Stirling 序列从下方被 √π 逼近。
+    difficulty: 3
+    depends:
+    - ch11-stirling-02
+    hints:
+    - 序列在 n 上单调不增
+    - 极限给出下界
+    - 这是把估计写成不等式的常用手段
+    distractors:
+    - 把不等号方向写反
+    - 认为 n = 0 时也成立
+  - id: ch11-stirling-04
+    kind: proof
+    lemma: 极限的存在性与正性
+    intent: 说明 Stirling 序列的极限存在且为正，从而可取对数。
+    difficulty: 2
+    depends:
+    - ch11-stirling-02
+    hints:
+    - 单调有界给出极限存在
+    - 正性保证 log 有定义
+    - 这是"取对数求渐近"的第一步
+    distractors:
+    - 以为极限可能是 0
+    - 以为极限可能是负数
+  layers:
+    L1: 问『Stirling 公式中 n! 的主导因子是什么』；选项：√(2πn)(n/e)^n / (n/e)^n / n^n。
+    L2: 用『先估计对数和再取指数，Wallis 乘积定出 √π』句式补全。
+    L3: 正式桥接题；按现有 step 使用规范声明，见题库。
+    L4: 已证定理的独立证明练习；完成接口桥接不等于独立构造。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能写出 Stirling 公式并说明 √π 的来源。
+    L2: 能补全句式并说明"取对数求渐近"的步骤。
+    L3: 规范题面中一个桥接空编译通过，并解释必要假设。
+    L4: 独立构造与标准公理审计通过；按真实证明范围评估。
+  formal_status: proved_standard_axioms
+- id: ch11-gaussian-integral
+  name: Gauss 积分与 Laplace 方法的典范
+  label: 定理 11.3（Gauss 积分）
+  statement: ∫_{−∞}^{∞} e^{−bx²} dx = √(π/b)（b > 0），即高斯峰的精确值
+  lean_name: Statements.Ch11.gaussian_integral
+  source: 第 11 章 单元二
+  text_anchor: 定理 11.3
+  difficulty: 3
+  depends:
+  - ch11-asymptotic-notation
+  steps:
+  - id: ch11-gaussian-01
+    kind: computation
+    lemma: 高斯积分的精确值
+    intent: 确认高斯峰下的面积为 √(π/b)，并说明这是 Laplace 方法最干净的例子。
+    difficulty: 3
+    depends:
+    - ch11-asymptotic-01
+    hints:
+    - 先算 ∫_{−∞}^{∞} e^{−x²} dx，配方给出 b 的情形
+    - 极坐标变换把平方积分变成面积
+    - 高斯峰是"局部极值主导"的原型
+    distractors:
+    - 漏掉 √π 因子
+    - 把结果写成 π/b
+  layers:
+    L1: 问『∫ e^{−bx²} dx 的精确值是什么』；选项：√(π/b) / π/b / 1/√b。
+    L2: 用『先算 b = 1 的情形，再用配方推广』句式补全。
+    L3: 正式桥接题；按现有 step 使用规范声明，见题库。
+    L4: 已证定理的独立证明练习；完成接口桥接不等于独立构造。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能写出高斯积分的精确值并说明它为何是 Laplace 方法的原型。
+    L2: 能补全句式并说明配方的作用。
+    L3: 规范题面中一个桥接空编译通过，并解释必要假设。
+    L4: 独立构造与标准公理审计通过；按真实证明范围评估。
+  formal_status: proved_standard_axioms
+- id: ch11-laplace
+  name: Laplace 方法：局部极值主导
+  label: 定理 11.4（Laplace 方法）
+  statement: ∫ e^{−nφ(t)} g(t) dt 的主导项来自 φ 的最小值点；φ 在极小点附近二次展开时，主导项为 g(t₀)√(2π/(nφ''(t₀)))
+  lean_name: null
+  source: 第 11 章 单元二
+  text_anchor: 定理 11.4
+  difficulty: 4
+  depends:
+  - ch11-gaussian-integral
+  steps:
+  - id: ch11-laplace-01
+    kind: conceptual
+    lemma: 局部极值主导的模板
+    intent: 说明 Laplace 方法的骨架：指数把贡献集中到 φ 的极小点附近。
+    difficulty: 4
+    depends:
+    - ch11-gaussian-01
+    hints:
+    - 指数函数的陡峭性把远离极小点的部分压成指数小量
+    - 主导项只依赖极小点处的二阶导数
+    - 这就是"局部极值主导"的含义
+    distractors:
+    - 认为主导项来自区间端点
+    - 认为只有 φ 的取值有用而与导数无关
+  - id: ch11-laplace-02
+    kind: conceptual
+    lemma: 二阶修正与高斯核
+    intent: 说明二阶展开后积分化为高斯核，从而可套用 Gauss 积分。
+    difficulty: 4
+    depends:
+    - ch11-laplace-01
+    hints:
+    - 在极小点附近把 φ 写成 φ₀ + φ''/2 (t − t₀)²
+    - 平移与伸缩后积分化为 ∫ e^{−u²} du
+    - 这解释了 √(2π/(nφ'')) 这个主因子的来源
+    distractors:
+    - 漏掉 n 的平方根因子
+    - 把 φ'' 写成 φ
+  layers:
+    L1: 问『Laplace 方法的主导项来自哪里』；选项：φ 的极小点附近 / 区间端点 / 全体平均。
+    L2: 用『指数把贡献集中到极小点附近，二阶展开化为高斯核』句式补全。
+    L3: 只开放 Gauss 积分的已证桥接；Laplace 方法的一般声明不存在，保持阻塞。
+    L4: 已证部分可独立复现；Laplace 方法仍是未形式化扩展。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能说出 Laplace 方法主导项的来源与主因子形式。
+    L2: 能补全句式并说明为何化为高斯核。
+    L3: 完成已证部分的桥接并明确其范围；不计作 Laplace 方法证明完成。
+    L4: 已证部分和 Laplace 方法部分分别评估，禁止把已证部分当定理证明。
+  generic_formal_status: blocked_declaration_absent
+- id: ch11-bessel
+  name: Bessel 函数及其渐近
+  label: 定理 11.5（Bessel 函数的渐近）
+  statement: J_ν(z) = Σ_{k≥0} (−1)^k/(k!Γ(k+ν+1)) (z/2)^{2k+ν}；当 ν 固定、z → ∞ 时 J_ν(z) ~ √(2/(πz)) cos(z − νπ/2 − π/4)
+  lean_name: null
+  source: 第 11 章 单元四
+  text_anchor: 定理 11.5
+  difficulty: 5
+  depends:
+  - ch11-laplace
+  steps:
+  - id: ch11-bessel-01
+    kind: conceptual
+    lemma: 级数定义与整性
+    intent: 说明 Bessel 函数的级数定义及其作为整函数的性质。
+    difficulty: 4
+    depends:
+    - ch11-laplace-01
+    hints:
+    - 级数的收敛半径为无穷
+    - 在 z = 0 处有分支点 z^ν
+    - 它是圆盘上拉普拉斯方程的分离变量解
+    distractors:
+    - 认为级数只在有限半径内收敛
+    - 漏掉 Γ 因子
+  - id: ch11-bessel-02
+    kind: conceptual
+    lemma: 大参数的渐近
+    intent: 说明 Bessel 函数在大自变量时的渐近行为及其振荡性质。
+    difficulty: 5
+    depends:
+    - ch11-bessel-01
+    hints:
+    - 渐近由积分表示的驻相分析给出
+    - 出现 √(2/(πz)) 的平方根衰减
+    - 相位 z − νπ/2 − π/4 来自鞍点的几何
+    distractors:
+    - 漏掉 π/4 的相位偏移
+    - 认为渐近是单调衰减而非振荡
+  layers:
+    L1: 问『J_ν(z) 在 z → ∞ 时的行为』；选项：√(2/(πz))cos(…) / 指数衰减 / 常数。
+    L2: 用『驻相分析给出平方根衰减与相位偏移』句式补全。
+    L3: 只开放已证桥接；Bessel 函数的一般声明不存在，保持阻塞。
+    L4: 已证部分可独立复现；Bessel 渐近仍是未形式化扩展。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能说出 Bessel 渐近的振幅与相位。
+    L2: 能补全句式并指出所用工具。
+    L3: 完成已证部分的桥接并明确其范围；不计作 Bessel 渐近证明完成。
+    L4: 已证部分和 Bessel 渐近部分分别评估，禁止把已证部分当定理证明。
+  generic_formal_status: blocked_declaration_absent
+- id: ch11-airy
+  name: Airy 函数与转折点
+  label: 定理 11.6（Airy 函数）
+  statement: Ai(x) 与 Bi(x) 是 y'' = xy 的解；Ai(x) ~ (1/(2√π)) x^{−1/4} e^{−2x^{3/2}/3}（x → +∞），x = 0 是转折点
+  lean_name: null
+  source: 第 11 章 单元五
+  text_anchor: 定理 11.6
+  difficulty: 5
+  depends:
+  - ch11-bessel
+  steps:
+  - id: ch11-airy-01
+    kind: conceptual
+    lemma: 方程、解与 WKB 渐近
+    intent: 说明 Airy 方程的解及其在大正数方向上的 WKB 渐近。
+    difficulty: 5
+    depends:
+    - ch11-bessel-02
+    hints:
+    - WKB 给出 e^{±∫√x dx} 的形式
+    - 幂次修正给出 x^{−1/4}
+    - Ai 衰减、Bi 增长
+    distractors:
+    - 把两个解的渐近写反
+    - 漏掉 x^{−1/4} 因子
+  - id: ch11-airy-02
+    kind: conceptual
+    lemma: 转折点现象
+    intent: 说明转折点 x = 0 处 Airy 解从振荡变为指数衰减。
+    difficulty: 5
+    depends:
+    - ch11-airy-01
+    hints:
+    - x < 0 时方程变为振荡型
+    - 转折点处 WKB 失效，需要 Airy 函数本身
+    - 这解释了"为什么需要特殊函数"
+    distractors:
+    - 认为转折点两侧行为相同
+    - 把转折点写成 x = 1
+  layers:
+    L1: 问『Airy 方程的转折点在哪』；选项：x = 0 / x = 1 / 无转折点。
+    L2: 用『x < 0 时振荡、x > 0 时指数衰减，转折点处 WKB 失效』句式补全。
+    L3: 只开放已证桥接；Airy 函数的一般声明不存在，保持阻塞。
+    L4: 已证部分可独立复现；Airy 渐近仍是未形式化扩展。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能指出转折点并描述两侧行为。
+    L2: 能补全句式并说明转折点的意义。
+    L3: 完成已证部分的桥接并明确其范围；不计作 Airy 渐近证明完成。
+    L4: 已证部分和 Airy 部分分别评估，禁止把已证部分当定理证明。
+  generic_formal_status: blocked_declaration_absent
+- id: ch11-hardy-ramanujan
+  name: 分拆函数与 Hardy–Ramanujan 渐近
+  label: 定理 11.7（Hardy–Ramanujan 渐近）
+  statement: 设 p(n) 为分拆数，则 p(n) ~ (1/(4n√3)) e^{π√(2n/3)}；更精确地 e^{π√(2n/3)}/(4n√3) 乘以一个振荡因子
+  lean_name: null
+  source: 第 11 章 单元六
+  text_anchor: 定理 11.7
+  difficulty: 5
+  depends:
+  - ch11-laplace
+  steps:
+  - id: ch11-partition-01
+    kind: conceptual
+    lemma: 分拆数的生成函数
+    intent: 说明分拆数的生成函数及其在单位圆外的发散行为。
+    difficulty: 4
+    depends:
+    - ch11-laplace-01
+    hints:
+    - 生成函数是 ∏_{k≥1} (1 − z^k)^{−1}
+    - 单位圆是自然的奇异边界
+    - 圆周上的模几乎处处为 1 导致发散
+    distractors:
+    - 认为生成函数在 |z| = 1 上收敛
+    - 漏掉乘积的无穷性
+  - id: ch11-partition-02
+    kind: conceptual
+    lemma: 圆周方法与渐近公式
+    intent: 说明用圆周方法（取单位圆上的半径）得到 Hardy–Ramanujan 渐近的过程。
+    difficulty: 5
+    depends:
+    - ch11-partition-01
+    hints:
+    - 取 z = re^{iθ} 并在 r → 1 时估计
+    - 主导贡献来自 θ = 0
+    - 给出 e^{π√(2n/3)}/(4n√3) 主项
+    distractors:
+    - 把主项写成 e^{π√(2n)}
+    - 漏掉 4n√3 的分母
+  layers:
+    L1: 问『p(n) 的渐近主项是什么』；选项：e^{π√(2n/3)}/(4n√3) / 2^n / n^{−1}。
+    L2: 用『取生成函数在单位圆上并由 θ = 0 的主导贡献给出主项』句式补全。
+    L3: 只开放已证桥接；Hardy–Ramanujan 渐近的一般声明不存在，保持阻塞。
+    L4: 已证部分可独立复现；分拆渐近仍是未形式化扩展。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能写出分拆数的渐近主项并说明其来源。
+    L2: 能补全句式并指出圆周方法的作用。
+    L3: 完成已证部分的桥接并明确其范围；不计作分拆渐近证明完成。
+    L4: 已证部分和分拆渐近部分分别评估，禁止把已证部分当定理证明。
+  generic_formal_status: blocked_declaration_absent

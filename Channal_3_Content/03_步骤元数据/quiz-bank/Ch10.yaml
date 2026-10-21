@@ -1,0 +1,439 @@
+# 题库（quiz-bank）：Ch10 · 复分析的应用：Fourier 分析
+# schema 对应 design.md §2.3.2；stepId 必须存在于 proof-ir（加载器校验对齐）。
+# 防泄露分层：answer/candidates/reference/blanks/l2check 仅服务端内存持有，永不下发。
+chapter_key: ch10
+steps:
+  # ---------------- Fourier 变换的基本性质 ----------------
+  - stepId: ch10-fourier-def-01
+    title: 关卡：Riemann–Lebesgue 引理
+    skeleton: |
+      open Complex Filter Topology MeasureTheory
+      open scoped FourierTransform Topology
+      -- 频谱在无穷远处趋于零。
+      example {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] (f : ℝ → E) :
+          Tendsto (𝓕 f) (Filter.cocompact ℝ) (𝓝 0) := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 填入给出 Riemann–Lebesgue 引理的引理
+        match: exact
+        answer: "exact Real.zero_at_infty_fourier f"
+    reference:
+      code: |
+        open Complex Filter Topology MeasureTheory
+        open scoped FourierTransform Topology
+        example {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] (f : ℝ → E) :
+            Tendsto (𝓕 f) (Filter.cocompact ℝ) (𝓝 0) := by
+          exact Real.zero_at_infty_fourier f
+      walkthrough:
+        - "把积分拆成实部与虚部两项，各自用 Riemann–Lebesgue 估计。"
+        - "尾部估计给出频谱随 |ξ| 趋于无穷而趋于零。"
+    blanks:
+      - layer: L1
+        slotKey: rl-decay
+        prompt: 判断：Riemann–Lebesgue 引理断言频谱在 |ξ| → ∞ 时趋于零。
+        answer: "趋于零"
+      - layer: L2
+        slotKey: rl-oscillate
+        prompt: 用一句话说明频谱衰减的原因。
+        answer: "振荡加快使正负部分互相抵消，积分值随之趋于零"
+    l2check:
+      type: keywords
+      mustInclude: ["抵消"]
+      mustExclude: []
+
+  - stepId: ch10-fourier-def-02
+    title: 关卡：频率侧的逼近恒等
+    skeleton: |
+      open Complex Filter Topology MeasureTheory
+      open scoped FourierTransform Topology
+      -- 频率侧的逼近恒等：核族在无穷远处集中。
+      example {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] (f : ℝ → E) :
+          Tendsto (fun w => ∫ v, 𝐞 (-(v * w)) • f v) (Filter.cocompact ℝ) (𝓝 0) := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 填入给出频率侧逼近恒等的引理
+        match: exact
+        answer: "exact Real.tendsto_integral_exp_smul_cocompact f"
+    reference:
+      code: |
+        open Complex Filter Topology MeasureTheory
+        open scoped FourierTransform Topology
+        example {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] (f : ℝ → E) :
+            Tendsto (fun w => ∫ v, 𝐞 (-(v * w)) • f v) (Filter.cocompact ℝ) (𝓝 0) := by
+          exact Real.tendsto_integral_exp_smul_cocompact f
+      walkthrough:
+        - "频率 w 越大，复指数振荡越快，正负抵消越彻底。"
+        - "这正是反演公式用这一族核做恒等分解的理由。"
+    blanks:
+      - layer: L1
+        slotKey: approx-where
+        prompt: 判断：逼近恒等说的是核族在频率 |w| → ∞ 时趋于零。
+        answer: "趋于零"
+      - layer: L2
+        slotKey: approx-why
+        prompt: 用一句话说明核族在无穷远处集中的原因。
+        answer: "频率越大振荡越快，正负抵消使积分值趋于零"
+    l2check:
+      type: keywords
+      mustInclude: ["振荡"]
+      mustExclude: []
+
+  # ---------------- 反演公式 ----------------
+  - stepId: ch10-fourier-inversion-01
+    title: 关卡：Fourier 反演公式
+    skeleton: |
+      open Complex Filter Topology MeasureTheory
+      open scoped FourierTransform Topology
+      -- 反演公式：频谱完全决定原函数。
+      example {f : ℝ → ℂ} (hc : Continuous f)
+          (hi : Integrable f volume) (hf : Integrable (𝓕 f) volume) :
+          𝓕⁻ (𝓕 f) = f := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 填入给出反演公式的引理（连续性、可积性、频谱可积性三条前提）
+        match: exact
+        answer: "exact Continuous.fourierInv_fourier_eq hc hi hf"
+    reference:
+      code: |
+        open Complex Filter Topology MeasureTheory
+        open scoped FourierTransform Topology
+        example {f : ℝ → ℂ} (hc : Continuous f)
+            (hi : Integrable f volume) (hf : Integrable (𝓕 f) volume) :
+            𝓕⁻ (𝓕 f) = f := by
+          exact Continuous.fourierInv_fourier_eq hc hi hf
+      walkthrough:
+        - "把 f 写成傅里叶核族的线性组合，再用逼近恒等回到原点。"
+        - "连续性保证逐点收敛，可积性保证积分良好定义。"
+    blanks:
+      - layer: L1
+        slotKey: inv-continuity
+        prompt: 判断：反演公式中"连续"这一前提的作用是保证逐点收敛。
+        answer: "保证逐点收敛"
+      - layer: L2
+        slotKey: inv-sketch
+        prompt: 用一句话写出反演公式的证明思路。
+        answer: "用傅里叶核族分解 f，再用逼近恒等回到原点"
+    l2check:
+      type: keywords
+      mustInclude: ["逼近恒等"]
+      mustExclude: []
+
+  - stepId: ch10-fourier-inversion-02
+    title: 关卡：二次变换
+    skeleton: |
+      open Complex Filter Topology MeasureTheory
+      open scoped FourierTransform Topology
+      -- 正变换与反演变换互为逆运算。
+      example {f : ℝ → ℂ} (hc : Continuous f)
+          (hi : Integrable f volume) (hf : Integrable (𝓕 f) volume) :
+          𝓕 (𝓕⁻ f) = f := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 填入给出二次变换的引理
+        match: exact
+        answer: "exact Continuous.fourier_fourierInv_eq hc hi hf"
+    reference:
+      code: |
+        open Complex Filter Topology MeasureTheory
+        open scoped FourierTransform Topology
+        example {f : ℝ → ℂ} (hc : Continuous f)
+            (hi : Integrable f volume) (hf : Integrable (𝓕 f) volume) :
+            𝓕 (𝓕⁻ f) = f := by
+          exact Continuous.fourier_fourierInv_eq hc hi hf
+      walkthrough:
+        - "在反演公式中把 f 换成 𝓕⁻ f 即得。"
+        - "归一化取 2π 时正反变换完全对称。"
+    blanks:
+      - layer: L1
+        slotKey: double-transform
+        prompt: 判断：二次变换说明正变换与反演变换互为逆运算。
+        answer: "互为逆运算"
+      - layer: L2
+        slotKey: double-transform-why
+        prompt: 用一句话说明二次变换如何由反演公式得到。
+        answer: "在反演公式中把 f 换成反演变换作用后的函数"
+    l2check:
+      type: keywords
+      mustInclude: ["反演"]
+      mustExclude: []
+
+  # ---------------- Poisson 求和公式 ----------------
+  - stepId: ch10-poisson-summation-01
+    title: 关卡：Poisson 求和公式（一般形式）
+    skeleton: |
+      open Complex Filter Topology MeasureTheory
+      open scoped FourierTransform Topology
+      -- 周期化之和等于频谱在整数点处按相位加权的和。
+      example {f : C(ℝ, ℂ)}
+          (hf : ∀ K : TopologicalSpace.Compacts ℝ,
+            Summable fun n : ℤ => ‖(f.comp (ContinuousMap.addRight n)).restrict K‖)
+          (h_sum : Summable fun n : ℤ => 𝓕 (f : ℝ → ℂ) n) (x : ℝ) :
+          ∑' n : ℤ, f (x + n) = ∑' n : ℤ, 𝓕 (f : ℝ → ℂ) n * fourier n (x : UnitAddCircle) := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 填入给出 Poisson 求和公式的引理（周期化可和性 + 频谱可和性）
+        match: exact
+        answer: "exact Real.tsum_eq_tsum_fourier hf h_sum x"
+    reference:
+      code: |
+        open Complex Filter Topology MeasureTheory
+        open scoped FourierTransform Topology
+        example {f : C(ℝ, ℂ)}
+            (hf : ∀ K : TopologicalSpace.Compacts ℝ,
+              Summable fun n : ℤ => ‖(f.comp (ContinuousMap.addRight n)).restrict K‖)
+            (h_sum : Summable fun n : ℤ => 𝓕 (f : ℝ → ℂ) n) (x : ℝ) :
+            ∑' n : ℤ, f (x + n) = ∑' n : ℤ, 𝓕 (f : ℝ → ℂ) n * fourier n (x : UnitAddCircle) := by
+          exact Real.tsum_eq_tsum_fourier hf h_sum x
+      walkthrough:
+        - "把 f 周期化得到 ∑ f(x+n)，它的第 n 个傅里叶系数正是 𝓕 f(n)。"
+        - "再用反演公式在 x 处取值即得求和公式。"
+    blanks:
+      - layer: L1
+        slotKey: poisson-lhs
+        prompt: 判断：Poisson 求和公式左边的 ∑ f(x+n) 是 f 的周期化。
+        answer: "周期化"
+      - layer: L2
+        slotKey: poisson-sketch
+        prompt: 用一句话写出 Poisson 求和公式的证明思路。
+        answer: "周期化的傅里叶系数即 𝓕 f 在整数点的取值，再用反演公式取值"
+    l2check:
+      type: keywords
+      mustInclude: ["周期化"]
+      mustExclude: []
+
+  - stepId: ch10-poisson-summation-02
+    title: 关卡：Poisson 求和公式（Schwartz 版本）
+    skeleton: |
+      open Complex Filter Topology MeasureTheory
+      open scoped FourierTransform Topology
+      -- Schwartz 空间上求和公式自动成立。
+      example (f : SchwartzMap ℝ ℂ) (x : ℝ) :
+          ∑' n : ℤ, f (x + n) = ∑' n : ℤ, 𝓕 f n * fourier n (x : UnitAddCircle) := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 填入 Schwartz 空间版本的 Poisson 求和公式
+        match: exact
+        answer: "exact SchwartzMap.tsum_eq_tsum_fourier f x"
+    reference:
+      code: |
+        open Complex Filter Topology MeasureTheory
+        open scoped FourierTransform Topology
+        example (f : SchwartzMap ℝ ℂ) (x : ℝ) :
+            ∑' n : ℤ, f (x + n) = ∑' n : ℤ, 𝓕 f n * fourier n (x : UnitAddCircle) := by
+          exact SchwartzMap.tsum_eq_tsum_fourier f x
+      walkthrough:
+        - "Schwartz 衰减保证周期化逐点绝对收敛，系数与变换值都存在。"
+        - "因此无需再逐条验证可和性假设。"
+    blanks:
+      - layer: L1
+        slotKey: schwartz-extra
+        prompt: 判断：在 Schwartz 空间上，Poisson 求和公式不需要额外的可和性假设。
+        answer: "不需要额外可和性假设"
+      - layer: L2
+        slotKey: schwartz-why
+        prompt: 用一句话说明为什么可以省去可和性假设。
+        answer: "Schwartz 衰减保证周期化逐点绝对收敛"
+    l2check:
+      type: keywords
+      mustInclude: ["衰减"]
+      mustExclude: []
+
+  - stepId: ch10-poisson-summation-03
+    title: 关卡：Poisson 求和公式的 x = 0 特例
+    skeleton: |
+      open Complex Filter Topology MeasureTheory
+      open scoped FourierTransform Topology
+      -- 取 x = 0：整数点处的值之和等于频谱在整数点处的值之和。
+      example {f : C(ℝ, ℂ)}
+          (hf : ∀ K : TopologicalSpace.Compacts ℝ,
+            Summable fun n : ℤ => ‖(f.comp (ContinuousMap.addRight n)).restrict K‖)
+          (h_sum : Summable fun n : ℤ => 𝓕 (f : ℝ → ℂ) n) :
+          ∑' n : ℤ, f n = ∑' n : ℤ, 𝓕 (f : ℝ → ℂ) n * fourier n (0 : UnitAddCircle) := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 填入由一般形式取 x = 0 得到的结论
+        match: exact
+        answer: "simpa using (Real.tsum_eq_tsum_fourier hf h_sum 0)"
+    reference:
+      code: |
+        open Complex Filter Topology MeasureTheory
+        open scoped FourierTransform Topology
+        example {f : C(ℝ, ℂ)}
+            (hf : ∀ K : TopologicalSpace.Compacts ℝ,
+              Summable fun n : ℤ => ‖(f.comp (ContinuousMap.addRight n)).restrict K‖)
+            (h_sum : Summable fun n : ℤ => 𝓕 (f : ℝ → ℂ) n) :
+            ∑' n : ℤ, f n = ∑' n : ℤ, 𝓕 (f : ℝ → ℂ) n * fourier n (0 : UnitAddCircle) := by
+          simpa using (Real.tsum_eq_tsum_fourier hf h_sum 0)
+      walkthrough:
+        - "把 x = 0 代入一般形式，左边化为 f(n) 之和。"
+        - "右边相位因子在 x = 0 处取 1。"
+    blanks:
+      - layer: L1
+        slotKey: poisson-zero
+        prompt: 判断：取 x = 0 时右边不再带相位因子。
+        answer: "相位因子取 1"
+      - layer: L2
+        slotKey: poisson-zero-why
+        prompt: 用一句话说明 x = 0 特例与一般形式的关系。
+        answer: "把 x = 0 代入一般形式并用零加法化简"
+    l2check:
+      type: keywords
+      mustInclude: ["代入"]
+      mustExclude: []
+
+  # ---------------- Zeta 函数方程 ----------------
+  - stepId: ch10-zeta-funeq-01
+    title: 关卡：Zeta 函数方程
+    skeleton: |
+      open Complex Filter Topology MeasureTheory
+      -- Zeta 函数把 s 与 1 − s 联系起来。
+      example {s : ℂ} (hs : ∀ n : ℕ, s ≠ -(n : ℂ)) (hs' : s ≠ 1) :
+          riemannZeta (1 - s)
+            = 2 * (2 * (Real.pi : ℂ)) ^ (-s) * Complex.Gamma s
+              * Complex.cos ((Real.pi : ℂ) * s / 2) * riemannZeta s := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 填入给出 Zeta 函数方程的引理（排除负整数与 1 两个前提）
+        match: exact
+        answer: "exact riemannZeta_one_sub hs hs'"
+    reference:
+      code: |
+        open Complex Filter Topology MeasureTheory
+        example {s : ℂ} (hs : ∀ n : ℕ, s ≠ -(n : ℂ)) (hs' : s ≠ 1) :
+            riemannZeta (1 - s)
+              = 2 * (2 * (Real.pi : ℂ)) ^ (-s) * Complex.Gamma s
+                * Complex.cos ((Real.pi : ℂ) * s / 2) * riemannZeta s := by
+          exact riemannZeta_one_sub hs hs'
+      walkthrough:
+        - "函数方程在 Re s > 1 成立，再由解析延拓推广到全平面。"
+        - "乘子 2(2π)^{−s}Γ(s)cos(πs/2) 来自 Mellin 变换与 Gamma 积分。"
+    blanks:
+      - layer: L1
+        slotKey: zeta-symmetry
+        prompt: 判断：Zeta 函数方程把 ζ 的 s 点与 1 − s 点联系起来。
+        answer: "s 与 1 − s"
+      - layer: L2
+        slotKey: zeta-factor
+        prompt: 用一句话说明函数方程中 Gamma 因子的来源。
+        answer: "由 Mellin 变换与 Gamma 积分相乘得到"
+    l2check:
+      type: keywords
+      mustInclude: ["Mellin"]
+      mustExclude: []
+
+  # ---------------- 热核与频谱 ----------------
+  - stepId: ch10-heat-equation-01
+    title: 关卡：指数核的可积性
+    skeleton: |
+      open Complex Filter Topology MeasureTheory
+      -- 指数核在整条实轴上绝对可积。
+      example : Integrable ComplexToolkit.laplaceKernel := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 填入给出指数核可积性的引理
+        match: exact
+        answer: "exact ComplexToolkit.integrable_laplaceKernel"
+    reference:
+      code: |
+        open Complex Filter Topology MeasureTheory
+        example : Integrable ComplexToolkit.laplaceKernel := by
+          exact ComplexToolkit.integrable_laplaceKernel
+      walkthrough:
+        - "正半轴上 e^{−2πx} 与指数核可比较，负半轴同理。"
+        - "可积性保证其傅里叶变换良好定义。"
+    blanks:
+      - layer: L1
+        slotKey: kernel-integrable
+        prompt: 判断：指数核 e^{−2π|x|} 在整条实轴上绝对可积。
+        answer: "绝对可积"
+      - layer: L2
+        slotKey: kernel-integrable-why
+        prompt: 用一句话说明指数核可积性的证明思路。
+        answer: "在正负半轴上分别与可积的指数函数比较"
+    l2check:
+      type: keywords
+      mustInclude: ["比较"]
+      mustExclude: []
+
+  - stepId: ch10-heat-equation-02
+    title: 关卡：指数核的频谱
+    skeleton: |
+      open Complex Filter Topology MeasureTheory
+      open scoped FourierTransform Topology
+      -- 指数核的频谱是洛伦兹型。
+      example (w : ℝ) :
+          𝓕 ComplexToolkit.laplaceKernel w = ((Real.pi * (1 + w ^ 2)) : ℂ)⁻¹ := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 填入给出指数核频谱公式的引理
+        match: exact
+        answer: "exact ComplexToolkit.fourier_laplaceKernel w"
+    reference:
+      code: |
+        open Complex Filter Topology MeasureTheory
+        open scoped FourierTransform Topology
+        example (w : ℝ) :
+            𝓕 ComplexToolkit.laplaceKernel w = ((Real.pi * (1 + w ^ 2)) : ℂ)⁻¹ := by
+          exact ComplexToolkit.fourier_laplaceKernel w
+      walkthrough:
+        - "把积分按 x ≥ 0 与 x < 0 拆开，两段都是指数与复指数的乘积。"
+        - "部分分式分解给出 1/(1+w²) 的形状。"
+    blanks:
+      - layer: L1
+        slotKey: kernel-spectrum
+        prompt: 判断：指数核的频谱是洛伦兹型 π(1+ξ²)^{−1}。
+        answer: "洛伦兹型"
+      - layer: L2
+        slotKey: kernel-spectrum-why
+        prompt: 用一句话说明频谱计算的关键步骤。
+        answer: "按正负半轴拆分积分后作部分分式分解"
+    l2check:
+      type: keywords
+      mustInclude: ["拆分"]
+      mustExclude: []
+
+  - stepId: ch10-heat-equation-03
+    title: 关卡：指数核频谱的可积性
+    skeleton: |
+      open Complex Filter Topology MeasureTheory
+      open scoped FourierTransform Topology
+      -- 频谱也可积，热核卷积因此良好定义。
+      example : Integrable (𝓕 ComplexToolkit.laplaceKernel) := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 填入给出频谱可积性的引理
+        match: exact
+        answer: "exact ComplexToolkit.integrable_fourier_laplaceKernel"
+    reference:
+      code: |
+        open Complex Filter Topology MeasureTheory
+        open scoped FourierTransform Topology
+        example : Integrable (𝓕 ComplexToolkit.laplaceKernel) := by
+          exact ComplexToolkit.integrable_fourier_laplaceKernel
+      walkthrough:
+        - "(1+ξ²)^{−1} 在实轴上可积，乘以常数不改变可积性。"
+        - "这一步把时域卷积与频域乘法对齐。"
+    blanks:
+      - layer: L1
+        slotKey: spectrum-integrable
+        prompt: 判断：指数核的频谱同样可积。
+        answer: "可积"
+      - layer: L2
+        slotKey: spectrum-integrable-why
+        prompt: 用一句话说明频谱可积性带来的好处。
+        answer: "时域卷积与频域乘法因此都良好定义"
+    l2check:
+      type: keywords
+      mustInclude: ["卷积"]
+      mustExclude: []

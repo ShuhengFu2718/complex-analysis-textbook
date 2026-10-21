@@ -1,0 +1,294 @@
+# appB: 附录 B 单连通性与 Jordan 曲线定理。阅读材料，不做主线要求。
+# 定理与步骤 id 与教材单元索引中的 entryRefs 一一对应；本章无 Lean 声明，全部按 blocked_declaration_absent 登记。
+chapter: 14
+chapter_key: appB
+title: 单连通性与 Jordan 曲线定理（阅读材料）
+entry_layer: L3
+source:
+  textbook: 01_教材正文/_units/appB
+  statements: null
+  proofs: null
+  lean_toolchain: v4.34.1
+layers:
+  L1:
+    name: 纸笔层
+    audience: 全体学生
+    enabled: true
+    description: 只给出命题、当前目标与候选引理；学生用自然语言说明下一步，或从选项中选出关键引理。无需安装任何工具。
+    answer_form: 选择 / 一句话
+    grading: 选项匹配或人工
+  L2:
+    name: 受控自然语言层（Verbose Lean 中文短语）
+    audience: 选学
+    enabled: true
+    description: 用固定句式引用定义与已证引理，写出证明骨架。
+    answer_form: 中文短语
+    grading: 人工
+  L3:
+    name: Lean 填空层
+    audience: 选学（C 层）
+    enabled: false
+    description: 本章为阅读材料，标准库中无对应声明，L3 层不开放。
+    answer_form: 代码片段
+    grading: 编译器
+  L4:
+    name: 从零构造层
+    audience: 拔高
+    enabled: true
+    description: 仅给命题，学生独立写出完整 Lean 证明。
+    answer_form: 完整 Lean 证明
+    grading: 编译器
+theorems:
+- id: appb-simply-connected
+  name: 单连通性的等价刻画
+  label: 定理 B.1（单连通性的等价刻画）
+  statement: 区域 Ω 单连通，当且仅当其补集的每个连通分支都包含无穷远点；等价地，Ω 中任何闭曲线的环绕数为零
+  lean_name: null
+  source: 附录 B 单元一
+  text_anchor: 定理 B.1
+  difficulty: 3
+  depends: []
+  steps:
+  - id: appb-simply-01
+    kind: conceptual
+    lemma: 补集分支刻画
+    intent: 说明单连通性的补集刻画及其几何含义。
+    difficulty: 3
+    depends: []
+    hints:
+    - 补集的每个有界分支都会让一条闭曲线绕它一圈
+    - 反过来绕数为零的闭曲线可以在区域内缩成一点
+    - 这给出"洞"的形式化含义
+    distractors:
+    - 认为单连通就是连通
+    - 误以为闭集也算单连通区域
+  - id: appb-simply-02
+    kind: conceptual
+    lemma: 逐点等价与判别法
+    intent: 说明单连通性的逐点等价刻画与常用判别法。
+    difficulty: 3
+    depends:
+    - appb-simply-01
+    hints:
+    - 常用判别是"补集在无穷远连通"
+    - 逐点版本写作"每个点都能被 Ω 中的一条折线连到同一参考点"
+    - 这让判别可以被局部使用
+    distractors:
+    - 认为判别法只对凸集成立
+    - 漏掉"每个点"这一量词
+  layers:
+    L1: 问『Ω 单连通等价于什么』；选项：补集的每个分支都含无穷远点 / Ω 是凸集 / Ω 有界。
+    L2: 用『补集的有界分支允许闭曲线绕行，绕数为零才可缩成一点』句式补全。
+    L3: 本章为阅读材料，L3 层不开放。
+    L4: 可独立复现纸笔论证；标准库中无对应声明。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能说出单连通性的补集刻画。
+    L2: 能补全句式并说明"绕数为零"的含义。
+    L3: 不开放。
+    L4: 纸笔论证可复现；不要求形式化。
+  generic_formal_status: blocked_declaration_absent
+- id: appb-winding
+  name: 缠绕数与指数映射
+  label: 定理 B.2（缠绕数）
+  statement: 对闭曲线 γ 与 a ∉ γ，Ind(γ, a) = (1/2πi)∮_γ dz/(z − a)；它在 a 处局部常值，且沿曲线连续变化
+  lean_name: null
+  source: 附录 B 单元二
+  text_anchor: 定理 B.2
+  difficulty: 4
+  depends:
+  - appb-simply-connected
+  steps:
+  - id: appb-winding-01
+    kind: conceptual
+    lemma: 指数映射与绕数
+    intent: 说明指数映射如何给出绕数的整数性。
+    difficulty: 4
+    depends:
+    - appb-simply-01
+    hints:
+    - 沿 γ 连续选取 log(z − a) 的分支
+    - 指数映射把 γ 映到单位圆
+    - 总转过的圈数必为整数
+    distractors:
+    - 认为绕数一般是实数
+    - 漏掉 a 不在曲线上的前提
+  - id: appb-winding-02
+    kind: conceptual
+    lemma: 绕数的变化规律
+    intent: 说明绕数在曲线与点的变动中如何变化。
+    difficulty: 4
+    depends:
+    - appb-winding-01
+    hints:
+    - 点跨过曲线时绕数跳变 1
+    - 曲线在点不穿过时绕数不变
+    - 这是辐角原理的几何版本
+    distractors:
+    - 认为绕数连续变化
+    - 把跳变量写成 2
+  layers:
+    L1: 问『Ind(γ, a) 的取值是什么』；选项：整数 / 实数 / 复数。
+    L2: 用『沿曲线连续选取对数分支，指数映射绕单位圆的圈数为整数』句式补全。
+    L3: 本章为阅读材料，L3 层不开放。
+    L4: 可独立复现纸笔论证；标准库中无对应声明。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能说出绕数的定义与整数性来源。
+    L2: 能补全句式并说明绕数的变化规律。
+    L3: 不开放。
+    L4: 纸笔论证可复现；不要求形式化。
+  generic_formal_status: blocked_declaration_absent
+- id: appb-jordan
+  name: Jordan 曲线定理
+  label: 定理 B.3（Jordan 曲线定理）
+  statement: 简单闭曲线在平面中把其余部分分为恰好两个连通分支：内部（有界）与外部（无界）
+  lean_name: null
+  source: 附录 B 单元三
+  text_anchor: 定理 B.3
+  difficulty: 5
+  depends:
+  - appb-winding
+  steps:
+  - id: appb-jordan-01
+    kind: conceptual
+    lemma: 内外两分支的划分
+    intent: 说明 Jordan 曲线定理的结论及其两个分支的特征。
+    difficulty: 5
+    depends:
+    - appb-winding-02
+    hints:
+    - 内部是曲线绕数为 1 的点集
+    - 外部是绕数为 0 的点集
+    - 外部含无穷远点，内部有界
+    distractors:
+    - 认为外部有界
+    - 认为内部可以有多于一个分支
+  - id: appb-jordan-02
+    kind: conceptual
+    lemma: 证明思路与困难
+    intent: 说明 Jordan 曲线定理的证明思路与它为什么在复分析中显得"重"。
+    difficulty: 5
+    depends:
+    - appb-jordan-01
+    hints:
+    - 经典证明用 Schoenflies 定理或 Brouwer 不动点
+    - 关键难点在于"简单"这一正则性假设
+    - 在实变拓扑里这是最难的平面定理之一
+    distractors:
+    - 认为它有初等证明
+    - 把它与辐角原理混为一谈
+  layers:
+    L1: 问『Jordan 曲线把平面分成几块』；选项：恰好两块（内部与外部） / 一块 / 三块。
+    L2: 用『内部是绕数为 1 的点集，外部是绕数为 0 且含无穷远的点集』句式补全。
+    L3: 本章为阅读材料，L3 层不开放。
+    L4: 可独立复现纸笔论证；标准库中无对应声明。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能说出 Jordan 曲线的两块结构与各自特征。
+    L2: 能补全句式并说明绕数的作用。
+    L3: 不开放。
+    L4: 纸笔论证可复现；不要求形式化。
+  generic_formal_status: blocked_declaration_absent
+- id: appb-cauchy-general
+  name: Cauchy 定理的一般形式
+  label: 定理 B.4（Cauchy 积分定理的一般形式）
+  statement: 若 f 在区域 Ω 上全纯且 γ 是 Ω 中的闭曲线，则 ∮_γ f dz = 0；特别地，当 Ω 单连通时该结论对任意闭曲线成立
+  lean_name: null
+  source: 附录 B 单元四
+  text_anchor: 定理 B.4
+  difficulty: 3
+  depends:
+  - appb-jordan
+  steps:
+  - id: appb-cauchy-01
+    kind: conceptual
+    lemma: 闭曲线上的积分
+    intent: 说明 Cauchy 积分定理在任意闭曲线形式下的内容与它和单连通的关系。
+    difficulty: 3
+    depends:
+    - appb-jordan-01
+    hints:
+    - 把闭曲线拆成简单闭曲线
+    - 每条简单闭曲线按 Jordan 定理分成内外
+    - 内部被 f 的全纯性与 Cauchy–Goursat 消去
+    distractors:
+    - 认为必须假设 Ω 单连通才成立
+    - 混淆闭曲线与开路径
+  - id: appb-cauchy-02
+    kind: conceptual
+    lemma: 原函数的存在性
+    intent: 说明原函数存在与单连通性的等价性。
+    difficulty: 3
+    depends:
+    - appb-cauchy-01
+    hints:
+    - 闭路积分为零则路径无关
+    - 路径无关则可定义原函数
+    - 单连通是这一等价关系的常用充分条件
+    distractors:
+    - 认为任何区域上都有原函数
+    - 把原函数与反导数混为一谈
+  layers:
+    L1: 问『在区域上全纯的函数何时有原函数』；选项：区域单连通时必有 / 总是有 / 永没有。
+    L2: 用『闭路积分为零则路径无关，路径无关则定义原函数』句式补全。
+    L3: 本章为阅读材料，L3 层不开放。
+    L4: 可独立复现纸笔论证；标准库中无对应声明。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能说出原函数存在与单连通的关系。
+    L2: 能补全句式并说明路径无关的作用。
+    L3: 不开放。
+    L4: 纸笔论证可复现；不要求形式化。
+  generic_formal_status: blocked_declaration_absent
+- id: appb-residue-jordan
+  name: 留数定理与 Jordan 曲线的注记
+  label: 定理 B.5（留数定理的计数形式）
+  statement: 若 f 在简单闭曲线内部全纯、在边界上有可去奇点，则 ∮ f dz = 0；若内部有孤立奇点，则积分等于 2πi 乘以留数之和
+  lean_name: null
+  source: 附录 B 单元五
+  text_anchor: 定理 B.5
+  difficulty: 3
+  depends:
+  - appb-cauchy-general
+  steps:
+  - id: appb-residue-01
+    kind: conceptual
+    lemma: 围道与 Jordan 曲线的联系
+    intent: 说明 Jordan 定理如何在留数定理的证明中发挥作用。
+    difficulty: 3
+    depends:
+    - appb-cauchy-01
+    hints:
+    - 留数定理的证明需要把区域切成小片
+    - 每个小片的边界是简单闭曲线
+    - Jordan 定理保证"内部"定义良好
+    distractors:
+    - 认为留数定理不依赖 Jordan 定理
+    - 把留数定理说成是 Jordan 定理的推论
+  - id: appb-residue-02
+    kind: conceptual
+    lemma: 计数解释
+    intent: 说明辐角原理的计数解释及其与绕数的统一。
+    difficulty: 3
+    depends:
+    - appb-residue-01
+    hints:
+    - 辐角原理：∮ f'/f dz = 2πi(零点数 − 极点数)
+    - 这与绕数在点处的取值一致
+    - 二者是同一件事的两种说法
+    distractors:
+    - 把零点数与极点数写反
+    - 漏掉 2πi 因子
+  layers:
+    L1: 问『辐角原理中 ∮ f′/f dz 等于什么』；选项：2πi(零点数 − 极点数) / 2πi 零点数 / 0。
+    L2: 用『计数解释与绕数在点处的取值一致』句式补全。
+    L3: 本章为阅读材料，L3 层不开放。
+    L4: 可独立复现纸笔论证；标准库中无对应声明。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能写出辐角原理的计数形式。
+    L2: 能补全句式并说明它与绕数的统一。
+    L3: 不开放。
+    L4: 纸笔论证可复现；不要求形式化。
+  generic_formal_status: blocked_declaration_absent

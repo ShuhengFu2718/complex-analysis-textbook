@@ -1,0 +1,59 @@
+chapterKey: ch13
+title: Theta 函数及其应用
+segment: analysis
+order: 13
+units:
+  - unitId: ch13-u01
+    order: 1
+    title: Theta 函数的定义与收敛性
+    objectives:
+      - 会定义 Jacobi theta 函数并说明其绝对收敛性
+      - 会说明一致收敛与上半平面的全纯性
+      - 会把 theta 的级数解释为平方结构的计数母函数
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch13-theta-def]
+  - unitId: ch13-u02
+    order: 2
+    title: Theta 的周期性与模变换律
+    objectives:
+      - 会说明 2-周期性的来源与模群生成元 T、S
+      - 会说明 S 变换律及其与 Poisson 求和公式的关系
+      - 会说明平方根因子的来源与分支的确定
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch13-theta-periodic, ch13-theta-transform]
+  - unitId: ch13-u03
+    order: 3
+    title: 乘积公式与 Jacobi 恒等式
+    objectives:
+      - 会陈述 Jacobi 三重乘积与 theta 的乘积形式
+      - 会说明取对数比较系数这一证明技术
+      - 会说明 Jacobi 恒等式与椭圆曲线的对应
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch13-theta-product]
+  - unitId: ch13-u04
+    order: 4
+    title: 生成函数与二平方和
+    objectives:
+      - 会用生成函数说明 r₂(n) 的母函数关系
+      - 会说明二平方和定理的显式公式与因子 4 的来源
+      - 会说明该定理与 Fermat 两平方和定理的关系
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch13-theta-generating]
+  - unitId: ch13-u05
+    order: 5
+    title: 四平方和与表示数公式
+    objectives:
+      - 会用 theta 的四次幂说明 r₄(n) 的母函数关系
+      - 会陈述并说明 Jacobi 四平方定理
+      - 会说明维数 4 为何给出无特征修正的因子和公式
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch13-theta-four-squares]
+  - unitId: ch13-u06
+    order: 6
+    title: Theta 函数在物理中的应用
+    objectives:
+      - 会说明环面上热核与配分函数的 theta 表达
+      - 会用模变换说明低温—高温对偶
+      - 会说明 theta 作为玻色子计数母函数的双重身份
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch13-theta-physics]

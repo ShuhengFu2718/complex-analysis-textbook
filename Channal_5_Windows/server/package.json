@@ -1,0 +1,14 @@
+{
+  "name": "course-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Channel 5 课程数据库访问层：读取 proof-ir SSOT，提供课程/进度/笔记/讨论 REST API",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "js-yaml": "^4.1.0"
+  }
+}

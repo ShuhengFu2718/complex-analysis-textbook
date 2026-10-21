@@ -1,0 +1,212 @@
+# Gamma 函数的函数方程与反射公式
+
+## 引入
+
+上一单元我们把 $\Gamma$ 定义成一个积分并证明它在右半平面全纯。但积分定义有一个明显的不便：它只覆盖 $\operatorname{Re}s>0$，而且每次算一个新点都要重新做一次积分。我们希望找到一些**函数关系**，使得 $\Gamma$ 的值可以彼此互推，从而把计算和延拓都变成代数操作。
+
+本单元给出两条最基本的关系：
+
+- **函数方程** $\Gamma(s+1)=s\Gamma(s)$：把 $\Gamma$ 在 $s+1$ 处的值约化到 $s$ 处。它把 $\Gamma$ 的取值"纵向"串联起来，也是延拓到左半平面的引擎。
+- **反射公式** $\Gamma(s)\Gamma(1-s)=\dfrac{\pi}{\sin\pi s}$：把 $s$ 与 $1-s$ 处的值联系起来。它"横向"给出对称性，并在 $s=1/2$ 处直接给出 $\Gamma(1/2)=\sqrt{\pi}$。
+
+这两条关系再加上"$\Gamma$ 是 $\operatorname{Re}s>0$ 上对数凸的"这一条件，就唯一确定了 $\Gamma$——这是 Bohr–Mollerup 定理的内容，说明 $\Gamma$ 不是无数种插值中的任意一种，而是被结构强制出来的唯一选择。
+
+几何图景：把复平面上的点想象成一张网，函数方程是沿实方向平移 $1$ 的"链环"，反射公式是沿直线 $\operatorname{Re}s=1/2$ 的"镜像"。两条关系合起来，让 $\Gamma$ 在整个复平面上的取值彼此关联。
+
+## 严格陈述
+
+**定理 1（函数方程）** 对 $\operatorname{Re}s>0$，
+$$\Gamma(s+1)=s\,\Gamma(s).$$
+等价地，$\Gamma(s)=\dfrac{\Gamma(s+1)}{s}$，该式可用于把 $\Gamma$ 解析延拓到 $\operatorname{Re}s>-1$（$s\neq0$）。
+
+**定理 2（反射公式，Euler 反射公式）** 对一切非整数 $s$，
+$$\Gamma(s)\,\Gamma(1-s)=\frac{\pi}{\sin\pi s}.$$
+特别地，$\Gamma$ 在 $s=0,-1,-2,\dots$ 处有简单极点，在其他地方无极点；且 $\Gamma(s)\neq0$ 对一切 $s$ 成立。
+
+**推论 1（半整数值）** 对非负整数 $n$，
+$$\Gamma\!\left(n+\tfrac12\right)=\frac{(2n)!}{4^n n!}\sqrt{\pi},\qquad \Gamma\!\left(\tfrac12-n\right)=\frac{(-4)^n n!}{(2n)!}\sqrt{\pi}.$$
+
+**命题 1（Legendre 倍元公式）** 对 $\operatorname{Re}s>0$，
+$$\Gamma(s)\,\Gamma\!\left(s+\tfrac12\right)=2^{1-2s}\sqrt{\pi}\,\Gamma(2s).$$
+
+## 讲解与推理
+
+**第一，函数方程的证明。** 对 $\operatorname{Re}s>0$，
+$$\Gamma(s+1)=\int_0^\infty t^{s}e^{-t}dt.$$
+分部积分取 $u=t^{s}$，$dv=e^{-t}dt$，则 $du=st^{s-1}dt$，$v=-e^{-t}$：
+$$\int_0^\infty t^{s}e^{-t}dt=\Big[-t^{s}e^{-t}\Big]_0^\infty+s\int_0^\infty t^{s-1}e^{-t}dt.$$
+边界项为零：在 $t\to\infty$ 处 $t^{s}e^{-t}\to0$（指数衰减胜过幂增长），在 $t\to0$ 处 $t^{s}\to0$（$\operatorname{Re}s>0$）。所以 $\Gamma(s+1)=s\Gamma(s)$。
+
+**第二，函数方程也是延拓工具。** 关系 $\Gamma(s)=\Gamma(s+1)/s$ 的右端对 $\operatorname{Re}s>-1$（$s\neq0$）有定义：$\Gamma(s+1)$ 在 $\operatorname{Re}s>-1$ 上已知全纯。于是可以**用这条关系定义左半平面的 $\Gamma$**：在条带 $-1<\operatorname{Re}s<0$ 上令 $\Gamma(s):=\Gamma(s+1)/s$。由于右端在 $s=0$ 有简单极点（分子 $\Gamma(1)=1\neq0$），$\Gamma$ 在 $s=0$ 有简单极点，留数为 $1$。继续用 $\Gamma(s)=\Gamma(s+1)/s$ 逐条带向左推进，可得 $\Gamma$ 在 $\mathbb{C}\setminus\{0,-1,-2,\dots\}$ 上亚纯，在每个非正整数处有简单极点，$s=-n$ 处的留数为 $(-1)^n/n!$。
+
+**第三，反射公式的证明思路。** 直接对积分做换元可得一个漂亮证明。记
+$$B(p,q):=\int_0^1 u^{p-1}(1-u)^{q-1}du$$
+（下一单元的主角）。在 $\Gamma(p)\Gamma(q)=\int_0^\infty\int_0^\infty x^{p-1}y^{q-1}e^{-x-y}dx\,dy$ 中作变换 $x=uv,\,y=u(1-v)$（$u>0,\,0<v<1$），其 Jacobi 行列式为 $u$，得
+$$\Gamma(p)\Gamma(q)=\int_0^\infty u^{p+q-1}e^{-u}du\int_0^1 v^{p-1}(1-v)^{q-1}dv=\Gamma(p+q)B(p,q).$$
+这是下一单元的关系式。现在取 $q=1-p$（$0<p<1$），于是 $p+q=1$，$\Gamma(p+q)=\Gamma(1)=1$，故
+$$\Gamma(p)\Gamma(1-p)=B(p,1-p)=\int_0^1 v^{p-1}(1-v)^{-p}dv.$$
+作代换 $v=\dfrac{w}{1+w}$（$w>0$，$dv=\dfrac{dw}{(1+w)^2}$），则 $1-v=\dfrac{1}{1+w}$，于是
+$$B(p,1-p)=\int_0^\infty\left(\frac{w}{1+w}\right)^{p-1}\left(\frac{1}{1+w}\right)^{-p}\frac{dw}{(1+w)^2}=\int_0^\infty\frac{w^{p-1}}{1+w}dw.$$
+而这个积分是标准的主值/键孔围道积分，值为 $\dfrac{\pi}{\sin\pi p}$。于是对 $0<p<1$ 得反射公式，再由解析延拓推广到一切非整数 $s$。**证明的关键三步是：二重积分换元、$B$ 函数表示、标准围道积分。**
+
+**第四，反射公式直接给出极点与零点信息。** 右端 $\pi/\sin\pi s$ 在 $s=0,\pm1,\pm2,\dots$ 处有极点。左端 $\Gamma(1-s)$ 在 $1-s=0,-1,-2,\dots$ 即 $s=1,2,3,\dots$ 处有极点。所以对 $s=-n$（$n\ge0$），极点只能来自 $\Gamma(s)$，说明 $\Gamma$ 在 $s=0,-1,-2,\dots$ 有极点；对 $s=n\ge1$，极点来自 $\Gamma(1-s)$，$\Gamma(s)$ 在此处有限。至于零点：若某 $s_0$ 使 $\Gamma(s_0)=0$，则左端为零而右端有限非零（当 $s_0$ 非整数），矛盾。所以 $\Gamma$ 在全平面无零点。**"$\Gamma$ 无零点、极点恰在非正整数"** 是反射公式最重要的副产品。
+
+**第五，半整数值的推导。** 由 $\Gamma(1/2)=\sqrt{\pi}$ 与递推：
+$$\Gamma\!\left(n+\tfrac12\right)=\left(n-\tfrac12\right)\left(n-\tfrac32\right)\cdots\tfrac12\,\Gamma\!\left(\tfrac12\right).$$
+分子中出现 $\frac12\cdot\frac32\cdots\frac{2n-1}{2}=\frac{(2n)!}{4^n n!}$ 的化简（把每个奇数写成 $\frac{2k-1}{2}$，再乘 $2n$ 个偶数因子凑成 $(2n)!/4^n n!$），于是得推论 1 的第一式。第二式由反射公式 $\Gamma(1/2-n)=\pi/\big(\sin\pi(1/2-n)\Gamma(1/2+n)\big)$ 直接得到。例如 $\Gamma(1/2)=\sqrt\pi$，$\Gamma(3/2)=\frac{\sqrt\pi}{2}$，$\Gamma(5/2)=\frac{3\sqrt\pi}{4}$，$\Gamma(-1/2)=-2\sqrt\pi$。
+
+**第六，倍元公式的推导（补上命题 1 的证明）。** 命题 1 的经典证明要靠 $B$ 函数。第三点已经引入
+$$B(p,q):=\int_0^1u^{p-1}(1-u)^{q-1}du.$$
+取 $p=q=s$：
+$$B(s,s)=\int_0^1[x(1-x)]^{s-1}dx.$$
+作代换 $u=4x(1-x)$。在 $x\in[0,\tfrac12]$ 上 $u$ 从 $0$ 单调升到 $1$，且由 $4x(1-x)=u$ 解出 $x=\dfrac{1-\sqrt{1-u}}{2}$，于是
+$$4-8x=4\sqrt{1-u},\qquad dx=\frac{du}{4\sqrt{1-u}},\qquad x(1-x)=\frac u4.$$
+再利用 $x\mapsto1-x$ 的对称性把积分折半：
+$$B(s,s)=2\int_0^{1/2}\left(\frac u4\right)^{s-1}\frac{du}{4\sqrt{1-u}}=\frac{4^{1-s}}{2}\int_0^1u^{s-1}(1-u)^{-1/2}du=\frac{4^{1-s}}{2}B\!\left(s,\tfrac12\right).$$
+再把 $B$ 换成 $\Gamma$ 的比值：
+$$\frac{\Gamma(s)^2}{\Gamma(2s)}=\frac{4^{1-s}}{2}\cdot\frac{\Gamma(s)\Gamma(\tfrac12)}{\Gamma(s+\tfrac12)}.$$
+两边除以 $\Gamma(s)$ 并用 $\Gamma(\tfrac12)=\sqrt\pi$、$4^{1-s}/2=2^{1-2s}$，即得
+$$\Gamma(s)\Gamma\!\left(s+\tfrac12\right)=2^{1-2s}\sqrt\pi\,\Gamma(2s).$$
+**思路小结：把 $x(1-x)$ 当作新变量，是"对称性 → 换元 → $\Gamma$ 递推"这一套路的典范。**
+
+**第七，反射公式的来源：$\sin$ 究竟从哪里来。** 第三点我们已经把反射公式化为
+$$\Gamma(p)\Gamma(1-p)=B(p,1-p)=\int_0^\infty\frac{w^{p-1}}{1+w}dw\qquad(0<p<1).$$
+这个积分的收敛区间恰好是 $0<p<1$——正是两个 $\Gamma$ 都能定义的条带。现在看清两件事：
+
+- **为什么它关于 $p\leftrightarrow1-p$ 对称。** 作代换 $w=1/v$（$dw=-dv/v^2$），得
+$$\int_0^\infty\frac{w^{p-1}}{1+w}dw=\int_0^\infty\frac{v^{-p}}{1+v}dv.$$
+两式相加，把积分写成对称形式
+$$2\int_0^\infty\frac{w^{p-1}+w^{-p}}{1+w}dw,$$
+其被积函数在 $p\mapsto1-p$ 下不变。**"反射"这个几何对称性，在这里是被积函数层面的恒等式，而不是神秘的巧合。**
+- **为什么结果里冒出 $\sin\pi p$。** 沿键孔围道计算 $\oint z^{p-1}/(1+z)\,dz$：唯一极点是 $z=-1$，留数 $e^{i\pi(p-1)}$；围道积分给出 $(1-e^{2\pi ip})I=2\pi i\,e^{i\pi(p-1)}$，整理即 $I=\pi/\sin\pi p$。**正弦来自围道的"绕数"与极点处 $z^{p-1}$ 的相位变化 $e^{i\pi p}$。** 用无积分围道的方式看，它是 $\Gamma$ 的"周期性缺陷"被三角函数如实记录了下来——$1/\Gamma(s)$ 整、$\Gamma(s+1)=s\Gamma(s)$，而 $1/\Gamma(s)$ 与 $1/\Gamma(1-s)$ 的乘积恰是一个正弦的倒数的常数倍。
+
+**第八，Bohr–Mollerup 与"唯一插值"的条件。** 第一单元末尾说过，阶乘的连续推广并不自动唯一。精确的陈述是：
+
+**定理（Bohr–Mollerup）** 满足下列三条条件的函数 $f:(0,\infty)\to(0,\infty)$ 唯一，且它就是 $\Gamma$：
+1. $f(x+1)=xf(x)$（函数方程）；
+2. $f(1)=1$（定标）；
+3. $f$ 是对数凸的，即 $\log f(\lambda x+(1-\lambda)y)\le\lambda\log f(x)+(1-\lambda)\log f(y)$。
+
+对数凸性可直接从积分定义用 Hölder 不等式得到：取 $f_1(t)=t^{x-1}e^{-t}$，$f_2(t)=t^{y-1}e^{-t}$，则
+$$\Gamma\bigl(\lambda x+(1-\lambda)y\bigr)=\int_0^\infty f_1(t)^{\lambda}f_2(t)^{1-\lambda}dt\le\left(\int_0^\infty f_1\right)^{\lambda}\left(\int_0^\infty f_2\right)^{1-\lambda}=\Gamma(x)^{\lambda}\Gamma(y)^{1-\lambda}.$$
+**这条定理的物理意义在于：$\Gamma$ 之所以"自然"，是因为它是对数凸的——而对数凸正是"热力学稳定性 / 熵的凸性"的数学表述。** 配分函数作为 $\log$ 的凸函数，这与 $\Gamma$ 的对数凸性是同一件事的两种说法。
+
+**第九，常见误解。**
+
+- **以为函数方程对所有 $s$ 都是恒等式**：它最初只在 $\operatorname{Re}s>0$ 上由积分证明，对全平面成立是延拓的结论，不能反过来当作定义。
+- **把反射公式用在整数上**：$s$ 为整数时右端发散，公式无意义。正确说法是"对一切非整数 $s$"。
+- **以为 $\Gamma$ 有零点**：反射公式表明 $\Gamma$ 无零点。$\Gamma$ 的倒数是整函数，这一点在 Zeta 函数方程中至关重要。
+- **混淆 $\Gamma(s+1)=s\Gamma(s)$ 与 $\Gamma(s)=s\Gamma(s)$**：差一个平移，写出时务必核对。
+- **以为"函数方程 + 反射公式"能确定唯一函数**：还需对数凸性（Bohr–Mollerup）才能唯一确定 $\Gamma$。仅有函数方程的函数有很多（如 $\Gamma\cdot h$，其中 $h$ 以 $1$ 为周期且 $h(1)=1$）。
+- **以为反射公式在 $s=\tfrac12$ 直接给出 $\Gamma(\tfrac12)=\sqrt\pi$**：它给出的是 $\Gamma(\tfrac12)^2=\pi$；要取正根还需要"$\Gamma$ 在正实轴上取正值"这一事实（由积分定义的被积函数为正得出）。
+- **把 $\Gamma$ 在负半整数处的"取值"与它在极点附近的"展开"混为一谈**：取值 $\Gamma(\tfrac12-n)=\frac{(-4)^n n!}{(2n)!}\sqrt\pi$ 的符号由反射公式中的 $\sin(\pi(\tfrac12-n))=(-1)^n$ 完全决定；极点附近的 Laurent 主项（留数 $(-1)^n/n!$）是另一个对象。两者都交替，但说的不是同一件事。
+- **以为函数方程能"解出" $\Gamma$**：它只把 $\Gamma$ 沿实轴平移一格，本身不含定标信息；定标来自 $\Gamma(1)=1$。
+- **以为解析延拓唯一就意味着"延拓路径"唯一**：唯一性说的是结果唯一，不同的延拓构造（$\eta$ 途径、围道途径、函数方程途径）给出同一个函数。
+
+## 示例
+
+**例 1（计算型：由递推与反射求值）** 计算 $\Gamma(7/2)$ 与 $\Gamma(-3/2)$。
+
+解答：由推论 1 取 $n=3$：
+$$\Gamma\!\left(\tfrac72\right)=\frac{6!}{4^3\cdot3!}\sqrt\pi=\frac{720}{64\cdot6}\sqrt\pi=\frac{720}{384}\sqrt\pi=\frac{15}{8}\sqrt\pi.$$
+由递推 $\Gamma(7/2)=\frac52\cdot\frac32\cdot\frac12\Gamma(1/2)=\frac{15}{8}\sqrt\pi$，一致。
+
+对 $\Gamma(-3/2)$，用推论 1 第二式取 $n=2$：
+$$\Gamma\!\left(\tfrac12-2\right)=\Gamma\!\left(-\tfrac32\right)=\frac{(-4)^2\cdot2!}{4!}\sqrt\pi=\frac{16\cdot2}{24}\sqrt\pi=\frac{32}{24}\sqrt\pi=\frac43\sqrt\pi.$$
+注意 $\Gamma(-3/2)>0$，与"负半整数处符号交替"的直觉并不冲突：符号交替的是极点附近的展开，而不是函数值本身。
+
+**例 2（计算型：用反射公式求 $\Gamma(1/3)\Gamma(2/3)$）** 求 $\Gamma(1/3)\Gamma(2/3)$。
+
+解答：取 $s=1/3$，则 $1-s=2/3$，由反射公式
+$$\Gamma\!\left(\tfrac13\right)\Gamma\!\left(\tfrac23\right)=\frac{\pi}{\sin(\pi/3)}=\frac{\pi}{\sqrt3/2}=\frac{2\pi}{\sqrt3}=\frac{2\sqrt3\,\pi}{3}.$$
+这个例子说明：**即使不知道 $\Gamma(1/3)$ 的具体值，也能精确算出它的乘积。** 反射公式给出的是"乘积信息"而非"单个值"，这在数论（如与椭圆积分、模形式的联系）中极为常见。
+
+**例 3（概念辨析型：$\Gamma$ 的极点与留数）** 求 $\Gamma$ 在 $s=-1$ 处的留数。
+
+解答：由延拓公式 $\Gamma(s)=\dfrac{\Gamma(s+1)}{s}$，在 $s=-1$ 附近用一次：
+$$\Gamma(s)=\frac{\Gamma(s+1)}{s}=\frac{\Gamma(s+2)}{s(s+1)}.$$
+在 $s=-1$ 附近，$\Gamma(s+2)$ 全纯且 $\Gamma(1)=1$，故
+$$\Gamma(s)=\frac{\Gamma(s+2)}{s+1}\cdot\frac1s\sim\frac{1}{(s+1)\cdot(-1)}=-\frac{1}{s+1}.$$
+因此 $\operatorname{Res}(\Gamma,-1)=-1$。一般地 $\operatorname{Res}(\Gamma,-n)=\dfrac{(-1)^n}{n!}$。
+
+辨析要点：**极点的阶数**由延拓公式 $\Gamma(s)=\Gamma(s+1)/s$ 的逐次递推给出——每向左移动一个单位，分母只增加**一个**因子 $(s+n)$，故每个非正整数都是**简单极点**。不要因为 $\Gamma$ 在 $0$ 附近行为剧烈就误判为高阶极点。
+
+**例 4（应用型：用倍元公式求积分）** 计算 $\displaystyle\int_0^\infty e^{-x^4}dx$，用 $\Gamma$ 表示。
+
+解答：作代换 $x=t^{1/4}$，$dx=\frac14t^{-3/4}dt$：
+$$\int_0^\infty e^{-x^4}dx=\frac14\int_0^\infty t^{-3/4}e^{-t}dt=\frac14\Gamma\!\left(\frac14\right).$$
+若想进一步用倍元公式：取 $s=1/4$，则
+$$\Gamma\!\left(\tfrac14\right)\Gamma\!\left(\tfrac34\right)=2^{1-1/2}\sqrt\pi\,\Gamma\!\left(\tfrac12\right)=2^{1/2}\sqrt\pi\cdot\sqrt\pi=\sqrt2\,\pi.$$
+又由反射公式 $\Gamma(1/4)\Gamma(3/4)=\pi/\sin(\pi/4)=\pi\sqrt2$，两式一致，互相验证了倍元公式与反射公式的相容性。**这类"非初等积分"在统计物理（高斯型以外的分布、$e^{-x^n}$ 型配分函数）中反复出现，$\Gamma$ 是它们的标准表示。**
+
+**例 5（计算型：由反射公式计算 $\displaystyle\int_0^\infty\frac{dx}{1+x^4}$）** 计算 $\displaystyle\int_0^\infty\frac{dx}{1+x^4}$，并说明它与 $\frac{1}{1+x}$ 型积分的关系。
+
+解答：作代换 $u=x^4$，$x=u^{1/4}$，$dx=\frac14u^{-3/4}du$：
+$$\int_0^\infty\frac{dx}{1+x^4}=\frac14\int_0^\infty\frac{u^{-3/4}}{1+u}du=\frac14\int_0^\infty\frac{u^{1/4-1}}{1+u}du.$$
+这正是第三点中出现的那个"键孔型"积分 $I(p)=\int_0^\infty\frac{u^{p-1}}{1+u}du$，其值为 $\pi/\sin\pi p$。取 $p=\tfrac14$：
+$$\int_0^\infty\frac{dx}{1+x^4}=\frac14\cdot\frac{\pi}{\sin(\pi/4)}=\frac14\cdot\frac{\pi}{\sqrt2/2}=\frac{\pi}{2\sqrt2}=\frac{\sqrt2\,\pi}{4}\approx1.1107.$$
+数值上核对：被积函数在 $x\in[0,1]$ 上介于 $1/2$ 与 $1$ 之间，在 $x>1$ 上迅速衰减，粗略积分给出的量级与此相符。
+
+**一般公式**：同样的代换给出
+$$\int_0^\infty\frac{x^{a-1}}{1+x^b}dx=\frac{\pi}{b}\csc\!\left(\frac{\pi a}{b}\right)\qquad(0<a<b).$$
+**这类积分是散射理论中"幂律尾"截断的标准工具**：当被积函数在两端各有一种幂律行为时，只要 $0<a<b$，积分总能被反射公式式的正割函数收拢。**
+
+**例 6（概念辨析型：反射公式在整数处"失效"该怎样理解）** 反射公式只对非整数 $s$ 陈述。那么当 $s\to1$ 时，两边各自趋向无穷，它们的"相消"是否说明公式在 $s=1$ 处仍然成立？
+
+解答：两边确实同时发散，但**发散的方式是匹配的**，这正是公式在极限意义下仍然自洽的原因。
+
+取 $s\to1$，记 $\varepsilon=s-1$。左端：$\Gamma(s)\to\Gamma(1)=1$（有限），而
+$$\Gamma(1-s)=\Gamma(-\varepsilon)=\frac{\Gamma(1-\varepsilon)}{-\varepsilon}\sim-\frac1\varepsilon.$$
+故左端 $\sim-\dfrac{1}{\varepsilon}$。右端：$\sin\pi s=\sin(\pi+\pi\varepsilon)=-\sin\pi\varepsilon\approx-\pi\varepsilon$，故
+$$\frac{\pi}{\sin\pi s}\approx-\frac{1}{\varepsilon}.$$
+两边的渐近主项完全相同，因此比值在 $s\to1$ 时趋于 $1$，**公式的"信息"在极限下并未丢失**。
+
+辨析要点：**"公式在 $s=1$ 处无定义"与"公式在 $s\to1$ 时趋于无穷"是两回事。** 更精确地说，把 $s$ 沿实轴从两侧趋近 $1$，左端 $\Gamma(s)\Gamma(1-s)$ 分别趋于 $-\infty$ 与 $+\infty$（因为 $\varepsilon$ 变号），而右端 $\pi/\sin\pi s$ 同样变号，两个 $\infty$ 的相对关系完全匹配。**这提示我们：在处理反射公式这类含奇点的恒等式时，"把两边都写成主项 + 余项"再比较，是判断可延拓性的标准手法。** 同样的手法在第六单元处理 $\zeta(0)$ 时还要再用一次。
+
+**例 7（应用型：Erlang 分布——函数方程在概率物理中的直接体现）** 设 $X_1,X_2,\dots$ 是独立的指数随机变量，率参数为 $1$（即密度 $f(x)=e^{-x}$，$x>0$）。求和 $S_n=X_1+\cdots+X_n$ 的概率密度，并说明它与 $\Gamma$ 函数的对应关系。
+
+解答：用归纳法。$n=1$ 时 $f_{S_1}(x)=e^{-x}$。设 $f_{S_n}(u)=\dfrac{u^{n-1}e^{-u}}{(n-1)!}$，则由卷积
+$$f_{S_{n+1}}(x)=\int_0^x f_{S_n}(u)\,f_{X}(x-u)du=\int_0^x\frac{u^{n-1}e^{-u}}{(n-1)!}e^{-(x-u)}du=e^{-x}\int_0^x\frac{u^{n-1}}{(n-1)!}du=e^{-x}\frac{x^n}{n!}.$$
+归纳得
+$$f_{S_n}(x)=\frac{x^{n-1}e^{-x}}{(n-1)!}=\frac{1}{\Gamma(n)}\,x^{n-1}e^{-x},\qquad x>0.$$
+这正是形状参数为 $n$、率参数为 $1$ 的 **Gamma 分布**；而 $\Gamma(n)=(n-1)!$ 正是**函数方程** $\Gamma(s+1)=s\Gamma(s)$ 反复作用的结果：$n$ 个指数分布卷积的归一化因子之所以如此干净，全靠 $\Gamma$ 沿整数方向的递推。
+
+物理意义：Gamma 分布是"若干个指数等待时间之和"的分布，这在排队论（Erlang–C 模型：顾客在 $n$ 个串联服务台依次接受服务）、放射性衰变链（连续 $n$ 次衰变的总等待时间）、以及泊松过程（到达时刻之和）中都是基本对象。**函数方程在这里不是一条抽象恒等式，而是"把 $n$ 份指数等待拼起来"的概率守恒律。**
+
+## 要点小结
+
+对照本单元的学习目标，应掌握以下要点：
+
+1. **函数方程**：$\Gamma(s+1)=s\Gamma(s)$，由分部积分证明；它既是计算工具，也是把 $\Gamma$ 向左半平面延拓的引擎，并给出极点 $s=0,-1,-2,\dots$ 及留数 $(-1)^n/n!$。
+2. **反射公式**：$\Gamma(s)\Gamma(1-s)=\pi/\sin\pi s$（非整数 $s$）。它给出对称性、证明 $\Gamma$ 无零点、并直接算出半整数与分数点的乘积。
+3. **特殊值**：$\Gamma(1/2)=\sqrt\pi$，$\Gamma(n+1/2)=\frac{(2n)!}{4^nn!}\sqrt\pi$，$\Gamma(-3/2)=\frac43\sqrt\pi$，$\Gamma(1/3)\Gamma(2/3)=\frac{2\pi}{\sqrt3}$。
+4. **倍元公式**：$\Gamma(s)\Gamma(s+1/2)=2^{1-2s}\sqrt\pi\,\Gamma(2s)$，与反射公式互为补充，用于把分数点化到半整数或整数。
+5. **唯一性意识**：函数方程与反射公式刻画 $\Gamma$ 的结构，但唯一确定 $\Gamma$ 还需对数凸性（Bohr–Mollerup 定理）。
+
+下一单元引入 Beta 函数，它与 $\Gamma$ 的关系正是本单元反射公式证明的中间步骤。
+
+## 习题与练习
+
+下面的练习不给出答案，请先独立完成，再对照要点自查。
+
+**练习 1（计算型）** 计算 $\Gamma(5/2)$、$\Gamma(-1/2)$ 与 $\Gamma(1/3)\Gamma(2/3)$；再用倍元公式在 $s=\tfrac14$ 处做一次，把 $\Gamma(\tfrac14)\Gamma(\tfrac34)$ 的值写出来，并说明这条路径与反射公式给出的结果为何一致。
+
+**练习 2（计算型）** 求 $\displaystyle\int_0^\infty\frac{x^{a-1}}{1+x^b}dx$（$0<a<b$）的一般公式，并在 $a=1,b=2$ 与 $a=1,b=4$ 两个情形上验证你的结果。
+
+**练习 3（概念辨析）** 说明反射公式在 $s$ 为整数时为什么不能直接代入；当 $s\to1$ 与 $s\to0$ 时，公式两边的渐近行为分别是什么？由此说明"公式在某些点无定义"与"公式在该点的极限是否自洽"是不同的问题。
+
+**练习 4（概念辨析）** 有人说"函数方程加反射公式已经足够确定 $\Gamma$"。请给出一个反例：构造一个满足这两条关系但不等于 $\Gamma$ 的函数，并说明要排除它还需要补充什么条件、该条件为什么不是可有可无的。
+
+**练习 5（应用）** 设某放射核经连续 $n$ 次衰变后到达稳定态，每一步的等待时间都服从率参数为 $\lambda$ 的指数分布。请写出总等待时间的概率密度，说明其中出现的归一化因子为什么恰好是 $\Gamma(n)$，并讨论 $n$ 增大时该分布形状的变化。
+
+**练习 6（应用）** 在散射问题中常遇到幂律尾的积分 $\int_0^\infty\frac{x^{a-1}}{1+x^b}dx$。请说明该积分存在的条件 $0<a<b$ 在物理上对应什么（例如 $a,b$ 分别由哪些幂律行为决定），并解释为什么"两端各一种幂律"的结构使得积分总能被反射公式式的正割函数收拢。
+
+**自查要点**
+- 函数方程最初只在 $\operatorname{Re}s>0$ 上由积分证明；把它用到别处时必须说明是延拓的结果。
+- 反射公式只对非整数 $s$ 陈述；遇到整数点要改用极限或 Laurent 主项比较。
+- 反射公式给出的是**乘积**，不是单个值；由它定出 $\Gamma(\tfrac12)$ 还需用"$\Gamma$ 在正实轴上为正"。
+- 倍元公式、反射公式、函数方程三者应能互相校验；写完一个特殊值最好用另一条路复算一遍。
+- $\Gamma$ 的极点恰在 $0,-1,-2,\dots$，留数 $(-1)^n/n!$，且 $\Gamma$ 在全平面无零点。
+- 唯一性靠对数凸性（Bohr–Mollerup）；对数凸性与热力学稳定性是同一结构。
+
+以上纸笔练习完成后，可到本章的练习任务中逐条对应，把结论形式化为可检验的证明。

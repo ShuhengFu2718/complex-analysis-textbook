@@ -1,0 +1,142 @@
+# Fourier 变换的反演与 Parseval 恒等式
+
+## 引入
+
+上一单元建立了 Fourier 变换及其代数性质，但还缺一个关键问题：**变换是否可逆？** 若已知 $\hat f$，能否唯一恢复 $f$？答案是肯定的，这就是 **Fourier 反演公式**。与之配套的 **Parseval 恒等式** 说明变换保持 $L^2$ 内积（从而保持能量），使得时域与频域成为同一物理量的两种等价描述。
+
+本单元给出反演的"乘子法"证明：用一个 Gauss 型逼近恒等把 $\hat f$ 的逆变换还原为 $f$。这条思路把"局部逼近"与"全局积分"联系起来，是 Fourier 分析中最优雅的技巧之一。
+
+## 严格陈述
+
+**定理 1（乘法公式）** 设 $f,g\in\mathcal S$，则
+$$\int_{-\infty}^{\infty}f(x)\hat g(x)\,dx=\int_{-\infty}^{\infty}\hat f(x)g(x)\,dx.$$
+
+**定理 2（Fourier 反演）** 设 $f\in\mathcal S$，则对一切 $x$，
+$$f(x)=\int_{-\infty}^{\infty}\hat f(\xi)e^{2\pi i x\xi}\,d\xi=(\hat f)^\vee(x).$$
+等价地，
+$$\hat{\hat f}(x)=f(-x).$$
+
+**定理 3（Parseval 恒等式）** 设 $f,g\in\mathcal S$，则
+$$\int_{-\infty}^{\infty}f(x)\overline{g(x)}\,dx=\int_{-\infty}^{\infty}\hat f(\xi)\overline{\hat g(\xi)}\,d\xi.$$
+
+**推论 1（Plancherel）** 
+$$\int_{-\infty}^{\infty}|f(x)|^2\,dx=\int_{-\infty}^{\infty}|\hat f(\xi)|^2\,d\xi,$$
+即 $\|f\|_{L^2}=\|\hat f\|_{L^2}$。
+
+**定理 4（唯一性）** 若 $f\in\mathcal S$ 且 $\hat f\equiv0$，则 $f\equiv0$。
+
+## 讲解与推理
+
+**第一，乘法公式的证明。** 由 Fubini 定理（$f,\hat g\in\mathcal S$ 保证绝对可积）交换积分次序：
+$$\int f(x)\hat g(x)\,dx=\int f(x)\left(\int g(\xi)e^{-2\pi i x\xi}\,d\xi\right)dx=\int g(\xi)\left(\int f(x)e^{-2\pi i x\xi}\,dx\right)d\xi=\int\hat f(\xi)g(\xi)\,d\xi.$$
+乘法公式是反演与 Parseval 的共同来源，务必先掌握。
+
+**第二，反演的乘子法。** 取 Gauss 核 $K_\delta(x)=e^{-\pi\delta x^2}$（$\delta>0$）。由伸缩性质，其变换为
+$$\hat K_\delta(\xi)=\delta^{-1/2}e^{-\pi\xi^2/\delta}.$$
+在乘法公式中取 $g=K_\delta$：
+$$\delta^{-1/2}\int f(x)e^{-\pi\delta x^2}\,dx=\int\hat f(\xi)e^{-\pi\xi^2/\delta}\,d\xi.$$
+左端随 $\delta\to0$ 趋于 $f(0)$：核 $K_\delta$ 的总质量为 $1$，且随 $\delta\to0$ 集中到原点，构成逼近恒等。右端由控制收敛趋于 $\int\hat f(\xi)d\xi$。故
+$$f(0)=\int_{-\infty}^{\infty}\hat f(\xi)\,d\xi.$$
+把 $f$ 换成平移 $x\mapsto f(x+h)$，其变换为 $e^{2\pi i h\xi}\hat f(\xi)$。取 $h=x$：
+$$f(x)=\int_{-\infty}^{\infty}\hat f(\xi)e^{2\pi i x\xi}\,d\xi,$$
+这正是反演公式。
+
+**第三，反演的等价形式。** 在反演式中把 $x$ 换为 $-x$，得
+$$f(-x)=\int_{-\infty}^{\infty}\hat f(\xi)e^{-2\pi i x\xi}\,d\xi=\hat{\hat f}(x).$$
+所以"两次变换等于一次反射"。
+
+**第四，Parseval 的推导。** 先注意由反演，
+$$\overline{g(x)}=\overline{\int\hat g(\xi)e^{2\pi i x\xi}\,d\xi}=\int\overline{\hat g(\xi)}e^{-2\pi i x\xi}\,d\xi=\widehat{\overline{\hat g}}(x).$$
+把它当作乘法公式里的 $g$，得
+$$\int f(x)\overline{g(x)}\,dx=\int f(x)\widehat{\overline{\hat g}}(x)\,dx=\int\hat f(\xi)\overline{\hat g(\xi)}\,d\xi.$$
+取 $f=g$ 即得 Plancherel。
+
+**第五，物理含义。** Plancherel 说 Fourier 变换是 $L^2$ 上的**等距**：时域能量等于频域能量。Parseval 是它的内积版本，用于计算许多难以直接求值的积分。
+
+**第六，唯一性。** 由 Plancherel，$\hat f\equiv0\Rightarrow\|f\|_2=\|\hat f\|_2=0\Rightarrow f=0$。这保证"频域信息完备"：$\hat f$ 唯一决定 $f$。
+
+**第七，常见误解。**
+- **反演符号写错**：正变换用 $-$，逆变换用 $+$；写反会得到 $f(-x)$ 而非 $f(x)$。
+- **忘记 Gauss 核的归一**：$K_\delta$ 的逼近恒等性质依赖其积分为 $1$，伸缩因子 $\delta^{-1/2}$ 不可漏。
+- **以为 Parseval 只对实值函数成立**：它对复值函数同样成立，右端用 $\overline{\hat g}$。
+- **把 $\hat{\hat f}=f$ 当作恒等**：实际是 $\hat{\hat f}(x)=f(-x)$（反射）；只有偶函数才退化为恒等。
+
+**第八，** 乘法公式为什么是两个定理的共同来源。恒等式 $\int f\hat g=\int\hat f g$（在适当意义下用 Fubini）只依赖"积分可以交换顺序"这一条。把它与 $f=\hat{\hat f}(-x)$ 结合，令 $g$ 取适当的近似恒等核，就同时得到反演公式与 Parseval 恒等式。**这两条定理本质上都是"乘法公式 + 一个好的核"**。理解了这一点，就明白为什么它们在 $\mathcal S$ 上成立、在更一般的空间上需要额外的收敛条件。
+
+**第九，** Parseval 的能量读法。取 $g=f$（按 $f$ 与 $\hat f$ 的共轭约定），Parseval 给出
+$$\int|f(x)|^2dx=\int|\hat f(\xi)|^2d\xi,$$
+在约定 $\hat f(\xi)=\int f(x)e^{-2\pi ix\xi}dx$ 时成立（若定义里没有归一化因子，两边会差一个 $2\pi$）。这是"**能量守恒**"：把信号在空间域的总能量与在频率域的总能量等同。物理上这正是"波包的空间宽度与频率宽度之积有下界"这类不确定性关系的出发点——把 Parseval 用于 $f$ 与 $xf$ 的组合，就得到 $\int x^2|f|^2\cdot\int\xi^2|\hat f|^2\ge\frac{1}{16\pi^2}\left(\int|f|^2\right)^2$。
+
+**第十，** 近似恒等核的技巧。反演公式不能直接由 Fubini 得到（两个积分都不绝对收敛），标准做法是引入一族近似的 delta 核（如高斯核 $K_\varepsilon(x)=\varepsilon^{-1}K(x/\varepsilon)$，$\hat K_\varepsilon$ 集中于 $\xi=0$），用 $f=K_\varepsilon*\hat f$ 把它正则化，再令 $\varepsilon\to0$。**这个"先正则化再取极限"的模式在物理里无处不在**（例如色散关系里的 $i\varepsilon$ 处方），是同一种数学操作。
+
+**补充：与 Plancherel 定理的差别。** 若 $f$ 不属于 $L^1\cap L^2$ 而是属于 $L^2$，Parseval 的形式仍然成立，但两侧都变为无穷，需要先取近似再取极限。物理上这对应"总能量无穷大但谱分布仍可讨论"的信号（如白噪声），处理办法与核方法一致。**更根本的一点是：反演公式要求 $f$ 能在两个方向上都良好控制，而 Parseval 只要求一个方向——这个不对称性在物理中同样存在**（"由谱重建波形"比"由波形读谱"要求更高）。
+
+**补充：复共轭约定下 Parseval 的写法。** 若把变换写成 $\hat f(\xi)=\int f(x)e^{-2\pi ix\xi}dx$，则 Parseval 是不带共轭对称的 $\int|f|^2=\int|\hat f|^2$；若写成 $\hat f(\omega)=\int f(t)e^{-i\omega t}dt$，则右侧要乘 $\frac1{2\pi}$。**两者的差别完全来自约定中是否含归一化因子**，物理文献里两种都常见，务必与本单元的约定保持一致。
+
+**补充：三条使用守则。**
+- 做频域计算前，先在纸上写下本单元采用的约定（含不含 $\frac1{2\pi}$）；
+- 看到"$\hat{\hat f}=f$"这类陈述时，先确认它指的是 $f(x)$ 还是 $f(-x)$；
+- 凡是涉及 Parseval 的等式，先核对两边的归一化因子是否一致。
+
+## 示例
+
+**例 1（计算型：用 Plancherel 算积分）** 计算 $\displaystyle\int_{-\infty}^{\infty}\left(\frac{\sin 2\pi\xi}{\pi\xi}\right)^2d\xi$。
+
+解答：取 $f=\chi_{[-1,1]}$，由上一单元例 2，$\hat f(\xi)=\dfrac{\sin 2\pi\xi}{\pi\xi}$。由 Plancherel，
+$$\int_{-\infty}^{\infty}\left(\frac{\sin 2\pi\xi}{\pi\xi}\right)^2d\xi=\int_{-\infty}^{\infty}|f(x)|^2\,dx=\int_{-1}^{1}1\,dx=2.$$
+作替换 $u=2\pi\xi$ 得 $\displaystyle\int_{-\infty}^{\infty}\frac{\sin^2 u}{u^2}\,du=\pi$。这个经典积分用初等方法很难直接算出，Plancherel 一步给出。
+
+**例 2（计算型：指数函数的变换与 Parseval）** 设 $f(x)=e^{-2\pi|x|}$。求 $\hat f$ 并用 Plancherel 计算 $\displaystyle\int_{-\infty}^{\infty}\frac{d\xi}{(1+\xi^2)^2}$。
+
+解答：由偶函数对称性，
+$$\hat f(\xi)=2\int_0^{\infty}e^{-2\pi x}\cos(2\pi x\xi)\,dx=\frac{2\cdot2\pi}{(2\pi)^2+(2\pi\xi)^2}=\frac{1}{\pi(1+\xi^2)}.$$
+左端能量：
+$$\int_{-\infty}^{\infty}|f(x)|^2\,dx=2\int_0^{\infty}e^{-4\pi x}\,dx=\frac{1}{2\pi}.$$
+右端能量：
+$$\int_{-\infty}^{\infty}|\hat f(\xi)|^2\,d\xi=\frac{1}{\pi^2}\int_{-\infty}^{\infty}\frac{d\xi}{(1+\xi^2)^2}.$$
+由 Plancherel 两者相等：
+$$\frac{1}{\pi^2}\int_{-\infty}^{\infty}\frac{d\xi}{(1+\xi^2)^2}=\frac{1}{2\pi}\ \Longrightarrow\ \int_{-\infty}^{\infty}\frac{d\xi}{(1+\xi^2)^2}=\frac{\pi}{2}.$$
+
+**例 3（概念辨析型：反演与反射）** 若 $f$ 是偶函数，说明 $\hat f$ 也是偶函数，且反演公式可写成余弦形式。
+
+解答：$f$ 偶意味着
+$$\hat f(\xi)=\int f(x)e^{-2\pi i x\xi}\,dx=\int f(x)\cos(2\pi x\xi)\,dx,$$
+正弦部分因 $f$ 偶、$\sin$ 奇而抵消，故 $\hat f$ 为实偶函数。于是反演式化为纯实形式
+$$f(x)=\int\hat f(\xi)\cos(2\pi x\xi)\,d\xi,$$
+无虚部。这说明：**对称性把复 Fourier 变换约化为实余弦变换**。概念上，反演的一般形式 $\hat{\hat f}(x)=f(-x)$ 在偶函数情形退化为恒等，容易让人误以为"两次变换就是自己"。这是常见的概念混淆点。
+
+**例 4（应用型：不确定性原理的定量雏形）** 设 $f\in\mathcal S$ 满足 $\int|f|^2=1$。说明"$f$ 越集中在时域，$\hat f$ 越分散"。
+
+解答：由伸缩性质，把 $f$ 压缩为 $f_a(x)=a^{1/2}f(ax)$（系数 $a^{1/2}$ 保持 $L^2$ 范数为 $1$），则
+$$\hat f_a(\xi)=a^{-1/2}\hat f\!\left(\frac{\xi}{a}\right).$$
+于是时域宽度按 $1/a$ 缩小，频域宽度按 $a$ 放大。两者乘积 $\Delta x\cdot\Delta\xi$ 与 $a$ 无关，故存在一个与 $f$ 无关的正下界。取 $f$ 为 Gauss 函数时乘积达到最小。这正是"变换保持 $L^2$ 范数（Plancherel）"在尺度层面的直接推论。
+
+## 要点小结
+
+对照本单元的学习目标：
+
+1. **乘法公式**：$\int f\hat g=\int\hat f g$，由 Fubini 得到，是反演与 Parseval 的共同来源。
+2. **反演公式**：$f(x)=\int\hat f(\xi)e^{2\pi i x\xi}d\xi$，即 $\hat{\hat f}(x)=f(-x)$；证明用 Gauss 核构成的逼近恒等。
+3. **Parseval / Plancherel**：$\int f\overline{g}=\int\hat f\overline{\hat g}$，$\|f\|_2=\|\hat f\|_2$。变换是 $L^2$ 等距，是"能量守恒"的频域表述。
+4. **应用**：Plancherel 是计算 $\sin^2u/u^2$、$1/(1+\xi^2)^2$ 这类积分的利器，也给出不确定性原理的雏形。
+
+## 习题与练习
+
+下面的练习不给出答案，请先独立完成，再对照要点自查。
+
+**练习 1（计算）** 用 $\hat f(\xi)=\int f(x)e^{-2\pi ix\xi}dx$ 的约定验证 Parseval 恒等式 $\int|f|^2=\int|\hat f|^2$ 在 $f(x)=e^{-\pi x^2}$ 上成立（用 $\hat f=f$）。
+
+**练习 2（计算）** 验证乘法公式 $\int f\hat g=\int\hat f g$ 在 $f=e^{-\pi x^2}$、$g=e^{-\pi x^2}$ 上成立。
+
+**练习 3（辨析）** 说明为什么反演公式与 Parseval 都来自"乘法公式 + 近似恒等核"，而不是各自独立地证明。
+
+**练习 4（辨析）** 解释 Parseval 的能量守恒读法；说明它为何与"空间宽度 × 频率宽度有下界"这类不确定性关系相关。
+
+**练习 5（应用）** 用 Parseval 说明：若 $f$ 与 $xf$ 都属于 $\mathcal S$，则 $f$ 必为 $0$。写出所用的不等式链条。
+
+**自查要点**
+- 乘法公式 $\int f\hat g=\int\hat f g$ 是反演与 Parseval 的共同来源。
+- Parseval 是空间域与频率域的能量守恒。
+- 反演靠"近似恒等核 + 取极限"正则化，与物理里的 $i\varepsilon$ 处方同源。
+- 不确定性关系由 Parseval 作用于 $f$ 与 $xf$ 得到。
+- 约定差一个归一化因子时，Parseval 两边会差 $2\pi$。

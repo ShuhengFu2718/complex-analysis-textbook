@@ -1,0 +1,66 @@
+unitId: logic-u02
+exercises:
+  - id: logic-u02-e01
+    type: truth-table
+    stem: 填写析取式 P ∨ Q 的真值表（每行依次填入 P、Q 与 P ∨ Q 的真值，析取为相容析取）。
+    rows: [P, Q, "P ∨ Q"]
+    answer: [[true, true, true], [true, false, true], [false, true, true], [false, false, false]]
+    match: grid-equal
+    knowledgePoint: 析取联结词的真值（至少一个为真即为真）
+    commonError: 把 P、Q 都为真时误判为假，错误地把相容析取当成排斥析取
+  - id: logic-u02-e02
+    type: truth-table
+    stem: 填写等值式 P ↔ Q 的真值表（每行依次填入 P、Q 与 P ↔ Q 的真值）。
+    rows: [P, Q, "P ↔ Q"]
+    answer: [[true, true, true], [true, false, false], [false, true, false], [false, false, true]]
+    match: grid-equal
+    knowledgePoint: 等值联结词的真值（同真同假为真）
+    commonError: 与蕴含 P → Q 混淆，在 P 假 Q 真时误填为真
+  - id: logic-u02-e03
+    type: choice
+    stem: 关于命题 P ∨ ¬P，下列说法哪些正确？（多选）
+    options:
+      - 它是重言式。
+      - 它是矛盾式。
+      - 它在所有真值赋值下都为真。
+      - 它只在 P 为真时为真。
+    answer: [0, 2]
+    match: set-equal
+    knowledgePoint: 重言式的识别（排中律）
+    commonError: 未意识到 P 与 ¬P 必有一真，把重言式误判为可满足式或矛盾式
+  - id: logic-u02-e04
+    type: judge
+    stem: 判断：若复合命题 A 是可满足式，则 A 一定是重言式。
+    answer: false
+    match: set-equal
+    knowledgePoint: 可满足式与重言式的区别
+    commonError: 混淆可满足式与重言式，忽略可满足式只需在某一赋值下为真
+  - id: logic-u02-e05
+    type: fill
+    stem: 化简 ¬(P ∨ Q)，用 ¬ 与 ∧ 表示（如“¬P∧¬Q”，不含空格）。
+    answer: ¬P∧¬Q
+    match: normalized-equal
+    knowledgePoint: 德摩根律
+    commonError: 只把否定分别加上却忘了把 ∨ 换成 ∧，误写成 ¬P ∨ ¬Q
+  - id: logic-u02-e06
+    type: match
+    stem: 将下列复合命题与它所属的类型配对。
+    pairFirst:
+      - P ∨ ¬P
+      - P ∧ ¬P
+      - P ∧ Q（其中 P、Q 独立取值）
+    pairSecond:
+      - 重言式
+      - 矛盾式
+      - 非重言的可满足式
+    answer: ["P ∨ ¬P → 重言式", "P ∧ ¬P → 矛盾式", "P ∧ Q（其中 P、Q 独立取值） → 非重言的可满足式"]
+    match: set-equal
+    knowledgePoint: 重言式、矛盾式与可满足式的分类
+    commonError: 把 P ∧ Q 当成重言式，或把矛盾式 P ∧ ¬P 误判为可满足式
+  - id: logic-u02-e07
+    type: judge
+    stem: 判断：A 与 B 逻辑等值，当且仅当 A ↔ B 是重言式。
+    answer: true
+    match: set-equal
+    knowledgePoint: 逻辑等值的判定方法
+    commonError: 以为逐行对比只用看部分赋值，忽略必须对所有赋值都相同

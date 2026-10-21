@@ -1,0 +1,77 @@
+chapterKey: ch06
+title: 留数、辐角原理与实积分计算
+segment: analysis
+order: 6
+units:
+  - unitId: ch06-u01
+    order: 1
+    title: 留数的定义与留数定理
+    objectives:
+      - 掌握留数的定义（Laurent 系数 a_{-1}）及其局部、整体的对偶
+      - 会陈述并用挖洞法证明留数定理（矩形/圆周版）
+      - 理解绕数加权的几何意义
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch06-residue-def, ch06-two-pi-i, ch06-residue-thm]
+  - unitId: ch06-u02
+    order: 2
+    title: 留数的计算：简单极点与 m 阶极点
+    objectives:
+      - 掌握简单极点的留数公式及其 p/q 形式
+      - 掌握 m 阶极点的留数公式
+      - 会熟练计算各类极点的留数
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch06-simple-pole, ch06-pole-order]
+  - unitId: ch06-u03
+    order: 3
+    title: 无穷远点留数与留数总和为零
+    objectives:
+      - 掌握无穷远点留数的定义与负号的来源
+      - 会证明并运用留数总和为零定理
+      - 理解无穷远点留数的坐标计算
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch06-infinity]
+  - unitId: ch06-u04
+    order: 4
+    title: 辐角原理与 Rouché 定理
+    objectives:
+      - 掌握辐角原理并会证明
+      - 掌握 Rouché 定理及其同伦证明
+      - 理解"数零点减极点"的几何含义
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch06-argument-principle, ch06-rouche, ch06-fta]
+  - unitId: ch06-u05
+    order: 5
+    title: 用留数计算实积分（一）：有理函数与三角有理式
+    objectives:
+      - 掌握有理函数积分的上半圆闭合技巧
+      - 掌握三角有理式的单位圆代换法
+      - 会判断极点位置并正确取留数
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch06-real-rational, ch06-trig-rational]
+  - unitId: ch06-u06
+    order: 6
+    title: 用留数计算实积分（二）：Fourier 型积分与约当引理
+    objectives:
+      - 掌握约当引理的陈述与证明要点
+      - 会用围道加闭合计算 Fourier 型积分
+      - 会处理实轴上有极点的主值积分
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch06-jordan]
+  - unitId: ch06-u07
+    order: 7
+    title: 用留数计算实积分（三）：多值函数与键孔围道
+    objectives:
+      - 理解多值函数积分的困难与分支选择
+      - 掌握键孔围道的构造与计算
+      - 会算含 x^{a-1} 的积分并导出反射公式
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch06-multivalued]
+  - unitId: ch06-u08
+    order: 8
+    title: 物理锚点：Kramers–Kronig 与 Green 函数极点
+    objectives:
+      - 会用留数/主值推导 Kramers–Kronig 色散关系
+      - 解释 Green 函数极点与共振/传播子的对应
+      - 理解极点位置=谱的物理图像
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch06-residue-def]

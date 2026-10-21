@@ -1,0 +1,190 @@
+# Theta 函数的周期性与模变换律
+
+## 引入
+
+上一单元我们建立了 $\theta$ 的定义、收敛性与解析性。它还只是一个"漂亮的上半平面全纯函数"——直到我们问：**它在不同格点下有什么关系？**
+
+答案由模群给出。模群 $\mathrm{PSL}_2(\mathbb Z)$ 由两个生成元生成：
+$$T=\begin{pmatrix}1&1\\0&1\end{pmatrix}\quad(\tau\mapsto\tau+1),\qquad
+S=\begin{pmatrix}0&-1\\1&0\end{pmatrix}\quad(\tau\mapsto-1/\tau).$$
+它们分别对应"平移"与"反演"，且有关系 $S^2=(ST)^3=1$。
+
+对 $\theta$ 而言：
+- **$T^2$ 作用不变**（因为 $2$-周期性）；
+- **$S$ 作用乘上 $\sqrt{-i\tau}$**：
+$$\theta\!\left(-\frac1\tau\right)=\sqrt{-i\tau}\,\theta(\tau).$$
+
+第二个式子是整个 theta 理论的核心。**注意 $\sqrt{-i\tau}$ 的模是 $|t|^{-1/2}$（$\tau=it$）**——当 $t$ 小时它很大，当 $t$ 大时它很小。**所以 $S$ 把"靠近实轴"与"远离实轴"互换，同时把函数的量级做平方根的翻转。**
+
+**这正是"模变换"这个名字的来源：它把上半平面自同构，而函数在自同构下按一个"半权重"的因子变换。**
+
+为什么是平方根？因为 $\theta$ 的指数是 $n^2$——二次型。二次型在反演下的变换律带平方根因子（与上一章 $S$ 作用于椭圆曲线时带 $\sqrt{-i\tau}$ 相同）。**要点：平方根因子是"二次"的直接后果。**
+
+## 严格陈述
+
+**定义 1（模群与生成元）** $\mathrm{PSL}_2(\mathbb Z)=\mathrm{SL}_2(\mathbb Z)/\{\pm I\}$，由
+$$T=\begin{pmatrix}1&1\\0&1\end{pmatrix},\qquad S=\begin{pmatrix}0&-1\\1&0\end{pmatrix}$$
+生成，满足 $S^2=(ST)^3=1$。其作用为 $\tau\mapsto\frac{a\tau+b}{c\tau+d}$。
+
+**定义 2（模变换的三个 theta 函数）** 对 $\tau\in\mathbb H$，
+$$\theta_2(\tau):=\sum_{n\in\mathbb Z}e^{\pi i(n+\frac12)^2\tau},\qquad
+\theta_3(\tau):=\sum_{n\in\mathbb Z}e^{\pi in^2\tau},\qquad
+\theta_4(\tau):=\sum_{n\in\mathbb Z}(-1)^ne^{\pi in^2\tau}.$$
+
+**定理 1（$T$ 变换）** 对一切 $\tau\in\mathbb H$，
+$$\theta_2(\tau+1)=e^{\pi i/4}\theta_2(\tau),\qquad
+\theta_3(\tau+1)=\theta_4(\tau),\qquad
+\theta_4(\tau+1)=\theta_3(\tau).$$
+
+**定理 2（$T^2$ 不变性）** 对一切 $\tau\in\mathbb H$，
+$$\theta(\tau+2)=\theta(\tau).$$
+特别地，$\theta_3$ 在 $T^2$ 下不变。
+
+**定理 3（$S$ 变换）** 对一切 $\tau\in\mathbb H$，
+$$\theta_2\!\left(-\frac1\tau\right)=(-i\tau)^{1/2}e^{-\pi i/4}\theta_4(\tau),$$
+$$\theta_3\!\left(-\frac1\tau\right)=(-i\tau)^{1/2}\theta_3(\tau),$$
+$$\theta_4\!\left(-\frac1\tau\right)=(-i\tau)^{1/2}\theta_2(\tau).$$
+其中 $(-i\tau)^{1/2}$ 取在 $\operatorname{Im}\tau>0$ 上与 $i$ 一致的那一支。
+
+**定理 4（$S$ 变换的实数版本）** 对 $t>0$，
+$$\sum_{n\in\mathbb Z}e^{-\pi n^2/t}=\sqrt{t}\sum_{n\in\mathbb Z}e^{-\pi n^2t}.$$
+这是 Poisson 求和公式的直接推论，也是定理 3 在 $\tau=it$ 处的实部。
+
+**定理 5（$S$ 的迭代）** 因为 $S^2=1$，定理 3 施两次给出一致性检查：$(S\tau)$ 的分支选择必须使因子相乘为 1。**要点：这是确定平方根分支的规范性条件。**
+
+**定义 3（半权重）** 说一个函数 $f$ 满足 **$k$-模变换律**，若在 $\gamma\in\mathrm{PSL}_2(\mathbb Z)$ 下
+$$f(\gamma\tau)=\chi(\gamma)\,(c\tau+d)^{k/2}f(\tau).$$
+$\theta_3$ 的权重是 $k=1$（因子是 $(c\tau+d)^{1/2}$）；**二次型（$q=e^{2\pi i\tau}$）的权重是 $k=2$**。
+
+**定义 4（模形式）** 满足上式且在 $\mathrm{PSL}_2(\mathbb Z)$ 上有理的函数称为**模形式**（附上适当的 $q$ 展开条件）。$\theta$ 不是模形式（它在 $\tau\to i\infty$ 时趋于 1 而不是 0），但 $\theta^4-\theta_2^4$ 是权重 4 的模形式。
+
+**命题 1（$T$ 变换的推导）** 平移 1 使 $n^2$ 的奇偶性互换：$e^{\pi i n^2}=(-1)^n$。故
+$$\theta_3(\tau+1)=\sum_n e^{\pi in^2\tau}e^{\pi in^2}=\sum_n(-1)^ne^{\pi in^2\tau}=\theta_4(\tau).$$
+**其余两个同理。**
+
+**命题 2（$S$ 变换的推导思路）** 把 $\sum_ne^{\pi in^2\tau}$ 写成 $\sum_ne^{-\pi i n^2/\tau}$，用 Poisson 求和公式（第 10 章）把它换成对偶的和
+$$\sum_{k\in\mathbb Z}e^{-\pi i k^2/\tau}\cdot\sqrt{\frac{\tau}{i}},$$
+再整理得到定理 3。**要点：$S$ 变换就是 Poisson 求和公式在二次型上的应用。**
+
+**命题 3（分支的选择）** $(-i\tau)^{1/2}$ 在 $\mathbb H$ 上可以连续选取分支，因为 $\mathbb H$ 是单连通的且 $-i\tau$ 不取负实轴的值。取 $\tau=it$（$t>0$）时该分支为 $\sqrt{t}>0$。
+
+**命题 4（模变换的"自洽性"检查）** 由定理 1 与定理 3 可以验证关系 $S^2=(ST)^3=1$ 在函数层面成立（连同相因子）。**要点：这是模理论正确性的强检验。**
+
+**命题 5（低 $t$ 与高 $t$ 的对偶）** 由定理 4，$\sum_ne^{-\pi n^2/t}$ 与 $\sum_ne^{-\pi n^2t}$ 通过 $\sqrt t$ 互换。**要点：$t$ 小（高温）时后者的大项是 $n=0$；$t$ 大（低温）时前者的首项是 $1/\sqrt t$。** 这给出物理上"低温行为由模变换决定"的机制。
+
+## 讲解与推理
+
+**第一，$T$ 变换：奇偶互换。** 命题 1 的推导只有一行，关键事实是
+$$e^{\pi i n^2}=e^{\pi i n}\,e^{\pi i n(n-1)}=(-1)^n\cdot 1=(-1)^n$$
+（因为 $n(n-1)$ 是偶数）。**要点：平移 1 把 $\theta_3$ 变成 $\theta_4$，把 $\theta_4$ 变成 $\theta_2$，把 $\theta_2$ 变成 $e^{\pi i/4}\theta_2$。** 三个函数在模群作用下互相变换——**它们是同一个模表示的三个基向量**。
+
+**第二，$S$ 变换：Poisson 求和的应用。** 命题 2 是关键。写
+$$\theta_3\!\left(-\frac1\tau\right)=\sum_{n\in\mathbb Z}e^{-\pi i n^2/\tau}.$$
+这是第 10 章 Poisson 求和公式的形式，套用即得
+$$\sum_{n\in\mathbb Z}e^{-\pi i n^2/\tau}=\sqrt{-i\tau}\sum_{k\in\mathbb Z}e^{-\pi i k^2\tau}.$$
+**这说明模变换律不是新东西——它是 Poisson 求和公式在二次型上的重述。** 而 Poisson 求和公式的证明依赖 Fourier 变换（复分析），于是**模变换是复分析在数论中的直接产物**。
+
+**第三，平方根因子的来源。** Poisson 求和公式中的 $\sqrt{-i\tau}$ 来自 Fourier 变换的归一化因子（$\int e^{-\pi i x^2/\tau}dx=\sqrt{-i\tau}$）。**要点：平方根因子 = 一维高斯积分的值 = "二次型"的特征值。** 这与上一章椭圆曲线的 $S$ 变换完全平行。
+
+**第四，$T^2$ 不变性与 $T$ 变换的关系。** 由定理 1 得
+$$\theta_3(\tau+2)=\theta_4(\tau+1)=\theta_3(\tau),$$
+**要点：$T$ 把 $\theta_3$ 与 $\theta_4$ 互换，而 $T^2$ 才回到自身；$\theta_2$ 则变成 $e^{\pi i/4}\theta_2$，平移 4 次后才回到自身。** 这说明三个 theta 函数在模群下互相转换，而不是各自独立不变。
+
+**第五，$S$ 变换的分支与 $S^2=1$ 的一致性（定理 5）。** 施两次 $S$：
+$$\theta_3(\tau)=\theta_3(S^2\tau)=(-iS\tau)^{1/2}\cdot(-i\tau)^{1/2}\theta_3(\tau).$$
+故要求 $(-iS\tau)^{1/2}(-i\tau)^{1/2}=1$。取 $\tau=it$：$S\tau=i/t$，$(-i\cdot i/t)^{1/2}=(1/t)^{1/2}$，$(-i\cdot it)^{1/2}=t^{1/2}$，乘积为 1 ✓。**要点：分支的选择由 $S^2=1$ 唯一确定（差一个符号）。**
+
+**第六，模变换的物理意义（命题 5）。** 考虑环面上的一维谐振子（周期边界条件）。经典配分函数的相空间被周期格限制，而配分函数中的高斯和就是 $\sum_ne^{-\pi n^2t}$。**$S$ 变换把它与 $\frac1{\sqrt t}\sum_ne^{-\pi n^2/t}$ 联系起来。** 当温度低（$t$ 大）时，$1/t$ 小，后者由 $n=0$ 项主导，给出 $t^{-1/2}$ 的行为——**这正是"经典配分函数在低温下趋于 0"的解释**（热力学熵趋零）。**要点：模变换是"低温—高温对偶"的数学表达。**
+
+**第七，与椭圆函数的关系。** 上一章中，$S$ 作用于椭圆曲线时乘 $(-i\tau)^{1/2}$；这里 $S$ 作用于 $\theta_3$ 时也乘 $(-i\tau)^{1/2}$。**要点：这是"theta 函数是椭圆函数的另一种表达"这一经典对应（$\theta_2^4,\theta_3^4,\theta_4^4$ 满足同一条 Weierstrass 方程）的第一步。**
+
+**第八，常见误解。**
+- **以为 $\theta$ 在 $T$ 下不变**：它只对 $T^2$ 不变（2-周期性）。
+- **把 $(-i\tau)^{1/2}$ 当成 $(-i)\tau^{1/2}$**：括号位置不同，函数完全不同。
+- **忽略分支选择**：平方根在 $\mathbb H$ 上有唯一使 $\sqrt{t}>0$（$\tau=it$）的分支。
+- **以为 $S$ 变换是"猜测"**：它直接来自 Poisson 求和公式。
+- **混淆权重 1 与 2**：$\theta$ 的权重是 1（二次型的 $q=e^{2\pi i\tau}$ 是权重 2）。
+
+**第九，形式化提示。** 本章的 Lean 关卡对应定理 2（`jacobiTheta_two_add`）与定理 3（`jacobiTheta_T_sq_smul`、`jacobiTheta_S_smul`）。**这些定理以 `ModularGroup.T`、`ModularGroup.S` 与 `UpperHalfPlane` 的形式给出，恰好说明模群是形式化框架中的一等公民。**
+
+## 示例
+
+**例 1（计算型：验证 $T$ 变换）** 直接推导 $\theta_3(\tau+1)=\theta_4(\tau)$。
+
+解答：$\theta_3(\tau+1)=\sum_ne^{\pi in^2(\tau+1)}=\sum_ne^{\pi in^2\tau}e^{\pi in^2}$。而 $e^{\pi in^2}=(-1)^{n^2}=(-1)^n$（$n^2$ 与 $n$ 同奇偶），故
+$$\theta_3(\tau+1)=\sum_n(-1)^ne^{\pi in^2\tau}=\theta_4(\tau).\qquad\blacksquare$$
+同理 $\theta_4(\tau+1)=\sum_n(-1)^ne^{\pi in^2\tau}e^{\pi in^2}=\sum_ne^{\pi in^2\tau}=\theta_3(\tau)$，**这与 $T^2$ 不变性一致**：$\theta_3(\tau+2)=\theta_4(\tau+1)=\theta_3(\tau)$ ✓。**要点：$T$ 把 $\theta_3\leftrightarrow\theta_4$ 互换，$T^2$ 才回到自身。**
+
+**例 2（计算型：验证 $S$ 变换的实数版本）** 用 Poisson 求和证明 $\sum_ne^{-\pi n^2/t}=\sqrt t\sum_ne^{-\pi n^2t}$。
+
+解答：取 $f(x)=e^{-\pi x^2/t}$，其 Fourier 变换为 $\widehat f(\xi)=\sqrt t\,e^{-\pi t\xi^2}$。Poisson 求和公式给出
+$$\sum_{n\in\mathbb Z}f(n)=\sum_{k\in\mathbb Z}\widehat f(k),$$
+即
+$$\sum_ne^{-\pi n^2/t}=\sqrt t\sum_ke^{-\pi tk^2}.\qquad\blacksquare$$
+**要点：这是定理 3 在实轴上的"影子"，而且是第 10 章 Poisson 求和公式的直接应用。**
+
+**例 3（概念辨析型：为什么 $S$ 变换带平方根因子）** 解释平方根因子与"二次"的关系，并与上一章的椭圆曲线比较。
+
+解答：Poisson 求和公式中的因子是 $\sqrt{\frac{\tau}{i}}=\sqrt{-i\tau}$，它等于**一维高斯积分的值**：$\int_{\mathbb R}e^{-\pi i x^2/\tau}dx=\sqrt{-i\tau}$。**一个自由度高斯积分给出 $t^{1/2}$，两个自由度给出 $t$，一般 $d$ 个自由度给出 $t^{d/2}$。** 而 $\theta$ 的指数是 $n^2$（一个自由度的二次型），故因子是 $t^{1/2}$。上一章椭圆曲线的 $S$ 变换同样带 $\sqrt{-i\tau}$，因为椭圆曲线也是"一维"的。**要点：权重 = 自由度的两倍的一半。**
+
+**例 4（概念辨析型：$\theta$ 不是模形式，但 theta 的幂可以是）** 解释这一区别。
+
+模形式要求在 $\tau\to i\infty$ 时以足够快的速度趋于 0。而
+$$\theta_2(\tau)\to0\quad(\text{快}),\qquad \theta_3(\tau)\to1,\qquad \theta_4(\tau)\to1,$$
+**所以 $\theta_3^4$ 与 $\theta_4^4$ 均不趋于 0。** 但 Jacobi 恒等式
+$$\theta_3^4=\theta_2^4+\theta_4^4$$
+给出了正确的组合：$\theta_2^4$ 满足模形式的收敛条件（它在 $i\infty$ 处趋于 0），而
+$$2\theta_2^2\theta_4^2=\theta_3^4-\theta_4^4$$
+则给出权重 4 的模形式。**要点：模形式理论建立在 theta 恒等式之上，而不是直接建立在 $\theta$ 之上。**
+
+**例 5（应用型：低温—高温对偶）** 用 $S$ 变换解释环面上一维谐振子的经典配分函数的低温行为。
+
+解答：配分函数的相空间被周期格限制，经典极限给出
+$$Z_{\rm cl}(t)=\sum_{n\in\mathbb Z}e^{-\pi n^2t}\quad\text{（适当的归一化）}.$$
+低温对应 $t$ 大。$S$ 变换给出 $Z_{\rm cl}(t)=\frac1{\sqrt t}Z_{\rm cl}(1/t)$。当 $t$ 大时 $1/t$ 小，$Z_{\rm cl}(1/t)\to1$（$n=0$ 主导），故
+$$Z_{\rm cl}(t)\sim\frac1{\sqrt t}.$$
+**要点：低温行为是 $t^{-1/2}$，而不是指数衰减——这与"经典系统的低温行为是幂律"一致，也与上一章 Theta 单元提到的"环面低温幂律"吻合。**
+
+**例 6（应用型：模关系的自洽性检验）** 用定理 1 与定理 3 检验 $S^2=(ST)^3=1$ 在函数层面成立。
+
+解答：$S^2=1$ 的检验见定理 5。对 $(ST)^3=1$：$ST=\begin{pmatrix}0&-1\\1&1\end{pmatrix}$，其立方为 $-I$，在 $\mathrm{PSL}_2$ 中为恒等。函数层面需要跟踪相因子：由定理 1 与定理 3 的相乘可得 $\theta_3((ST)^3\tau)$ 带回的因子为 $e^{-\pi i/4}$（$T^2$ 与 $S$ 的组合），再由 $\theta_3$ 的 2-周期性消去。**要点：模关系在函数层面成立，是"模变换律正确"的强证据。**
+
+## 要点小结
+
+对照本单元的学习目标：
+
+1. **模群**：$\mathrm{PSL}_2(\mathbb Z)$ 由 $T$（平移 1）与 $S$（反演）生成，$S^2=(ST)^3=1$。
+2. **三个 theta 函数**：$\theta_2,\theta_3,\theta_4$；$\theta=\theta_3$。
+3. **$T$ 变换**：$\theta_3(\tau+1)=\theta_4(\tau)$，$\theta_4(\tau+1)=\theta_3(\tau)$，$\theta_2(\tau+1)=e^{\pi i/4}\theta_2(\tau)$。
+4. **$T^2$ 不变性**：$\theta(\tau+2)=\theta(\tau)$。
+5. **$S$ 变换**：$\theta(-1/\tau)=(-i\tau)^{1/2}\theta(\tau)$，$\theta_2\longleftrightarrow\theta_4$。
+6. **来源**：$S$ 变换 = Poisson 求和公式在二次型上的应用；平方根因子 = 一维高斯积分。
+7. **分支**：$\sqrt{-i\tau}$ 在 $\mathbb H$ 上取 $\sqrt{t}>0$ 的那支，由 $S^2=1$ 唯一确定。
+8. **物理**：低温—高温对偶，$Z_{\rm cl}(t)=t^{-1/2}Z_{\rm cl}(1/t)$。
+9. **Lean 关卡**：`jacobiTheta_two_add`、`jacobiTheta_T_sq_smul`、`jacobiTheta_S_smul`。
+
+下一单元给出 theta 的乘积公式与 Jacobi 恒等式——它们是 theta 理论的代数核心，也是二平方和定理的出发点。
+
+## 习题与练习
+
+下面的练习不给出答案，请先独立完成，再对照要点自查。
+
+**练习 1（计算）** 用定义推导 $\theta_4(\tau+1)=\theta_3(\tau)$，并由此验证 $\theta_3$ 的 2-周期性。
+
+**练习 2（计算）** 用 Poisson 求和公式完整推导 $\theta(-1/\tau)=(-i\tau)^{1/2}\theta(\tau)$，并说明分支的取法。
+
+**练习 3（辨析）** 说明为什么平方根因子的指数是 $1/2$ 而非 $1$；把这个结论推广到 $d$ 维二次型。
+
+**练习 4（辨析）** 说明"$\theta$ 不是模形式"与"$\theta$ 的幂可以是模形式"这两件事如何协调；给出至少一个权重 4 的模形式。
+
+**练习 5（应用）** 推导环面上一维谐振子的经典配分函数在低温（$t\to\infty$）下的行为，说明 $S$ 变换起的作用。
+
+**练习 6（应用）** 说明如何用模变换的相因子检验 $S^2=(ST)^3=1$ 在函数层面成立，并解释这类自洽性检验在模形式理论中的地位。
+
+**自查要点**
+- $\theta$ 只对 $T^2$ 不变，对 $T$ 变到 $\theta_4$。
+- $S$ 变换乘 $(-i\tau)^{1/2}$。
+- 平方根因子来自 Poisson 求和 / 高斯积分。
+- 分支由 $S^2=1$ 定。
+- $S$ 变换 = Poisson 求和公式。
+- 低温行为 $t^{-1/2}$。

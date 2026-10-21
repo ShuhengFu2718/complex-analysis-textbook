@@ -1,0 +1,493 @@
+---
+title: "第 1 章　复数与复平面"
+subtitle: "复分析形式化互动教程 · 核心层"
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    code-fold: true
+    html-math-method: mathjax
+  pdf:
+    documentclass: book
+    number-sections: true
+---
+
+## 1.1 章首导航
+
+### 一幅全景图
+
+实数轴是一维的：它只能容纳"大小"与"正负"。复数的想法极其朴素——**再加一个与实轴垂直的坐标轴**，让平面上的每一点 $z = x + iy$ 都成为一个"数"。可一旦承认了乘法规则 $i^2 = -1$，这张平面就活了：**复数乘法不再只是伸缩，而是"旋转 + 伸缩"**。把 $z$ 乘以 $i$，等于把 $z$ 绕原点逆时针旋转 $90^\circ$；乘以 $e^{i\theta}$，等于旋转 $\theta$。这正是复分析全部几何直观的种子：旋转是周期现象的代数化身，而周期现象恰恰是物理（振动、波动、交流电、量子相位）的通用语言。
+
+本章要建立的语言有三层：
+
+- **代数层**：复数集 $\mathbb{C}$ 满足域（field）（提案）公理，可以与实数集 $\mathbb{R}$ 一样做四则运算；
+- **几何层**：复平面上的长度（模）、角度（辐角）、距离（圆盘），以及它们诱导的拓扑（开/闭/紧/连通/区域）；
+- **物理层**：相量（phasor）（提案）表示，把正弦稳态电路化为复数代数。
+
+### 本章问题引入
+
+为什么方程 $x^2 + 1 = 0$ 没有实数解，却在引入一个"人造"符号 $i$ 后变得完全自然？为什么三角不等式 $\lvert z + w \rvert \le \lvert z \rvert + \lvert w \rvert$ 在复平面上依然成立，而它的等号条件又告诉我们什么几何信息？一个在复平面上"又闭又有界"的集合为什么比"只是闭"的集合更强？这些问题的答案，会在此后每一章反复使用：第 2 章的 Cauchy–Riemann 方程要区分 $z$ 与 $\bar z$，第 3 章的围道积分要用圆周与区域，第 5 章的 Taylor 展开要用辐角多值性，第 6 章的留数理论要用绕数。
+
+### 学习目标
+
+**A. 数学知识目标（必达）**
+- A1 会用 $x = \operatorname{Re} z,\; y = \operatorname{Im} z$ 描述复数，并熟练做四则运算，理解 $\mathbb{C}$ 是域；
+- A2 掌握共轭 $z \mapsto \bar z$ 与模 $\lvert z \rvert$ 的运算律，会证明三角不等式与逆三角不等式；
+- A3 掌握极坐标形式 $z = re^{i\theta}$、欧拉公式 $e^{i\theta} = \cos\theta + i\sin\theta$，理解辐角的多值性；
+- A4 掌握复平面拓扑：开圆盘、开集、闭集、紧集、连通、区域、Cauchy 列与完备性；
+- A5 认识扩充复平面 $\hat{\mathbb C} = \mathbb C \cup \{\infty\}$ 与黎曼球面的球极投影（stereographic projection）（提案）。
+
+**B. 物理应用能力目标（必达）**
+- B1 能用相量法处理交流电路的叠加；
+- B2 能初步理解平面静电场的复势（complex potential）（提案），知道全纯函数与二维调和场的关系。
+
+**C. 形式化素养目标（选学）**
+- C0 读懂复数恒等式的"命题—证明"骨架；
+- C1 能用 `ring`、`ext`、`simp`、`Complex.normSq` 等基础 tactic 补全 Lean 填空。
+
+### 与前后章的衔接
+
+- **向后**：本章的"模—共轭—极坐标"是第 2 章全纯性的语言基础；"开圆盘、区域"是第 3 章围道积分的舞台；"辐角多值性"是第 5、6 章对数分支与留数的伏笔。
+- **向前**：本章不需要复分析任何前置，只用到数学分析中的 $\varepsilon\text{-}\delta$ 语言与线性代数的平面坐标表示。第 0 章给出的 Lean 基础（`ring`/`norm_num`/`ext`）在本章正式投入使用。
+
+---
+
+## 1.2 正文论述
+
+### 1.2.1 复数的代数：$\mathbb{C}$ 是一个域
+
+**定义 1.1（复数）**　复数（complex number）是形如
+$$z = x + iy,\qquad x, y \in \mathbb{R}$$
+的对象，其中 $i$ 是虚数单位（imaginary unit），满足 $i^2 = -1$。称 $x = \operatorname{Re} z$ 为 $z$ 的实部（real part），$y = \operatorname{Im} z$ 为虚部（imaginary part）。所有复数构成的集合记为 $\mathbb{C}$（复数集）。
+
+两个复数相等当且仅当实部与虚部分别相等；即
+$$z = w \iff \operatorname{Re} z = \operatorname{Re} w \ \text{且}\ \operatorname{Im} z = \operatorname{Im} w .$$
+这条"实虚部拆开看"的原则，是复分析中最常用的解题动作，在 Lean 里对应 `Complex.ext`。
+
+加法与乘法按实数分配律自然地"逐项展开"：
+$$(x_1 + iy_1) + (x_2 + iy_2) = (x_1 + x_2) + i(y_1 + y_2),$$
+$$(x_1 + iy_1)(x_2 + iy_2) = (x_1x_2 - y_1y_2) + i(x_1y_2 + y_1x_2).$$
+再配合 $i^2 = -1$，可以直接验证：
+
+**定理 1.1（$\mathbb{C}$ 是域）**　$(\mathbb{C}, +, \cdot)$ 满足域公理：加法与乘法各自交换、结合，有单位元 $0, 1$，乘法对加法分配；每个非零复数 $z \ne 0$ 有乘法逆元 $z^{-1} = \bar z / \lvert z \rvert^2$。
+
+> **填空 1.1〔L1·ch01-field-nonzero-01〕** 设 $z = x + iy \ne 0$，则 $x^2 + y^2 \ne 0$，逆元公式 $z^{-1} = \dfrac{x - iy}{x^2 + y^2}$ 的关键依据是 $z \cdot \bar z = \underline{\qquad}$。
+> <details><summary>提示</summary>这正是"模的平方" $\lvert z \rvert^2$，它把分母变成了实数；见定理 1.3–1.4。</details>
+
+域结构告诉我们：**关于复数，"加、减、乘、除"和实数一样自由**。凡是只用域公理写出的代数恒等式，教师可以直接把 $\mathbb{C}$ 当 $\mathbb{R}$ 用。这在 Lean 中体现为：只要目标里没有共轭与模，`ring` 一条 tactic 即可收尾。
+
+### 1.2.2 共轭与模
+
+**定义 1.2（共轭）**　复数 $z = x + iy$ 的共轭（complex conjugate）定义为
+$$\bar z = x - iy .$$
+共轭是"关于实轴的镜像反射"。
+
+**定义 1.3（模）**　$z = x + iy$ 的模（modulus / absolute value）定义为
+$$\lvert z \rvert = \sqrt{x^2 + y^2}.$$
+其平方 $\lvert z \rvert^2 = x^2 + y^2$ 称为模的平方（squared modulus），记为 $\lvert z \rvert^2$，且
+$$\lvert z \rvert^2 = z \bar z \in \mathbb{R}_{\ge 0}.$$
+
+下列共轭性质是本节的运算工具箱：
+
+**定理 1.2（共轭的代数性质）**　对任意 $z, w \in \mathbb{C}$：
+1. $\overline{z + w} = \bar z + \bar w$；（对应 step `ch01-star-add-01`）
+2. $\overline{z \cdot w} = \bar z \cdot \bar w$；
+3. $\overline{\bar z} = z$；（对应 step `ch01-star-star-01`）
+4. $z + \bar z = 2\operatorname{Re} z$；
+5. $z - \bar z = 2i \operatorname{Im} z$。
+
+**证明骨架（共轭对乘法分配）**　把两侧都拆成实部与虚部，比较即可：
+
+设 $z = x_1 + iy_1,\; w = x_2 + iy_2$。则
+$$\overline{z w} = \overline{(x_1x_2 - y_1y_2) + i(x_1y_2 + y_1x_2)} = (x_1x_2 - y_1y_2) - i(x_1y_2 + y_1x_2),$$
+而
+$$\bar z \bar w = (x_1 - iy_1)(x_2 - iy_2) = (x_1x_2 - y_1y_2) - i(x_1y_2 + y_1x_2).$$
+两式相等。$\square$
+
+> **填空 1.2〔L1·ch01-sub-conj-01〕** 由 $\bar z = x - iy$ 直接得 $z - \bar z = \underline{\qquad\,}$，这给出虚部的提取公式 $\operatorname{Im} z = \dfrac{z - \bar z}{2i}$。
+> <details><summary>提示</summary>相减时实部抵消，虚部翻倍。</details>
+
+**定理 1.3（共轭对模的相容性）**　$\lvert \bar z \rvert = \lvert z \rvert$，且 $\lvert z \rvert^2 = z\bar z$。（对应 step `ch01-normSq-star-01`）
+
+**定理 1.4（模的乘法性）**　对任意 $z, w$：
+$$\lvert z w \rvert = \lvert z \rvert \, \lvert w \rvert, \qquad \lvert z \rvert^2 = z \bar z .$$
+
+**证明骨架**　对模的平方用定理 1.2 的乘法性质：
+$$\lvert zw \rvert^2 = (zw)(\overline{zw}) = (z\bar z)(w\bar w) = \lvert z \rvert^2 \lvert w \rvert^2 .$$
+两边开方并注意模非负，得 $\lvert zw \rvert = \lvert z \rvert \lvert w \rvert$。$\square$（对应 step `ch01-normSq-mul-01`）
+
+> **填空 1.3〔L1·ch01-mul-conj-01〕** 定理 1.4 的关键一步管用了 $\lvert zw \rvert^2 = (zw)(\overline{zw})$ 与 $\overline{zw} = \underline{\qquad}$（由定理 1.2）。
+> <details><summary>提示</summary>共轭对乘法可分配：$\overline{zw} = \bar z \bar w$，这正是"模可乘"的代数根源。</details>
+
+注意：**$\lvert z \rvert^2 = z \bar z$ 是一个实数**（虚部恒为 $0$），这是把"二次型"塞进复数的技巧，在物理里对应"能量 = 复振幅乘共轭"。
+
+### 1.2.3 三角不等式
+
+模满足两条基本不等式，它们是复分析的"距离几何"基石。
+
+**定理 1.5（三角不等式）**　对任意 $z, w \in \mathbb{C}$：
+$$\lvert z + w \rvert \le \lvert z \rvert + \lvert w \rvert .$$
+
+**证明骨架（用模的平方）**　只在 $z + w \ne 0$ 时需证（否则显然）。计算
+$$\lvert z + w \rvert^2 = (z+w)\overline{(z+w)} = \lvert z \rvert^2 + z\bar w + \bar z w + \lvert w \rvert^2 = \lvert z \rvert^2 + 2\operatorname{Re}(z \bar w) + \lvert w \rvert^2 .$$
+关键估计是
+$$\operatorname{Re}(z\bar w) \le \lvert z \bar w \rvert = \lvert z \rvert \, \lvert w \rvert ,$$
+于是
+$$\lvert z + w \rvert^2 \le \lvert z \rvert^2 + 2\lvert z \rvert \lvert w \rvert + \lvert w \rvert^2 = (\lvert z \rvert + \lvert w \rvert)^2 .$$
+两边开方（模非负）即得结论。$\square$
+
+> **填空 1.4〔L2·ch01-triangle-ineq-01〕** 上述证明的关键不等式 $\operatorname{Re}(z\bar w) \le \lvert z \rvert \lvert w \rvert$ 来自 $\operatorname{Re}\zeta \le \lvert \operatorname{Re}\zeta \rvert \le \lvert \zeta \rvert$（取 $\zeta = z\bar w$）。等号成立当且仅当 $z\bar w$ 是 $\underline{\qquad\,}$ 时。
+> <details><summary>提示</summary>比较 $\operatorname{Re}\zeta \le \lvert \zeta \rvert$ 的等号条件：$\zeta$ 为非负实数，即 $z \bar w \ge 0$。</details>
+
+**推论 1.1（逆三角不等式）**　对任意 $z, w$：
+$$\bigl\lvert \, \lvert z \rvert - \lvert w \rvert \, \bigr\rvert \le \lvert z - w \rvert .$$
+
+把三角不等式用在 $z = (z-w) + w$ 与 $w = (w-z)+z$ 上，即可得两条反向估计，合并即得推论。
+
+三角不等式的等号条件有清晰的几何含义：$\lvert z + w \rvert = \lvert z \rvert + \lvert w \rvert$ 当且仅当 $z$ 与 $w$ "同向"（$z\bar w \ge 0$），即 $z, w$ 位于同一射线上。用 $z - w$ 改写，则 $\lvert z \rvert = \lvert z - w \rvert + \lvert w \rvert$ 表示 $w$ 落在原点与 $z$ 之间。
+
+### 1.2.4 极坐标与欧拉公式
+
+**定理 1.6（极坐标形式）**　任一非零复数 $z \ne 0$ 可唯一地（关于辐角模 $2\pi$）写为
+$$z = r e^{i\theta},\qquad r = \lvert z \rvert > 0 .$$
+其中 $e^{i\theta}$ 由欧拉公式（Euler's formula）定义：
+$$e^{i\theta} = \cos\theta + i\sin\theta .$$
+
+**定理 1.7（欧拉公式）**　对任意 $\theta \in \mathbb{R}$：
+$$e^{i\theta} = \cos\theta + i\sin\theta, \qquad \lvert e^{i\theta} \rvert = 1 .$$
+即 $e^{i\theta}$ 描出单位圆（unit circle）（提案）$\partial D(0,1)$ 上的点，且 $\theta$ 就是其辐角。
+
+> **填空 1.5〔L1·ch01-euler-01〕** 由欧拉公式，$e^{i\theta}$ 的实部为 $\cos\theta$、虚部为 $\sin\theta$，于是 $\lvert e^{i\theta} \rvert^2 = \cos^2\theta + \sin^2\theta = \underline{\qquad}$。
+> <details><summary>提示</summary>三角恒等式给出 $1$，这正是"单位圆"的含义。</details>
+
+欧拉公式把指数律与三角律焊在一起：
+$$e^{i\theta_1} e^{i\theta_2} = e^{i(\theta_1 + \theta_2)} .$$
+取 $\theta_1 = \theta_2 = \theta$ 并展开，就得到倍角公式：
+$$\cos 2\theta = \cos^2\theta - \sin^2\theta,\qquad \sin 2\theta = 2\sin\theta\cos\theta .$$
+更一般地，**de Moivre 公式**（定理 1.8）成立：
+
+**定理 1.8（de Moivre）**　对任意 $\theta \in \mathbb{R}$ 与整数 $n \ge 0$：
+$$(\cos\theta + i\sin\theta)^n = \cos(n\theta) + i\sin(n\theta),$$
+即 $\bigl(e^{i\theta}\bigr)^n = e^{in\theta}$。
+
+**几何解读（乘法 = 旋转 + 伸缩）**　设 $z = r_1 e^{i\theta_1}$，$w = r_2 e^{i\theta_2}$，则
+$$z w = r_1 r_2 \, e^{i(\theta_1 + \theta_2)} .$$
+也就是说：**模相乘、辐角相加**。乘法把 $z$ 先伸缩 $r_2$ 倍，再旋转 $\theta_2$。特别地，乘以 $i = e^{i\pi/2}$ 就是逆时针转 $90^\circ$。这是本章最值得记住的一句话。
+
+### 1.2.5 辐角的多值性
+
+**定义 1.4（辐角与主辐角）**　对 $z \ne 0$，称满足 $z = \lvert z \rvert e^{i\theta}$ 的实数组 $\theta$ 为 $z$ 的辐角（argument），记作 $\arg z$。辐角不唯一：若 $\theta_0$ 是一个辐角，则所有辐角恰为
+$$\theta_0 + 2k\pi,\quad k \in \mathbb{Z}.$$
+规定落在 $(-\pi, \pi]$ 内的那个辐角为主辐角（principal argument），记作 $\operatorname{Arg} z$。
+
+**核心概念（辐角多值性）**　$\arg z$ 是一个"多值函数"，它在绕原点一圈后增加 $2\pi$。这种多值性是复分析中所有"分支问题"的源头：
+
+- 对数：$\log z = \ln \lvert z \rvert + i \arg z$ 之所以不能在整个 $\mathbb{C} \setminus \{0\}$ 上单值连续，正是因为 $\arg$ 多值；
+- 留数与辐角原理（第 6 章）：围绕奇点转一圈，辐角的变化量 $2\pi$ 正是绕数 $n(\gamma, z_0)$ 的来源；
+- 主辐角在负实轴上有跳变：$\operatorname{Arg}$ 在 $\mathbb{R}_{<0}$ 上不连续，这条负实轴称为"分支割线（proposal）"。
+
+我们在此只强调一个事实：**$\arg$ 的多值性不是缺陷，而是信息**。它记录了一条路径绕原点缠绕了多少次。
+
+### 1.2.6 复平面拓扑
+
+复数集 $\mathbb{C}$ 上由模诱导的距离 $d(z,w) = \lvert z - w \rvert$ 使它成为一个度量空间。复分析中"区域"的概念全部建立在这套拓扑上。
+
+**定义 1.5（圆盘与圆周）**
+- 以 $z_0$ 为心、$r > 0$ 为半径的开圆盘（open disk）：$D(z_0,r) = \{z : \lvert z - z_0 \rvert < r\}$；
+- 闭圆盘（closed disk）：$\bar D(z_0,r) = \{z : \lvert z - z_0 \rvert \le r\}$；
+- 圆周（circle）：$\partial D(z_0,r) = \{z : \lvert z - z_0 \rvert = r\}$。
+
+**定义 1.6（邻域、开集、闭集）**　集合 $U \subseteq \mathbb{C}$ 称为开集（open set），若对每个 $z_0 \in U$ 存在 $r > 0$ 使 $D(z_0,r) \subseteq U$。$z_0$ 的邻域（neighborhood）指任何包含某个 $D(z_0,r)$ 的集合。$F$ 称为闭集（closed set），若其余集 $\mathbb{C} \setminus F$ 是开集。$U$ 的内部（interior）$U^\circ$、闭包（closure）$\bar A$、边界（boundary）$\partial A = \bar A \setminus A^\circ$ 按通常度量空间意义定义。
+
+**定义 1.7（紧集、连通、区域、有界）**　设 $K \subseteq \mathbb{C}$。
+- $K$ 称为紧集（compact set），若它的每个开覆盖都有有限子覆盖；在度量空间中这等价于"序列紧"：$K$ 中每个序列都有收敛到 $K$ 中某点的子列。
+- $K$ 称为连通（connected），若它不能写成两个非空不交开集之并。直观地说，$K$ 是"一整块"。
+- 连通开集称为区域（domain / region）（注意与代数里的"整环 domain"区分）。
+- $K$ 有界（bounded），若存在 $M$ 使 $\lvert z \rvert \le M$ 对所有 $z \in K$ 成立。
+
+**定理 1.9（Heine–Borel，复平面版）**　$K \subseteq \mathbb{C}$ 是紧集当且仅当 $K$ 是**闭且有界**的。
+
+这是本章最容易混淆的一个辨析点：**"闭"与"紧"不等价**。闭集可以无界（如 $\mathbb{C}$ 本身、闭半平面 $\{\operatorname{Re} z \ge 0\}$），因而不紧；紧集必须同时闭且有界。
+
+> **填空 1.6〔L2·ch01-compact-closed-01〕** 判断正误并说理：集合 $S = \{\, z \in \mathbb{C} : \operatorname{Re} z \ge 0 \,\}$ 是闭集但**不是**紧集。理由：它是闭的，因为其补集 $\{\operatorname{Re} z < 0\}$ 是开集；但它 $\underline{\qquad}$，故由 Heine–Borel 定理不紧。
+> <details><summary>提示</summary>沿正实轴取 $z_n = n$，这是 $S$ 中无界序列，没有收敛子列。</details>
+
+**定理 1.10（圆盘的拓扑性质）**
+- 开圆盘 $D(z_0,r)$ 是开集，且是连通区域；
+- 闭圆盘 $\bar D(z_0,r)$ 是闭集，且是紧集；
+- 圆周 $\partial D(z_0,r)$ 是紧集，其内部为空。
+
+### 1.2.7 Cauchy 列与完备性
+
+**定义 1.8（收敛与 Cauchy 列）**　称 $z_n \to z$（收敛，convergence），若对每个 $\varepsilon > 0$ 存在 $N$，当 $n \ge N$ 时 $\lvert z_n - z \rvert < \varepsilon$。称 $\{z_n\}$ 为 Cauchy 列（Cauchy sequence），若对每个 $\varepsilon > 0$ 存在 $N$，当 $m,n \ge N$ 时 $\lvert z_m - z_n \rvert < \varepsilon$。
+
+**定理 1.11（$\mathbb{C}$ 的完备性）**　$\mathbb{C}$ 是完备的（complete）：每个 Cauchy 列都收敛。收敛 $\iff$ Cauchy。
+
+**证明思路**　写 $z_n = x_n + i y_n$，则 $\lvert z_n - z_m \rvert \ge \max(\lvert x_n - x_m \rvert, \lvert y_n - y_m \rvert)$，所以 $\{z_n\}$ 是 Cauchy 列 $\iff$ 实列 $\{x_n\},\{y_n\}$ 都是 Cauchy 列。由 $\mathbb{R}$ 的完备性，$x_n \to x,\; y_n \to y$，于是 $z_n \to x + iy$。$\square$
+
+完备性是复分析取值域的"后台保证"：第 3 章的积分、第 5 章的级数、第 4 章的一致收敛全纯性，都依赖极限不跑出 $\mathbb{C}$。
+
+### 1.2.8 扩充复平面与黎曼球面初步
+
+**定义 1.9（扩充复平面）**　在 $\mathbb{C}$ 上添一个无穷远点 $\infty$，得扩充复平面（extended complex plane）
+$$\hat{\mathbb{C}} = \mathbb{C} \cup \{\infty\}.$$
+其上规定：$z_n \to \infty$ 指 $\lvert z_n \rvert \to +\infty$；$\infty$ 的邻域形如 $\{z : \lvert z \rvert > R\} \cup \{\infty\}$。
+
+**黎曼球面与球极投影**　把 $\hat{\mathbb{C}}$ 与单位球面 $S^2 \subset \mathbb{R}^3$ 通过球极投影一一对应：从北极 $N$ 向赤道平面（即 $\mathbb{C}$）作射线，球面上非北极点 $P$ 对应平面上交点 $z$；北极 $N$ 对应 $\infty$。于是 $\hat{\mathbb{C}}$ 拓扑上就是一个球面——**紧致、连通、无边界**。这个图像在第 12 章 Möbius 变换与共形映射中会反复出现；本章按 `Statements/GAPS.md` 的要求，只做球极投影的陈述级介绍，`OnePoint ℂ` 是 Mathlib 中的对应类型。
+
+> **选读**：$\hat{\mathbb{C}}$ 的紧性说明"无穷远点"是一个普通点；这解释了为什么分式线性变换能在 $\hat{\mathbb{C}}$ 上全局定义。
+
+---
+
+## 1.3 知识卡片
+
+### 卡片 A：复数运算与几何
+
+| 中文术语 | English | 符号 | 几何含义 / 易错点 |
+|---|---|---|---|
+| 复数 | complex number | $z, w$ | $z = x + iy$ |
+| 实部 | real part | $\operatorname{Re} z$ | 投影到实轴 |
+| 虚部 | imaginary part | $\operatorname{Im} z$ | 投影到虚轴 |
+| 共轭 | complex conjugate | $\bar z$ | 关于实轴反射 |
+| 模（绝对值） | modulus / absolute value | $\lvert z \rvert$ | 到原点的距离 |
+| 模的平方 | squared modulus | $\lvert z \rvert^2$ | $= z\bar z \in \mathbb{R}$，**不是** $z^2$ |
+| 极坐标形式 | polar form | $z = re^{i\theta}$ | 乘 $z$ = 伸缩 $r$ + 旋转 $\theta$ |
+| 辐角 | argument | $\arg z$ | **多值**，模 $2\pi$ |
+| 主辐角 | principal argument | $\operatorname{Arg} z$ | $\in (-\pi,\pi]$，负实轴上不连续 |
+| 欧拉公式 | Euler's formula | $e^{i\theta} = \cos\theta + i\sin\theta$ | 把指数与旋转同一化 |
+| 三角不等式 | triangle inequality | $\lvert z+w \rvert \le \lvert z \rvert + \lvert w \rvert$ | 等号 $\iff$ 同向 |
+| 逆三角不等式 | reverse triangle inequality | $\bigl\lvert \lvert z \rvert - \lvert w \rvert \bigr\rvert \le \lvert z-w \rvert$ | 由三角不等式两次得到 |
+
+### 卡片 B：拓扑概念辨析（易错）
+
+| 概念 | 判别要点 | 反例 / 陷阱 |
+|---|---|---|
+| 开集 | 每点都有小圆盘包含其中 | 闭圆盘不是开集 |
+| 闭集 | 补集是开集；或对极限封闭 | 开圆盘不是闭集 |
+| 紧集 | 闭 **且** 有界（Heine–Borel） | $\mathbb{C}$ 闭但无界，故不紧 |
+| 连通 | 不能拆成两块非空开集 | 两个不交圆盘的并**不**连通 |
+| 区域 | 连通 **且** 开 | 闭圆盘不是区域（不 open） |
+| 有界 | 含于某个大圆盘 | 紧 $\Rightarrow$ 有界，反之不然 |
+
+---
+
+## 1.4 例题
+
+**例 1.1（计算：de Moivre 与单位根）**　求方程 $z^n = 1$ 的全部复根。
+
+*解*　设 $z = re^{i\theta}$，则 $z^n = r^n e^{in\theta} = 1 = 1 \cdot e^{i0}$，故 $r^n = 1 \Rightarrow r = 1$，且 $n\theta = 2k\pi$，即
+$$z_k = e^{2\pi i k/n},\qquad k = 0, 1, \dots, n-1 .$$
+这 $n$ 个点等距地分布在单位圆上，构成正 $n$ 边形的顶点。它们称为 $n$ 次单位根（root of unity）（提案）。例如 $n = 3$ 时，$z_k = 1,\; e^{2\pi i/3},\; e^{4\pi i/3}$。
+
+**例 1.2（概念辨析：$\lvert z \rvert^2$ 与 $z^2$）**　判断："对任意复数 $z$，$\lvert z \rvert^2 = z^2$。"
+
+*解*　错。取 $z = i$：$\lvert i \rvert^2 = 1$，但 $i^2 = -1$。正确关系是 $\lvert z \rvert^2 = z\bar z$。只有当 $z$ 为实数时才有 $z^2 = z\bar z$。这是初学复分析最高频的符号错误，务必用 $\bar z$ 而非 $z$。
+
+**例 1.3（几何解释：$\lvert z - a \rvert = r$）**　说明集合 $\{\, z : \lvert z - a \rvert = r \,\}$ 的几何形状，并理解 $\lvert z - a \rvert$。
+
+*解*　$\lvert z - a \rvert$ 是点 $z$ 到点 $a$ 的距离，因此 $\lvert z - a \rvert = r$ 表示以 $a$ 为心、$r$ 为半径的圆周 $\partial D(a,r)$；而 $\lvert z-a \rvert < r$ 是开圆盘 $D(a,r)$。一般地，"$\lvert z - a \rvert$" 出现时，先把它读成"$z$ 到 $a$ 的距离"，多数几何不等式便一目了然。
+
+**例 1.4（Euler 公式推三角恒等式）**　用欧拉公式证明 $\cos 3\theta = 4\cos^3\theta - 3\cos\theta$。
+
+*解*　由 de Moivre，$\cos 3\theta + i\sin 3\theta = (\cos\theta + i\sin\theta)^3$。令 $c = \cos\theta,\; s = \sin\theta$，展开右边：
+$$(c + is)^3 = c^3 + 3c^2(is) + 3c(is)^2 + (is)^3 = (c^3 - 3cs^2) + i(3c^2 s - s^3).$$
+比较实部：$\cos 3\theta = c^3 - 3cs^2 = c^3 - 3c(1-c^2) = 4c^3 - 3c$。
+
+**例 1.5（综合：三角不等式证明补全）**　请独立补全定理 1.5 证明骨架中被省略的 $\operatorname{Re}(z\bar w) \le \lvert z \rvert \lvert w \rvert$ 一步，并说明等号条件（对应填空 1.4）。
+
+---
+
+## 1.5 物理锚点专栏：相量法与交流电路
+
+::: {.callout-note title="物理锚点 · 相量法与交流电路"}
+考虑正弦稳态电路中的一个元件，其电压与电流是同频率 $\omega$ 的正弦量：
+$$V(t) = V_0\cos(\omega t + \varphi_V),\qquad I(t) = I_0\cos(\omega t + \varphi_I).$$
+**相量（phasor）（提案）** 把它们打包成复数：
+$$\tilde V = V_0 e^{i\varphi_V},\qquad \tilde I = I_0 e^{i\varphi_I}.$$
+于是物理量由实部还原：$V(t) = \operatorname{Re}\!\bigl(\tilde V e^{i\omega t}\bigr)$。复数乘法立刻给出"旋转 + 伸缩"：
+
+- **电阻** $R$：$\tilde V = R\,\tilde I$，同相（辐角差 $0$）；
+- **电容** $C$：$\tilde V = \dfrac{1}{i\omega C}\,\tilde I$，电压滞后 $\pi/2$（除以 $i$ = 顺时针转 $90^\circ$）；
+- **电感** $L$：$\tilde V = i\omega L\,\tilde I$，电压超前 $\pi/2$。
+
+定义复阻抗（impedance）（提案）$Z$ 使 $\tilde V = Z \tilde I$，则串联电路的叠加规律 $Z = Z_1 + Z_2 + \cdots$ 与直流电阻完全一致——**微分方程被拉成了复数代数**。这里的"同相/超前/滞后"就是辐角差，而"有效值"就是模。可以说，工程师每天都在使用定理 1.6（极坐标）与定理 1.4（模的乘法性）。
+
+**平面静电场的复势初步**：二维无源无旋（提案）电场 $\mathbf{E} = (E_x, E_y)$ 可写成 $\mathbf{E} = -\nabla \varphi$，其中势函数 $\varphi$ 满足 Laplace 方程 $\Delta\varphi = 0$。若把 $\varphi$ 与它的共轭调和函数（第 2 章）$\psi$ 合起来，令
+$$F(z) = \varphi(x,y) + i\psi(x,y),\qquad z = x + iy,$$
+则 $F$ 是 $z$ 的全纯函数，称为复势（complex potential）（提案）。等势线 $\varphi = \text{const}$ 与场线 $\psi = \text{const}$ 正交相交，正是"全纯 = 保角"的物理投影。第 2 章将严格建立"$\varphi$ 调和 $\iff$ $F$ 全纯"，第 12 章用它解平面边值问题。
+:::
+
+---
+
+## 1.6 形式化深化（选学）
+
+<!-- ？ 2026-10-07 P1 修复：v4.34.1 中 ext 策略对 ℂ 无已注册引理，动作名改为 Complex.ext 并注明用法 -->
+> 本节把本章的代数恒等式搬进 Lean 4。读者只需掌握四种动作：`ring`（多项式恒等式）、`Complex.ext`（拆实虚部；Mathlib v4.34.1 中 `ext` 策略对 `ℂ` 无已注册引理，请写 `apply Complex.ext`）、`simp`（化简）、`Complex.normSq`（模平方）。没有 Lean 基础也可先跳到习题。
+
+### B 层 · Verbose Lean 填空（1 篇）
+
+**目标**：证明"共轭反分配律" $e^{i(\theta_1+\theta_2)}$ 的代数版本——共轭对乘法分配：$\overline{z \cdot w} = \bar z \cdot \bar w$。
+
+对应 Proof IR 步骤：`ch01-conj-mul-01`、`ch01-conj-mul-02`。
+
+```{.lean}
+import Mathlib
+open Complex
+open scoped ComplexConjugate -- ？ 2026-10-07 P1 修复：v4.34.1 中 conj 为 ComplexConjugate 作用域记号，须先开启本作用域
+
+example (z w : ℂ) : conj (z * w) = conj z * conj w := by
+  -- 〔ch01-conj-mul-01〕用 Complex.ext 把等式拆成实部、虚部两个目标
+  apply Complex.ext -- ？ 2026-10-07 P1 修复：v4.34.1 中 ext 策略对 ℂ 无已注册引理，改用 Complex.ext；simp 已闭合目标，删去原尾随 ring（否则报 No goals to be solved）
+  · -- 实部目标
+    simp [Complex.conj_re, Complex.conj_im, Complex.mul_re, Complex.mul_im]
+  · -- 虚部目标
+    simp [Complex.conj_re, Complex.conj_im, Complex.mul_re, Complex.mul_im]
+```
+
+### C 层 · Lean 关卡（3 关）
+
+**关卡 1（L1）**　补全"实部提取"：`z + conj z = ↑(2 * z.re)`。提示：`apply Complex.ext <;> simp [Complex.conj_re, Complex.conj_im] <;> ring`。
+<!-- ？ 2026-10-07 P1 修复：v4.34.1 中 ext 策略对 ℂ 无已注册引理，提示同步改为 apply Complex.ext -->
+
+```{.lean}
+import Mathlib
+open Complex
+open scoped ComplexConjugate -- ？ 2026-10-07 P1 修复：v4.34.1 中 conj 为 ComplexConjugate 作用域记号，须先开启本作用域
+
+theorem ch01_add_conj (z : ℂ) : z + conj z = (↑(2 * z.re) : ℂ) := by
+  -- hole: ch01-add-conj-01
+  sorry
+```
+
+**关卡 2（L1）**　补全"模平方分解"：`z * conj z = ↑(normSq z)`。提示：展开后实部为 $x^2+y^2$、虚部为 $0$。
+
+```{.lean}
+import Mathlib
+open Complex
+open scoped ComplexConjugate -- ？ 2026-10-07 P1 修复：v4.34.1 中 conj 为 ComplexConjugate 作用域记号，须先开启本作用域
+
+theorem ch01_mul_conj (z : ℂ) : z * conj z = (↑(normSq z) : ℂ) := by
+  -- hole: ch01-mul-conj-01
+  sorry
+```
+
+**关卡 3（L2）**　证明逆三角不等式（直接调用 Mathlib 已有一般引理）。
+
+```{.lean}
+import Mathlib
+import ComplexToolkit
+
+theorem ch01_reverse_triangle (z w : ℂ) :
+    |‖z‖ - ‖w‖| ≤ ‖z - w‖ := by
+  -- hole: ch01-reverse-triangle-ineq-01
+  exact abs_norm_sub_norm_le z w
+```
+
+<details><summary>答案</summary>
+
+```lean
+import Mathlib
+
+theorem ch01_reverse_triangle (z w : ℂ) :
+    |‖z‖ - ‖w‖| ≤ ‖z - w‖ := by
+  -- hole: ch01-reverse-triangle-ineq-01
+  exact abs_norm_sub_norm_le z w
+```
+
+</details>
+
+> 以上三关分别对应 `proof-ir/Ch01.yaml` 中的 `ch01-add-conj-01`、`ch01-mul-conj-01`、`ch01-reverse-triangle-ineq-01`。完整可编译版本见 `Chapters/Ch01.lean`。
+
+---
+
+## 1.7 习题
+
+> 比例：计算约 40%（8 题）、概念/证明约 30%（6 题）、物理应用约 20%（4 题）、形式化约 10%（2 题），共 20 题。难度：★12 题、★★7 题、★★★1 题。
+
+### 计算题
+
+**1.1（★）** 计算 $(3 + 2i)(1 - 4i)$ 与 $\dfrac{2+i}{1-i}$（写成 $x + iy$ 形式）。
+
+**1.2（★）** 计算 $\lvert 3 + 4i \rvert$、$\lvert (1+i)(2-i) \rvert$。
+
+**1.3（★）** 求 $\overline{2 - 3i}$、$\overline{(1+i)^2}$，并验证 $\overline{z^2} = \bar z^2$。
+
+**1.4（★）** 写出 $-1 + i$ 的极坐标形式（求 $r$ 与主辐角 $\operatorname{Arg}$）。
+
+**1.5（★）** 用 de Moivre 计算 $(1+i)^8$。
+
+**1.6（★）** 求 $z^4 = 1$ 的全部根，并在复平面上标出。
+
+**1.7（★）** 求 $z^3 = -8$ 的全部根。
+
+**1.8（★）** 求 $e^{i\pi/3} \cdot e^{i\pi/6}$ 及 $\bigl(e^{i\pi/4}\bigr)^4$。
+
+### 概念与证明题
+
+**1.9（★）** 证明共轭对加法分配：$\overline{z+w} = \bar z + \bar w$。（对应 step `ch01-star-add-01`）
+
+**1.10（★）** 判断真假并说理：若 $\lvert z \rvert = \lvert w \rvert$，则 $z = w$。
+
+**1.11（★★）** 完整证明逆三角不等式（推论 1.1）：$\bigl\lvert \lvert z \rvert - \lvert w \rvert \bigr\rvert \le \lvert z - w \rvert$。
+
+**1.12（★★）** 证明三角不等式等号 $\lvert z+w \rvert = \lvert z \rvert + \lvert w \rvert$ 成立当且仅当存在 $t \ge 0$ 使 $w = t z$（设 $z \ne 0$）。
+
+**1.13（★★）** 判断并说理：闭集是否一定紧？区域是否一定连通？闭圆盘是否是区域？
+
+**1.14（★★）** 设 $\{z_n\}$ 是 $\mathbb{C}$ 中 Cauchy 列。证明 $\{\lvert z_n \rvert\}$ 是 $\mathbb{R}$ 中 Cauchy 列。
+
+### 物理应用题
+
+**1.15（★）** 交流电路中 $V(t) = 220\cos(100\pi t)$，$I(t) = 2\cos(100\pi t - \pi/3)$。写出相量 $\tilde V, \tilde I$，求二者辐角差，判断电流超前还是滞后。
+
+**1.16（★★）** 串联 $RLC$ 电路，$Z_R = R,\; Z_L = i\omega L,\; Z_C = \dfrac{1}{i\omega C}$。求总阻抗 $Z$ 的模与辐角，说明何谓"谐振"。
+
+**1.17（★）** 用 $e^{i\theta} = \cos\theta + i\sin\theta$ 推出 $\sin 2\theta = 2\sin\theta\cos\theta$ 与 $\cos 2\theta = 1 - 2\sin^2\theta$。
+
+**1.18（★★）** 二维静电场复势 $F(z) = z^2$。求实部 $\varphi$ 与虚部 $\psi$，验证 $\Delta\varphi = 0$，并指出等势线与场线各是什么曲线。
+
+### 形式化题
+
+**1.19（★★）** 在 Lean 中补全 `z * conj z = ↑(normSq z)`（填空 `ch01-mul-conj-01`）。
+
+**1.20（★★★）** 用 Lean 陈述并证明：$\lvert z \rvert^2 = z\bar z$ 对应的 `Complex.normSq` 版本，以及由它推出 $\lvert z \rvert^2 \ge 0$。（对应 step `ch01-normSq-nonneg-01`）
+
+**1.21（★★★）** 附加挑战：用 `Complex.ext` 与 `ring` 证明 $\overline{(z+w)^2} = (\bar z + \bar w)^2$，并说明为什么 `ring` 能处理复数恒等式而无需展开实虚部。
+> （说明：本题为第 0 章 `ring` 板斧的综合演练，不额外计入 §1.7 声明的 20 题。）
+
+---
+
+## 1.8 本章小结与延伸阅读
+
+### 知识地图
+
+```{=html}
+<div class="mermaid">
+graph TD
+  A["复数 z = x + iy"] --> B["共轭 z̄ / 模 |z|"]
+  A --> C["域结构：四则运算"]
+  B --> D["三角不等式 / 逆三角不等式"]
+  B --> E["模平方 |z|² = z z̄"]
+  A --> F["极坐标 z = r e^{iθ}"]
+  F --> G["Euler 公式 e^{iθ} = cosθ + i sinθ"]
+  G --> H["de Moivre / zⁿ=1 单位根"]
+  F --> I["辐角多值性 arg z"]
+  I --> J["（伏笔）对数分支 / 留数 / 辐角原理"]
+  A --> K["复平面拓扑：开/闭/紧/连通/区域"]
+  K --> L["Cauchy 列 → 完备性"]
+  K --> M["扩充复平面 Ĉ / Riemann 球面"]
+</div>
+```
+
+本章建立了复分析的全部**语言**：代数上 $\mathbb{C}$ 是域；几何上乘法是旋转 + 伸缩；分析上 $\mathbb{C}$ 完备并带标准拓扑。请把三句话带走：
+
+1. **共轭拆实虚，模是距离，极坐标看旋转**；
+2. **辐角多值性不是麻烦，而是绕数的信息载体**；
+3. **"闭 + 有界 = 紧"是复平面版的 Heine–Borel，贯穿后续所有存在性定理**。
+
+### 延伸阅读
+
+- **Stein–Shakarchi, Complex Analysis**：第 1 章 §1.1（复数代数、极坐标、Euler 公式、复平面拓扑与完备性）——本章对应页 20–26。
+- **Needham, Visual Complex Analysis**：第 1 章（复数的旋转 + 伸缩几何、向量运算的几何化）——建立"乘法即旋转伸缩"的直观。
+- **谭小江、伍胜健《复变函数简明教程》**：第 1 章（中文术语标准化、复数运算与复平面拓扑的简练表述与习题）。
+- **《数学物理方法》**：交流电路的相量法、平面静电场复势初步——对应本章 §1.5 物理锚点，可在第 6、12 章继续深化。

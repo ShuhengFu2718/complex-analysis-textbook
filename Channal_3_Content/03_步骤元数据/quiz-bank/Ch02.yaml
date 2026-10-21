@@ -1,0 +1,383 @@
+# 题库（quiz-bank）：Ch02 · 全纯性与 Cauchy–Riemann 方程
+# schema 对应 design.md §2.3.2；stepId 必须存在于 proof-ir（加载器校验对齐）。
+# 防泄露分层：answer/candidates/l2check/reference/blanks.answer 仅服务端内存持有，永不下发；
+#             下发面仅 title / skeleton(含注释) / holes.prompt / blanks.prompt。
+# 挖空位占位符 ⟦HOLE:key⟧ 与 Lean 语法无冲突；完整定理题面由 proof-ir 内容生产维护。
+# 章级 L2：启用（Ch01–Ch06）；登记步骤的 L2 文本均非「不启用」，故各步登记 L2 槽与 keywords 型 l2check。
+chapter_key: ch02
+steps:
+  # ---------------- 复可微 ⇒ 连续 / 实可微 ----------------
+  - stepId: ch02-holomorphic-ctd-01
+    title: 关卡：复可微蕴含连续
+    skeleton: |
+      -- 复可微 ⇒ 在点连续（对应 lemma: holomorphic_continuousAt；Mathlib 桥接引理 DifferentiableAt.continuousAt）。
+      example {f : ℂ → ℂ} {z : ℂ} (h : DifferentiableAt ℂ f z) : ContinuousAt f z := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 由假设 h 直接闭合目标（填 tactic；等效写法皆可）
+        match: candidates
+        candidates: ["exact h.continuousAt", "exact DifferentiableAt.continuousAt h"]
+    reference:
+      code: |
+        example {f : ℂ → ℂ} {z : ℂ} (h : DifferentiableAt ℂ f z) : ContinuousAt f z := by
+          exact h.continuousAt
+      walkthrough:
+        - "在 Mathlib 中，DifferentiableAt 结构自带 continuousAt 字段，复可微自动给出在点连续。"
+        - "无需 ε-δ 展开，也无需先证实可微；直接由 h 取字段即闭合。"
+    blanks:
+      - layer: L1
+        slotKey: conclusion
+        prompt: 复可微（DifferentiableAt ℂ f z）在点处直接蕴含什么连续性结论？
+        answer: "复可微 ⇒ 在点连续（DifferentiableAt ℂ f z → ContinuousAt f z）"
+      - layer: L2
+        slotKey: by-lemma
+        prompt: 用受控句式补全：本结论由 Mathlib 的哪条引理直接给出？
+        answer: "由 Mathlib 引理 DifferentiableAt.continuousAt 直接得"
+    l2check:
+      type: keywords
+      mustInclude: ["DifferentiableAt.continuousAt", "连续", "Mathlib"]
+      mustExclude: ["ε-δ", "实可微"]
+
+  - stepId: ch02-holomorphic-real-diff-01
+    title: 关卡：复可微限制到实子域
+    skeleton: |
+      -- 复可微 ⇒ 实可微（对应 lemma: holomorphic_real_differentiableAt；Mathlib 桥接 restrictScalars）。
+      example {f : ℂ → ℂ} {z : ℂ} (h : DifferentiableAt ℂ f z) : DifferentiableAt ℝ f z := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 把 ℂ-可微性限制到 ℝ-子域（填 tactic；等效写法皆可）
+        match: candidates
+        candidates: ["exact h.restrictScalars ℝ", "exact DifferentiableAt.restrictScalars ℝ h"]
+    reference:
+      code: |
+        example {f : ℂ → ℂ} {z : ℂ} (h : DifferentiableAt ℂ f z) : DifferentiableAt ℝ f z := by
+          exact h.restrictScalars ℝ
+      walkthrough:
+        - "ℂ 是 ℝ 上的代数：复可微自动给出实可微。"
+        - "对 h 调用 restrictScalars ℝ 即把子域从 ℂ 降为 ℝ；fderiv 仍是同一个线性映射。"
+    blanks:
+      - layer: L1
+        slotKey: conclusion
+        prompt: 「ℂ-可微」与「ℝ-可微」谁更强？写出二者的蕴含关系。
+        answer: "ℂ-可微 ⇒ ℝ-可微；复可微比实可微更强"
+      - layer: L2
+        slotKey: by-lemma
+        prompt: 用受控句式补全：如何把 ℂ-可微降为 ℝ-可微？
+        answer: "由 restrictScalars 把 ℂ-可微降为 ℝ-可微"
+    l2check:
+      type: keywords
+      mustInclude: ["restrictScalars", "ℝ", "ℂ"]
+      mustExclude: ["C-R", "循环"]
+
+  - stepId: ch02-holomorphicOn-real-diffOn-01
+    title: 关卡：区域版本的逐点降级
+    skeleton: |
+      -- 区域版本（对应 lemma: holomorphicOn_real_differentiableOn：对每个 z ∈ s 逐点 restrictScalars）。
+      example {f : ℂ → ℂ} {s : Set ℂ} (h : DifferentiableOn ℂ f s) : DifferentiableOn ℝ f s := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 对每个 z ∈ s 逐点应用点版本（填 tactic；等效写法皆可）
+        match: candidates
+        candidates: ["exact fun z hz => (h z hz).restrictScalars ℝ", "exact h.restrictScalars ℝ"]
+    reference:
+      code: |
+        example {f : ℂ → ℂ} {s : Set ℂ} (h : DifferentiableOn ℂ f s) : DifferentiableOn ℝ f s := by
+          exact fun z hz => (h z hz).restrictScalars ℝ
+      walkthrough:
+        - "DifferentiableOn 是逐点定义的：对每个 z ∈ s，由 h z hz 得该点复可微。"
+        - "逐点取 restrictScalars ℝ 即得区域上实可微；无需全局集合论论证。"
+    blanks:
+      - layer: L1
+        slotKey: conclusion
+        prompt: 区域版本（DifferentiableOn）与点版本的证明是什么对应关系？
+        answer: "逐点引用点版本定理：对每个 z ∈ s 应用 restrictScalars，得区域上实可微"
+      - layer: L2
+        slotKey: by-lemma
+        prompt: 用受控句式补全：如何得到区域上的实可微？
+        answer: "对每个 z ∈ s 由 h z hz 得实可微（逐点应用 restrictScalars）"
+    l2check:
+      type: keywords
+      mustInclude: ["逐点", "restrictScalars", "z ∈ s"]
+      mustExclude: ["集合论"]
+
+  # ---------------- C-R 逆定理（最小等价形态） ----------------
+  - stepId: ch02-diff-of-real-cr-01
+    title: 关卡：等价定理的反向取用
+    skeleton: |
+      -- C-R 逆定理（对应 lemma: differentiableAt_of_real_and_cauchyRiemann；
+      -- 主定理 differentiableAt_iff_real_and_cauchyRiemann 回填后，hiff 即该全局等价定理）。
+      -- 本骨架为可独立编译的最小形态：hiff 即「P ⇔ Q ∧ R」，hq/hr 即两个组件假设。
+      example (P Q R : Prop) (hiff : P ↔ Q ∧ R) (hq : Q) (hr : R) : P := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 由等价性 hiff 的反向（mpr）并合起两个组件假设，闭合 P（等效写法皆可）
+        match: candidates
+        candidates: ["exact hiff.mpr ⟨hq, hr⟩", "exact hiff.2 ⟨hq, hr⟩", "exact hiff.mpr (And.intro hq hr)"]
+    reference:
+      code: |
+        example (P Q R : Prop) (hiff : P ↔ Q ∧ R) (hq : Q) (hr : R) : P := by
+          exact hiff.mpr ⟨hq, hr⟩
+      walkthrough:
+        - "C-R 主定理给出「复可微 ⇔ 实可微 ∧ C-R」的等价性。"
+        - "逆定理取等价性的反向 mpr，把实可微与 C-R 两个组件用 ⟨·,·⟩ 合起即得复可微。"
+    blanks:
+      - layer: L1
+        slotKey: conclusion
+        prompt: 定理 2.6（C-R 逆定理）由主定理的哪个方向推出？条件是什么？
+        answer: "由 C-R 主定理（定理 2.5）的反向：实可微 + C-R ⇒ 复可微（定理 2.6）"
+      - layer: L2
+        slotKey: by-lemma
+        prompt: 用受控句式补全：如何由主定理得到逆定理？
+        answer: "由 C-R 主定理的反向（.mpr），实可微 + C-R ⇒ 复可微"
+    l2check:
+      type: keywords
+      mustInclude: ["C-R 主定理", "反向", "实可微"]
+      mustExclude: ["重新", "fderiv"]
+
+  # ---------------- 运算封闭性 ----------------
+  - stepId: ch02-diff-add-01
+    title: 关卡：全纯函数对加法封闭
+    skeleton: |
+      -- 全纯函数对加法封闭（对应 lemma: differentiableAt_add；Mathlib 桥接 DifferentiableAt.add）。
+      example {f g : ℂ → ℂ} {z : ℂ}
+          (hf : DifferentiableAt ℂ f z) (hg : DifferentiableAt ℂ g z) :
+          DifferentiableAt ℂ (fun w => f w + g w) z := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 由 hf、hg 直接闭合加法封闭（填 tactic；等效写法皆可）
+        match: candidates
+        candidates: ["exact hf.add hg", "exact DifferentiableAt.add hf hg"]
+    reference:
+      code: |
+        example {f g : ℂ → ℂ} {z : ℂ}
+            (hf : DifferentiableAt ℂ f z) (hg : DifferentiableAt ℂ g z) :
+            DifferentiableAt ℂ (fun w => f w + g w) z := by
+          exact hf.add hg
+      walkthrough:
+        - "复导数满足与实导数相同的线性法则：全纯函数对加法封闭。"
+        - "直接桥接 Mathlib 的 DifferentiableAt.add，无需手动展开导数加法法则。"
+    blanks:
+      - layer: L1
+        slotKey: conclusion
+        prompt: 全纯函数对加法是否封闭？写出结论。
+        answer: "复可微对加法封闭：f、g 在 z 复可微 ⇒ f + g 在 z 复可微"
+      - layer: L2
+        slotKey: by-lemma
+        prompt: 用受控句式补全：本结论由哪条 Mathlib 引理给出？
+        answer: "由 Mathlib 引理 DifferentiableAt.add 得"
+    l2check:
+      type: keywords
+      mustInclude: ["DifferentiableAt.add", "加法", "封闭"]
+      mustExclude: ["手动", "导数定义"]
+
+  - stepId: ch02-diff-mul-01
+    title: 关卡：全纯函数对乘法封闭
+    skeleton: |
+      -- 全纯函数对乘法封闭（Leibniz 法则；对应 lemma: differentiableAt_mul；Mathlib DifferentiableAt.mul）。
+      example {f g : ℂ → ℂ} {z : ℂ}
+          (hf : DifferentiableAt ℂ f z) (hg : DifferentiableAt ℂ g z) :
+          DifferentiableAt ℂ (fun w => f w * g w) z := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 由 hf、hg 直接闭合乘法封闭（填 tactic；等效写法皆可）
+        match: candidates
+        candidates: ["exact hf.mul hg", "exact DifferentiableAt.mul hf hg"]
+    reference:
+      code: |
+        example {f g : ℂ → ℂ} {z : ℂ}
+            (hf : DifferentiableAt ℂ f z) (hg : DifferentiableAt ℂ g z) :
+            DifferentiableAt ℂ (fun w => f w * g w) z := by
+          exact hf.mul hg
+      walkthrough:
+        - "复导数满足 Leibniz 法则：全纯函数对乘法封闭。"
+        - "直接桥接 Mathlib 的 DifferentiableAt.mul，无需手动展开乘积导数。"
+    blanks:
+      - layer: L1
+        slotKey: conclusion
+        prompt: 全纯函数对乘法是否封闭？写出结论。
+        answer: "复可微对乘法封闭（Leibniz 法则）：f、g 复可微 ⇒ f·g 复可微"
+      - layer: L2
+        slotKey: by-lemma
+        prompt: 用受控句式补全：本结论由哪条 Mathlib 引理给出？
+        answer: "由 Mathlib 引理 DifferentiableAt.mul 得"
+    l2check:
+      type: keywords
+      mustInclude: ["DifferentiableAt.mul", "乘法", "Leibniz"]
+      mustExclude: ["手动", "乘积展开"]
+
+  - stepId: ch02-diff-comp-01
+    title: 关卡：全纯函数的复合（链式法则）
+    skeleton: |
+      -- 全纯函数的复合全纯（链式法则；对应 lemma: differentiableAt_comp；Mathlib DifferentiableAt.comp）。
+      -- 注意 f 需在 g z 处可微，comp 需指定参数 z。
+      example {f g : ℂ → ℂ} {z : ℂ}
+          (hf : DifferentiableAt ℂ f (g z)) (hg : DifferentiableAt ℂ g z) :
+          DifferentiableAt ℂ (fun w => f (g w)) z := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 链式法则闭合复合（指定参数 z；等效写法皆可）
+        match: candidates
+        candidates: ["exact hf.comp z hg", "exact DifferentiableAt.comp z hf hg"]
+    reference:
+      code: |
+        example {f g : ℂ → ℂ} {z : ℂ}
+            (hf : DifferentiableAt ℂ f (g z)) (hg : DifferentiableAt ℂ g z) :
+            DifferentiableAt ℂ (fun w => f (g w)) z := by
+          exact hf.comp z hg
+      walkthrough:
+        - "复导数满足链式法则：全纯函数的复合仍是全纯的。"
+        - "hf 是 f 在 g z 处的可微性；调用 comp 时必须显式给出参数 z。"
+    blanks:
+      - layer: L1
+        slotKey: conclusion
+        prompt: 两个全纯函数的复合是否全纯？写出结论。
+        answer: "复可微对复合封闭（链式法则）：g 在 z 可微、f 在 g z 可微 ⇒ f∘g 在 z 可微"
+      - layer: L2
+        slotKey: by-lemma
+        prompt: 用受控句式补全：本结论由哪条 Mathlib 引理给出？
+        answer: "由 Mathlib 引理 DifferentiableAt.comp 得"
+    l2check:
+      type: keywords
+      mustInclude: ["DifferentiableAt.comp", "链式法则", "复合"]
+      mustExclude: ["忘记参数"]
+
+  - stepId: ch02-diff-div-01
+    title: 关卡：全纯函数对除法封闭
+    skeleton: |
+      -- 全纯函数的商全纯（分母非零；对应 lemma: differentiableAt_div；Mathlib DifferentiableAt.div）。
+      example {f g : ℂ → ℂ} {z : ℂ}
+          (hf : DifferentiableAt ℂ f z) (hg : DifferentiableAt ℂ g z) (hz : g z ≠ 0) :
+          DifferentiableAt ℂ (fun w => f w / g w) z := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 商法则闭合（带上分母非零证明 hz；等效写法皆可）
+        match: candidates
+        candidates: ["exact hf.div hg hz", "exact DifferentiableAt.div hf hg hz"]
+    reference:
+      code: |
+        example {f g : ℂ → ℂ} {z : ℂ}
+            (hf : DifferentiableAt ℂ f z) (hg : DifferentiableAt ℂ g z) (hz : g z ≠ 0) :
+            DifferentiableAt ℂ (fun w => f w / g w) z := by
+          exact hf.div hg hz
+      walkthrough:
+        - "复导数满足商法则：分母在该点非零时，商全纯。"
+        - "hz : g z ≠ 0 是必需参数；直接桥接 Mathlib 的 DifferentiableAt.div。"
+    blanks:
+      - layer: L1
+        slotKey: conclusion
+        prompt: 全纯函数对除法封闭需要什么条件？写出结论。
+        answer: "复可微对除法封闭：分母在该点非零（g z ≠ 0）时，f/g 在 z 复可微"
+      - layer: L2
+        slotKey: by-lemma
+        prompt: 用受控句式补全：本结论由哪条 Mathlib 引理给出？
+        answer: "由 Mathlib 引理 DifferentiableAt.div 得（分母非零）"
+    l2check:
+      type: keywords
+      mustInclude: ["DifferentiableAt.div", "除法", "分母非零"]
+      mustExclude: ["忘记检查"]
+
+  # ---------------- 示例验证 ----------------
+  - stepId: ch02-diff-sq-01
+    title: 关卡：z² 全纯验证
+    skeleton: |
+      -- z ↦ z^2 全纯（对应 lemma: differentiable_sq：恒等函数可微 + 幂运算封闭）。
+      example : Differentiable ℂ (fun z : ℂ => z ^ 2) := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 由恒等函数可微性与幂运算封闭闭合（填 tactic）
+        match: exact
+        answer: "exact differentiable_id.pow 2"
+    reference:
+      code: |
+        example : Differentiable ℂ (fun z : ℂ => z ^ 2) := by
+          exact differentiable_id.pow 2
+      walkthrough:
+        - "differentiable_id 是恒等函数 id 的可微性。"
+        - "幂运算保持可微性，对 id 取 .pow 2 即得 z ↦ z² 全纯（f'(z)=2z）。"
+    blanks:
+      - layer: L1
+        slotKey: conclusion
+        prompt: z ↦ z² 是否全纯？写出结论及其导数。
+        answer: "z² 是全纯函数，f'(z)=2z（u_x=2x=v_y、u_y=-2y=-v_x）"
+      - layer: L2
+        slotKey: by-lemma
+        prompt: 用受控句式补全：z² 全纯的依据是什么？
+        answer: "恒等函数可微，幂运算封闭，故 z² 全纯"
+    l2check:
+      type: keywords
+      mustInclude: ["differentiable_id", "幂", "恒等"]
+      mustExclude: ["导数定义展开"]
+
+  - stepId: ch02-diff-exp-01
+    title: 关卡：复指数 exp 全纯
+    skeleton: |
+      -- 复指数 exp 全纯（整函数；对应 lemma: differentiable_exp；
+      -- 本 pin Mathlib 实名 Complex.differentiable_exp，Chapters 规范证明体待回填）。
+      example : Differentiable ℂ Complex.exp := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 直接引用复指数可微的 Mathlib 全局引理（填 tactic）
+        match: exact
+        answer: "exact Complex.differentiable_exp"
+    reference:
+      code: |
+        example : Differentiable ℂ Complex.exp := by
+          exact Complex.differentiable_exp
+      walkthrough:
+        - "Mathlib 已给出复指数函数在全平面可微的全局引理。"
+        - "exp 是整函数（处处全纯），(e^z)' = e^z；无需级数展开。"
+    blanks:
+      - layer: L1
+        slotKey: conclusion
+        prompt: 复指数 exp 的全纯性如何？写出结论及其导数。
+        answer: "exp 是整函数（处处全纯），(e^z)' = e^z"
+      - layer: L2
+        slotKey: by-lemma
+        prompt: 用受控句式补全：本结论由哪条 Mathlib 引理给出？
+        answer: "由 Mathlib 引理 Complex.differentiable_exp 得"
+    l2check:
+      type: keywords
+      mustInclude: ["differentiable_exp", "整函数", "Mathlib"]
+      mustExclude: ["级数展开"]
+
+  - stepId: ch02-diff-inv-01
+    title: 关卡：1/z 在非零点全纯
+    skeleton: |
+      -- z ↦ 1/z 在非零点全纯（对应 lemma: differentiableAt_inv；hz : z ≠ 0 为必需参数）。
+      example {z : ℂ} (hz : z ≠ 0) : DifferentiableAt ℂ (fun w : ℂ => w⁻¹) z := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 引用倒数在非零点可微的 Mathlib 引理（带上 hz；填 tactic）
+        match: exact
+        answer: "exact differentiableAt_inv hz"
+    reference:
+      code: |
+        example {z : ℂ} (hz : z ≠ 0) : DifferentiableAt ℂ (fun w : ℂ => w⁻¹) z := by
+          exact differentiableAt_inv hz
+      walkthrough:
+        - "Mathlib 已给出倒数映射在非零点可微的引理。"
+        - "hz : z ≠ 0 是必需参数；f'(z) = -1/z²。"
+    blanks:
+      - layer: L1
+        slotKey: conclusion
+        prompt: 1/z 在何处全纯？写出结论及其导数。
+        answer: "1/z 在 z ≠ 0 处全纯，f'(z) = -1/z²"
+      - layer: L2
+        slotKey: by-lemma
+        prompt: 用受控句式补全：本结论由哪条 Mathlib 引理给出？
+        answer: "由 Mathlib 引理 differentiableAt_inv 得（hz : z ≠ 0 为必需参数）"
+    l2check:
+      type: keywords
+      mustInclude: ["differentiableAt_inv", "z ≠ 0", "非零"]
+      mustExclude: ["商法则", "exp"]

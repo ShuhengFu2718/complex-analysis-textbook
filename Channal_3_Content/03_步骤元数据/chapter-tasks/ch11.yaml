@@ -1,0 +1,135 @@
+# Channel 3 · 章节任务清单 · ch11　渐近方法
+#
+# 本文件是本章「一个学习任务 + 若干证明任务」的唯一事实源。
+# 字段与校验规则见 00_生产规范/章节任务清单规范.md。
+# proofTasks[].stepId 必须命中 proof-ir，entryId 必须命中 proof-ir 条目，unitId 必须命中教材单元索引。
+
+chapterKey: ch11
+title: 渐近方法
+studyTask:
+  taskId: ch11-study
+  title: 本章教材精读
+  summary: 从渐近记号出发，经 Laplace 方法与 Stirling 公式建立「主项加余项」的分析框架，再经 Bessel 与 Airy 展示复驻点与转折点的威力，最后以分拆函数的渐近说明生成函数的算术内容。
+  unitIds:
+    - ch11-u01
+    - ch11-u02
+    - ch11-u03
+    - ch11-u04
+    - ch11-u05
+    - ch11-u06
+proofTasks:
+  - order: 1
+    stepId: ch11-asymptotic-01
+    entryId: ch11-asymptotic-notation
+    unitId: ch11-u01
+    title: 说明渐近等价、渐近上界与渐近级的区别与相互关系
+    difficulty: 2
+    noQuiz: true
+    layer: L1
+  - order: 2
+    stepId: ch11-asymptotic-02
+    entryId: ch11-asymptotic-notation
+    unitId: ch11-u01
+    title: 说明渐近级数可以逐项计算但不收敛，以及由此产生的"求和悖论"
+    difficulty: 3
+    noQuiz: true
+    layer: L1
+  - order: 3
+    stepId: ch11-gaussian-01
+    entryId: ch11-gaussian-integral
+    unitId: ch11-u02
+    title: 确认高斯峰下的面积为 √(π/b)，并说明这是 Laplace 方法最…
+    difficulty: 3
+    layer: L2
+  - order: 4
+    stepId: ch11-laplace-01
+    entryId: ch11-laplace
+    unitId: ch11-u02
+    title: 说明 Laplace 方法的骨架：指数把贡献集中到 φ 的极小点附近
+    difficulty: 4
+    noQuiz: true
+    layer: L1
+  - order: 5
+    stepId: ch11-laplace-02
+    entryId: ch11-laplace
+    unitId: ch11-u02
+    title: 说明二阶展开后积分化为高斯核，从而可套用 Gauss 积分
+    difficulty: 4
+    noQuiz: true
+    layer: L1
+  - order: 6
+    stepId: ch11-stirling-01
+    entryId: ch11-stirling
+    unitId: ch11-u03
+    title: 确认阶乘与其主导渐近等价：n! ~ √(2πn)(n/e)^n
+    difficulty: 4
+    layer: L3
+  - order: 7
+    stepId: ch11-stirling-02
+    entryId: ch11-stirling
+    unitId: ch11-u03
+    title: 说明 Stirling 序列的极限恰为 √π
+    difficulty: 3
+    layer: L3
+  - order: 8
+    stepId: ch11-stirling-03
+    entryId: ch11-stirling
+    unitId: ch11-u03
+    title: 说明 Stirling 序列从下方被 √π 逼近
+    difficulty: 3
+    layer: L3
+  - order: 9
+    stepId: ch11-stirling-04
+    entryId: ch11-stirling
+    unitId: ch11-u03
+    title: 说明 Stirling 序列的极限存在且为正，从而可取对数
+    difficulty: 2
+    layer: L3
+  - order: 10
+    stepId: ch11-bessel-01
+    entryId: ch11-bessel
+    unitId: ch11-u04
+    title: 说明 Bessel 函数的级数定义及其作为整函数的性质
+    difficulty: 4
+    noQuiz: true
+    layer: L1
+  - order: 11
+    stepId: ch11-bessel-02
+    entryId: ch11-bessel
+    unitId: ch11-u04
+    title: 说明 Bessel 函数在大自变量时的渐近行为及其振荡性质
+    difficulty: 5
+    noQuiz: true
+    layer: L2
+  - order: 12
+    stepId: ch11-airy-01
+    entryId: ch11-airy
+    unitId: ch11-u05
+    title: 说明 Airy 方程的解及其在大正数方向上的 WKB 渐近
+    difficulty: 5
+    noQuiz: true
+    layer: L2
+  - order: 13
+    stepId: ch11-airy-02
+    entryId: ch11-airy
+    unitId: ch11-u05
+    title: 说明转折点 x = 0 处 Airy 解从振荡变为指数衰减
+    difficulty: 5
+    noQuiz: true
+    layer: L2
+  - order: 14
+    stepId: ch11-partition-01
+    entryId: ch11-hardy-ramanujan
+    unitId: ch11-u06
+    title: 说明分拆数的生成函数及其在单位圆外的发散行为
+    difficulty: 4
+    noQuiz: true
+    layer: L2
+  - order: 15
+    stepId: ch11-partition-02
+    entryId: ch11-hardy-ramanujan
+    unitId: ch11-u06
+    title: 说明用圆周方法（取单位圆上的半径）得到 Hardy–Ramanujan…
+    difficulty: 5
+    noQuiz: true
+    layer: L1

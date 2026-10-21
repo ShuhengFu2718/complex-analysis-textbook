@@ -1,0 +1,158 @@
+# 应用：Gamma 函数的 Weierstrass 乘积形式
+
+## 引入
+
+本章的理论（Weierstrass 乘积、Hadamard 分解、Mittag-Leffler 部分分式）有一个最优雅的应用对象：**Gamma 函数** $\Gamma(z)$。
+
+Gamma 函数是阶乘的推广，满足函数方程 $\Gamma(z+1)=z\Gamma(z)$、$\Gamma(1)=1$，从而 $\Gamma(n+1)=n!$。它的极点在 $z=0,-1,-2,\dots$（简单极点），却没有任何零点——这意味着 $\frac{1}{\Gamma}$ 是一个以负整数为简单零点的整函数。用 Weierstrass 乘积定理把 $\frac{1}{\Gamma}$ 装配出来，就得到著名的 **Weierstrass 乘积形式**：
+$$\frac{1}{\Gamma(z)}=ze^{\gamma z}\prod_{n=1}^\infty\left(1+\frac zn\right)e^{-z/n},$$
+其中 $\gamma$ 是 Euler 常数。
+
+这个公式统一了 Gamma 函数的几乎所有性质：函数方程、余元公式 $\Gamma(z)\Gamma(1-z)=\frac{\pi}{\sin\pi z}$、$\Gamma(1/2)=\sqrt\pi$、$\Gamma'(1)=-\gamma$。本单元把这条线索完整走一遍，作为全章的收官。
+
+## 严格陈述
+
+**定义 1（Gamma 函数的 Weierstrass 乘积）** 定义
+$$\frac{1}{\Gamma(z)}=ze^{\gamma z}\prod_{n=1}^\infty\left(1+\frac zn\right)e^{-z/n},\qquad \gamma=\lim_{N\to\infty}\left(\sum_{n=1}^N\frac1n-\log N\right),$$
+其中 $\gamma\approx0.5772$ 是 **Euler–Mascheroni 常数**。
+
+**定理 1（基本性质）** 由定义 1 定义的 $\Gamma$ 满足：
+(i) $\frac{1}{\Gamma}$ 是整函数，零点为 $z=0,-1,-2,\dots$（全为简单零点）；
+(ii) $\Gamma$ 在 $\mathbb{C}$ 上亚纯，极点为 $z=0,-1,-2,\dots$，且 $\operatorname{Res}(\Gamma,-n)=\frac{(-1)^n}{n!}$；
+(iii) $\Gamma$ 无零点。
+
+**定理 2（函数方程）** $\Gamma(z+1)=z\Gamma(z)$，且 $\Gamma(1)=1$；从而 $\Gamma(n+1)=n!$（$n$ 为非负整数）。
+
+**定理 3（余元公式 / 反射公式）**
+$$\Gamma(z)\Gamma(1-z)=\frac{\pi}{\sin\pi z},\qquad z\notin\mathbb{Z}.$$
+特别地 $\Gamma(1/2)=\sqrt\pi$。
+
+**定理 4（Euler 极限形式）** 对 $\operatorname{Re}z>0$，
+$$\Gamma(z)=\lim_{N\to\infty}\frac{N!\,N^z}{z(z+1)\cdots(z+N)}.$$
+
+## 讲解与推理
+
+**第一，从 Euler 极限到 Weierstrass 乘积。** Euler 的极限定义是
+$$\Gamma(z)=\lim_{N\to\infty}\frac{N!\,N^z}{z(z+1)\cdots(z+N)}.$$
+把分母改写：$z(z+1)\cdots(z+N)=z\prod_{n=1}^N(z+n)=z\prod_{n=1}^N n(1+z/n)=z\,N!\prod_{n=1}^N(1+z/n)$。代入：
+$$\Gamma(z)=\lim_{N\to\infty}\frac{N!\,N^z}{z\,N!\prod_{n=1}^N(1+z/n)}=\frac{1}{z}\lim_{N\to\infty}\frac{N^z}{\prod_{n=1}^N(1+z/n)}.$$
+取倒数并利用 $N^z=e^{z\log N}$：
+$$\frac{1}{\Gamma(z)}=z\lim_{N\to\infty}N^{-z}\prod_{n=1}^N\left(1+\frac zn\right).$$
+插入收敛因子 $e^{-z/n}$（其乘积为 $1$ 的抵消）：
+$$\frac{1}{\Gamma(z)}=z\lim_{N\to\infty}e^{-z\log N}\prod_{n=1}^N\left(1+\frac zn\right)e^{z\sum_{n=1}^N1/n}\cdot\prod_{n=1}^N e^{-z/n}.$$
+指数合并为 $z\left(\sum_{n=1}^N\frac1n-\log N\right)\to\gamma z$，故
+$$\frac{1}{\Gamma(z)}=ze^{\gamma z}\prod_{n=1}^\infty\left(1+\frac zn\right)e^{-z/n}.$$
+**这正是定义 1。关键一步是用 $e^{\gamma z}$ 吸收 $\log N$ 的发散。**
+
+**第二，为什么这是 Weierstrass 乘积。** $\frac{1}{\Gamma}$ 的零点为 $0,-1,-2,\dots$。对 $a_n=-n$，用初等因子 $E_1(z/(-n))=(1+z/n)e^{-z/n}$（即 $p=1$）。于是
+$$\frac{1}{\Gamma(z)}=z^1 e^{g(z)}\prod_{n=1}^\infty E_1\!\left(\frac{z}{-n}\right),$$
+与定义 1 对照得 $g(z)=\gamma z$。**$\Gamma$ 的阶为 $1$，故 $p=\lfloor1\rfloor=1$，$\deg g=1$，完全符合 Hadamard 定理。**
+
+**第三，导出函数方程。** 由定义 1 写 $\frac{1}{\Gamma(z)}$ 与 $\frac{1}{\Gamma(z+1)}$ 并作比，利用 $1+\frac{z+1}{n}=\frac{n+1}{n}\left(1+\frac{z}{n+1}\right)$，乘积部分变为望远镜式：
+$$\prod_{n=1}^\infty\frac{1+\frac{z+1}{n}}{1+\frac zn}=\prod_{n=1}^\infty\frac{n+1}{n}\cdot\frac{1+\frac{z}{n+1}}{1+\frac zn}=\lim_{N}\frac{N+1}{1}\cdot\frac{1+\frac{z}{N+1}}{1+z}.$$
+再合并指数部分 $e^{\gamma}\prod_n e^{-1/n}$ 的极限，整理后得
+$$\frac{\Gamma(z)}{\Gamma(z+1)}=\frac1z,\qquad\text{即}\quad \Gamma(z+1)=z\Gamma(z).$$
+
+**第四，导出余元公式。** 计算 $\frac{1}{\Gamma(z)\Gamma(1-z)}$ 的乘积形式：
+$$\frac{1}{\Gamma(z)\Gamma(1-z)}=z(1-z)\,e^{\gamma}\prod_{n=1}^\infty\left(1+\frac zn\right)\left(1+\frac{1-z}{n}\right)e^{-1/n}.$$
+乘积部分
+$$\left(1+\frac zn\right)\left(1+\frac{1-z}{n}\right)=\frac{(n+z)(n+1-z)}{n^2}.$$
+经过望远镜式化简（或直接引用 $\prod_{n\ge1}(1-z^2/n^2)=\frac{\sin\pi z}{\pi z}$），最终得到
+$$\frac{1}{\Gamma(z)\Gamma(1-z)}=\frac{\sin\pi z}{\pi},\qquad\text{即}\quad\Gamma(z)\Gamma(1-z)=\frac{\pi}{\sin\pi z}.$$
+
+**第五，常见误解。**
+- **漏掉 $e^{\gamma z}$**：不乘它乘积发散。
+- **把 $\gamma$ 当成普通常数**：它是 $\sum1/n-\log N$ 的极限，正是收敛因子的产物。
+- **以为 $\Gamma$ 有零点**：$\Gamma$ 处处非零（$\frac1\Gamma$ 是整函数）。
+- **极点留数符号**：$\operatorname{Res}(\Gamma,-n)=\frac{(-1)^n}{n!}$，注意符号交替。
+- **混淆两个无穷乘积**：$\frac{1}{\Gamma(z)}=ze^{\gamma z}\prod(1+z/n)e^{-z/n}$，与 $\sin$ 的 $\pi z\prod(1-z^2/n^2)$ 结构不同。
+
+**第六，** $e^{\gamma z}$ 承担的两项任务。乘积形式
+$$\frac1{\Gamma(z)}=ze^{\gamma z}\prod_{n=1}^\infty\left(1+\frac zn\right)e^{-z/n}$$
+里，$z$ 因子负责极点 $z=0$，$e^{-z/n}$ 的连乘负责收敛（抵消 $\log(1+z/n)$ 的低阶项，对应 Weierstrass 定理里的 $E_1$），而 $e^{\gamma z}$ 承担**规范化**：它固定整个乘积的常数因子。常数因子由 $\Gamma(1)=1$ 定出：把 $z\to0$ 的极限与 $\Gamma(1)=1$ 对照，立刻得到
+$$e^{\gamma}=\lim_{z\to0}\frac1{z\prod_{n\ge1}(1+\frac zn)e^{-z/n}},$$
+取对数即得 $\gamma=\lim_{N}\left(\sum_{n=1}^N\frac1n-\log N\right)$——**Euler 常数的定义就是从这条规范化里长出来的**。
+
+**第七，** 为什么 $\Gamma$ 没有任何零点。左边 $\frac1{\Gamma(z)}$ 是一个整函数（由乘积显式给出），它在 $z=0,-1,-2,\dots$ 处有零点（对应 $\Gamma$ 的极点），其余地方没有零点。这说明 $\Gamma$ 恰好是那些点的倒数——用 Weierstrass 定理的语言说：$\Gamma$ 的零点是空的，所以 $\Gamma(z)=e^{g(z)}$，而极点结构完全由 $1/\Gamma$ 的零点承载。
+
+## 示例
+
+**例 1（计算型：验证 $\Gamma(1)=1$）** 用 Weierstrass 乘积求 $\Gamma(1)$。
+
+解答：在定义 1 中令 $z=1$：
+$$\frac{1}{\Gamma(1)}=1\cdot e^{\gamma}\prod_{n=1}^\infty\left(1+\frac1n\right)e^{-1/n}=e^{\gamma}\prod_{n=1}^\infty\frac{n+1}{n}e^{-1/n}.$$
+取部分积：
+$$\prod_{n=1}^N\frac{n+1}{n}=N+1,\qquad\prod_{n=1}^N e^{-1/n}=e^{-\sum_{n=1}^N1/n}.$$
+故
+$$\frac{1}{\Gamma(1)}=\lim_{N\to\infty}e^{\gamma}(N+1)e^{-\sum_{n=1}^N1/n}=e^{\gamma}\lim_N e^{\log(N+1)-\sum_{n=1}^N1/n}.$$
+由 $\gamma=\lim(\sum_{n=1}^N1/n-\log N)$，指数部分 $\to\log(N+1)-\log N-\gamma\to-\gamma$。故
+$$\frac{1}{\Gamma(1)}=e^{\gamma}\cdot e^{-\gamma}=1,\qquad \Gamma(1)=1.$$
+
+**例 2（计算型：求 $\Gamma(1/2)=\sqrt\pi$）** 用余元公式求 $\Gamma(1/2)$。
+
+解答：在余元公式 $\Gamma(z)\Gamma(1-z)=\frac{\pi}{\sin\pi z}$ 中令 $z=1/2$：
+$$\Gamma(1/2)\Gamma(1/2)=\frac{\pi}{\sin(\pi/2)}=\pi.$$
+故 $\Gamma(1/2)=\sqrt\pi$（取正，因 $\Gamma$ 在正实轴为正）。**这就是 Gauss 积分 $\int_{-\infty}^\infty e^{-x^2}dx=\sqrt\pi$ 的解析来源。**
+
+**例 3（计算型：求 $\Gamma'(1)=-\gamma$）** 用对数导数求 $\Gamma'(1)$。
+
+解答：对 $\frac{1}{\Gamma(z)}=ze^{\gamma z}\prod_n(1+z/n)e^{-z/n}$ 取对数：
+$$-\log\Gamma(z)=\log z+\gamma z+\sum_{n=1}^\infty\left[\log\left(1+\frac zn\right)-\frac zn\right].$$
+求导：
+$$-\frac{\Gamma'(z)}{\Gamma(z)}=\frac1z+\gamma+\sum_{n=1}^\infty\left[\frac{1/n}{1+z/n}-\frac1n\right]=\frac1z+\gamma+\sum_{n=1}^\infty\left(\frac{1}{z+n}-\frac1n\right).$$
+（这里用 $\frac{1/n}{1+z/n}=\frac{1}{n+z}$。）令 $z=1$：
+$$-\frac{\Gamma'(1)}{\Gamma(1)}=1+\gamma+\sum_{n=1}^\infty\left(\frac{1}{n+1}-\frac1n\right)=1+\gamma-1=\gamma.$$
+故 $\Gamma'(1)=-\gamma$。**Euler 常数 $\gamma$ 恰是 Gamma 函数在 $z=1$ 处对数导数的负值，这是 $\gamma$ 的一个经典刻画。**
+
+**例 4（概念辨析型：$\Gamma$ 的零点与极点）** 说明为什么 $\Gamma$ 没有零点，并解释 $\frac{1}{\Gamma}$ 是整函数。
+
+解答：由定义 1，$\frac{1}{\Gamma(z)}=ze^{\gamma z}\prod_n(1+z/n)e^{-z/n}$。右端：$z$ 在 $z=0$ 有简单零点；每个因子 $(1+z/n)$ 在 $z=-n$ 有简单零点；指数因子 $e^{\gamma z}\prod e^{-z/n}$ 恒不为零。所以 $\frac{1}{\Gamma}$ 的零点恰为 $0,-1,-2,\dots$，且这些零点就是 $\Gamma$ 的极点。
+反过来，$\Gamma$ 的零点只能是 $\frac{1}{\Gamma}$ 的极点。但 $\frac{1}{\Gamma}$ 作为乘积定义的整函数没有极点（处处全纯），故 $\Gamma$ **没有零点**。
+**要点：$\Gamma$ 的极点结构完全由 $\frac{1}{\Gamma}$ 的零点结构给出，这正是 Weierstrass 乘积定理"零点决定整函数"的直接应用。**
+
+**例 5（应用型：$\Gamma$ 的乘积形式在物理中的读法）** 把 $\frac1{\Gamma(z)}$ 的 Weierstrass 乘积形式与物理中的"**路径积分的鞍点贡献**"作对照，可以看清这条公式的实用价值。
+
+物理中常见的一类计算形如
+$$I=\int_{-\infty}^{\infty}e^{-f(x)}\,dx,$$
+用鞍点法处理时，$f$ 在鞍点 $x_0$ 处取最小值 $f_0$，主项贡献为 $e^{-f_0}\sqrt{\frac{2\pi}{f''(x_0)}}$。若 $f$ 是偶函数且 $f(x)=a x^2$，则 $I=\sqrt{\frac{\pi}{a}}$。这正是 $\Gamma(\frac12)=\sqrt\pi$ 的出现方式：把 $e^{-a x^2}$ 在全轴上积分，结果是一个 $\sqrt\pi$ 因子——**而这个 $\sqrt\pi$ 正是 $\Gamma(\frac12)$**。
+
+再看一阶修正。设 $f(x)=a x^2+b x^4+\cdots$，则
+$$I=\int_{-\infty}^{\infty}e^{-ax^2-bx^4-\cdots}dx=\sqrt{\frac{\pi}{a}}\left(1-\frac{b}{2a^2}+\frac{3b^2}{4a^4}-\cdots\right).$$
+括号里的级数正是 $\Gamma$ 在 $1$ 附近的展开：$e^{-\gamma z}\cdot\frac1{\Gamma(1-z)}=\prod_{n\ge1}\left(1-\frac zn\right)e^{z/n}$，取对数得
+$$\log\frac1{\Gamma(1-z)}=-\gamma z+\sum_{n\ge1}\left(\frac zn-\log\left(1+\frac zn\right)\right)\cdot(-1),$$
+展开后各项恰是 $z,z^2,z^3$ 的系数，而由 Stirling 公式 $\Gamma(1-z)$ 的渐近展开给出的正是同一串系数。
+
+**物理意义**：**高斯积分给出的 $\sqrt\pi$ 与鞍点法的修正级数都出自同一个 $\Gamma$**。这解释了为什么在物理里 $\Gamma$ 函数到处都是：它不是"某一个积分的值"，而是"**指数型衰减的所有卷积与修正的统一记账**"。若只记住一条关于 $\Gamma$ 的实用事实，应该是：指数型积分的归一化因子由 $\Gamma$ 决定，而 $\Gamma$ 自己的归一化由 $e^{\gamma z}$ 固定——**这就是为什么 $\Gamma(1)=1$ 这样的初值选择如此重要**。
+
+## 要点小结
+
+对照本单元的学习目标，应掌握以下要点：
+
+1. **Weierstrass 乘积形式**：$\frac{1}{\Gamma(z)}=ze^{\gamma z}\prod_{n=1}^\infty(1+z/n)e^{-z/n}$，其中 $\gamma$ 为 Euler 常数，$e^{\gamma z}$ 起收敛与规范化作用。
+2. **与 Weierstrass/Hadamard 定理的关系**：$\Gamma$ 阶为 $1$，取 $p=1$，$g(z)=\gamma z$，符合 $p=\lfloor\rho\rfloor$、$\deg g\le\rho$。
+3. **基本性质**：$\Gamma(z+1)=z\Gamma(z)$，$\Gamma(n+1)=n!$，极点在 $0,-1,-2,\dots$，无零点。
+4. **余元公式**：$\Gamma(z)\Gamma(1-z)=\frac{\pi}{\sin\pi z}$，由此 $\Gamma(1/2)=\sqrt\pi$。
+5. **应用**：$\Gamma'(1)=-\gamma$，Euler 极限形式；$\frac1\Gamma$ 的零点结构完整刻画 $\Gamma$ 的极点结构。
+
+本章到此结束。我们从最大模原理与增长阶出发，经 Jensen 公式、Weierstrass 乘积定理、Hadamard 分解定理与 Mittag-Leffler 定理，把"零点/极点"与"增长/主部"两套信息互相转化，最后用 Gamma 函数把全部工具串成一个漂亮的收束：**零点的乘积、极点的部分分式、增长阶的控制，是同一个整函数理论的三张面孔。**
+
+## 习题与练习
+
+下面的练习不给出答案，请先独立完成，再对照要点自查。
+
+**练习 1（计算）** 用 $\frac1{\Gamma(z)}=ze^{\gamma z}\prod_{n\ge1}(1+\frac zn)e^{-z/n}$ 计算 $\frac1{\Gamma'(1)}$ 的值（即 $\Gamma'(1)$），并与 $-\gamma$ 对照。
+
+**练习 2（计算）** 由 $\Gamma(\frac12)=\sqrt\pi$ 与 $\Gamma(z+1)=z\Gamma(z)$，计算 $\Gamma(\frac52)$、$\Gamma(\frac32)$。
+
+**练习 3（辨析）** 说明 $e^{\gamma z}$ 在乘积形式中的两个作用：常数规范化与（配合 $e^{-z/n}$ 的）收敛性；解释若去掉 $e^{\gamma z}$ 会得到什么。
+
+**练习 4（辨析）** 说明 $\Gamma$ 无零点这一事实如何由 Weierstrass 定理的形式读出。
+
+**练习 5（应用）** 解释为什么高斯积分的归一化因子是 $\Gamma(\frac12)$ 而不是别的；并说明鞍点法的一阶修正级数与 $\Gamma$ 在 $1$ 附近的展开同源。
+
+**自查要点**
+- $z$ 因子负责极点 $0$，$e^{-z/n}$ 保证收敛，$e^{\gamma z}$ 负责常数规范化。
+- Euler 常数 $\gamma$ 的定义正来自 $\Gamma(1)=1$ 的规范化。
+- $\Gamma$ 无零点：它是那些点的倒数，$\frac1\Gamma$ 是整函数。
+- 指数型积分的归一化因子由 $\Gamma$ 决定，鞍点法修正级数与 $\Gamma$ 的局部展开同源。
+- $\Gamma(1)=1$ 的初值选择决定了整个函数的标度。

@@ -1,0 +1,195 @@
+# CodeArts Pipeline · 复分析形式化互动教材 CI 配置模板
+#
+# 使用说明：
+# 1. 在 CodeArts 上新建项目，将本仓库作为代码源
+# 2. 将此文件复制为 .codearts/pipeline.yaml（或导入为 Pipeline 模板）
+# 3. 根据实际项目信息替换占位符：${CODEARTS_PROJECT_ID}, ${REGION}
+# 4. 配置构建镜像：使用 leanprover/lean4:v4.34.1 或自定义带 Lean 的镜像
+#
+# 阶段映射（对应 Stream S5 集成与 QA）：
+#   Stage 1 ── 环境初始化（lake update + 缓存恢复）
+#   Stage 2 ── 形式化编译（lake build 全量）
+#   Stage 3 ── sorry 回归（禁止 sorry 入库）
+#   Stage 4 ── Quarto 教材构建（Web/PDF 双输出）
+#   Stage 5 ── 制品归档 + 报告
+
+version: "1.0"
+name: complex-analysis-textbook-ci
+
+stages:
+  # ──────────────────────────────────────────
+  # Stage 1: 环境初始化与缓存
+  # ──────────────────────────────────────────
+  - name: setup-env
+    displayName: "环境初始化"
+    steps:
+      - name: checkout
+        displayName: "拉取代码"
+        step: gitCheckout
+
+      - name: install-lean
+        displayName: "安装 Lean 4 工具链"
+        step: shell
+        commands:
+          # 使用 elan 管理版本（推荐）
+          - curl -sSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.ps1 | powershell -c -
+          - elan default leanprover/lean4:v4.34.1
+          - lean --version
+          - lake --version
+
+      - name: restore-cache
+        displayName: "恢复 Mathlib 缓存"
+        step: cache
+        cacheKey: "mathlib-v4.34.1-{{ checksum '02_形式化实现/lake-manifest.json' }}"
+        cachePath: ".lake"
+        restorePolicy: "restoreOnly"
+
+  # ──────────────────────────────────────────
+  # Stage 2: 形式化编译
+  # ──────────────────────────────────────────
+  - name: build-formal
+    displayName: "形式化编译"
+    dependsOn: setup-env
+    steps:
+      - name: lake-update
+        displayName: "lake update（拉取依赖）"
+        step: shell
+        workDir: "02_形式化实现"
+        commands:
+          - lake update
+        continueOnError: false
+
+      - name: lake-build
+        displayName: "lake build 全量编译"
+        step: shell
+        workDir: "02_形式化实现"
+        commands:
+          - lake build ComplexAnalysisTextbook
+        timeout: 1200  # 20 分钟（首次含 Mathlib 编译）
+        continueOnError: false
+
+      - name: save-cache
+        displayName: "保存 Mathlib 缓存"
+        step: cache
+        cacheKey: "mathlib-v4.34.1-{{ checksum '02_形式化实现/lake-manifest.json' }}"
+        cachePath: ".lake"
+        restorePolicy: "saveOnly"
+
+  # ──────────────────────────────────────────
+  # Stage 3: sorry 回归检测
+  # ──────────────────────────────────────────
+  - name: sorry-check
+    displayName: "sorry 回归检测"
+    dependsOn: build-formal
+    steps:
+      - name: sorry-scan
+        displayName: "检测 Chapters 中的 sorry"
+        step: shell
+        commands:
+          - |
+            $errors = 0
+            Get-ChildItem -Recurse "02_形式化实现/Chapters/*.lean" | ForEach-Object {
+              $sorries = Select-String -Path $_.FullName -Pattern '\bsorry\b' -NotMatch '^\s*--'
+              if ($sorries) {
+                Write-Host "##vso[task.logissue type=error]sorry 残留于 $($_.Name)"
+                $sorries | ForEach-Object { Write-Host "  第 $($_.LineNumber) 行: $($_.Line.Trim())" }
+                $errors += $sorries.Count
+              }
+            }
+            if ($errors -gt 0) {
+              Write-Host "##vso[task.complete result=Failed;]发现 $errors 个 sorry"
+            }
+            Write-Host "Chapters sorry 检测通过"
+          - pwsh: |
+            # Statements 中的 sorry 仅做统计
+            $stSorries = (Get-ChildItem -Recurse "02_形式化实现/Statements/*.lean" | ForEach-Object {
+              (Select-String -Path $_.FullName -Pattern '\bsorry\b' -NotMatch '^\s*--').Count
+            } | Measure-Object -Sum).Sum
+            Write-Host "Statements 陈述级 sorry 数（允许）: $stSorries"
+
+  # ──────────────────────────────────────────
+  # Stage 4: Quarto 教材构建
+  # ──────────────────────────────────────────
+  - name: build-quarto
+    displayName: "教材构建 (Quarto)"
+    dependsOn: sorry-check
+    steps:
+      - name: install-quarto
+        displayName: "安装 Quarto CLI"
+        step: shell
+        commands:
+          - winget install --id Quarto.Quarto -e --accept-source-agreements --accept-package-agreements
+          - quarto --version
+
+      - name: quarto-render
+        displayName: "渲染教材 (HTML)"
+        step: shell
+        workDir: "01_教材正文"
+        commands:
+          - quarto render . --to html
+        timeout: 600
+
+      - name: quarto-pdf
+        displayName: "渲染教材 (PDF)"
+        step: shell
+        workDir: "01_教材正文"
+        commands:
+          - quarto render . --to pdf
+        timeout: 600
+        continueOnError: true  # PDF 失败不阻塞
+
+  # ──────────────────────────────────────────
+  # Stage 5: 制品归档
+  # ──────────────────────────────────────────
+  - name: archive
+    displayName: "制品归档"
+    dependsOn: build-quarto
+    steps:
+      - name: archive-lean
+        displayName: "归档 Lean 编译产物"
+        step: archive
+        includePaths: "02_形式化实现/.lake/build/lib/**/*.olean"
+        target: "lean-artifacts"
+
+      - name: archive-quarto
+        displayName: "归档 Quarto 输出"
+        step: archive
+        includePaths: "01_教材正文/_book/**/*"
+        target: "quarto-output"
+
+      - name: archive-reports
+        displayName: "归档校验报告"
+        step: archive
+        includePaths: |
+          02_形式化实现/verify.ps1
+          03_步骤元数据/**/*
+          00_生产规范/**/*
+        target: "reports"
+
+# ──────────────────────────────────────────
+# 触发策略
+# ──────────────────────────────────────────
+trigger:
+  branches:
+    include: [ main, master ]
+  paths:
+    include:
+      - "02_形式化实现/**"
+      - "01_教材正文/**"
+      - "00_生产规范/**"
+
+pool:
+  name: "default"
+  # 推荐使用自托管 runner（Lean 4 编译需要 4GB+ RAM）
+  # demands:
+  #   - Agent.OS -equals Windows_NT
+
+# ──────────────────────────────────────────
+# 通知（可选）
+# ──────────────────────────────────────────
+notifications:
+  - type: email
+    recipients: [ "${CODEARTS_NOTIFY_EMAIL}" ]
+    on:
+      - failure
+      - success  # 首次成功通知

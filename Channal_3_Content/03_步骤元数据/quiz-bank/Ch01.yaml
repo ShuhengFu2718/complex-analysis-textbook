@@ -1,0 +1,483 @@
+# 题库（quiz-bank）：Ch01 · 复数与复平面
+# schema 对应 design.md §2.3.2；stepId 必须存在于 proof-ir（加载器校验对齐）。
+# 防泄露分层：answer/candidates/reference/blanks/l2check 仅服务端内存持有，永不下发。
+# 挖空位占位符 ⟦HOLE:key⟧ 与 Lean 语法无冲突；完整定理题面由 proof-ir 内容生产维护。
+chapter_key: ch01
+steps:
+  # ---------------- 模与模平方 ----------------
+  - stepId: ch01-normSq-mul-01
+    title: 关卡：模平方的乘法性（直接引用）
+    skeleton: |
+      -- 模平方乘法性（对应 lemma: Complex.normSq_mul）：直接引用 Mathlib 一般引理闭合。
+      example (z w : ℂ) : Complex.normSq (z * w) = Complex.normSq z * Complex.normSq w := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 由 Mathlib 现成引理直接闭合该模平方等式（exact 引理全名带参）
+        match: exact
+        answer: "exact Complex.normSq_mul z w"
+    reference:
+      code: |
+        example (z w : ℂ) : Complex.normSq (z * w) = Complex.normSq z * Complex.normSq w := by
+          exact Complex.normSq_mul z w
+      walkthrough:
+        - "目标是 |zw|² = |z|²|w|²，Mathlib 已封装为 Complex.normSq_mul。"
+        - "用 exact 直接引用该引理（带参 z w），无需拆实虚部。"
+        - "代数根源：由共轭对乘法分配，(zw)(conj zw) = (z z̄)(w w̄)。"
+    blanks:
+      - layer: L1
+        slotKey: l1-decomp
+        prompt: 填空：|zw|² 用共轭分解应写成什么乘积？
+        answer: "|zw|² = (z z̄)(w w̄)（由共轭对乘法分配拆积）"
+      - layer: L2
+        slotKey: l2-chain
+        prompt: 用规范句式补全模可乘的三步证明链。
+        answer: "分解—拆积—开方：先分解 |zw|²，拆成 (z z̄)(w w̄)，再开方并注意模非负得 |zw| = |z||w|"
+    l2check:
+      type: keywords
+      mustInclude: ["分解", "拆积", "开方"]
+      mustExclude: ["|z|² + |w|²"]
+
+  - stepId: ch01-normSq-nonneg-01
+    title: 关卡：模平方非负（直接引用）
+    skeleton: |
+      -- 模平方非负（对应 lemma: Complex.normSq_nonneg）：直接引用现成引理闭合。
+      example (z : ℂ) : 0 ≤ Complex.normSq z := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 引用现成引理闭合 0 ≤ normSq z（exact 引理全名带参）
+        match: exact
+        answer: "exact Complex.normSq_nonneg z"
+    reference:
+      code: |
+        example (z : ℂ) : 0 ≤ Complex.normSq z := by
+          exact Complex.normSq_nonneg z
+      walkthrough:
+        - "normSq z = z.re² + z.im²，两个平方都非负。"
+        - "故 0 ≤ normSq z，引用 Complex.normSq_nonneg 即闭合。"
+        - "这保证 |z| = √(x²+y²) 是良定义的非负实数。"
+    blanks:
+      - layer: L1
+        slotKey: l1-expr
+        prompt: 填空：normSq z 写成 x, y 的实表达式，其非负性来自？
+        answer: "x² + y² ≥ 0"
+      - layer: L2
+        slotKey: l2-justify
+        prompt: 用规范句式说明模平方为何非负。
+        answer: "模平方分解为 x² + y²，由平方非负得 |z|² ≥ 0"
+    l2check:
+      type: keywords
+      mustInclude: ["模平方", "x² + y²", "非负"]
+      mustExclude: ["复数平方为负"]
+
+  - stepId: ch01-mul-conj-01
+    title: 关卡：模平方分解 z z̄ = |z|²
+    skeleton: |
+      -- 模平方分解（对应 lemma: mul_conj）：先把复数等式拆成实部、虚部两个实数目标，
+      -- 再用共轭/乘法/模平方的定义展开，最后由 ring 收尾。本骨架为最小可独立编译形态。
+      example (z : ℂ) : z * star z = (↑(Complex.normSq z) : ℂ) := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 拆实虚部为两个实数目标，simp 展开相关定义后 ring 收尾（完整 tactic 序列）
+        match: exact
+        answer: "apply Complex.ext <;> simp [Complex.conj_re, Complex.conj_im, Complex.mul_re, Complex.mul_im, Complex.normSq_apply] <;> ring"
+    reference:
+      code: |
+        example (z : ℂ) : z * star z = (↑(Complex.normSq z) : ℂ) := by
+          apply Complex.ext <;>
+            simp [Complex.conj_re, Complex.conj_im, Complex.mul_re, Complex.mul_im,
+              Complex.normSq_apply] <;>
+            ring
+      walkthrough:
+        - "目标是复数等式，先用 Complex.ext 拆成实部、虚部两个实数目标。"
+        - "实部经 simp 展开为 x² + y²（注意 -y·(-y) = +y²），虚部为 0。"
+        - "剩下的实数代数恒等式由 ring 收尾。"
+        - "结论：z z̄ = |z|² ∈ ℝ，这是模可乘的代数根源。"
+    blanks:
+      - layer: L1
+        slotKey: l1-real
+        prompt: 判断 |z|² = z z̄ 与 z² 是否相同；|z|² 是实数还是复数？
+        answer: "|z|² = z z̄ ≠ z²，且恒为非负实数"
+      - layer: L2
+        slotKey: l2-route
+        prompt: 用规范句式补全：由模平方分解出发如何得到模可乘？
+        answer: "zz̄ = |z|² ∈ ℝ，于是 |zw|² = (z z̄)(w w̄)，开方得模可乘"
+    l2check:
+      type: keywords
+      mustInclude: ["zz̄", "|z|²", "实数"]
+      mustExclude: ["z²"]
+
+  # ---------------- 共轭性质 ----------------
+  - stepId: ch01-star-add-01
+    title: 关卡：共轭对加法分配
+    skeleton: |
+      -- 共轭保加法（对应 lemma: conj_add）：Complex.ext 拆实虚部后用定义化简。
+      example (z w : ℂ) : star (z + w) = star z + star w := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 拆成实/虚部目标，用共轭的实虚部定义化简闭合（完整 tactic 序列）
+        match: exact
+        answer: "apply Complex.ext <;> simp [Complex.conj_re, Complex.conj_im]"
+    reference:
+      code: |
+        example (z w : ℂ) : star (z + w) = star z + star w := by
+          apply Complex.ext <;> simp [Complex.conj_re, Complex.conj_im]
+      walkthrough:
+        - "左侧实部 = x₁ + x₂，虚部 = -(y₁ + y₂)。"
+        - "右侧 star z + star w 经共轭定义展开后实虚部相同。"
+        - "Complex.ext 拆目标，simp [conj_re, conj_im] 即闭合。"
+    blanks:
+      - layer: L1
+        slotKey: l1-two-line
+        prompt: 填空：(z+w)̄ 等于什么？写出两侧实虚部的分配关系。
+        answer: "(z + w)̄ = z̄ + w̄（实虚部分别相加后再取共轭）"
+      - layer: L2
+        slotKey: l2-mirror
+        prompt: 用规范句式补全共轭保加法的描述。
+        answer: "实虚部分别相加、再取镜像（共轭）"
+    l2check:
+      type: template
+      segments: ["实虚部", "相加", "镜像"]
+
+  - stepId: ch01-conj-mul-01
+    title: 关卡：共轭对乘法分配（实部）
+    skeleton: |
+      -- 共轭保乘法（对应 lemma: conj_mul，实部段）：只核对实部这一个等式。
+      example (z w : ℂ) : (star (z * w)).re = (star z * star w).re := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 用共轭实部定义与乘法实部展开，化简闭合实部等式
+        match: exact
+        answer: "simp [Complex.conj_re, Complex.mul_re]"
+    reference:
+      code: |
+        example (z w : ℂ) : (star (z * w)).re = (star z * star w).re := by
+          simp [Complex.conj_re, Complex.mul_re]
+      walkthrough:
+        - "左侧实部 = Re(zw) = x₁x₂ − y₁y₂。"
+        - "右侧 (z̄·w̄).re 同样展开为 x₁x₂ − y₁y₂。"
+        - "simp [conj_re, mul_re] 自动把两边展开成相同表达式。"
+    blanks:
+      - layer: L1
+        slotKey: l1-re-line
+        prompt: 填空：共轭保乘法等式的实部一行（用 x₁,x₂,y₁,y₂ 写出）。
+        answer: "(zw)̄ 的实部 = x₁x₂ − y₁y₂ = (z̄ w̄) 的实部"
+      - layer: L2
+        slotKey: l2-re-seg
+        prompt: 用规范句式补全共轭保乘法证明的实部段。
+        answer: "展开实部比较：两侧实部均为 x₁x₂ − y₁y₂"
+    l2check:
+      type: keywords
+      mustInclude: ["实部", "x₁x₂ − y₁y₂"]
+      mustExclude: ["x₁x₂ + y₁y₂"]
+
+  - stepId: ch01-conj-mul-02
+    title: 关卡：共轭对乘法分配（虚部）
+    skeleton: |
+      -- 共轭保乘法（对应 lemma: conj_mul，虚部段）：只核对虚部这一个等式。
+      example (z w : ℂ) : (star (z * w)).im = (star z * star w).im := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 用共轭虚部定义与乘法虚部展开，化简闭合虚部等式
+        match: exact
+        answer: "simp [Complex.conj_im, Complex.mul_im]"
+    reference:
+      code: |
+        example (z w : ℂ) : (star (z * w)).im = (star z * star w).im := by
+          simp [Complex.conj_im, Complex.mul_im]
+      walkthrough:
+        - "左侧虚部 = Im(zw) = x₁y₂ + y₁x₂。"
+        - "共轭使虚部取反，故 (zw)̄ 的虚部 = −(x₁y₂ + y₁x₂)。"
+        - "右侧 (z̄·w̄).im 同样展开，simp [conj_im, mul_im] 闭合。"
+    blanks:
+      - layer: L1
+        slotKey: l1-im-line
+        prompt: 填空：共轭保乘法等式的虚部一行（注意符号）。
+        answer: "(zw)̄ 的虚部 = −(x₁y₂ + y₁x₂) = (z̄ w̄) 的虚部"
+      - layer: L2
+        slotKey: l2-im-seg
+        prompt: 用规范句式补全共轭保乘法证明的虚部段。
+        answer: "展开虚部比较：两侧虚部均为 −(x₁y₂ + y₁x₂)"
+    l2check:
+      type: keywords
+      mustInclude: ["虚部", "−(x₁y₂ + y₁x₂)"]
+      mustExclude: ["x₁y₂ + y₁x₂"]
+
+  - stepId: ch01-star-star-01
+    title: 关卡：共轭两次还原（对合）
+    skeleton: |
+      -- 共轭是对合（对应 lemma: conj_conj）：Complex.ext 拆实虚部后化简。
+      example (z : ℂ) : star (star z) = z := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 拆成实/虚部目标，用共轭定义化简，验证两次共轭还原
+        match: exact
+        answer: "apply Complex.ext <;> simp [Complex.conj_re, Complex.conj_im]"
+    reference:
+      code: |
+        example (z : ℂ) : star (star z) = z := by
+          apply Complex.ext <;> simp [Complex.conj_re, Complex.conj_im]
+      walkthrough:
+        - "z = x + iy，第一次共轭得 x − iy，第二次共轭再翻转虚部符号。"
+        - "虚部符号翻转两次回到原值，实部不变。"
+        - "Complex.ext 拆目标，simp [conj_re, conj_im] 闭合。"
+    blanks:
+      - layer: L1
+        slotKey: l1-result
+        prompt: 填空：连续取两次共轭 z̄̄ 等于什么？
+        answer: "z̄̄ = z（两次镜像回到原处）"
+      - layer: L2
+        slotKey: l2-invol
+        prompt: 用规范句式补全共轭对合的描述。
+        answer: "镜像的镜像回到原处（共轭两次还原）"
+    l2check:
+      type: keywords
+      mustInclude: ["镜像", "还原"]
+      mustExclude: ["-z"]
+
+  - stepId: ch01-add-conj-01
+    title: 关卡：共轭和提取实部
+    skeleton: |
+      -- 共轭和（对应 lemma: add_conj）：Complex.ext 拆实虚部，simp 后 ring 收尾。
+      example (z : ℂ) : z + star z = (↑(2 * z.re) : ℂ) := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 拆成实/虚部目标，用共轭定义化简后 ring 收尾（完整 tactic 序列）
+        match: exact
+        answer: "apply Complex.ext <;> simp [Complex.conj_re, Complex.conj_im] <;> ring"
+    reference:
+      code: |
+        example (z : ℂ) : z + star z = (↑(2 * z.re) : ℂ) := by
+          apply Complex.ext <;> simp [Complex.conj_re, Complex.conj_im] <;> ring
+      walkthrough:
+        - "z + z̄ = (x+iy) + (x−iy) = 2x。"
+        - "实部翻倍为 2x，虚部抵消为 0。"
+        - "Complex.ext 拆目标，simp 展开后 ring 收尾。"
+    blanks:
+      - layer: L1
+        slotKey: l1-re2
+        prompt: 填空：z + z̄ 等于 2 倍的什么？
+        answer: "2 Re z"
+      - layer: L2
+        slotKey: l2-re2
+        prompt: 用规范句式补全 z + z̄ 的实虚部变化。
+        answer: "实部翻倍、虚部抵消"
+    l2check:
+      type: template
+      segments: ["实部翻倍", "虚部抵消"]
+
+  - stepId: ch01-sub-conj-01
+    title: 关卡：共轭差提取虚部
+    skeleton: |
+      -- 共轭差（对应 lemma: sub_conj）：Complex.ext 拆实虚部，含 I 的实虚部定义，ring 收尾。
+      example (z : ℂ) : z - star z = (↑(2 * z.im) : ℂ) * Complex.I := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 拆成实/虚部目标，展开共轭与 I 的定义后 ring 收尾（完整 tactic 序列）
+        match: exact
+        answer: "apply Complex.ext <;> simp [Complex.conj_re, Complex.conj_im, Complex.mul_re, Complex.mul_im, Complex.I_re, Complex.I_im] <;> ring"
+    reference:
+      code: |
+        example (z : ℂ) : z - star z = (↑(2 * z.im) : ℂ) * Complex.I := by
+          apply Complex.ext <;>
+            simp [Complex.conj_re, Complex.conj_im, Complex.mul_re, Complex.mul_im,
+              Complex.I_re, Complex.I_im] <;>
+            ring
+      walkthrough:
+        - "z − z̄ = (x+iy) − (x−iy) = 2iy。"
+        - "实部抵消，虚部翻倍为 2y，再乘 i。"
+        - "Complex.ext 拆目标，simp 展开（含 I_re/I_im）后 ring 收尾。"
+    blanks:
+      - layer: L1
+        slotKey: l1-im2
+        prompt: 填空：z − z̄ 等于 2i 倍的什么？
+        answer: "2i Im z"
+      - layer: L2
+        slotKey: l2-im2
+        prompt: 用规范句式补全 z − z̄ 的实虚部变化。
+        answer: "实部抵消，虚部翻倍再乘 i"
+    l2check:
+      type: template
+      segments: ["实部抵消", "虚部翻倍"]
+
+  # ---------------- 三角不等式与估计 ----------------
+  - stepId: ch01-triangle-ineq-01
+    title: 关卡：三角不等式（引用现成引理）
+    skeleton: |
+      -- 三角不等式（对应 lemma: triangle_ineq）：直接引用 Mathlib 一般范数三角不等式。
+      example (z w : ℂ) : ‖z + w‖ ≤ ‖z‖ + ‖w‖ := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 引用 Mathlib 一般范数三角不等式闭合（exact 引理全名带参）
+        match: exact
+        answer: "exact norm_add_le z w"
+    reference:
+      code: |
+        example (z w : ℂ) : ‖z + w‖ ≤ ‖z‖ + ‖w‖ := by
+          exact norm_add_le z w
+      walkthrough:
+        - "ℂ 上的范数三角不等式是赋范空间的一般结论 norm_add_le。"
+        - "用 exact norm_add_le z w 直接闭合，体现'引用一般引理'与'自证'的分工。"
+        - "自证路线：展开 |z+w|² = |z|² + 2Re(z w̄) + |w|²，以 Re ζ ≤ |ζ| 控制交叉项后开方。"
+    blanks:
+      - layer: L1
+        slotKey: l1-expand
+        prompt: 填空：|z+w|² 的展开式中，需要另行估计的交叉项是什么？
+        answer: "交叉项 2Re(z w̄)，用 |z||w| 上界控制后再开方"
+      - layer: L2
+        slotKey: l2-3seg
+        prompt: 用规范三段句式补全三角不等式的证明骨架。
+        answer: "展开—估计—开方：展开 |z+w|²，估计交叉项 Re(z w̄) ≤ |z||w|，右边凑成 (|z|+|w|)² 后开方"
+    l2check:
+      type: keywords
+      mustInclude: ["展开", "估计", "开方"]
+      mustExclude: ["z = w"]
+
+  - stepId: ch01-reverse-triangle-ineq-01
+    title: 关卡：逆三角不等式（引用现成引理）
+    skeleton: |
+      -- 逆三角不等式（对应 lemma: reverse_triangle_ineq）：直接引用 Mathlib 一般引理。
+      example (z w : ℂ) : |‖z‖ - ‖w‖| ≤ ‖z - w‖ := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 引用 Mathlib 逆三角不等式闭合（exact 引理全名带参）
+        match: exact
+        answer: "exact abs_norm_sub_norm_le z w"
+    reference:
+      code: |
+        example (z w : ℂ) : |‖z‖ - ‖w‖| ≤ ‖z - w‖ := by
+          exact abs_norm_sub_norm_le z w
+      walkthrough:
+        - "把 z 写作 (z−w)+w 得 |z| ≤ |z−w| + |w|，移项得 |z| − |w| ≤ |z−w|。"
+        - "对称地对调 z, w，得另一方向 |w| − |z| ≤ |z−w|。"
+        - "两方向合并即得带绝对值的结论，引用 abs_norm_sub_norm_le。"
+    blanks:
+      - layer: L1
+        slotKey: l1-two-dir
+        prompt: 填空：为什么需要两个方向的三角不等式才能得到带绝对值的结论？
+        answer: "单方向只给出单侧界；两方向合并才能把 |z|−|w| 夹进绝对值"
+      - layer: L2
+        slotKey: l2-two-dir
+        prompt: 用规范句式补全逆三角不等式的拼法。
+        answer: "两方向估界（z = (z−w)+w 与对调 z, w）后合并为绝对值"
+    l2check:
+      type: keywords
+      mustInclude: ["两方向", "合并", "绝对值"]
+      mustExclude: ["|z-w| ≤ ||z|-|w||"]
+
+  # ---------------- 模平方对共轭不变（最小形态） ----------------
+  - stepId: ch01-normSq-star-01
+    title: 关卡：|z̄|² = |z|²（展开定义比较）
+    skeleton: |
+      -- 模平方对共轭不变（对应 lemma: normSq_conj）：normSq 是实数，先展开定义再比较。
+      example (z : ℂ) : Complex.normSq (star z) = Complex.normSq z := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 展开 normSq 与共轭的实虚部定义后化简闭合（给出 tactic）
+        match: candidates
+        candidates:
+          - "simp [Complex.normSq_apply, Complex.conj_re, Complex.conj_im]"
+          - "exact Complex.normSq_conj z"
+    reference:
+      code: |
+        example (z : ℂ) : Complex.normSq (star z) = Complex.normSq z := by
+          simp [Complex.normSq_apply, Complex.conj_re, Complex.conj_im]
+      walkthrough:
+        - "z̄ = x − iy，故 |z̄|² = x² + (−y)²。"
+        - "关键：(−y)² = y²，于是 |z̄|² = x² + y² = |z|²。"
+        - "simp [normSq_apply, conj_re, conj_im] 展开定义后自动完成比较。"
+    blanks:
+      - layer: L1
+        slotKey: l1-neg
+        prompt: 填空：|z̄|² 展开后等于 x² + ?，关键符号是哪一步？
+        answer: "x² + (−y)² = x² + y² = |z|²（关键：(−y)² = y²）"
+      - layer: L2
+        slotKey: l1-compare
+        prompt: 用规范句式补全 |z̄|² 与 |z|² 的比较过程。
+        answer: "展开定义后比较：|z̄|² = x² + (−y)² = x² + y² = |z|²"
+    l2check:
+      type: keywords
+      mustInclude: ["展开定义", "比较", "(−y)²"]
+      mustExclude: ["−y²"]
+
+  # ---------------- 拓扑与欧拉（最小命题形态） ----------------
+  - stepId: ch01-compact-closed-01
+    title: 关卡：闭圆盘是紧集（引用 Heine–Borel）
+    skeleton: |
+      -- 闭圆盘紧（对应 lemma: closedBall_isCompact）：ℂ 为 ProperSpace，直接引用一般引理。
+      example (c : ℂ) (r : ℝ) : IsCompact (Metric.closedBall c r) := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 引用 ProperSpace 下闭圆盘紧的一般引理闭合（exact 引理全名带参）
+        match: exact
+        answer: "exact isCompact_closedBall c r"
+    reference:
+      code: |
+        example (c : ℂ) (r : ℝ) : IsCompact (Metric.closedBall c r) := by
+          exact isCompact_closedBall c r
+      walkthrough:
+        - "ℂ 是 ProperSpace（有限维赋范空间），闭圆盘依 Heine–Borel 为紧。"
+        - "用 exact isCompact_closedBall c r 直接引用一般结论。"
+        - "辨析：闭集未必紧，还须有界——闭而无界的集合无收敛子列。"
+    blanks:
+      - layer: L1
+        slotKey: l1-bounded
+        prompt: 填空：一个闭集要成为紧集，还必须满足什么条件？
+        answer: "有界（含于某个有界圆盘内）；闭而无界则不紧"
+      - layer: L2
+        slotKey: l2-hb
+        prompt: 用规范句式补全"闭"与"紧"的辨析。
+        answer: "闭 + 有界 = 紧（Heine–Borel）；反例闭而不有界，序列无收敛子列"
+    l2check:
+      type: keywords
+      mustInclude: ["有界", "紧", "Heine"]
+      mustExclude: ["闭 ⇒ 紧"]
+
+  - stepId: ch01-euler-01
+    title: 关卡：欧拉公式（重写引用）
+    skeleton: |
+      -- 欧拉公式（对应 lemma: euler_formula）：直接重写 exp(θ·I) 的标准展开。
+      example (θ : ℝ) :
+          Complex.exp ((θ : ℂ) * Complex.I)
+            = (Real.cos θ : ℂ) + (Real.sin θ : ℂ) * Complex.I := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 用重写把 exp(θ·I) 展开为 cos θ + i sin θ（rw 引理）
+        match: exact
+        answer: "rw [Complex.exp_ofReal_mul_I]"
+    reference:
+      code: |
+        example (θ : ℝ) :
+            Complex.exp ((θ : ℂ) * Complex.I)
+              = (Real.cos θ : ℂ) + (Real.sin θ : ℂ) * Complex.I := by
+          rw [Complex.exp_ofReal_mul_I]
+      walkthrough:
+        - "e^{iθ} 的实部为 cos θ、虚部为 sin θ。"
+        - "rw [Complex.exp_ofReal_mul_I] 直接把左边重写为标准展开。"
+        - "故 |e^{iθ}|² = cos²θ + sin²θ = 1，几何上落在单位圆。"
+    blanks:
+      - layer: L1
+        slotKey: l1-unit
+        prompt: 填空：由欧拉公式得 |e^{iθ}| 等于多少？
+        answer: "|e^{iθ}| = 1（单位圆）"
+      - layer: L2
+        slotKey: l2-3seg
+        prompt: 用规范三段句式补全 |e^{iθ}| = 1 的推导。
+        answer: "取实虚部（cos θ、sin θ）→ 算模平方 cos²θ + sin²θ → 用三角恒等式收尾得 1"
+    l2check:
+      type: keywords
+      mustInclude: ["实虚部", "模平方", "三角恒等式"]
+      mustExclude: ["e^{|θ|}"]

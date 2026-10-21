@@ -1,0 +1,139 @@
+# Channel 3 · 章节任务清单 · ch08　共形映射
+#
+# 本文件是本章「一个学习任务 + 若干证明任务」的唯一事实源。
+# 字段与校验规则见 00_生产规范/章节任务清单规范.md。
+# proofTasks[].stepId 必须命中 proof-ir，entryId 必须命中 proof-ir 条目，unitId 必须命中教材单元索引。
+
+chapterKey: ch08
+title: 共形映射
+studyTask:
+  taskId: ch08-study
+  title: 本章教材精读
+  summary: 从保角映射的几何性质出发，建立交比这一完全不变量与 Schwarz 反射原理，最后落到调和性与 Poisson 公式。
+  unitIds:
+    - ch08-u01
+    - ch08-u02
+    - ch08-u03
+    - ch08-u04
+    - ch08-u05
+    - ch08-u06
+    - ch08-u07
+proofTasks:
+  - order: 1
+    stepId: ch08-conformal-def-01
+    entryId: ch08-conformal-def
+    unitId: ch08-u01
+    title: 说明保角映射的伸缩率与旋转角都是局部量，与方向无关
+    difficulty: 2
+    layer: L3
+  - order: 2
+    stepId: ch08-conformal-def-02
+    entryId: ch08-conformal-def
+    unitId: ch08-u01
+    title: 确认复线性映射作为实线性映射时自动保角
+    difficulty: 2
+    layer: L1
+  - order: 3
+    stepId: ch08-mobius-crossratio-01
+    entryId: ch08-mobius-crossratio
+    unitId: ch08-u02
+    title: 确认交比是四点构成的不变量候选
+    difficulty: 2
+    layer: L1
+  - order: 4
+    stepId: ch08-mobius-crossratio-02
+    entryId: ch08-mobius-crossratio
+    unitId: ch08-u02
+    title: 说明交比是 Möbius 变换下的完全不变量
+    difficulty: 3
+    layer: L3
+  - order: 5
+    stepId: ch08-mobius-group-01
+    entryId: ch08-mobius-group
+    unitId: ch08-u03
+    title: 说明 Möbius 变换的复合由系数矩阵的乘法给出
+    difficulty: 3
+    noQuiz: true
+    layer: L1
+  - order: 6
+    stepId: ch08-mobius-group-02
+    entryId: ch08-mobius-group
+    unitId: ch08-u03
+    title: 说明不动点方程给出变换的标准形与分类判据
+    difficulty: 4
+    noQuiz: true
+    layer: L1
+  - order: 7
+    stepId: ch08-riemann-map-01
+    entryId: ch08-riemann-map
+    unitId: ch08-u04
+    title: 说明 Riemann 映射定理存在性证明的两步骨架
+    difficulty: 5
+    noQuiz: true
+    layer: L1
+  - order: 8
+    stepId: ch08-riemann-map-02
+    entryId: ch08-riemann-map
+    unitId: ch08-u04
+    title: 说明映射的唯一性条件与圆盘自同构的自由度
+    difficulty: 4
+    noQuiz: true
+    layer: L2
+  - order: 9
+    stepId: ch08-schwarz-reflection-01
+    entryId: ch08-schwarz-reflection
+    unitId: ch08-u05
+    title: 确认反射构造在上半平面上与原函数一致
+    difficulty: 2
+    layer: L2
+  - order: 10
+    stepId: ch08-schwarz-reflection-02
+    entryId: ch08-schwarz-reflection
+    unitId: ch08-u05
+    title: 说明反射延拓存在且在全区域上全纯
+    difficulty: 4
+    layer: L3
+  - order: 11
+    stepId: ch08-sc-formula-01
+    entryId: ch08-sc-formula
+    unitId: ch08-u06
+    title: 说明顶点指数为何是内角减一，以及指数和为何被锁定
+    difficulty: 4
+    noQuiz: true
+    layer: L2
+  - order: 12
+    stepId: ch08-sc-formula-02
+    entryId: ch08-sc-formula
+    unitId: ch08-u06
+    title: 说明 SC 公式中哪些量自由、哪些量被数据决定
+    difficulty: 4
+    noQuiz: true
+    layer: L2
+  - order: 13
+    stepId: ch08-harmonic-conformal-01
+    entryId: ch08-harmonic-conformal
+    unitId: ch08-u07
+    title: 说明全纯函数的实虚部调和这一结论的物理含义
+    difficulty: 3
+    layer: L3
+  - order: 14
+    stepId: ch08-harmonic-conformal-02
+    entryId: ch08-harmonic-conformal
+    unitId: ch08-u07
+    title: 说明调和函数在圆盘上能找到全纯的"伙伴"
+    difficulty: 4
+    layer: L3
+  - order: 15
+    stepId: ch08-poisson-dirichlet-01
+    entryId: ch08-poisson-dirichlet
+    unitId: ch08-u07
+    title: 说明圆盘上 Dirichlet 问题的闭式解由 Poisson 积分给出
+    difficulty: 3
+    layer: L3
+  - order: 16
+    stepId: ch08-poisson-dirichlet-02
+    entryId: ch08-poisson-dirichlet
+    unitId: ch08-u07
+    title: 说明圆盘公式可平移到任意圆心
+    difficulty: 3
+    layer: L2

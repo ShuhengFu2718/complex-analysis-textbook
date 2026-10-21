@@ -1,0 +1,64 @@
+unitId: logic-u04
+exercises:
+  - id: logic-u04-e01
+    type: choice
+    stem: 设个体域为全体整数，下列命题中哪些为真？（多选）
+    options:
+      - ∃y ∀x (y > x)
+      - ∀x ∃y (y > x)
+      - ∀x ∃y (x + y = 0)
+      - ∃x ∀y (x + y = 0)
+    answer: [1, 2]
+    match: set-equal
+    knowledgePoint: 量词顺序对真值的影响
+    commonError: 认为 ∀x∃y 与 ∃y∀x 可以互换，从而把后者也判为真
+  - id: logic-u04-e02
+    type: fill
+    stem: 写出“所有天鹅都是白的”的否定（用“存在”“不是”等自然语言表述，如“存在天鹅不是白的”）。
+    answer: 存在天鹅不是白的
+    match: in-closed-set
+    knowledgePoint: 全称命题的否定
+    commonError: 把否定写成“所有天鹅都不是白的”，只否定谓词却忘了把“所有”换成“存在”
+  - id: logic-u04-e03
+    type: judge
+    stem: 判断：在 ∀x P(x) 中，变元 x 是自由变元。
+    answer: false
+    match: set-equal
+    knowledgePoint: 自由变元与约束变元的区别
+    commonError: 忽略量词对变元的约束，把被量词管辖的变元误认作自由变元
+  - id: logic-u04-e04
+    type: match
+    stem: 将下列关系性质与它们的形式化写法配对（D 为个体域，R 为二元谓词）。
+    pairFirst:
+      - 自反性
+      - 对称性
+      - 传递性
+    pairSecond:
+      - ∀x R(x,x)
+      - ∀x ∀y (R(x,y) → R(y,x))
+      - ∀x ∀y ∀z ((R(x,y) ∧ R(y,z)) → R(x,z))
+    answer: ["自反性 → ∀x R(x,x)", "对称性 → ∀x ∀y (R(x,y) → R(y,x))", "传递性 → ∀x ∀y ∀z ((R(x,y) ∧ R(y,z)) → R(x,z))"]
+    match: set-equal
+    knowledgePoint: 关系性质的形式化
+    commonError: 把对称性与传递性的公式张冠李戴，或漏掉一个量词
+  - id: logic-u04-e05
+    type: fill
+    stem: 化简 ¬∀x P(x)，使否定位于量词内部（如“∃x¬P(x)”，不含空格）。
+    answer: ∃x¬P(x)
+    match: normalized-equal
+    knowledgePoint: 量词否定律
+    commonError: 只换量词却忘了把否定加到谓词上，误写成 ∃xP(x) 或 ∀x¬P(x)
+  - id: logic-u04-e06
+    type: judge
+    stem: 判断：个体域不同时，同一个公式 ∃x (x > 3) 的真值可能不同。
+    answer: true
+    match: set-equal
+    knowledgePoint: 个体域对真值的影响
+    commonError: 脱离个体域直接判断公式真假，忽略量词的范围由论域决定
+  - id: logic-u04-e07
+    type: order
+    stem: 把“每个人都有人爱”翻译为逻辑公式时，按正确的符号顺序排列（依次为量词与谓词结构）。
+    answer: ["∀x", "∃y", "L(y,x)"]
+    match: seq-equal
+    knowledgePoint: 多重量词命题的翻译
+    commonError: 把爱的方向写反为 L(x,y)，或把两个量词顺序颠倒写成 ∃y∀x

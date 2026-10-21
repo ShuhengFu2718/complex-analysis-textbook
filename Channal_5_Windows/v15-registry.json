@@ -1,0 +1,76 @@
+{
+  "_note": "v1.5 量化口径集中登记表（唯一事实源）。依 tasks.md §0.2：凡涉及『数量下限 / 规模下限 / 阈值 / 取值域 / 时限』的口径，一律不写死，由开发过程中依据实际教学内容、质量门实测与真实性能测量裁定，并集中登记于本文件；核验脚本（tools/verify-content.mjs）与回归断言（verify-v15.mjs）以本表登记值为准。登记内容属工程侧信息，不得进入学习者视图。",
+  "path": {
+    "logic": {
+      "minRoundsPerUnit": 1,
+      "accuracyThreshold": 0.6
+    },
+    "lean": {
+      "requireAllUnitsRead": 1
+    },
+    "analysis": {
+      "requireAllChaptersStarted": 1
+    }
+  },
+  "textbook": {
+    "_note": "v1.6：单元内容量口径。minBodyLinesPerUnit 由 100 上调至 140（现状 83 单元全部压在 102–143 行、均值 110，100 这条线形同虚设；140 行约合 1.5–2 屏，是「讲透一个概念」的下限）。minExamplesPerUnit 由 1 升至 2。requiredExampleKindsPerChapter 由 2 升至 3（计算型 / 概念辨析型 / 应用型全章覆盖）。requireExerciseSection 开启后「习题与练习」段成为必备。",
+    "minUnitsPerChapter": 5,
+    "minBodyLinesPerUnit": 140,
+    "minExamplesPerUnit": 2,
+    "requiredExampleKindsPerChapter": 3,
+    "requireExerciseSection": true,
+    "minEntryRefsPerUnit": 1,
+    "exampleKindsExemptSegments": ["logic"]
+  },
+  "chapterTask": {
+    "_note": "v1.6：章节任务清单的数量与层分布口径。layerMixMin 为单章口径（在「该章可交付的层」上核验——某章题库不具备某层时该层不参与该章口径，但不得出现）；courseLayerMixMin 为全课程口径。maxProofTasksPerChapter 随内容扩充上调（现最大章 ch05 为 22）。",
+    "minStudyTasksPerChapter": 1,
+    "minProofTasksPerChapter": 8,
+    "maxProofTasksPerChapter": 24,
+    "allowedProofTaskLayers": ["L1", "L2", "L3"],
+    "layerMixMin": { "L1": 0.20, "L2": 0.20, "L3": 0.20 },
+    "courseLayerMixMin": { "L1": 0.30, "L2": 0.20, "L3": 0.15 }
+  },
+  "quizBank": {
+    "_note": "v1.6：题库对正式 step 的覆盖率下限。1.0 不可达（statement-only 类步骤天然无题面）。分母口径为「该章已形式化的正式步骤」——按 blocked_declaration_absent 登记的阻塞条目没有 Lean 声明，题库无法为其挖空，故不计入分母（其在章节任务清单中以 noQuiz 豁免登记）。当前全课程 151/233=0.65，已形式化章均为 100%，最低章 ch04 为 0.42。",
+    "minQuizCoverageOfSteps": 0.40,
+    "expectedTotalSteps": 233
+  },
+  "purity": {
+    "_note": "v1.6 新增：净化扫描范围。scanContentRoot 开启后，扫描对象从界面代码扩展到教材正文与面向学习者的文案字段。",
+    "scanContentRoot": false
+  },
+  "visualization": {
+    "minItems": 10,
+    "requiredCoverage": [
+      "复平面与复数的几何表示",
+      "复数四则运算的几何意义",
+      "复映射的几何效果",
+      "围道与积分方向",
+      "幂级数收敛圆盘",
+      "Laurent 环域",
+      "留数与孤立奇点",
+      "辐角原理",
+      "实积分围道",
+      "共形映射示例"
+    ]
+  },
+  "logicBank": {
+    "minExercisesPerUnit": 6,
+    "requiredTypes": ["choice", "judge", "fill"]
+  },
+  "theme": {
+    "saturationMax": 0.45,
+    "lightnessMin": 0.45,
+    "lightnessMax": 0.98,
+    "contrastMinRatio": 4.5,
+    "_note": "取值域按开发过程中对实际色板的实测裁定：饱和上限 0.45（实测最大约 0.17，留有余量）；浅色主题明度区间 [0.45, 0.98]（页面底色接近白，故上限取 0.98）；深色主题因暗底天然低明度，仅约束饱和度。"
+  },
+  "perf": {
+    "unitRenderMs": 2000,
+    "vizFirstFrameMs": 1000,
+    "modeSwitchMs": 300,
+    "logicJudgeMs": 1000,
+    "outlineExpandMs": 500
+  }
+}

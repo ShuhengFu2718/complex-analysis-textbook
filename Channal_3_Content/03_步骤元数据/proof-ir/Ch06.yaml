@@ -1,0 +1,520 @@
+# Ch06: existing theorem/step ids preserved; generic methods and representative proofs separated.
+chapter: 6
+chapter_key: ch06
+title: 留数辐角原理与实积分计算
+entry_layer: L3
+source:
+  textbook: 01_教材正文/Ch06_留数辐角原理与实积分计算.qmd
+  statements: 02_形式化实现/Statements/Ch06.lean
+  proofs: 02_形式化实现/Chapters/Ch06.lean
+  lean_toolchain: v4.34.1
+layers:
+  L1:
+    name: 纸笔层
+    audience: 全体学生
+    enabled: true
+    description: 只给出命题、当前目标与候选引理；学生用自然语言说明下一步， 或从 S4 生成的选项中选出关键引理。无需安装任何工具。
+    answer_form: 选择 / 一句话
+    grading: 选项匹配或人工
+  L2:
+    name: 受控自然语言层（Verbose Lean 中文短语）
+    audience: 选学
+    enabled: true
+    description: 用固定句式引用定义与已证引理，写出证明骨架。
+    answer_form: 中文短语
+    grading: 人工
+  L3:
+    name: Lean 填空层
+    audience: 选学（C 层）
+    enabled: true
+    description: 在 {.lean} 骨架中填入 tactic 名或引理名；本地 `lake build` 或网页 IDE 即时由编译器校验。
+    answer_form: 代码片段
+    grading: 编译器
+  L4:
+    name: 从零构造层
+    audience: 拔高
+    enabled: true
+    description: 仅给命题，学生独立写出完整 Lean 证明。
+    answer_form: 完整 Lean 证明
+    grading: 编译器
+theorems:
+- id: ch06-residue-def
+  name: 留数的定义
+  label: 定义 6.1（留数）
+  statement: Res(f, z₀) = a₋₁（Laurent 展开 (z-z₀)⁻¹ 项系数），等价于 (2πi)⁻¹∮_{∂D(z₀,r)} f（0<r<R，与 r 无关）
+  lean_name: ComplexToolkit.residue
+  source: 第 6 章 定义 6.1
+  text_anchor: 填空 6.1
+  difficulty: 1
+  depends: []
+  steps:
+  - id: ch06-residue-def-01
+    kind: definition
+    lemma: ComplexToolkit.residue（定义自反性；lean 已以 rfl 桥接）
+    intent: 留数 = Laurent 系数 a₋₁ 的定义性展开
+    difficulty: 1
+    depends: []
+    hints:
+    - Res(f,z₀) 即 Laurent 展开中 (z-z₀)⁻¹ 项的系数
+    - 等价定义：(2πi)⁻¹∮_{∂D(z₀,r)} f，与 r 的选取无关
+    - lean 良构回归：`ComplexToolkit.residue f z₀ = ComplexToolkit.residue f z₀` 由 rfl 给出
+    distractors:
+    - 把留数记成 a₀ 或其他 Laurent 系数（应为 (z-z₀)⁻¹ 项系数）
+    - 以为留数依赖小圆半径 r 的选取
+  layers:
+    L1: 问『留数对应 Laurent 展开的哪一项系数』；选项：a₋₁ / a₀ / a₁
+    L2: 用『Res(f,z₀) 的定义等式是 a₋₁』句式复述。
+    L3: 定义步 rfl 已桥接（无证明内容，不设关卡）。
+    L4: 缓开（定义步不设独立构造）。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能计算正交性积分并复述『留数＝Laurent 展开中唯一对闭围道积分有贡献的系数』即通过。
+    L2: 能补全定义等式 Res(f,z₀) = a₋₁ 并指认其对应 step。
+    L3: 缓开——定义步 rfl 已桥接（不设关卡）。
+    L4: 缓开（同上）。
+- id: ch06-two-pi-i
+  name: 2πi 的非零性
+  label: 定理 6.1
+  statement: '(2 : ℂ) * Real.pi * Complex.I ≠ 0'
+  lean_name: Chapters.Ch06.two_pi_I_ne_zero
+  difficulty: 1
+  depends: []
+  steps:
+  - id: ch06-residue-thm-01
+    kind: proof
+    lemma: mul_ne_zero, Real.pi_ne_zero, Complex.I_ne_zero
+    intent: 确认归一化因子非零：2 ≠ 0、π ≠ 0、i ≠ 0，三者乘积非零
+    difficulty: 1
+    depends: []
+    hints:
+    - 域中非零元乘积仍非零
+    - 'π 是正实数，故 (π : ℂ) ≠ 0'
+    - i² = -1 保证 i ≠ 0
+    distractors:
+    - 误以为 2πi = 0（混淆复数零与实数零）
+    - 忘记逐因子验证非零
+  - id: ch06-residue-thm-01b
+    kind: reference
+    lemma: inv_mul_cancel₀
+    intent: 2πi 与其倒数相乘为 1（可除环中的标准约去）
+    difficulty: 1
+    depends:
+    - ch06-residue-thm-01
+    hints:
+    - 非零元的倒数存在且满足 a⁻¹·a = 1
+    - 这是『约去 2πi』推理的前置事实
+    distractors:
+    - 未验证非零就直接约去
+  layers:
+    L1: 问『为什么能约去 2πi』；选项：2πi ≠ 0 / 2πi = 0 / 2πi = 1
+    L2: 用『逐因子非零 → 乘积非零 → 可约去』句式补全。
+    L3: 填 `exact mul_ne_zero (mul_ne_zero h2 hpi) Complex.I_ne_zero`。
+    L4: 独立证明 2πi ≠ 0 并完成倒数约去。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能逐个验证 2、π、i 非零并说明乘积非零即通过。
+    L2: 能用『逐因子非零 → 乘积非零 → 可约去』句式补全推理链，并指认两句各对应哪个 step。
+    L3: 关卡 C6-1 编译通过＋复盘题达成（习题 6.28）。
+    L4: 独立给出与 Chapters/Ch06.lean 同构的证明。
+- id: ch06-residue-thm
+  name: 留数定理
+  label: 定理 6.2（留数定理）
+  statement: 正向矩形、有限孤立奇点严格在内部、闭矩形去心全纯 ⇒ ∮f=2πiΣRes（允许本性奇点）
+  lean_name: ComplexToolkit.rectangle_residue_theorem
+  difficulty: 3
+  depends:
+  - ch06-two-pi-i
+  steps:
+  - id: ch06-residue-thm-02
+    kind: proof
+    lemma: 整个负 Laurent 尾 + 有限解析延拓 + 四边 FTC + 绕数基本积分
+    intent: 已证正式接口：核对真实假设后桥接；L4 独立构造另设任务。
+    difficulty: 3
+    depends:
+    - ch06-residue-thm-01
+    hints:
+    - 核心思路：f 在每个极点附近展开为 Laurent 级数
+    - 留数 a₋₁ 即 (z-z₀)⁻¹ 项系数
+    - 矩形围道积分 = 2πi · Σ a₋₁
+    distractors:
+    - 忘记乘以 2πi
+    - 遗漏围道内部的某个极点
+  layers:
+    L1: 问『留数定理的结论形式』；选项：2πi·ΣRes / ΣRes / 2πi·f
+    L2: 用『Laurent 展开 → 提取 a₋₁ → 围道积分求和』句式补全。
+    L3: 正式桥接题；按现有 step 使用规范 SSOT 声明，见题库。
+    L4: 已证定理的独立证明练习；完成接口桥接不等于独立构造。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能写出留数定理的标准形式并解释 2πi 的来源即通过。
+    L2: 能补全句式与两个空，并说明割缝抵消的定向理由。
+    L3: 规范题面中一个桥接空编译通过，并解释必要假设。
+    L4: 独立构造与标准公理审计通过；按真实证明范围评估。
+  formal_status: proved_standard_axioms
+- id: ch06-simple-pole
+  name: 简单极点的留数公式
+  label: 定理 6.3（简单极点）
+  statement: Res(f, z₀) = lim_{z→z₀} (z-z₀)·f(z)（f = g/(z-z₀)，g 在 z₀ 解析）
+  lean_name: ComplexToolkit.residue_simplePole
+  difficulty: 2
+  depends:
+  - ch06-residue-thm
+  steps:
+  - id: ch06-simple-pole-01
+    kind: computation
+    lemma: 局部等式 + 小圆周积分留数定义
+    intent: 已证正式接口：核对真实假设后桥接；L4 独立构造另设任务。
+    difficulty: 2
+    depends:
+    - ch06-residue-thm-02
+    hints:
+    - 简单极点即 Laurent 展开中 a₋₁ 为最低负幂项
+    - 极限 lim (z-z₀)f(z) 恰提取 a₋₁
+    - g 解析保证 g(z₀) 有限且非零
+    distractors:
+    - 把简单极点公式与高阶极点混淆
+    - 忘记 g(z₀) ≠ 0 的条件
+  layers:
+    L1: 问『简单极点留数的计算公式』；选项：lim(z-z₀)f / f'(z₀) / f(z₀)
+    L2: 用『提取 (z-z₀) 因子后取极限』句式补全。
+    L3: 正式桥接题；按现有 step 使用规范 SSOT 声明，见题库。
+    L4: 已证定理的独立证明练习；完成接口桥接不等于独立构造。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能写出 lim(z-z₀)f(z) 并解释为何它等于留数即通过。
+    L2: 能补全句式与 a₋₁=r，并说出 `∀ᶠ z in 𝓝[≠] z₀` 表达『在 z₀ 附近』（习题 6.29 前置）。
+    L3: 规范题面中一个桥接空编译通过，并解释必要假设。
+    L4: 独立构造与标准公理审计通过；按真实证明范围评估。
+  formal_status: proved_standard_axioms
+- id: ch06-pole-order
+  name: m 阶极点的留数公式
+  label: 定理 6.4（m 阶极点）
+  statement: Res(f, z₀) = 1/(m-1)! · lim_{z→z₀} d^{m-1}/dz^{m-1}[(z-z₀)^m · f(z)]
+  lean_name: ComplexToolkit.residue_pole_order
+  difficulty: 3
+  depends:
+  - ch06-simple-pole
+  steps:
+  - id: ch06-pole-order-01
+    kind: computation
+    lemma: 解析分子 + Cauchy 高阶导数公式
+    intent: 已证正式接口：核对真实假设后桥接；L4 独立构造另设任务。
+    difficulty: 3
+    depends:
+    - ch06-simple-pole-01
+    hints:
+    - m 阶极点：Laurent 展开最低负幂为 (z-z₀)⁻ᵐ
+    - 乘以 (z-z₀)^m 后消去负幂，再求 m-1 阶导数提取 a₋₁
+    - m=1 时退化为简单极点公式 Res = g(z₀)
+    distractors:
+    - 误用 m! 而非 (m-1)!（正确分母为 (m-1)!）
+    - 误用 m 阶导而非 (m-1) 阶导（正确求导阶数为 m-1）
+  layers:
+    L1: 问『m 阶极点留数公式中求导的阶数』；选项：m-1 / m / m+1
+    L2: 用『消去负幂 → 求导 → 取极限 → 除以 (m-1)!』句式补全。
+    L3: 正式桥接题；按现有 step 使用规范 SSOT 声明，见题库。
+    L4: 已证定理的独立证明练习；完成接口桥接不等于独立构造。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能写出公式并验证 m=1 时退化为简单极点即通过。
+    L2: 能补全句式，并说出 j=m-1 的来历（下标满足 j-m=-1）。
+    L3: 规范题面中一个桥接空编译通过，并解释必要假设。
+    L4: 独立构造与标准公理审计通过；按真实证明范围评估。
+  formal_status: proved_standard_axioms
+- id: ch06-infinity
+  name: 无穷远点的留数与留数和
+  label: 定理 6.5（无穷远点留数和）
+  statement: 复平面亚纯，有限集合覆盖非复可微点 ⇒ 有限留数和 + Res∞f = 0；不要求无穷远亚纯
+  lean_name: ComplexToolkit.sum_residues_add_infinity
+  difficulty: 4
+  depends:
+  - ch06-residue-thm
+  steps:
+  - id: ch06-infinity-01
+    kind: proof
+    lemma: 实际逆坐标定义 + 整个余项和整个负尾
+    intent: 已证正式接口：核对真实假设后桥接；L4 独立构造另设任务。
+    difficulty: 4
+    depends:
+    - ch06-residue-thm-02
+    hints:
+    - 用充分大的矩形围道包围所有有限极点
+    - 围道积分 = 2πi · Σ 有限极点留数
+    - 令围道趋于无穷，积分 → -2πi · Res(f, ∞)
+    distractors:
+    - 忘记无穷远点的留数定义
+    - 忽略扩充复平面 OnePoint ℂ 上的 API
+  layers:
+    L1: 问『所有留数之和』；选项：0 / 2πi / 取决于 f
+    L2: 用『大矩形围道 + 令围道→∞』句式补全。
+    L3: 正式桥接题；按现有 step 使用规范 SSOT 声明，见题库。
+    L4: 已证定理的独立证明练习；完成接口桥接不等于独立构造。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能说明为何所有留数之和为零即通过。
+    L2: 能补全句式并解释负号来自 w=1/z 的定向反转。
+    L3: 规范题面中一个桥接空编译通过，并解释必要假设。
+    L4: 独立构造与标准公理审计通过；按真实证明范围评估。
+  formal_status: proved_standard_axioms
+- id: ch06-argument-principle
+  name: 辐角原理
+  label: 定理 6.6（辐角原理）
+  statement: 正向矩形上亚纯，真实边界解析非零 ⇒ ∮logDeriv f = 2πi·有符号局部阶数和（零点正、极点负）
+  lean_name: ComplexToolkit.argument_principle
+  difficulty: 3
+  depends:
+  - ch06-residue-thm
+  steps:
+  - id: ch06-argument-principle-01
+    kind: proof
+    lemma: 规范化实际 logDeriv + 局部有符号阶数留数 + 一般留数定理
+    intent: 已证正式接口：核对真实假设后桥接；L4 独立构造另设任务。
+    difficulty: 3
+    depends:
+    - ch06-residue-thm-02
+    hints:
+    - 在零点 z₀ 处 f(z) = (z-z₀)^N · g(z)，f'/f = N/(z-z₀) + g'/g
+    - 留数为 N（零点）或 -P（极点）
+    - 由留数定理得围道积分 = 2πi·(N-P)
+    distractors:
+    - 混淆零点与极点的留数符号
+    - 忘记对数导数分解
+  layers:
+    L1: 问『辐角原理的结论中零点与极点的符号』；选项：+N, -P / +N, +P / -N, -P
+    L2: 用『对数导数分解 → 留数求和 → 留数定理』句式补全。
+    L3: 正式桥接题；按现有 step 使用规范 SSOT 声明，见题库。
+    L4: 已证定理的独立证明练习；完成接口桥接不等于独立构造。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能写出辐角原理并解释零点与极点留数符号相反即通过。
+    L2: 能补全句式并说明 h′/h 为什么不贡献。
+    L3: 规范题面中一个桥接空编译通过，并解释必要假设。
+    L4: 独立构造与标准公理审计通过；按真实证明范围评估。
+  formal_status: proved_standard_axioms
+- id: ch06-rouche
+  name: Rouché 定理
+  label: 定理 6.7（Rouché）
+  statement: f,g 在含闭矩形的开邻域全纯，真实边界 |g|<|f| ⇒ zeroCount f=zeroCount(f+g)
+  lean_name: ComplexToolkit.rouche
+  difficulty: 3
+  depends:
+  - ch06-argument-principle
+  steps:
+  - id: ch06-rouche-01
+    kind: proof
+    lemma: 边界 log((f+g)/f) 单值原函数 + 四边 FTC + 已证辐角原理 + 自然零点计数
+    intent: 已证正式接口：核对真实假设后桥接；L4 独立构造另设任务。
+    difficulty: 3
+    depends:
+    - ch06-argument-principle-01
+    hints:
+    - (f+g)/f=1+g/f 在边界满足 |g/f|<1，故位于 slitPlane。
+    - 主 log 的导数是 logDeriv(f+g)−logDeriv f；四边 FTC 得围道积分相同。
+    - 分别应用已证辐角原理与自然阶数计数；纸笔同伦路线可作比较。
+    distractors:
+    - 忽略边界条件 |f-g| < |f|
+    - 忘记零点数连续且整值 ⇒ 常数
+  layers:
+    L1: 问『Rouché 定理的边界条件』；选项：|f-g| < |f| / |f-g| < |g| / |f| < |g|
+    L2: 用『边界比值单值 log → FTC → 辐角原理 → 同零点数』补全，并比较纸笔同伦路线。
+    L3: 正式桥接题；按现有 step 使用规范 SSOT 声明，见题库。
+    L4: 已证定理的独立证明练习；完成接口桥接不等于独立构造。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 说出严格不等式只要求真实边界，并辨别 f 与 f+g 的比较。
+    L2: 解释边界主 log 原函数为何使两个对数导数积分相等。
+    L3: 规范题面中一个桥接空编译通过，并解释必要假设。
+    L4: 独立构造与标准公理审计通过；按真实证明范围评估。
+  formal_status: proved_standard_axioms
+- id: ch06-fta
+  name: 代数基本定理
+  label: 定理 6.8（代数基本定理）
+  statement: '∀ p : Polynomial ℂ, 0 < p.degree → ∃ z, p(z) = 0'
+  lean_name: Statements.Ch06.fundamental_theorem_of_algebra
+  difficulty: 2
+  depends:
+  - ch06-rouche
+  steps:
+  - id: ch06-argument-principle-02
+    kind: proof
+    lemma: Mathlib 复数代数闭性（本章圆周 Rouché 推导仍为纸笔路线）
+    intent: 已证正式接口：核对真实假设后桥接；L4 独立构造另设任务。
+    difficulty: 2
+    depends:
+    - ch06-rouche-01
+    hints:
+    - 取充分大圆盘，主导项 a_n z^n 在边界上支配其余项
+    - 由 Rouché 得 p 与 a_n z^n 零点数相同
+    - a_n z^n 有 n 个零点（计重数），故 p 至少有一个零点
+    distractors:
+    - 忘记取充分大圆盘
+    - 忽略主导项支配条件
+  layers:
+    L1: 问『用 Rouché 证明代数基本定理的关键比较对象』；选项：z^n / 1 / 0
+    L2: 用『充分大圆盘 + 主导项支配 + Rouché』句式补全。
+    L3: 正式桥接题；按现有 step 使用规范 SSOT 声明，见题库。
+    L4: 已证定理的独立证明练习；完成接口桥接不等于独立构造。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能说明为何取充分大圆盘并与 z^n 比较即通过。
+    L2: 能补全句式、写出『n 个零点（计重数）』并说明 |R|/|z|ⁿ→0 的理由。
+    L3: 规范题面中一个桥接空编译通过，并解释必要假设。
+    L4: 独立构造与标准公理审计通过；按真实证明范围评估。
+  formal_status: proved_standard_axioms
+- id: ch06-real-rational
+  name: 有理函数的实积分
+  label: 定理 6.9（有理函数实积分）
+  statement: ∫_{-∞}^{∞} P(x)/Q(x) dx = 2πi · Σ Res（上半平面极点），deg Q ≥ deg P + 2
+  lean_name: null
+  difficulty: 3
+  depends:
+  - ch06-residue-thm
+  steps:
+  - id: ch06-real-rational-01
+    kind: computation
+    lemma: 留数定理 + 上半圆围道 + 大圆弧积分趋于零
+    intent: 纸笔一般方法保留；该 step 的 Lean 练习仅验证具体代表例。
+    difficulty: 3
+    depends:
+    - ch06-residue-thm-02
+    hints:
+    - 构造上半圆围道：实轴 [-R, R] + 上半圆弧
+    - deg Q ≥ deg P + 2 保证圆弧积分 → 0
+    - 实轴积分 = 2πi · 上半平面极点留数和
+    distractors:
+    - 忘记验证圆弧积分趋于零的条件
+    - 遗漏上半平面的某个极点
+  layers:
+    L1: 问『有理函数实积分的围道选择』；选项：上半圆 / 下半圆 / 矩形
+    L2: 用『上半圆围道 + 圆弧衰减 + 留数求和』句式补全。
+    L3: 只开放具体代表例的已证桥接；一般方法声明不存在，保持阻塞。
+    L4: 代表例可独立复现；一般公式或围道方法仍是未形式化扩展。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能说明上半圆围道的选择理由与圆弧衰减条件即通过。
+    L2: 能补全句式，并对 1/(1+x²) 完整走一遍五步。
+    L3: 完成代表例桥接并明确其范围；不计作一般方法证明完成。
+    L4: 代表例和一般方法分别评估，禁止把代表例当一般定理。
+  generic_formal_status: blocked_declaration_absent
+  generic_lean_name: ComplexToolkit.real_rational_integral
+  representative_lean_name: Statements.Ch06.integral_inv_one_add_sq
+  representative_formal_status: proved_standard_axioms
+- id: ch06-trig-rational
+  name: 三角有理函数的实积分
+  label: 定理 6.10（三角有理函数积分）
+  statement: ∫₀^{2π} R(cos θ, sin θ) dθ = -i ∮_{|z|=1} R((z+z⁻¹)/2, (z-z⁻¹)/(2i)) · dz/z
+  lean_name: null
+  difficulty: 3
+  depends:
+  - ch06-residue-thm
+  steps:
+  - id: ch06-trig-rational-01
+    kind: computation
+    lemma: z = e^{iθ} 代换 + 留数定理
+    intent: 纸笔一般方法保留；该 step 的 Lean 练习仅验证具体代表例。
+    difficulty: 3
+    depends:
+    - ch06-residue-thm-02
+    hints:
+    - 令 z = e^{iθ}，则 cos θ = (z+z⁻¹)/2，sin θ = (z-z⁻¹)/(2i)
+    - dθ = dz/(iz)，积分化为单位圆上的围道积分
+    - 用留数定理计算
+    distractors:
+    - 忘记 dθ = dz/(iz) 的代换
+    - cos/sin 的 z 表达式写反
+  layers:
+    L1: 问『三角有理函数积分的代换』；选项：z = e^{iθ} / z = e^{-iθ} / z = cos θ
+    L2: 用『z = e^{iθ} 代换 + 化简 + 留数定理』句式补全。
+    L3: 只开放具体代表例的已证桥接；一般方法声明不存在，保持阻塞。
+    L4: 代表例可独立复现；一般公式或围道方法仍是未形式化扩展。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能写出 z = e^{iθ} 代换并正确化简 cos/sin 即通过。
+    L2: 能补全句式并完成 a+b cosθ 例的极点定位与留数计算。
+    L3: 完成代表例桥接并明确其范围；不计作一般方法证明完成。
+    L4: 代表例和一般方法分别评估，禁止把代表例当一般定理。
+  generic_formal_status: blocked_declaration_absent
+  generic_lean_name: ComplexToolkit.trig_rational_integral
+  representative_lean_name: ComplexToolkit.integral_inv_two_add_cos
+  representative_formal_status: proved_standard_axioms
+- id: ch06-jordan
+  name: Jordan 引理
+  label: 定理 6.11（Jordan 引理）
+  statement: '|∫_{C_R} f(z) e^{iaz} dz| → 0（R → ∞，a > 0，C_R 上半圆弧）'
+  lean_name: null
+  difficulty: 4
+  depends:
+  - ch06-real-rational
+  steps:
+  - id: ch06-jordan-01
+    kind: estimate
+    lemma: 指数衰减估计 + ML 不等式
+    intent: 纸笔一般方法保留；该 step 的 Lean 练习仅验证具体代表例。
+    difficulty: 4
+    depends:
+    - ch06-real-rational-01
+    hints:
+    - 在上半圆弧上 |e^{iaz}| = e^{-a R sin θ} ≤ e^{-a R · 2θ/π}
+    - f(z) 的衰减由 |f(z)| ≤ M/R^k 控制
+    - ML 估计给出积分上界 → 0
+    distractors:
+    - 忽略 e^{iaz} 的指数衰减
+    - 忘记验证 f 的衰减条件
+  layers:
+    L1: 问『Jordan 引理中 e^{iaz} 在上半圆弧的模』；选项：e^{-aR sin θ} / e^{aR sin θ} / 1
+    L2: 用『指数衰减 + ML 估计 → 0』句式补全。
+    L3: 只开放具体代表例的已证桥接；一般方法声明不存在，保持阻塞。
+    L4: 代表例可独立复现；一般公式或围道方法仍是未形式化扩展。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能写出 e^{iaz} 的模并说明指数衰减即通过。
+    L2: 能补全句式，并对比『指数衰减可积性 vs 1/R²』的关键差别。
+    L3: 完成代表例桥接并明确其范围；不计作一般方法证明完成。
+    L4: 代表例和一般方法分别评估，禁止把代表例当一般定理。
+  generic_formal_status: blocked_declaration_absent
+  generic_lean_name: ComplexToolkit.jordan_lemma
+  representative_lean_name: ComplexToolkit.integral_cos_inv_one_add_sq
+  representative_formal_status: proved_standard_axioms
+  representative_statement: ∫ℝ cos x/(1+x²) dx = π/exp(1)
+  representative_proof_route: 指数 Laplace 核的 Fourier 变换与反演；未调用一般 Jordan 引理。
+- id: ch06-multivalued
+  name: 多值函数的实积分
+  label: 定理 6.12（多值函数实积分）
+  statement: ∫₀^{∞} x^{α-1} R(x) dx（α ∉ ℤ，用钥匙孔围道）
+  lean_name: null
+  difficulty: 4
+  depends:
+  - ch06-residue-thm
+  steps:
+  - id: ch06-multivalued-01
+    kind: computation
+    lemma: 钥匙孔围道 + 分支切割 + 留数定理
+    intent: 纸笔一般方法保留；该 step 的 Lean 练习仅验证具体代表例。
+    difficulty: 4
+    depends:
+    - ch06-residue-thm-02
+    hints:
+    - 钥匙孔围道：大圆弧 + 上沿 + 下沿 + 小圆弧
+    - 上沿取主分支 arg ∈ (0, 2π)，下沿 arg = 2π
+    - 上下沿积分差一个 e^{2πiα} 因子
+    - 留数和给出结果
+    distractors:
+    - 忽略分支切割
+    - 上下沿因子写反
+  layers:
+    L1: 问『多值函数积分的围道选择』；选项：钥匙孔 / 上半圆 / 矩形
+    L2: 用『钥匙孔围道 + 分支切割 + 上下沿因子差』句式补全。
+    L3: 只开放具体代表例的已证桥接；一般方法声明不存在，保持阻塞。
+    L4: 代表例可独立复现；一般公式或围道方法仍是未形式化扩展。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能说明钥匙孔围道的设计与上下沿因子差即通过。
+    L2: 能补全句式并复演 I 的方程求解（1-e^{2πia}=-2ie^{iπa}sin πa 化简）。
+    L3: 完成代表例桥接并明确其范围；不计作一般方法证明完成。
+    L4: 代表例和一般方法分别评估，禁止把代表例当一般定理。
+  generic_formal_status: blocked_declaration_absent
+  generic_lean_name: ComplexToolkit.multivalued_integral
+  representative_lean_name: ComplexToolkit.integral_rpow_keyhole
+  representative_formal_status: proved_standard_axioms
+  representative_statement: 0<a<1 ⇒ ∫₀∞ x^(a−1)/(1+x) dx = π/sin(πa)
+  representative_proof_route: Möbius 代换 x=t/(1−t) + Beta 积分 + Gamma 反射；未证明一般键孔围道公式。

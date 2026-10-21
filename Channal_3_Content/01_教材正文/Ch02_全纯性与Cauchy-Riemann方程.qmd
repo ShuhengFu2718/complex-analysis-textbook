@@ -1,0 +1,572 @@
+---
+title: "第 2 章　全纯性与 Cauchy–Riemann 方程"
+subtitle: "复分析形式化互动教程 · 核心层"
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    code-fold: true
+    html-math-method: mathjax
+  pdf:
+    documentclass: book
+    number-sections: true
+---
+
+# 第 2 章　全纯性与 Cauchy–Riemann 方程
+
+## 2.0 章首导航
+
+第 1 章把复数砌成了一座平面：加法是平移，乘法是旋转加伸缩，模与辐角给出了这把"旋转–伸缩"的度量。但到目前为止，我们只是在**静态地**看这片平面。复分析真正的引擎，是从一个**动态**的问题点着的：如果让一个复数 $z$ 沿着平面上一条曲线运动，并把它的像 $w=f(z)$ 同时画在另一个平面上，那么当 $z$ 经过某点 $z_0$ 时，$w$ 的运动由什么决定？
+
+在实分析里，我们把"输入小变化、输出小变化、且二者近似成正比"这件事叫做**可微**（differentiable）。复分析工匠们做的是同一件事，只是把"小变化 $h$"从实数换成了复数：$h$ 可以从任意方向、带着任意相位逼近 $0$。正是这个看似无害的替换，制造了全书最深刻的分水岭——**复可导远远强于实可微**。一个实可微函数可以在每一点有无穷多"方向导数"却互不相容；而一个复可导函数在一点周围被完全钉死：所有方向的局部行为都必须是同一个"伸缩加旋转"（Needham 称之为 **amplitwist**，中文称**局部伸缩–旋转**）。这就是**全纯**（holomorphic）。几何上，全纯等价于**保角**（conformal）且**保定向**（orientation-preserving）。
+
+本章要回答三个递进的问题：
+
+1. **复可导到底要求什么？** 回答是把导数定义里的极限拆成实、虚两个分量，得到一对耦合的偏微分方程——**Cauchy–Riemann 方程**（柯西–黎曼方程，简称 C-R）。
+2. **哪些函数满足它？** 我们逐一检验 $z^2$、$e^z$、$1/z$ 满足，而 $\bar z$、$|z|^2$ 不满足。这个对比会彻底改变你对"好函数"的直觉。
+3. **它对物理有什么用？** 全纯函数的实部与虚部都是**调和函数**（harmonic function），即满足 Laplace 方程 $\Delta u=0$。于是二维静电场、稳态温度场、无旋不可压平面流，全部落进全纯函数的射程——这是本章的物理锚点，也是第 12 章共形映射的伏笔。
+
+**学习目标**（对应大纲 1.3）：
+
+- **A2（知识）**：写出复极限、复导数、全纯/解析的严格定义；陈述并会推导 C-R 方程；理解"全纯 $\Rightarrow$ 实可微且保角"。
+- **B3（物理）**：认识"实虚部调和 $\Rightarrow$ 二维势场"的桥梁，能用一对共轭调和函数表示平面电势。
+- **C0/C1（形式化）**：读懂把复可导性拆成实可微 + C-R 的形式化骨架，能在 Verbose Lean 中补全关键词（选学）。
+
+**与前后章的衔接**：本章依赖第 1 章的复运算、模、极坐标与复平面拓扑（开集、连通、区域）。本章引入的"全纯"是第 3 章 Cauchy 定理的唯一入口——Cauchy 定理的全部推论，都是"只在全纯这一个假设上反复榨取"的结果；本章末尾引入的幂级数，将在第 5 章展开为 Taylor/Laurent 理论。请牢记本章的核心概念：**复可导远强于实可微，全纯 = 局部 amplitwist = 保角 + 保定向**。
+
+---
+
+## 2.1 正文论述：复可微性这把双刃剑
+
+### 2.1.1 复极限与连续
+
+复分析里的一切都是"实分析结论在 $\mathbb{C}$ 上的重演"，而 $\mathbb{C}$ 连同距离 $|z-w|$ 构成一个度量空间，因此极限的定义不需要任何新思想：
+
+> **定义 2.1（复极限）** 设 $f$ 在 $z_0$ 的某去心邻域 $D(z_0,r)\setminus\{z_0\}$ 上有定义。若存在 $L\in\mathbb{C}$，使得对任意 $\varepsilon>0$，存在 $\delta>0$，当 $0<|z-z_0|<\delta$ 时恒有 $|f(z)-L|<\varepsilon$，则称 $z\to z_0$ 时 $f$ 有**复极限**（complex limit）$L$，记作
+> $$\lim_{z\to z_0} f(z)=L.$$
+
+关键观察：$|f(z)-L|$ 是复数模，而 $\mathbb{R}^2$ 上的范数有 $\max\{|\,\mathrm{Re}\,w|,|\,\mathrm{Im}\,w|\}\le |w|\le |\mathrm{Re}\,w|+|\mathrm{Im}\,w|$。于是立刻得到一条贯穿全章的"拆分原则"：
+
+> **命题 2.2（极限的分量刻画）** $\lim_{z\to z_0}f(z)=L$ 当且仅当实部与虚部分别收敛：
+> $$\lim_{z\to z_0}\mathrm{Re}\,f(z)=\mathrm{Re}\,L,\qquad \lim_{z\to z_0}\mathrm{Im}\,f(z)=\mathrm{Im}\,L.$$
+
+这条命题看似平淡，却是把复问题降解为两个实问题的总开关。**连续**（continuous）沿用标准的 $\varepsilon$-$\delta$ 定义：$f$ 在 $z_0$ 连续，若 $\lim_{z\to z_0}f(z)=f(z_0)$；等价地，实部与虚部在 $(x_0,y_0)$ 处皆为实连续函数。
+
+有一个反直觉的事实值得先埋下：在实分析中，"沿任意方向趋近都有同一极限"只给出**方向连续**，不足以保证连续（考虑 $\frac{xy}{x^2+y^2}$）。但在复分析中，因为我们紧接着要研究的不是连续性而是**可导性**，这种"方向无关"的要求会以更严厉的形式回来。
+
+### 2.1.2 复导数：同一个公式，更强的含义
+
+> **定义 2.3（复导数）** 设开集 $\Omega\subseteq\mathbb{C}$，$f:\Omega\to\mathbb{C}$，$z_0\in\Omega$。若极限
+> $$f'(z_0):=\lim_{h\to 0}\frac{f(z_0+h)-f(z_0)}{h},\qquad h\in\mathbb{C}\setminus\{0\}$$
+> 存在，则称 $f$ 在 $z_0$ **复可导**（complex differentiable），$f'(z_0)$ 为**复导数**（complex derivative）。
+
+请在纸面上把定义 2.3 与实分析中 $f'(x_0)=\lim_{h\to 0}\frac{f(x_0+h)-f(x_0)}{h}$ 并排放。字面上完全一样；差别全在 $h$ 的取值范围。实数轴上 $h$ 只能从左右两方来，而复平面上 $h$ 可以从**无穷多个方向、以无穷多种相位**逼近 $0$：
+
+$$h=re^{i\theta}\ (r\to 0^+),\quad \theta\ \text{任意固定}.$$
+
+于是商 $\frac{f(z_0+h)-f(z_0)}{h}$ 必须对**所有** $\theta$ 收敛到同一个值。这不是一个小要求——它一般会失败。用一个多项式试：$f(z)=z^2$，则
+
+$$\frac{(z_0+h)^2-z_0^2}{h}=\frac{2z_0h+h^2}{h}=2z_0+h\xrightarrow[h\to0]{}2z_0,$$
+
+与 $\theta$ 无关，所以 $f'(z_0)=2z_0$。再用共轭试：$f(z)=\bar z$，取 $h=re^{i\theta}$，则
+
+$$\frac{\overline{z_0+h}-\overline{z_0}}{h}=\frac{\bar h}{h}=\frac{re^{-i\theta}}{re^{i\theta}}=e^{-2i\theta}.$$
+
+这个比值只依赖方向 $\theta$！沿实轴（$\theta=0$）极限是 $1$，沿虚轴（$\theta=\pi/2$）极限是 $e^{-i\pi}=-1$。二者不等，故 $\bar z$ **处处不**复可导。这个例子是本章的"反派主角"，请记住它。
+
+> **定义 2.4（全纯）** 设 $\Omega\subseteq\mathbb{C}$ 为开集。若 $f:\Omega\to\mathbb{C}$ 在 $\Omega$ 的**每一点**复可导，则称 $f$ 在 $\Omega$ 上**全纯**（holomorphic），记 $f\in H(\Omega)$。若 $f$ 在整个 $\mathbb{C}$ 上全纯，称 $f$ 为**整函数**（entire function）。
+
+在早期文献中，"全纯"与"**解析**"（analytic）常作同义语使用；本教程沿用这一宽松用法，直到第 5 章我们用"局部可展为幂级数"把"解析"严格化，届时会证明两者其实等价（§2.1.7 先给出预告）。
+
+### 2.1.3 全纯 ⇒ 实可微：第一步降解
+
+全纯是一个复条件，但它首先蕴含了相应的实条件。把 $f$ 写成
+
+$$f(z)=u(x,y)+i\,v(x,y),\qquad z=x+iy,\ u=\mathrm{Re}\,f,\ v=\mathrm{Im}\,f,$$
+
+其中 $u,v:\mathbb{R}^2\to\mathbb{R}$。若 $f$ 复可导，则同一条差商也可以沿实方向（$h=\Delta x\in\mathbb{R}$）和虚方向（$h=i\Delta y$）取极限，且极限都等于 $f'(z_0)$。沿实方向：
+
+$$f'(z_0)=\lim_{\Delta x\to0}\frac{u(x_0+\Delta x,y_0)-u(x_0,y_0)}{\Delta x}+i\lim_{\Delta x\to0}\frac{v(x_0+\Delta x,y_0)-v(x_0,y_0)}{\Delta x}=u_x(x_0,y_0)+i\,v_x(x_0,y_0).$$
+
+沿虚方向：
+
+$$f'(z_0)=\lim_{\Delta y\to0}\frac{u(x_0,y_0+\Delta y)-u(x_0,y_0)}{i\,\Delta y}+i\lim_{\Delta y\to0}\frac{v(x_0,y_0+\Delta y)-v(x_0,y_0)}{i\,\Delta y}=-i\,u_y(x_0,y_0)+v_y(x_0,y_0).$$
+
+这里用到了 $\frac{1}{i}=-i$。比较两式的实部与虚部，立即得到本章的主角：
+
+### 2.1.4 Cauchy–Riemann 方程（核心推导）
+
+> **定理 2.5（Cauchy–Riemann 方程）** 设 $f=u+iv$ 在 $z_0=x_0+iy_0$ 复可导，且 $u,v$ 在该点的一阶偏导数存在。则
+> $$u_x(x_0,y_0)=v_y(x_0,y_0),\qquad u_y(x_0,y_0)=-v_x(x_0,y_0).\tag{C-R}$$
+> 并且
+> $$f'(z_0)=u_x+i\,v_x=\frac{\partial f}{\partial x}=\frac{1}{i}\frac{\partial f}{\partial y}.$$
+
+**证明骨架（填空版）**。方向已经排好：把定义 2.3 的差商分别沿 $h=\Delta x$ 与 $h=i\Delta y$ 取下极限。
+
+> **填空 2.1〔L1〕** 沿实方向 $h=\Delta x\to0$，由极限的分量刻画（命题 2.2），差商极限的实部为 $u$ 对 $x$ 的偏导、虚部为 $v$ 对 $x$ 的偏导，即 $f'(z_0)=\underline{\ \ u_x+i\,v_x\ \ }$。
+> <!-- step id: ch02-diff-iff-real-cr-01 -->
+> <details><summary>提示</summary>把 $\Delta x$ 视为实数增量，复差商 = 实差商 + $i$·实差商。</details>
+
+> **填空 2.2〔L1〕** 沿虚方向 $h=i\Delta y\to0$，注意 $\dfrac{1}{i}=-i$，故 $f'(z_0)=\underline{\ \ v_y-i\,u_y\ \ }$。
+> <!-- step id: ch02-diff-iff-real-cr-01 -->
+> <details><summary>提示</summary>$\dfrac{u(x_0,y_0+\Delta y)-u(x_0,y_0)}{i\Delta y}=-i\,u_y$；对 $v$ 同理得 $v_y$。</details>
+
+> **填空 2.3〔L1〕** 两条方向的极限必须是同一个复数，故实、虚部分别相等，得 $u_x=\underline{\ \ v_y\ \ }$，$u_y=\underline{\ \ -v_x\ \ }$。
+> <!-- step id: ch02-cr-coords-01 -->
+> <details><summary>提示</summary>两式 $u_x+iv_x$ 与 $v_y-iu_y$ 相等 $\Rightarrow$ 实部相等、虚部相等。</details>
+
+定理 2.5 的逆命题需要加一个分析性的技术条件（保证实可微性从偏导存在升级为全微分），我们说清楚它：
+
+> **定理 2.6（C-R 的逆定理）** 设 $u,v$ 在 $z_0$ 的某邻域内有一阶连续偏导数，且在该点满足 C-R 方程 (C-R)。则 $f=u+iv$ 在 $z_0$ 复可导，且 $f'(z_0)=u_x+i\,v_x$。
+
+证明思路：对 $u$ 与 $v$ 分别用实分析中的"一阶偏导连续 $\Rightarrow$ 可微"，写出
+$$u(x_0+\Delta x,y_0+\Delta y)-u(x_0,y_0)=u_x\Delta x+u_y\Delta y+o(|h|),$$
+$v$ 同理；代入 $f$ 的差商，用 C-R 把 $u_y$ 换成 $-v_x$、把 $v_y$ 换成 $u_x$，再合并同类项即得商 $= (u_x+iv_x)+o(1)$。细节留作习题。
+
+> **命题 2.7（全纯蕴含的性质）** 若 $f$ 在 $\Omega$ 上全纯，则 $f$ 在 $\Omega$ 上连续、实可微，且 $u=\mathrm{Re}\,f$、$v=\mathrm{Im}\,f$ 在 $\Omega$ 上满足 C-R 方程，并且 $f$ 满足 $f'=\dfrac{\partial f}{\partial x}=\dfrac{1}{i}\dfrac{\partial f}{\partial y}$。
+
+> **填空 2.4〔L1〕** "复可导 $\Rightarrow$ 连续"可用一次代数变形得到：$f(z_0+h)-f(z_0)=\dfrac{f(z_0+h)-f(z_0)}{h}\cdot h$，前因子有极限 $f'(z_0)$ 故有界，而后因子 $h\to0$，故整体 $\to\underline{\ \ 0\ \ }$，即 $\lim_{h\to0}f(z_0+h)=f(z_0)$。
+> <!-- step id: ch02-holomorphic-ctd-01 -->
+> <details><summary>提示</summary>有界量 × 无穷小量 = 无穷小量（命题 2.2 的实虚拆分同样可用）。</details>
+
+### 2.1.5 命令行检验：哪些函数全纯
+
+有了 C-R，判定全纯变成了一道"实偏导匹配题"。
+
+**(a) 多项式。** $f(z)=z^2+3z$。此时 $u=x^2-y^2+3x$，$v=2xy+3y$。计算
+$$u_x=2x+3,\quad u_y=-2y,\quad v_x=2y,\quad v_y=2x+3.$$
+于是 $u_x=v_y$ 且 $u_y=-v_x$ 处处成立，故 $f$ 处处全纯，且 $f'(z)=u_x+iv_x=(2x+3)+i(2y)=2z+3$，与实分析求导规则一致。事实上一切复多项式都全纯——复导数满足与实导数相同的线性、乘法、除法、链式法则。
+
+**(b) 指数函数。** 第 1 章已定义 $e^z=e^x(\cos y+i\sin y)$，故 $u=e^x\cos y$、$v=e^x\sin y$，
+$$u_x=e^x\cos y=v_y,\qquad u_y=-e^x\sin y=-v_x.$$
+C-R 处处成立，$e^z$ 在全平面全纯（整函数），且 $(e^z)'=u_x+iv_x=e^x\cos y+ie^x\sin y=e^z$。这与实分析里"指数函数是自身的导数"完全一致，非常漂亮。（对应 step `ch02-diff-exp-01`）
+
+**(c) 倒数。** $f(z)=1/z$ 在 $\Omega=\mathbb{C}\setminus\{0\}$ 上全纯。用微积分规则最快：由 $z\cdot\frac1z=1$ 两边求导，$1\cdot\frac1z+z\cdot\left(\frac1z\right)'=0$，得 $\left(\frac1z\right)'=-\frac1{z^2}$。若想用 C-R 验证，可令 $z=x+iy$，则 $\frac1z=\frac{x-iy}{x^2+y^2}$，$u=\frac{x}{x^2+y^2}$、$v=\frac{-y}{x^2+y^2}$，代入即可（见习题 Q7）。（对应 step `ch02-diff-inv-01`）
+
+**(d) 反派：共轭。** $f(z)=\bar z=x-iy$，故 $u=x$、$v=-y$，于是 $u_x=1$ 而 $v_y=-1$，$u_x\ne v_y$。**C-R 处处失败，$\bar z$ 处处不全纯。**
+
+**(e) 反派：模方。** $f(z)=|z|^2=z\bar z=x^2+y^2$，故 $u=x^2+y^2$、$v=0$，于是 $u_x=2x$、$u_y=2y$ 而 $v_x=v_y=0$。C-R 要求 $2x=0$ 且 $2y=0$，**只有当 $z=0$ 时满足**。所以 $|z|^2$ 在 $z=0$ 复可导（导数为 $0$），但在其他任何点都不全纯。（对应 step `ch02-not-diff-normSq-01`）
+
+这几个例子合起来传达一个信号：全纯是一个非常"刚性"的条件。一个光滑的实函数可以随意弯曲，而一个全纯函数只要在一小块区域上确定，就已经被"焊死"（第 5 章恒等定理会把这个直觉严格化）。
+
+### 2.1.6 全纯就是局部 amplitwist：保角与保定向
+
+现在给出全纯的几何面貌。设 $f$ 在 $z_0$ 复可导且 $f'(z_0)\ne0$。把 $f'(z_0)$ 写成极坐标
+
+$$f'(z_0)=|f'(z_0)|\,e^{i\varphi}.$$
+
+对 $h=re^{i\theta}$ 有
+$$f(z_0+h)-f(z_0)=f'(z_0)h+o(|h|)=r|f'(z_0)|\,e^{i(\theta+\varphi)}+o(r).$$
+
+解读：在 $z_0$ 附近，$f$ 把"长度 $r$、方向 $\theta$"的小向量，变成"长度约 $r|f'(z_0)|$、方向 $\theta+\varphi$"的小向量。**伸缩比例 $|f'(z_0)|$ 与方向 $\theta$ 无关，旋转角 $\varphi$ 也与 $\theta$ 无关**。因此：
+
+- **保角**（conformal）：两条曲线在 $z_0$ 的夹角，经 $f$ 后夹角与定向都不变；
+- **保定向**（orientation-preserving）：逆时针仍是逆时针（因为旋转角 $\varphi$ 与位置无关，不产生镜像）。
+
+这就是 Needham 的 **amplitwist**（局部伸缩–旋转）：全纯映射在导数非零处，是一个复常数乘子的作用——先旋转 $\varphi$，再均匀放大 $|f'(z_0)|$。全纯 = 保角 + 保定向，这一等式是第 12 章共形映射的全部出发点。
+
+> **填空 2.5〔L2〕** 全纯映射在 $f'(z_0)\ne0$ 处把"过 $z_0$ 的两条曲线夹角 $\alpha$"映为"夹角 $\alpha$"。理由是两条曲线方向的增量分别乘以同一个非零复数 $f'(z_0)$，幅度角的变化相同；更形式化地写作 $\arg\big(f'(z_0)h_1\big)-\arg\big(f'(z_0)h_2\big)=\arg h_1-\arg h_2$，与 $\underline{\ \ \arg f'(z_0)\ \ }$ 相消。
+> <!-- step id: ch02-amplitwist-conformal-01 -->
+> <details><summary>提示</summary>$\arg(ab)=\arg a+\arg b$（模 $2\pi$），选择同一分支时相消。</details>
+
+### 2.1.7 调和函数初现与幂级数预告
+
+把 C-R 方程再求一次导。若 $f=u+iv$ 全纯且 $u,v$ 有二阶连续偏导，则
+
+$$u_{xx}=(u_x)_x=(v_y)_x=v_{yx},\qquad u_{yy}=(u_y)_y=(-v_x)_y=-v_{xy}.$$
+
+而混合偏导可交换（$u$ 的 $C^2$ 条件），故 $v_{yx}=v_{xy}$，于是
+
+$$u_{xx}+u_{yy}=v_{yx}-v_{xy}=0.$$
+
+同理 $v_{xx}+v_{yy}=0$。用 Laplace 算子 $\Delta=\partial_x^2+\partial_y^2$ 记：
+
+> **定理 2.8（全纯函数的实虚部调和）** 若 $f=u+iv$ 在区域 $\Omega$ 上全纯，则 $u$ 与 $v$ 在 $\Omega$ 上**调和**（harmonic），即 $\Delta u=0,\ \Delta v=0$。此时称 $v$ 是 $u$ 的**共轭调和函数**（conjugate harmonic），反之亦然（差一个常数）。
+
+这条定理是本章的物理跳板：二维稳态问题几乎都是 Laplace 方程，而它的解正是全纯函数的实部或虚部。反过来，给定一个调和函数 $u$，可以通过解 C-R 把它的共轭 $v$ 找回来，从而组装出全纯函数 $f=u+iv$——这就是第 12 章"用共形映射解边值问题"的代数核心。
+
+最后，给第 5 章埋下伏笔。一个全纯函数在局部可以由**幂级数**（power series）
+
+$$\sum_{n=0}^{\infty}a_n(z-z_0)^n$$
+
+表示。这既给出了全纯函数"无穷次可导"的深层原因，也解释了为什么它可以被局部的一串系数完全记录。本章只在"必要的直觉"层次使用这一事实（例如说明 $z^2,e^z,1/z$ 为什么各阶导数都漂亮），严格证明留给第 5 章：**全纯 $\Leftrightarrow$ 局部可展为幂级数**。
+
+---
+
+## 2.2 知识卡片
+
+| 中文 | English | 符号 / 判据 | 易错点 |
+|---|---|---|---|
+| 复极限 | complex limit | $\lim_{z\to z_0}f(z)=L$ | 与实极限同定义；分量分别收敛（命题 2.2） |
+| 连续 | continuous | $\lim_{z\to z_0}f(z)=f(z_0)$ | 复可导 $\Rightarrow$ 连续，反之不然 |
+| 复导数 | complex derivative | $f'(z_0)=\lim_{h\to0}\frac{f(z_0+h)-f(z_0)}{h},\ h\in\mathbb{C}$ | $h$ 可从任意方向趋近，故远强于实可微 |
+| 全纯 | holomorphic | $f\in H(\Omega)$：区域上点点复可导 | "解析"本章同义，第 5 章才严格化 |
+| 柯西–黎曼方程 | Cauchy–Riemann equations | $u_x=v_y,\ u_y=-v_x$ | 是**必要条件**，单独不足以保证实可微 |
+| 保角 | conformal | 保持夹角与定向 | 需 $f'(z_0)\ne0$；否则伸缩比例为零 |
+| 保定向 | orientation-preserving | 逆时针不翻转 | 与保角合起来即"局部伸缩–旋转" |
+| 局部伸缩–旋转 | amplitwist | $h\mapsto f'(z_0)h$ | Needham 术语；$|f'|$ 伸缩、$\arg f'$ 旋转 |
+| 调和函数 | harmonic function | $\Delta u=0$ | 全纯的实虚部自动调和 |
+| 共轭调和函数 | conjugate harmonic | $v$ 使 $u+iv$ 全纯 | $v$ 唯一到相差常数 |
+| 幂级数 | power series | $\sum a_n(z-z_0)^n$ | 本章仅引入，第 5 章展开 |
+
+**三条铁律（务必记住）**：
+
+1. **复可导 $\ne$ 实可微。** $f$ 实可微只要求沿两个方向的线性近似；复可导要求所有方向共用同一个旋转角，这促使 C-R 出现。
+2. **C-R 是"实虚部的耦合"。** 它把 $u$ 与 $v$ 绑死：知道 $u$ 就知道 $v$（相差常数）。这正是"调和 $\Rightarrow$ 共轭调和 $\Rightarrow$ 全纯"的机制。
+3. **全纯是刚性条件。** 只要 C-R 一处失配，函数就不再全纯；全纯函数的一阶导数已经决定了它的一切局部（乃至全局，见第 5 章）行为。
+
+---
+
+## 2.3 例题
+
+**例 2.1（计算·验证全纯）** 验证 $f(z)=z^2$ 在全平面全纯，并给出导数。
+
+*解*：$u=x^2-y^2$，$v=2xy$。计算 $u_x=2x$，$v_y=2x$，故 $u_x=v_y$；$u_y=-2y$，$v_x=2y$，故 $u_y=-v_x$。C-R 处处成立且偏导连续，由定理 2.6 知 $f$ 处处全纯，$f'(z)=u_x+iv_x=2x+2iy=2z$。
+
+**例 2.2（概念辨析·为什么 $\bar z$ 不行）** 设 $f(z)=\bar z$。用差商说明它在 $z=0$ 处的方向依赖性。
+
+*解*：取 $h=re^{i\theta}$，$\dfrac{f(h)-f(0)}{h}=\dfrac{\bar h}{h}=e^{-2i\theta}$。沿 $\theta=0$ 为 $1$，沿 $\theta=\pi/2$ 为 $-1$，两方向极限不同，故 $f$ 在 $0$ 不可导。C-R 也印证：$u=x,v=-y$，$u_x=1\ne-1=v_y$。（对应 step `ch02-not-diff-conj-01`）
+
+**例 2.3（物理应用·由调和函数造全纯函数）** 设 $u(x,y)=x^2-y^2$（它是 $\Delta u=4-4=0$ 的调和函数）。求其共轭调和函数 $v$，并写出 $f=u+iv$。
+
+*解*：由 $u_x=2x=v_y$，对 $y$ 积分得 $v=2xy+\phi(x)$。再由 $u_y=-2y=-v_x$，而 $v_x=2y+\phi'(x)$，故 $-2y=-2y-\phi'(x)$，得 $\phi'(x)=0$，即 $\phi$ 为常数。取 $\phi=0$，则 $v=2xy$，$f(z)=x^2-y^2+2ixy=(x+iy)^2=z^2$。这正是例 2.1 的函数：找到了第 1 章"平方把辐角加倍"的解析表达。
+
+**例 2.4（综合·由 C-R 反推）** 设全纯函数 $f=u+iv$ 满足 $u-v=(x-y)(x^2+4xy+y^2)$，求 $f$。
+
+*解*：先把 $u-v$ 记为 $\Phi=u-v$。对 $u-v$ 用 C-R 的线性组合：$\Phi_x=u_x-v_x=v_y+u_y$（用了 $u_x=v_y,\ v_x=-u_y$），$\Phi_y=u_y-v_y=-v_x-u_x=-(u_x+v_x)$。计算
+$$\Phi=(x-y)(x^2+4xy+y^2)=x^3+3x^2y-3xy^2-y^3,$$
+故 $\Phi_x=3x^2+6xy-3y^2$，$\Phi_y=3x^2-6xy-3y^2$。
+
+注意 $\Phi$ 本身**不是**调和的（$\Delta\Phi=6x+6x\ne0$），这提醒我们"$u-v$ 未必调和"，不能直接套。改用另一条路：留意 $f'(z)=u_x+iv_x=u_x-i\,u_y$。而 $\Phi_x=u_x-v_x=u_x+u_y$，$\Phi_y=u_y-v_y=-v_x-u_x$。解出 $u_x=\frac{\Phi_x-\Phi_y}{2}$、$u_y=\frac{\Phi_x+\Phi_y}{2}$。代入：
+$$u_x=\frac{(3x^2+6xy-3y^2)-(3x^2-6xy-3y^2)}{2}=6xy,$$
+$$u_y=\frac{(3x^2+6xy-3y^2)+(3x^2-6xy-3y^2)}{2}=3x^2-3y^2.$$
+于是 $f'(z)=u_x-i\,u_y=6xy-i(3x^2-3y^2)=3\cdot\big(2xy-i(x^2-y^2)\big)$。利用 $z^2=(x^2-y^2)+2ixy$ 与 $\overline{z^2}=(x^2-y^2)-2ixy$，可以看出 $f'(z)=3\cdot\big(2xy+i(y^2-x^2)\big)$ 与 $z^2$ 相关：事实上 $2xy+i(y^2-x^2)=-i(x^2-y^2)+2xy=-i\big((x^2-y^2)+2ixy\big)=-i\,z^2$。故 $f'(z)=-3iz^2$，积分得 $f(z)=-i\,z^3+C$。
+
+**例 2.5（综合·验证倒数）** 用 C-R 验证 $f(z)=1/z$（$z\ne0$）全纯，并求 $f'$。
+
+*解*：由 $z\bar z=|z|^2$，$\dfrac1z=\dfrac{\bar z}{|z|^2}=\dfrac{x-iy}{x^2+y^2}$，故
+$$u=\frac{x}{x^2+y^2},\qquad v=\frac{-y}{x^2+y^2}.$$
+计算（记 $r^2=x^2+y^2$）：
+$$u_x=\frac{r^2-x\cdot2x}{r^4}=\frac{y^2-x^2}{r^4},\qquad v_y=\frac{-r^2-(-y)\cdot2y}{r^4}=\frac{y^2-x^2}{r^4},$$
+故 $u_x=v_y$。又
+$$u_y=\frac{-x\cdot2y}{r^4}=\frac{-2xy}{r^4},\qquad v_x=\frac{-(-y)\cdot2x}{r^4}=\frac{2xy}{r^4},$$
+故 $u_y=-v_x$。C-R 在 $z\ne0$ 成立，$f$ 全纯。且
+$$f'(z)=u_x+iv_x=\frac{y^2-x^2}{r^4}+i\frac{2xy}{r^4}=-\frac{(x^2-y^2)-2ixy}{r^4}=-\frac{\overline{z^2}}{|z|^4}=-\frac{1}{z^2}.$$
+
+---
+
+## 2.4 物理锚点专栏：全纯函数 = 二维静电场 / 稳态温度场
+
+::: {.callout-note title="物理锚点 · 实虚部调和 $\Rightarrow$ 二维势场"}
+
+设 $\Omega\subseteq\mathbb{R}^2$ 上有一个**无源、无旋**的平面场。静电势 $\varphi$ 满足 Laplace 方程
+
+$$\Delta\varphi=\frac{\partial^2\varphi}{\partial x^2}+\frac{\partial^2\varphi}{\partial y^2}=0,$$
+
+二维稳态温度场 $T$ 同样满足 $\Delta T=0$；无旋不可压平面流存在流函数 $\psi$，也满足 Laplace 方程。定理 2.8 由此把它们统一到全纯函数里：
+
+- **静电场**：取全纯函数 $f(z)=\varphi+i\psi$。则 $\varphi=\mathrm{Re}\,f$ 是电势，$\psi=\mathrm{Im}\,f$ 是**共轭调和函数**，可解释为通量函数（或等势线的正交曲线族）。电场 $\mathbf{E}=-\nabla\varphi$；由 C-R，$\psi$ 的等值线恰是电场线，且与等势线 $\varphi=\text{const}$ 处处正交——这正是"保角"在物理上的直接呈现。
+- **温度场**：把 $\varphi$ 换成温度 $T$，$\psi$ 就是热流线函数。一块金属板上的稳态温度，等价于在边界上给定 $\mathrm{Re}\,f$ 后求一个全纯 $f$——这正是第 12 章共形映射解边值问题的物理动机。
+- **平面流**：$f$ 称为**复势**，$f'$ 就是（共轭的）复速度；$|f'(z)|$ 是局部伸缩率，直接对应流速大小。
+
+一句话总结可复用的结论：**二维 Laplace 方程的所有解，都可由全纯函数的实部或虚部得到；给定一维边界数据后，问题化为"找一个全域全纯函数"。** 记住这个锚点，第 4 章 Poisson 积分公式和第 12 章共形映射都会回来接它。
+
+:::
+
+---
+
+## 2.5 形式化深化（选学）
+
+> 本节面向选学形式化深化的学生：L2（受控自然语言）与 L3（Lean 关卡）。数学上已懂的同学可略过；做完全部填空即达到目标 C0/C1。术语与 step id 与 `03_步骤元数据/proof-ir/Ch02.yaml` 一一对应。
+
+### 2.5.1 L2（受控自然语言）· Verbose Lean 填空（复可导 ⇒ 连续）
+
+在 Lean 中，复可导写作 `DifferentiableAt ℂ f z`，连续写作 `ContinuousAt f z`。下面的骨架用自然语言填空，把"复可导 ⇒ 连续"补完整（对应 step id `ch02-holomorphic-ctd-01`）。
+
+```{.lean}
+import Mathlib
+import Chapters
+open Complex Metric Set MeasureTheory
+open ComplexToolkit.Chapter2
+open scoped Interval Topology
+
+-- 目标：复可导 ⇒ 在点连续（Verbose Lean 骨架）
+-- 对应 step id: ch02-holomorphic-ctd-01
+example {f : ℂ → ℂ} {z : ℂ} (h : DifferentiableAt ℂ f z) : ContinuousAt f z := by
+  -- 填空 B1：可微在点连续，直接调用 Mathlib 现成引理。
+  -- 候选词：h.continuousAt / h.continuous / continuousAt_const / tendsto_id
+  exact h.continuousAt
+```
+
+**L2（受控自然语言）填空**：`h.continuousAt` 之所以能一步完成，是因为 Mathlib 已把"任意赋范域上的可微 ⇒ 连续"收在 `DifferentiableAt.continuousAt` 之下；这正是我们想要的"共享同一 Mathlib pin"的写法。
+
+### 2.5.2 L3（Lean 关卡）· 正式关卡
+
+**关卡 2-1（难度 2，对应 step id `ch02-diff-add-01`）**：全纯函数对加法封闭。
+
+```{.lean}
+import Mathlib
+import Chapters
+open Complex Metric Set MeasureTheory
+open ComplexToolkit.Chapter2
+open scoped Interval Topology
+
+-- 关卡 2-1：全纯的和仍全纯
+-- 对应 step id: ch02-diff-add-01
+example {f g : ℂ → ℂ} {z : ℂ}
+    (hf : DifferentiableAt ℂ f z) (hg : DifferentiableAt ℂ g z) :
+    DifferentiableAt ℂ (fun w => f w + g w) z := by
+  exact hf.add hg
+```
+
+**关卡 2-2（难度 3，对应 step id `ch02-cr-coords-01`）**：用实导数的"乘 $i$ 可交换"表述 C-R。下面的谓词顶层已在 `Statements/Ch02.lean` 中给出。
+
+```{.lean}
+import Mathlib
+import Chapters
+open Complex Metric Set MeasureTheory
+open ComplexToolkit.Chapter2
+open scoped Interval Topology
+
+-- @step:ch02-cr-coords-01
+
+example {f : ℂ → ℂ} {z : ℂ}
+    (hr : DifferentiableAt ℝ f z) (h : ComplexToolkit.Chapter2.CauchyRiemannAt f z) :
+    ComplexToolkit.Chapter2.CRCoordinatesAt f z := by
+  exact Ch02.cauchyRiemann_coordinates hr h
+```
+
+**关卡 2-3（难度 2，对应 step id `ch02-diff-of-real-cr-01`）**：由"实可微 + C-R"反推复可微。
+
+```{.lean}
+import Mathlib
+import Chapters
+open Complex Metric Set MeasureTheory
+open ComplexToolkit.Chapter2
+open scoped Interval Topology
+
+-- 关卡 2-3：C-R 逆定理（statement-first，证明见 Chapters/Ch02.lean）
+-- 对应 step id: ch02-diff-of-real-cr-01
+example {f : ℂ → ℂ} {z : ℂ}
+    (hr : DifferentiableAt ℝ f z)
+    (hcr : ∀ w : ℂ, fderiv ℝ f z (Complex.I * w) = Complex.I * fderiv ℝ f z w) :
+    DifferentiableAt ℂ f z := by
+  -- 若遇到困难的类型改写，请在报告中记录（对应 Proof IR 的 distractors）。
+  exact Ch02.differentiableAt_of_real_and_cauchyRiemann hr hcr
+```
+
+> 说明：此处给出完整可编译解答；交互练习使用题库模板标记，正式库没有 universal Hole。
+
+以下为**正式关卡骨架**（编号延续 2-4 起）：已桥接但上述关卡未覆盖的定理，按 Proof IR 各步的 `layers.L3` 规格生成；参考下列完整解答；交互题库模板要求填写正确引理即为目标形态。
+
+**关卡 2-4（难度 1，对应 step id `ch02-holomorphic-real-diff-01`）**：复可微 ⇒ 实可微。
+
+```{.lean}
+import Mathlib
+import Chapters
+open Complex Metric Set MeasureTheory
+open ComplexToolkit.Chapter2
+open scoped Interval Topology
+
+
+-- 关卡 2-4：把 ℂ-可微限制到 ℝ 上（restrictScalars 降标量域，fderiv 不变）
+-- 对应 step id: ch02-holomorphic-real-diff-01
+example {f : ℂ → ℂ} {z : ℂ} (h : DifferentiableAt ℂ f z) :
+    DifferentiableAt ℝ f z := by
+  -- 提示：Mathlib 有 DifferentiableAt.restrictScalars（ℂ 视为 ℝ-代数，导数不变）
+  exact h.restrictScalars ℝ
+```
+
+**关卡 2-5（难度 2，对应 step id `ch02-holomorphicOn-real-diffOn-01`）**：实可微的区域版本（逐点）。
+
+```{.lean}
+import Mathlib
+import Chapters
+open Complex Metric Set MeasureTheory
+open ComplexToolkit.Chapter2
+open scoped Interval Topology
+
+
+-- 关卡 2-5：DifferentiableOn 的 restrictScalars 版本（逐点引用点版）
+-- 对应 step id: ch02-holomorphicOn-real-diffOn-01
+example {f : ℂ → ℂ} {s : Set ℂ} (h : DifferentiableOn ℂ f s) :
+    DifferentiableOn ℝ f s := by
+  -- 提示：DifferentiableOn 是逐点定义的；对每个 z ∈ s 用 `h z hz` 取 restrictScalars
+  exact fun z hz => (h z hz).restrictScalars ℝ
+```
+
+**关卡 2-6（难度 2，对应 step id `ch02-diff-mul-01`）**：乘法封闭。
+
+```{.lean}
+import Mathlib
+import Chapters
+open Complex Metric Set MeasureTheory
+open ComplexToolkit.Chapter2
+open scoped Interval Topology
+
+
+-- 关卡 2-6：全纯函数对乘法封闭（Leibniz 法则）
+-- 对应 step id: ch02-diff-mul-01
+example {f g : ℂ → ℂ} {z : ℂ}
+    (hf : DifferentiableAt ℂ f z) (hg : DifferentiableAt ℂ g z) :
+    DifferentiableAt ℂ (fun w => f w * g w) z := by
+  -- 提示：Mathlib 有 DifferentiableAt.mul
+  exact hf.mul hg
+```
+
+**关卡 2-7（难度 2，对应 step id `ch02-diff-comp-01`）**：复合封闭（链式法则）。
+
+```{.lean}
+import Mathlib
+import Chapters
+open Complex Metric Set MeasureTheory
+open ComplexToolkit.Chapter2
+open scoped Interval Topology
+
+
+-- 关卡 2-7：全纯函数的复合全纯；注意 f 在 g z 处可微
+-- 对应 step id: ch02-diff-comp-01
+example {f g : ℂ → ℂ} {z : ℂ}
+    (hf : DifferentiableAt ℂ f (g z)) (hg : DifferentiableAt ℂ g z) :
+    DifferentiableAt ℂ (fun w => f (g w)) z := by
+  -- 提示：Mathlib 有 DifferentiableAt.comp，需显式给出复合点 z（`hf.comp z hg`）
+  exact hf.comp z hg
+```
+
+**关卡 2-8（难度 2，对应 step id `ch02-diff-div-01`）**：除法封闭（分母非零）。
+
+```{.lean}
+import Mathlib
+import Chapters
+open Complex Metric Set MeasureTheory
+open ComplexToolkit.Chapter2
+open scoped Interval Topology
+
+
+-- 关卡 2-8：全纯函数的商全纯；分母非零条件 hz 不可省略
+-- 对应 step id: ch02-diff-div-01
+example {f g : ℂ → ℂ} {z : ℂ}
+    (hf : DifferentiableAt ℂ f z) (hg : DifferentiableAt ℂ g z) (hz : g z ≠ 0) :
+    DifferentiableAt ℂ (fun w => f w / g w) z := by
+  -- 提示：Mathlib 有 DifferentiableAt.div（`hf.div hg hz`）
+  exact hf.div hg hz
+```
+
+**关卡 2-9（难度 1，对应 step id `ch02-diff-sq-01`）**：$z^2$ 全纯。
+
+```{.lean}
+import Mathlib
+import Chapters
+open Complex Metric Set MeasureTheory
+open ComplexToolkit.Chapter2
+open scoped Interval Topology
+
+
+-- 关卡 2-9：恒等函数可微，幂运算封闭
+-- 对应 step id: ch02-diff-sq-01
+example : Differentiable ℂ (fun z : ℂ => z ^ 2) := by
+  -- 提示：`differentiable_id` 与 `Differentiable.pow`（Mathlib 静态核验：FDeriv/Basic.lean、FDeriv/Pow.lean）
+  exact differentiable_id.pow 2
+```
+
+> 白名单说明：以上关卡使用受限 tactic 集与 Mathlib 白名单；学生填空由 quiz-bank 模板标记承载，正式库不提供 universal 占位声明。对应 Proof IR 见 `03_步骤元数据/proof-ir/Ch02.yaml`。
+
+---
+
+## 2.6 习题
+
+> 分级：★ 基础 / ★★ 提高 / ★★★ 挑战。类别比例：计算 40%、概念 30%、物理 20%、形式化 10%。
+
+### 计算类（9 题）
+
+**Q1（★）** 设 $f(z)=z^3-2z$。写出 $u,v$，用 C-R 验证 $f$ 全纯，并求 $f'$。
+
+**Q2（★）** 设 $f(z)=(z+1)^2$。求 $u_x,u_y,v_x,v_y$，验证 C-R。
+
+**Q3（★）** 用差商定义直接计算 $f(z)=z^n$（$n\in\mathbb{N}$）的导数。
+
+**Q4（★★）** 设 $f(z)=e^{2z}$。用 C-R 验证其全纯并求 $f'$。
+
+**Q5（★★）** 判断 $f(z)=x+2iy$ 是否全纯，若不是，指出满足 C-R 的点集。
+
+**Q6（★★）** 设 $f(z)=\frac{1}{z-i}$。指出全纯区域，并用 C-R 验证。
+
+**Q7（★★）** 完整推导 $f(z)=1/z$ 的 $u_x,u_y,v_x,v_y$，验证 C-R（补全例 2.5 的中间步骤）。
+
+**Q8（★★★）** 设 $f(z)=z^2\bar z$。求 $f$ 全纯的点集，并证明你的答案。
+
+**Q9（★★★）** 设 $f=u+iv$ 全纯且 $u\equiv\text{const}$。证明 $f\equiv\text{const}$（提示：C-R + 全纯函数的连通性论证）。
+
+### 概念类（7 题）
+
+**Q10（★）** 用一句话解释"为什么复可导比实可微强"。
+
+**Q11（★）** 判断真假并说明：全纯函数一定连续。
+
+**Q12（★★）** 判断真假并说明：处处满足 C-R 的 $\mathbb{R}$-可微函数一定全纯。
+
+**Q13（★★）** 若 $f$ 与 $g$ 全纯，证明 $f+g$、$fg$ 全纯，并给出 $(fg)'=f'g+fg'$（可用 C-R 或差商两种方式之一）。
+
+**Q14（★★）** 证明：若 $f$ 全纯且 $f'(z_0)\ne0$，则 $f$ 在 $z_0$ 保角；举例说明 $f'(z_0)=0$ 时可能不保角（研究 $z\mapsto z^2$ 在 $z=0$ 的夹角）。
+
+**Q15（★★）** 设 $f$ 全纯。证明 $\overline{f(\bar z)}$ 全纯，而 $f(\bar z)$ 一般不全纯。
+
+**Q16（★★★）** 证明定理 2.6（C-R 逆定理），写清 $o(|h|)$ 的来源。
+
+### 物理类（4 题）
+
+**Q17（★）** 设平面电势 $\varphi=x^2-y^2$。求对应的共轭调和函数 $\psi$，写出复势 $f=\varphi+i\psi$，并说明等势线与电场线正交。
+
+**Q18（★★）** 设二维稳态温度 $T(x,y)=e^x\cos y$。验证 $\Delta T=0$，求热流函数 $\psi$，并给出复势。
+
+**Q19（★★）** 已知复势 $f(z)=\frac{1}{z}$（$z\ne0$）描述一个点源（或偶极子）的平面场。写出 $\varphi$ 与 $\psi$，画出（或定性描述）等势线与流线。
+
+**Q20（★★★）** 由全纯函数 $f=u+iv$ 出发，证明其等值线族 $u=\text{const}$ 与 $v=\text{const}$ 在 $f'\ne0$ 处正交——由此说明"电势线 $\perp$ 电场线"。用 C-R 与梯度点积完成。
+
+### 形式化类（2 题）
+
+**Q21（★★）** 在 Lean 中补全 2.5.1 的 L2（受控自然语言）填空（填空 B1），并解释 `DifferentiableAt.continuousAt` 为何适用于任意赋范域（提示：查 Mathlib 中该引理的 `𝕜` 泛化程度）。
+
+**Q22（★★★）** 在 `Statements/Ch02.lean` 中，`CauchyRiemannAt` 被定义为 `∀ w, fderiv ℝ f z (Complex.I * w) = Complex.I * fderiv ℝ f z w`。在 `DifferentiableAt ℝ f z` 前提下，请把它改写成使用 `Complex.reCLM` 与 `Complex.imCLM` 的"四个实偏导"形式，并说明它与经典 C-R $u_x=v_y,\ u_y=-v_x$ 的对应；指出改写过程中哪一步需要 `fderiv` 的链式法则（对应 step id `ch02-cr-coords-01`）。
+
+---
+
+## 2.7 本章小结与延伸阅读
+
+### 知识地图
+
+```mermaid
+graph TD
+  A["复极限 / 连续 (2.1.1)"] --> B["复导数 f'(z0) (2.1.2)"]
+  B --> C["全纯 H(Ω) (2.1.2)"]
+  C --> D["实可微 + 分量 (2.1.3)"]
+  D --> E["Cauchy–Riemann: u_x=v_y, u_y=-v_x (2.1.4)"]
+  E --> F["全纯 ⇔ 实可微 + C-R (定理 2.5/2.6)"]
+  C --> G["局部 amplitwist：保角+保定向 (2.1.6)"]
+  E --> H["实虚部调和 Δu=Δv=0 (定理 2.8)"]
+  H --> I["物理锚点：二维静电场/温度场 (2.4)"]
+  C --> J["幂级数预告 (2.1.7) → 第 5 章"]
+  F --> K["第 3 章 Cauchy 定理"]
+  G --> L["第 12 章 共形映射"]
+```
+
+**本章五句话**：① 复导数与实导数同式，但 $h\in\mathbb{C}$ 令其远强；② 拆实虚部得 C-R，它是全纯的必要条件，配实可微即成充要；③ $z^2,e^z,1/z$ 满足 C-R，$\bar z,|z|^2$ 不满足（$|z|^2$ 仅在原点）；④ 全纯 = 局部伸缩–旋转 = 保角 + 保定向；⑤ 全纯的实虚部调和，由此接通二维势场；幂级数预告第 5 章。
+
+### 延伸阅读
+
+| 教材 | 对应内容 |
+|---|---|
+| Stein–Shakarchi《Complex Analysis》 | Chapter 1, §1.2（全纯、C-R、例子）；§1.2.3 幂级数初步 |
+| Needham《Visual Complex Analysis》 | Chapter 4（复导数与 amplitwist）、Chapter 5（保角性） |
+| 谭小江《复变函数》 | 第 2 章（解析函数与 C-R 方程） |
+| 数学物理方法（如 Arfken） | Laplace 方程与二维势场、共轭调和函数章节 |
+
+### 下一章预告
+
+第 3 章将把"全纯"这一单点假设转化为**积分**：定义沿分段 $C^1$ 曲线 $\gamma$ 的围道积分 $\int_\gamma f\,dz$，证明积分估值（ML），并在矩形/圆盘围道上证明 **Cauchy 定理**——围道内无奇点时积分为零。Cauchy 定理是全书所有推论（积分公式、Liouville、最大模、留数）的共同源头；请带着本章的振幅图像去读它：全纯的刚性，最终会以"积分只依赖端点/只依赖边界数据"的形式再次出现。
+
+### 本轮形式接口对齐示例（完整证明）
+
+C-R 坐标化需实可微前提；复可微情形先用 restrictScalars 得该前提。否则 fderiv 的默认零值不能代表真实分量偏导。
+
+关卡 2-2 已给出保持坐标结论的完整示例；其他学生填空模板保留独立教学标记，不再需要正式库的 universal Hole 声明。

@@ -1,0 +1,214 @@
+# 题库（quiz-bank）：Ch13 · Theta 函数及其应用
+# schema 对应 design.md §2.3.2；stepId 必须存在于 proof-ir（加载器校验对齐）。
+# 防泄露分层：answer/candidates/reference/blanks/l2check 仅服务端内存持有，永不下发。
+chapter_key: ch13
+steps:
+  # ---------------- 定义与收敛性 ----------------
+  - stepId: ch13-series-01
+    title: 关卡：Theta 函数的自然数展开
+    skeleton: |
+      open Filter Topology
+      -- θ(τ) = 1 + 2Σ_{n≥1} e^{πi(n+1)²τ}。
+      example {τ : ℂ} (hτ : 0 < τ.im) :
+          jacobiTheta τ = 1 + 2 * ∑' (n : ℕ), Complex.exp (Real.pi * Complex.I * ((n : ℝ) + 1) ^ 2 * τ) := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 填入给出 theta 自然数展开的引理（需上半平面条件）
+        match: exact
+        answer: "exact jacobiTheta_eq_tsum_nat hτ"
+    reference:
+      code: |
+        open Filter Topology
+        example {τ : ℂ} (hτ : 0 < τ.im) :
+            jacobiTheta τ = 1 + 2 * ∑' (n : ℕ), Complex.exp (Real.pi * Complex.I * ((n : ℝ) + 1) ^ 2 * τ) := by
+          exact jacobiTheta_eq_tsum_nat hτ
+      walkthrough:
+        - "|e^{πin²τ}| = e^{−πn² Im τ} 构成高斯衰减，保证绝对收敛。"
+        - "正负 n 配对后得到 1 + 2Σ 的形式。"
+    blanks:
+      - layer: L1
+        slotKey: theta-series
+        prompt: 判断：θ(τ) 的级数在上半平面绝对收敛并可写成 1 + 2Σ 的形式。
+        answer: "1 + 2Σ"
+      - layer: L2
+        slotKey: theta-series-why
+        prompt: 用一句话说明绝对收敛的来源。
+        answer: "模长 e^{−πn² Im τ} 构成高斯衰减"
+    l2check:
+      type: keywords
+      mustInclude: ["高斯"]
+      mustExclude: []
+
+  - stepId: ch13-analytic-02
+    title: 关卡：Theta 函数在上半平面可微
+    skeleton: |
+      open Filter Topology
+      -- 逐项可微给出全纯性。
+      example {τ : ℂ} (hτ : 0 < τ.im) : DifferentiableAt ℂ jacobiTheta τ := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 填入给出 theta 可微性的引理
+        match: exact
+        answer: "exact differentiableAt_jacobiTheta hτ"
+    reference:
+      code: |
+        open Filter Topology
+        example {τ : ℂ} (hτ : 0 < τ.im) : DifferentiableAt ℂ jacobiTheta τ := by
+          exact differentiableAt_jacobiTheta hτ
+      walkthrough:
+        - "导数项比原项多一个 n² 因子，衰减更快。"
+        - "Weierstrass 逐项求导判据给出逐项可微。"
+    blanks:
+      - layer: L1
+        slotKey: theta-analytic
+        prompt: 判断：theta 函数在上半平面是全纯函数。
+        answer: "上半平面全纯"
+      - layer: L2
+        slotKey: theta-analytic-why
+        prompt: 用一句话说明逐项可微为何成立。
+        answer: "导数项的衰减比原项更快一个 n² 因子"
+    l2check:
+      type: keywords
+      mustInclude: ["逐项"]
+      mustExclude: []
+
+  - stepId: ch13-continuous-03
+    title: 关卡：Theta 函数在上半平面连续
+    skeleton: |
+      open Filter Topology
+      -- 连续性是可微性的直接推论。
+      example {τ : ℂ} (hτ : 0 < τ.im) : ContinuousAt jacobiTheta τ := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 填入给出 theta 连续性的引理
+        match: exact
+        answer: "exact continuousAt_jacobiTheta hτ"
+    reference:
+      code: |
+        open Filter Topology
+        example {τ : ℂ} (hτ : 0 < τ.im) : ContinuousAt jacobiTheta τ := by
+          exact continuousAt_jacobiTheta hτ
+      walkthrough:
+        - "连续性由可微性直接推出。"
+        - "它保证模变换等式在上半平面有意义。"
+    blanks:
+      - layer: L1
+        slotKey: theta-continuous
+        prompt: 判断：theta 函数在上半平面连续。
+        answer: "上半平面连续"
+      - layer: L2
+        slotKey: theta-continuous-why
+        prompt: 用一句话说明连续性的来源。
+        answer: "可微性直接给出连续性"
+    l2check:
+      type: keywords
+      mustInclude: ["可微"]
+      mustExclude: []
+
+  # ---------------- 周期性与变换律 ----------------
+  - stepId: ch13-periodic-04
+    title: 关卡：Theta 的 2-周期性
+    skeleton: |
+      open Filter Topology
+      -- θ(τ + 2) = θ(τ)。
+      example (τ : ℂ) : jacobiTheta (2 + τ) = jacobiTheta τ := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 填入给出 theta 2-周期性的引理
+        match: exact
+        answer: "exact jacobiTheta_two_add τ"
+    reference:
+      code: |
+        open Filter Topology
+        example (τ : ℂ) : jacobiTheta (2 + τ) = jacobiTheta τ := by
+          exact jacobiTheta_two_add τ
+      walkthrough:
+        - "平移 2 把 n² 模 4 的余数类互相置换。"
+        - "只有 n² ≡ 0 (mod 4) 的项在平移后回到自身。"
+    blanks:
+      - layer: L1
+        slotKey: theta-period
+        prompt: 判断：theta 函数以 2 为周期。
+        answer: "2"
+      - layer: L2
+        slotKey: theta-period-why
+        prompt: 用一句话说明周期性的来源。
+        answer: "平移 2 把 n² 模 4 的余数类互相置换"
+    l2check:
+      type: keywords
+      mustInclude: ["余数"]
+      mustExclude: []
+
+  - stepId: ch13-modular-T-05
+    title: 关卡：T² 作用下的不变性
+    skeleton: |
+      open Filter Topology
+      -- θ(T²τ) = θ(τ)。
+      example (τ : UpperHalfPlane) : jacobiTheta ↑(ModularGroup.T ^ 2 • τ :) = jacobiTheta ↑τ := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 填入给出 T² 不变性的引理
+        match: exact
+        answer: "exact jacobiTheta_T_sq_smul τ"
+    reference:
+      code: |
+        open Filter Topology
+        example (τ : UpperHalfPlane) : jacobiTheta ↑(ModularGroup.T ^ 2 • τ :) = jacobiTheta ↑τ := by
+          exact jacobiTheta_T_sq_smul τ
+      walkthrough:
+        - "T 把 τ 变成 τ + 1。"
+        - "平移 1 使 n² 的奇偶项互换，两部分分别按 (1 + τ) 与 τ 变换。"
+    blanks:
+      - layer: L1
+        slotKey: theta-T
+        prompt: 判断：theta 函数在 T² 作用下不变。
+        answer: "在 T² 作用下不变"
+      - layer: L2
+        slotKey: theta-T-why
+        prompt: 用一句话说明 T² 不变性的来源。
+        answer: "平移 1 使 n² 的奇偶项互换，两部分各自变换"
+    l2check:
+      type: keywords
+      mustInclude: ["奇偶"]
+      mustExclude: []
+
+  - stepId: ch13-modular-S-06
+    title: 关卡：S 作用下的变换律
+    skeleton: |
+      open Filter Topology
+      -- θ(Sτ) = (−iτ)^{1/2} θ(τ)。
+      example (τ : UpperHalfPlane) :
+          jacobiTheta ↑(ModularGroup.S • τ :) = (-Complex.I * ↑τ) ^ ((1 : ℂ) / 2) * jacobiTheta ↑τ := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 填入给出 S 变换律的引理
+        match: exact
+        answer: "exact jacobiTheta_S_smul τ"
+    reference:
+      code: |
+        open Filter Topology
+        example (τ : UpperHalfPlane) :
+            jacobiTheta ↑(ModularGroup.S • τ :) = (-Complex.I * ↑τ) ^ ((1 : ℂ) / 2) * jacobiTheta ↑τ := by
+          exact jacobiTheta_S_smul τ
+      walkthrough:
+        - "S 把 τ 变成 −1/τ，换元后级数变成高斯型二次型。"
+        - "平方根因子 (−iτ)^{1/2} 正是从二次型配方中出来的。"
+    blanks:
+      - layer: L1
+        slotKey: theta-S
+        prompt: 判断：θ(Sτ) = (−iτ)^{1/2} θ(τ)。
+        answer: "(−iτ)^{1/2} θ(τ)"
+      - layer: L2
+        slotKey: theta-S-why
+        prompt: 用一句话说明平方根因子的来源。
+        answer: "换元后级数成为高斯型二次型，配方给出平方根因子"
+    l2check:
+      type: keywords
+      mustInclude: ["平方根"]
+      mustExclude: []

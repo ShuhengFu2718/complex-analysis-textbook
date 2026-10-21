@@ -1,0 +1,273 @@
+- vizId: viz-0001
+  title: 复平面与复数的几何表示
+  serves:
+    units: [ch01-u01, ch01-u03]
+    note: 用于讲解复数与复平面的对应，以及模与辐角的几何含义
+  asset: assets/viz-0001.svg
+  caption: 复平面上的点 z 及其模 |z| 与辐角 arg z（示意图，未按实际比例）
+  elementLabels:
+    - 实轴与虚轴构成复平面的两组坐标
+    - 点 z 到原点的距离为其模 |z|
+    - 向量与实轴正方向的夹角为其辐角 arg z
+    - 从 z 向实轴所作的垂线是虚部的几何投影
+  altText: 复平面示意图：横轴为实轴、纵轴为虚轴，点 z 的位置由模与辐角确定。
+  form: static
+  schematic: true
+  gate:
+    mathCorrect: true
+    labeled: true
+    readable: true
+    gainful: true
+
+- vizId: viz-0002
+  title: 复数加法的几何意义（平行四边形法则）
+  serves:
+    units: [ch01-u01]
+    note: 用于讲解复数加法等于向量平移与合成
+  asset: assets/viz-0002.svg
+  caption: 复数加法 z₁ + z₂ 的向量平移与平行四边形法则（示意图，未按实际比例）
+  elementLabels:
+    - 向量 z₁ 与 z₂ 都从原点 O 出发
+    - 将 z₂ 平移至 z₁ 的端点即得 z₁ + z₂
+    - 两条虚线为平移副本，四条边围成平行四边形
+    - 对角线向量即两复数之和
+  altText: 复平面上由原点出发的向量 z₁ 与 z₂，虚线平移副本构成平行四边形，对角线为和向量 z₁ + z₂。
+  form: static
+  schematic: true
+  gate:
+    mathCorrect: true
+    labeled: true
+    readable: true
+    gainful: true
+
+- vizId: viz-0003
+  title: 复数乘法的几何意义（旋转与伸缩）
+  serves:
+    units: [ch01-u05]
+    note: 用于讲解乘法等于旋转加伸缩、辐角相加与模相乘
+  asset: assets/viz-0003.svg
+  caption: 复数乘法 wz 的几何效果：模相乘即伸缩、辐角相加即旋转（示意图，未按实际比例）
+  elementLabels:
+    - 向量 z 的模为 r、辐角为 θ
+    - 乘 w = ρe^(iφ) 后辐角增加 φ，虚线弧标出旋转角
+    - 模由 r 变为 ρr，即伸缩 ρ 倍
+    - 结果向量 wz 的辐角为 θ + φ
+  altText: 复平面上向量 z 乘以 w 后辐角由 θ 增至 θ+φ、模由 r 变为 ρr，虚线弧示旋转角 φ。
+  form: static
+  schematic: true
+  gate:
+    mathCorrect: true
+    labeled: true
+    readable: true
+    gainful: true
+
+- vizId: viz-0004
+  title: 共轭的几何意义（关于实轴反射）
+  serves:
+    units: [ch01-u02]
+    note: 用于讲解共轭 z 到 z 共轭的实轴反射含义
+  asset: assets/viz-0004.svg
+  caption: 共轭 z̄ 与 z 关于实轴互为镜像反射（示意图，未按实际比例）
+  elementLabels:
+    - 点 z 位于上半平面、其共轭 z̄ 位于下半平面
+    - z 与 z̄ 由垂直于实轴的虚线段连接
+    - 直角标记表明连线与实轴正交
+    - 实部相同、虚部互为相反数
+  altText: 复平面上点 z 与其共轭 z̄ 关于实轴对称，连线垂直于实轴并带直角标记。
+  form: static
+  schematic: true
+  gate:
+    mathCorrect: true
+    labeled: true
+    readable: true
+    gainful: true
+
+- vizId: viz-0005
+  title: 复映射 z ↦ z² 的角度加倍现象
+  serves:
+    units: [ch02-u05, ch01-u05]
+    note: 用于讲解 z 到 z 平方在原点处不保角、夹角被加倍
+  asset: assets/viz-0005.svg
+  caption: 映射 z ↦ z² 在原点处把射线夹角 α 加倍为 2α（示意图，未按实际比例）
+  elementLabels:
+    - 左栏为 z 平面，自原点引出两条射线，夹角为 α
+    - 右栏为 w = z² 平面，对应两条射线的夹角为 2α
+    - 角度加倍说明映射在 z = 0 处不保角
+    - 在导数非零点映射仍保角，夹角不变
+  altText: 左栏 z 平面自原点引出夹角为 α 的两条射线，右栏 w = z² 平面对应射线夹角为 2α。
+  form: static
+  schematic: true
+  gate:
+    mathCorrect: true
+    labeled: true
+    readable: true
+    gainful: true
+
+- vizId: viz-0006
+  title: 围道与积分方向
+  serves:
+    units: [ch03-u01]
+    note: 用于讲解简单闭曲线、围道定向与正方向约定
+  asset: assets/viz-0006.svg
+  caption: 简单闭曲线 γ 的正向定向：逆时针，区域 D 在行进方向左侧（示意图，未按实际比例）
+  elementLabels:
+    - 圆周即简单闭曲线 γ，不自交
+    - 内部阴影区域为曲线所围的区域 D
+    - 四处箭头表明逆时针的正方向
+    - 逆时针行进时区域始终在左侧
+  altText: 复平面上一条约逆时针定向的简单闭曲线 γ，内部区域 D 以半透明填充，箭头示正方向。
+  form: static
+  schematic: true
+  gate:
+    mathCorrect: true
+    labeled: true
+    readable: true
+    gainful: true
+
+- vizId: viz-0007
+  title: 幂级数的收敛圆盘
+  serves:
+    units: [ch05-u01]
+    note: 用于讲解幂级数的收敛半径与收敛圆盘
+  asset: assets/viz-0007.svg
+  caption: 以 z₀ 为心、R 为收敛半径的圆盘内幂级数收敛、圆盘外发散（示意图，未按实际比例）
+  elementLabels:
+    - 圆心 z₀ 为幂级数的展开中心
+    - 半径 R 为收敛半径
+    - 圆盘 |z − z₀| < R 内部级数收敛
+    - 圆盘外部点处级数发散
+    - 边界圆周 |z − z₀| = R 的收敛性需另行判定
+  altText: 复平面上以 z₀ 为心、R 为半径的圆盘，盘内标收敛、盘外标发散，圆周为收敛边界。
+  form: static
+  schematic: true
+  gate:
+    mathCorrect: true
+    labeled: true
+    readable: true
+    gainful: true
+
+- vizId: viz-0008
+  title: Laurent 级数的环域
+  serves:
+    units: [ch05-u05]
+    note: 用于讲解 Laurent 展开的环域及内外半径
+  asset: assets/viz-0008.svg
+  caption: 内圆 |z − z₀| = r 与外圆 |z − z₀| = R 之间的环域上 Laurent 展开唯一（示意图，未按实际比例）
+  elementLabels:
+    - 中心 z₀ 为 Laurent 展开的中心
+    - 内圆半径 r 由最近奇点确定
+    - 外圆半径 R 由次近奇点确定
+    - 环域 r < |z − z₀| < R 上展开存在且唯一
+  altText: 复平面上以 z₀ 为心的两个同心圆，其间的环形区域以半透明填充，标注内外半径 r 与 R。
+  form: static
+  schematic: true
+  gate:
+    mathCorrect: true
+    labeled: true
+    readable: true
+    gainful: true
+
+- vizId: viz-0009
+  title: 孤立奇点与去心邻域
+  serves:
+    units: [ch05-u06, ch06-u01]
+    note: 用于讲解孤立奇点的去心邻域与留数定理的小围道
+  asset: assets/viz-0009.svg
+  caption: 孤立奇点 z₀ 的去心邻域 0 < |z − z₀| < ε 及绕 z₀ 的小围道 γ（示意图，未按实际比例）
+  elementLabels:
+    - 叉号标出孤立奇点 z₀
+    - 外圆 |z − z₀| = ε 给出邻域范围
+    - 去心邻域 0 < |z − z₀| < ε 内函数全纯
+    - 逆时针小圆 γ 为计算留数所用围道
+  altText: 复平面上奇点 z₀ 处以叉号标记，外圈为 ε 邻域边界，内含一条逆时针小围道 γ。
+  form: static
+  schematic: true
+  gate:
+    mathCorrect: true
+    labeled: true
+    readable: true
+    gainful: true
+
+- vizId: viz-0010
+  title: 辐角原理的几何图景（绕数）
+  serves:
+    units: [ch06-u04]
+    note: 用于讲解绕数、辐角变化与辐角原理
+  asset: assets/viz-0010.svg
+  caption: 闭曲线 γ 绕原点两圈，绕数 n(γ, 0) = 2（示意图，未按实际比例）
+  elementLabels:
+    - 螺旋状曲线为闭曲线 γ，箭头示行进方向
+    - 曲线绕原点两圈，辐角总变化为 4π
+    - 虚线为闭合段，使曲线首尾相接
+    - 绕数 n(γ, 0) 等于辐角总变化除以 2π
+  altText: 复平面上一螺旋状闭曲线绕原点两圈，末端以虚线闭合，标注绕数 n(γ,0)=2。
+  form: static
+  schematic: true
+  gate:
+    mathCorrect: true
+    labeled: true
+    readable: true
+    gainful: true
+
+- vizId: viz-0011
+  title: 实积分计算中的半圆围道
+  serves:
+    units: [ch06-u05, ch06-u06]
+    note: 用于讲解有理函数与 Fourier 型积分的上半圆闭合技巧
+  asset: assets/viz-0011.svg
+  caption: 有理函数与 Fourier 型积分所用的上半圆闭合围道（示意图，未按实际比例）
+  elementLabels:
+    - 实轴段由 −R 到 R，方向向右
+    - 上半圆 C_R 半径 R，与实轴段组成闭合围道
+    - 整体取逆时针方向
+    - 上半平面内的极点以叉号标出并计入留数
+  altText: 复平面下半圆围道示意图，实轴段从 −R 到 R 方向向右，上半圆 C_R 返回，上半平面内有叉号标记的极点。
+  form: static
+  schematic: true
+  gate:
+    mathCorrect: true
+    labeled: true
+    readable: true
+    gainful: true
+
+- vizId: viz-0012
+  title: 键孔围道与分支割线
+  serves:
+    units: [ch06-u07]
+    note: 用于讲解多值函数积分与键孔围道的构造
+  asset: assets/viz-0012.svg
+  caption: 沿正实轴割线两侧、由大圆与小圆组成的键孔围道（示意图，未按实际比例）
+  elementLabels:
+    - 正实轴为多值函数的分支割线
+    - 大圆 |z| = R 绕行外部
+    - 小圆 |z| = ε 绕开原点
+    - 割线上下两侧方向相反，整体围道逆时针
+  altText: 键孔围道示意图：大圆半径 R、小圆半径 ε，正实轴两侧有方向相反的两段，正实轴虚线标为分支割线。
+  form: static
+  schematic: true
+  gate:
+    mathCorrect: true
+    labeled: true
+    readable: true
+    gainful: true
+
+- vizId: viz-0013
+  title: Möbius 变换的圆直线保持性
+  serves:
+    units: [ch08-u03]
+    note: 用于讲解广义圆概念与 Möbius 变换的圆直线保持性
+  asset: assets/viz-0013.svg
+  caption: Möbius 变换把圆映为圆、把过极点的圆映为直线（示意图，未按实际比例）
+  elementLabels:
+    - 左栏 z 平面中的实线圆经过极点 O
+    - 该圆在像平面中退化为一条直线
+    - 不过极点的圆仍映为圆
+    - 广义圆在 Möbius 变换下保持为广义圆
+  altText: 左栏 z 平面含一个过原点的圆与一个一般圆，右栏 w 平面对应一条直线与一个圆，示圆直线保持性。
+  form: static
+  schematic: true
+  gate:
+    mathCorrect: true
+    labeled: true
+    readable: true
+    gainful: true

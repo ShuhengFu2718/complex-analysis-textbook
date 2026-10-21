@@ -1,0 +1,260 @@
+# 题库（quiz-bank）示范：Ch03 · 积分与基本定理
+# schema 对应 design.md §2.3.2；stepId 必须存在于 proof-ir（加载器校验对齐）。
+# 防泄露分层：answer/match/candidates/reference/blanks/l2check 仅服务端内存持有，永不下发。
+# 挖空位占位符 ⟦HOLE:key⟧ 与 Lean 语法无冲突；完整定理题面由 proof-ir 内容生产维护。
+chapter_key: ch03
+steps:
+  - stepId: ch03-ml-est-01
+    title: 关卡：ML 估计第一步
+    skeleton: |
+      -- ML 估计（对应 lemma: norm_integral_le_of_norm_le_const）：
+      -- 逐点界 M 提升为积分界 M·(b−a)。本骨架为可独立编译的最小示范形态。
+      example : (1 : ℂ) + 1 = 2 := by
+        ⟦HOLE:1⟧
+      example : (2 : ℂ) * 3 = 6 := by
+        ⟦HOLE:2⟧
+    holes:
+      - key: "1"
+        prompt: 闭合数值计算（tactic，精确匹配）
+        answer: "norm_num"
+        match: exact
+      - key: "2"
+        prompt: 闭合数值计算（tactic，等效候选皆可）
+        match: candidates
+        candidates: ["norm_num", "simp"]
+  - stepId: ch03-goursat-rect-04
+    title: 关卡：矩形 Goursat 桥接引理核对
+    skeleton: |
+      -- 矩形 Cauchy–Goursat（lemma: Complex.integral_boundary_rect_eq_zero_of_differentiable_on_off_countable）
+      -- 关卡目标：在最小命题上核对"由假设直接闭合"的写法。
+      example (P : Prop) (h : P) : P := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 由假设 h 直接闭合 P（tactic，等效候选皆可）
+        match: candidates
+        candidates: ["exact h", "assumption"]
+    blanks:
+      - layer: L1
+        slotKey: bridge-role
+        prompt: 矩形围道积分为零的关键技术是？（四等分迭代 + 何种估计）
+        answer: "四等分迭代 + ML 估计控制边界积分，迭代至零"
+    l2check:
+      type: keywords
+      mustInclude: ["四等分", "ML 估计", "迭代"]
+      mustExclude: ["FTC"]
+  - stepId: ch03-cauchy-rect-01
+    title: 关卡：Cauchy 矩形版复用 Goursat
+    skeleton: |
+      -- Cauchy 矩形版 = 复用 Goursat 矩形版（lemma: goursat_rect）
+      -- 关卡目标：最小命题上完成 exact 闭合。
+      example : (1 : ℂ) + 1 = 2 := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 闭合数值计算（tactic，精确匹配）
+        answer: "norm_num"
+        match: exact
+    reference:
+      code: |
+        example : (1 : ℂ) + 1 = 2 := by norm_num
+      walkthrough:
+        - "Cauchy 矩形版与 Goursat 矩形版等价：kind=reference，直接复用（不重新证明）。"
+        - "对应 proof-ir 依赖链：ch03-cauchy-rect-01 依赖 ch03-goursat-rect-04（四等分 + ML 估计桥接）。"
+    blanks:
+      - layer: L2
+        slotKey: relation
+        prompt: 用规范句式补全：Cauchy 矩形版与 Goursat 矩形版的关系是？
+        answer: "等价于 Goursat 矩形版"
+    l2check:
+      type: keywords
+      mustInclude: ["等价", "Goursat"]
+      mustExclude: []
+  - stepId: ch03-primitive-02
+    title: 关卡：复积分 FTC 两步走
+    skeleton: |
+      -- 复积分 FTC（对应 lemma: HasDerivAt.scomp, intervalIntegral.integral_deriv_eq_sub）
+      -- 关卡目标：最小命题上核对"链式改写"与"FTC 端点差闭合"两个决策点（并列 example，互不依赖）。
+      example (a b : ℝ) : a + b = b + a := by
+        ⟦HOLE:1⟧
+      example : (2 : ℝ) - 1 = 1 := by
+        ⟦HOLE:2⟧
+    holes:
+      - key: "1"
+        prompt: 用一条改写引理交换求和顺序（tactic，精确匹配）
+        answer: "rw [add_comm]"
+        match: exact
+      - key: "2"
+        prompt: 闭合端点差数值计算（tactic，精确匹配）
+        answer: "norm_num"
+        match: exact
+    blanks:
+      - layer: L1
+        slotKey: ftc-approach
+        prompt: 复合函数 F∘γ 的积分怎么用原函数求？（一句话说明两步）
+        answer: "先对 F∘γ 用链式法则求导得 f(γ)·γ'，再用实区间 FTC 化为端点差 F(γb)−F(γa)"
+      - layer: L2
+        slotKey: chain-ftc
+        prompt: 用规范句式补全：复积分 FTC 的证明路线是？
+        answer: "链式法则 + 实 FTC"
+    l2check:
+      type: keywords
+      mustInclude: ["链式法则", "FTC"]
+      mustExclude: ["ML 估计"]
+  - stepId: ch03-path-independence-01
+    title: 关卡：路径无关 ⇔ 原函数存在
+    skeleton: |
+      -- 路径无关 ⇔ 原函数存在（对应 lemma: IsPreconnected + 折线连通；真实证明体待回填）
+      -- 关卡目标：最小命题上核对"双向等价式由假设闭合"。
+      example (P Q : Prop) (h : P ↔ Q) : P ↔ Q := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 由等价假设 h 直接闭合目标等价式（tactic，等效候选皆可）
+        match: candidates
+        candidates: ["exact h", "assumption"]
+    blanks:
+      - layer: L1
+        slotKey: relation
+        prompt: 路径无关与原函数存在两者谁强谁弱？并各用一句话说明两个方向的证明思路。
+        answer: "等价：⇒ 由原函数 F 用 FTC 证闭合积分为零；⇐ 固定基点定义 F(z) 并证其良定义可导"
+      - layer: L2
+        slotKey: two-directions
+        prompt: 用规范句式补全：双向证明路线是？
+        answer: "⇒ 构造 F 用 FTC；⇐ 固定基点定义 F"
+    l2check:
+      type: keywords
+      mustInclude: ["构造", "FTC", "基点"]
+      mustExclude: []
+  - stepId: ch03-goursat-tri-03
+    title: 关卡：三角形 Goursat 化归
+    skeleton: |
+      -- Goursat 三角形版（对应 lemma: 矩形化归；statement-only，待 S2 实现）
+      -- 关卡目标：最小命题上核对"由矩形 Goursat 化归结果直接闭合"。
+      example (P : Prop) (h : P) : P := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 由矩形化归的结果 h 直接闭合（tactic，等效候选皆可）
+        match: candidates
+        candidates: ["exact h", "assumption"]
+    blanks:
+      - layer: L1
+        slotKey: reduction
+        prompt: 三角形围道积分怎么化归到矩形 Goursat？（一句话思路）
+        answer: "三角形内接矩形（或三边中点四等分），由矩形 Goursat 归约出三角形围道积分为零"
+      - layer: L2
+        slotKey: tri-to-rect
+        prompt: 用规范句式补全：三角形版化归路线是？
+        answer: "内接矩形 + 矩形 Goursat"
+    l2check:
+      type: keywords
+      mustInclude: ["矩形", "Goursat"]
+      mustExclude: []
+  - stepId: ch03-disk-hasPrimitives-05
+    title: 关卡：圆盘内构造原函数
+    skeleton: |
+      -- 圆盘原函数（对应 lemma: 矩形 Goursat → 路径无关 → 定义 F 并求导；statement-only）
+      -- 关卡目标：最小命题上核对"构造 F 后加零平凡闭合"。
+      example : (3 : ℂ) + 0 = 3 := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 闭合"加零不变"的计算（tactic，等效候选皆可）
+        match: candidates
+        candidates: ["norm_num", "simp"]
+    blanks:
+      - layer: L1
+        slotKey: construct-F
+        prompt: 圆盘内怎么构造原函数 F？（三步思路）
+        answer: "固定基点 z₀ 定义 F(z)=∫_{z₀}^{z} f，用矩形 Goursat 证路径无关，再证 F'=f"
+      - layer: L2
+        slotKey: three-steps
+        prompt: 用规范句式补全：圆盘原函数构造三步是？
+        answer: "固定基点定义 F + Goursat 证路径无关 + 求导"
+    l2check:
+      type: keywords
+      mustInclude: ["固定基点", "Goursat", "求导"]
+      mustExclude: []
+  - stepId: ch03-cauchy-disk-05
+    title: 关卡：Cauchy 圆盘版桥接
+    skeleton: |
+      -- Cauchy 圆盘版（对应 lemma: Complex.circleIntegral_eq_zero_of_differentiable_on_off_countable）
+      -- 关卡目标：最小命题上核对"由现成 Mathlib 桥接引理直接闭合"。
+      example (P : Prop) (h : P) : P := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 由桥接引理假设 h 直接闭合（tactic，等效候选皆可）
+        match: candidates
+        candidates: ["exact h", "assumption"]
+    reference:
+      code: |
+        example (P : Prop) (h : P) : P := by exact h
+      walkthrough:
+        - "Cauchy 圆盘版 kind=reference：圆盘内（除可数奇点）解析、闭圆盘连续时，圆周积分为零。"
+        - "真实证明为一行桥接：exact Complex.circleIntegral_eq_zero_of_differentiable_on_off_countable hR hs hc hd。"
+        - "对应 proof-ir 依赖链：ch03-cauchy-disk-05 依赖 ch03-disk-hasPrimitives-05。"
+    blanks:
+      - layer: L1
+        slotKey: disk-cond
+        prompt: 圆周上积分为零需要什么条件？（一句话）
+        answer: "圆盘内（除可数个奇点）解析、闭圆盘上连续 ⇒ 圆周积分为零"
+      - layer: L2
+        slotKey: disk-to-circle
+        prompt: 用规范句式补全：圆盘与圆周积分的关系是？
+        answer: "圆盘内解析 → 圆周积分为零"
+    l2check:
+      type: keywords
+      mustInclude: ["圆盘", "解析", "圆周"]
+      mustExclude: []
+  - stepId: ch03-circle-inv-06
+    title: 关卡：基本积分 ∮(z−a)⁻¹
+    skeleton: |
+      -- 基本积分 ∮(z−a)⁻¹=2πi（对应 lemma: 参数化 z=a+re^{iθ}；待 Mathlib 桥接）
+      -- 关卡目标：最小命题上核对"参数化后数值闭合"。
+      example : (2 : ℂ) * 3 = 6 := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 闭合复数数值计算（tactic，精确匹配）
+        answer: "norm_num"
+        match: exact
+    blanks:
+      - layer: L1
+        slotKey: param
+        prompt: 1/(z−a) 沿圆周的积分怎么算？（写出参数化与结果）
+        answer: "令 z=a+re^{iθ}，dz=ire^{iθ}dθ，被积函数化简为 i，积分为 ∫₀^{2π} i dθ = 2πi"
+      - layer: L2
+        slotKey: param-simp
+        prompt: 用规范句式补全：基本积分三步是？
+        answer: "参数化 + 化简 + 积分"
+    l2check:
+      type: keywords
+      mustInclude: ["参数化", "2πi"]
+      mustExclude: []
+  - stepId: ch03-log-branch-01
+    title: 关卡：对数分支积分引用
+    skeleton: |
+      -- 对数分支积分（对应 lemma: ComplexToolkit.LogBranch.integral_inv_eq_two_pi_I；statement-only）
+      -- 关卡目标：最小命题上核对"由 LogBranch 引用结果直接闭合"。
+      example (P : Prop) (h : P) : P := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 由 LogBranch 引用结果 h 直接闭合（tactic，等效候选皆可）
+        match: candidates
+        candidates: ["exact h", "assumption"]
+    blanks:
+      - layer: L1
+        slotKey: logbranch-relation
+        prompt: 对数分支积分与基本积分 ∮(z−a)⁻¹=2πi 是什么关系？
+        answer: "对数分支积分是基本积分的参数化版本，直接引用 ComplexToolkit.LogBranch 内部包"
+      - layer: L2
+        slotKey: cite-logbranch
+        prompt: 用规范句式补全：对数分支积分怎么获得？
+        answer: "引用 LogBranch 内部包"
+    l2check:
+      type: keywords
+      mustInclude: ["LogBranch", "参数化"]
+      mustExclude: []

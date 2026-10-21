@@ -1,0 +1,226 @@
+# 题库（quiz-bank）：Ch04 · Cauchy 积分公式及其推论
+# schema 对应 design.md §2.3.2；stepId 必须存在于 proof-ir（加载器校验对齐）。
+# 防泄露分层：answer/match/candidates/reference/blanks/l2check 仅服务端内存持有，永不下发。
+# 挖空位占位符 ⟦HOLE:key⟧ 与 Lean 语法无冲突；完整定理题面由 proof-ir 内容生产维护。
+chapter_key: ch04
+steps:
+  # ── 登记：ch04-cauchy-formula-01（挖洞圆环桥接）────────────────────
+  - stepId: ch04-cauchy-formula-01
+    title: 关卡：挖洞圆环桥接（圆积分等式）
+    skeleton: |
+      -- Cauchy 积分公式第一步：挖洞圆环桥接。
+      -- 关卡目标：由给定可微/连续假设，直接闭合圆积分等式。
+      open Complex Metric Set
+      example (f : ℂ → ℂ) (z₀ z : ℂ) {R : ℝ} (hz : z ∈ ball z₀ R)
+          (s : Set ℂ) (hs : s.Countable)
+          (hd : ∀ ζ ∈ closedBall z₀ R \ s, DifferentiableAt ℂ f ζ)
+          (hc : ContinuousOn f (closedBall z₀ R)) :
+          ∮ ζ in C(z₀, R), f ζ / (ζ - z) = 2 * Real.pi * I * f z := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 由给定假设直接闭合圆积分等式（填入对应桥接引理及其参数）
+        match: exact
+        answer: "exact Complex.circleIntegral_div_sub_of_differentiable_on_off_countable hs hz hc (fun x hx => hd x ⟨Metric.ball_subset_closedBall hx.1, hx.2⟩)"
+    reference:
+      code: |
+        open Complex Metric Set
+        example (f : ℂ → ℂ) (z₀ z : ℂ) {R : ℝ} (hz : z ∈ ball z₀ R)
+            (s : Set ℂ) (hs : s.Countable)
+            (hd : ∀ ζ ∈ closedBall z₀ R \ s, DifferentiableAt ℂ f ζ)
+            (hc : ContinuousOn f (closedBall z₀ R)) :
+            ∮ ζ in C(z₀, R), f ζ / (ζ - z) = 2 * Real.pi * I * f z := by
+          exact Complex.circleIntegral_div_sub_of_differentiable_on_off_countable hs hz hc
+            (fun x hx => hd x ⟨Metric.ball_subset_closedBall hx.1, hx.2⟩)
+      walkthrough:
+        - "挖洞圆环：在 z 附近挖去小圆，f 在内外圆之间的环形区域上解析。"
+        - "由 Cauchy 定理（可数奇点版）把外圆积分转移，得到圆积分等于 2πi·f(z)。"
+        - "填答即调用圆积分桥接引理，并把闭圆盘可微假设适配到开球（ball ⊂ closedBall）。"
+    blanks:
+      - layer: L1
+        slotKey: key-idea
+        prompt: 挖洞圆环法的关键想法是什么？
+        answer: "在 z 处挖去小圆，外圆与内圆之间环形区域上 f 解析，由 Cauchy 定理把外圆积分转移到内圆，再令内圆趋于 z。"
+      - layer: L2
+        slotKey: three-steps
+        prompt: 用规范句式补全 Cauchy 公式证明的三步：____ → ____ → 内圆趋于 z。
+        answer: "挖洞 → Cauchy 定理 → 内圆趋于 z"
+    l2check:
+      type: template
+      segments: ["挖洞", "Cauchy 定理", "内圆"]
+
+  # ── 登记：ch04-cauchy-formula-02（解出 f(z)）─────────────────────
+  - stepId: ch04-cauchy-formula-02
+    title: 关卡：由积分等式解出 f(z)
+    skeleton: |
+      -- Cauchy 积分公式第二步：由积分等式代数解出 f(z)。
+      -- 关卡目标：给定积分等式 h，用重写与域运算把 f(z) 孤立出来。
+      open Complex Metric Set
+      example (f : ℂ → ℂ) (z₀ z : ℂ) {R : ℝ}
+          (h : ∮ ζ in C(z₀, R), f ζ / (ζ - z) = 2 * Real.pi * I * f z) :
+          f z = (1 / (2 * Real.pi * I)) • ∮ ζ in C(z₀, R), f ζ / (ζ - z) := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 代入积分等式 h 后，清分母并约去 2πi，解出 f(z)（tactic 重写链）
+        match: exact
+        answer: "rw [h, smul_eq_mul, one_div, ← mul_assoc, inv_mul_cancel₀ Complex.two_pi_I_ne_zero, one_mul]"
+    reference:
+      code: |
+        open Complex Metric Set
+        example (f : ℂ → ℂ) (z₀ z : ℂ) {R : ℝ}
+            (h : ∮ ζ in C(z₀, R), f ζ / (ζ - z) = 2 * Real.pi * I * f z) :
+            f z = (1 / (2 * Real.pi * I)) • ∮ ζ in C(z₀, R), f ζ / (ζ - z) := by
+          rw [h, smul_eq_mul, one_div, ← mul_assoc, inv_mul_cancel₀ Complex.two_pi_I_ne_zero, one_mul]
+      walkthrough:
+        - "已有积分等式 ∮ f(ζ)/(ζ−z) = 2πi·f(z)。"
+        - "rw 代入目标，smul_eq_mul 把标量乘 • 化为域乘 *，one_div 把 1/x 写成 x⁻¹。"
+        - "← mul_assoc 后用 inv_mul_cancel₀ 约去 2πi，one_mul 收尾，即得 f(z)。"
+    blanks:
+      - layer: L1
+        slotKey: solve-move
+        prompt: 由 ∮ f(ζ)/(ζ−z) = 2πi·f(z) 得到 f(z) 还要做哪一步？
+        answer: "两边同除以 2πi（field_simp 清分母后 ring 收尾），即 f(z) = (1/2πi)·∮ f(ζ)/(ζ−z)。"
+      - layer: L2
+        slotKey: algebra-move
+        prompt: 补全句式：得到积分等式后，对其作 ____ 解出 f(z)。
+        answer: "两边除以 2πi（field_simp 清分母后 ring 收尾）"
+    l2check:
+      type: keywords
+      mustInclude: ["除以", "2πi"]
+      mustExclude: ["FTC"]
+
+  # ── 登记：ch04-cauchy-estimate-07（Cauchy 估计桥接）───────────────
+  - stepId: ch04-cauchy-estimate-07
+    title: 关卡：Cauchy 估计桥接
+    skeleton: |
+      -- Cauchy 估计：|f^{(n)}(z₀)| ≤ n!·M/Rⁿ。
+      -- 关卡目标：由可微假设与圆周上界，直接闭合范数估计。
+      open Complex Metric Set
+      example (f : ℂ → ℂ) (z₀ : ℂ) {R M : ℝ} (hR : 0 < R)
+          (hd : DifferentiableOn ℂ f (closedBall z₀ R))
+          (hbound : ∀ z ∈ sphere z₀ R, ‖f z‖ ≤ M) (n : ℕ) :
+          ‖iteratedDeriv n f z₀‖ ≤ Nat.factorial n * M / R ^ n := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 闭合范数估计（填入对应估计引理及其参数，含 DiffContOnCl 桥接）
+        match: exact
+        answer: "exact Complex.norm_iteratedDeriv_le_of_forall_mem_sphere_norm_le n hR (hd.diffContOnCl_ball subset_rfl) hbound"
+    reference:
+      code: |
+        open Complex Metric Set
+        example (f : ℂ → ℂ) (z₀ : ℂ) {R M : ℝ} (hR : 0 < R)
+            (hd : DifferentiableOn ℂ f (closedBall z₀ R))
+            (hbound : ∀ z ∈ sphere z₀ R, ‖f z‖ ≤ M) (n : ℕ) :
+            ‖iteratedDeriv n f z₀‖ ≤ Nat.factorial n * M / R ^ n := by
+          exact Complex.norm_iteratedDeriv_le_of_forall_mem_sphere_norm_le n hR
+            (hd.diffContOnCl_ball subset_rfl) hbound
+      walkthrough:
+        - "高阶导数公式给出 f^{(n)}(z₀) 的积分表示。"
+        - "对积分用 ML 估计：|∫| ≤ 2πR·M/R^{n+1}，化简得 n!·M/Rⁿ。"
+        - "填答即桥接范数估计引理，并用 diffContOnCl_ball 把闭圆盘可微转为所需 DiffContOnCl 前提。"
+    blanks:
+      - layer: L1
+        slotKey: power-of-R
+        prompt: Cauchy 估计 ‖f⁽ⁿ⁾(z₀)‖ ≤ n!·M/Rⁿ 中 R 的幂次是多少？M 是什么？
+        answer: "R 的幂次为 Rⁿ；M 是 |f| 在圆周 |ζ−z₀|=R 上的上界；系数为 n!。"
+      - layer: L2
+        slotKey: two-factors
+        prompt: 补全句式：Cauchy 估计 = 高阶导数积分表示 + ____ + 化简。
+        answer: "ML 估计（把积分界放缩为周长 × 圆周上界）"
+    l2check:
+      type: keywords
+      mustInclude: ["高阶导数", "ML 估计", "n!"]
+      mustExclude: ["FTC"]
+
+  # ── 登记：ch04-liouville-04（有界整函数为常数桥接）───────────────
+  - stepId: ch04-liouville-04
+    title: 关卡：Liouville 定理桥接
+    skeleton: |
+      -- Liouville 定理：有界整函数是常数。
+      -- 关卡目标：把有界条件包装为 IsBounded，直接闭合存在常数结论。
+      open Complex Metric Set
+      example (f : ℂ → ℂ) (hf : Differentiable ℂ f)
+          (hbdd : ∃ M, ∀ z, ‖f z‖ ≤ M) :
+          ∃ c, ∀ z, f z = c := by
+        obtain ⟨M, hM⟩ := hbdd
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 闭合目标（填入有界整函数为常数的引理，并把有界假设构造成 IsBounded 证据）
+        match: exact
+        answer: "exact Differentiable.exists_const_forall_eq_of_bounded hf (isBounded_iff_forall_norm_le.2 ⟨M, Set.forall_mem_range.2 fun z => hM z⟩)"
+    reference:
+      code: |
+        open Complex Metric Set
+        example (f : ℂ → ℂ) (hf : Differentiable ℂ f)
+            (hbdd : ∃ M, ∀ z, ‖f z‖ ≤ M) :
+            ∃ c, ∀ z, f z = c := by
+          obtain ⟨M, hM⟩ := hbdd
+          exact Differentiable.exists_const_forall_eq_of_bounded hf
+            (isBounded_iff_forall_norm_le.2 ⟨M, Set.forall_mem_range.2 fun z => hM z⟩)
+      walkthrough:
+        - "整函数 f 在整个 ℂ 上有界：∃ M, ∀ z, ‖f z‖ ≤ M。"
+        - "对 f 用 Cauchy 估计 n=1：|f'(z)| ≤ M/R，令 R→∞ 得 f'≡0，故 f 为常数。"
+        - "填答即桥接有界整函数为常数的引理，并把有界条件包装为 IsBounded (range f)。"
+    blanks:
+      - layer: L1
+        slotKey: core-derivation
+        prompt: Liouville 定理（有界整函数为常数）的核心推导是？
+        answer: "对 f 用 Cauchy 估计 n=1：|f'(z)| ≤ M/R，令 R→∞ 得 f'≡0，故 f 为常数。"
+      - layer: L2
+        slotKey: chain
+        prompt: 补全句式：Cauchy 估计 n=1 + R→∞ → ____ → f 为常数。
+        answer: "f'≡0（导数恒为零）"
+    l2check:
+      type: keywords
+      mustInclude: ["Cauchy 估计", "R→∞", "常数"]
+      mustExclude: ["反证法"]
+
+  # ── 登记：ch04-morera-09（自研矩形 Morera 桥接）──────────────────
+  - stepId: ch04-morera-09
+    title: 关卡：Morera 定理桥接
+    skeleton: |
+      -- Morera 定理（矩形版）：矩形围道积分为零推出 f 全纯。
+      -- 关卡目标：由连续与矩形围道条件，直接闭合 DifferentiableOn。
+      -- 注：桥接引理 ComplexToolkit.morera_rectangle 当前为待证占位（公理依赖未闭合）；
+      --     本关卡考核「调用桥接引理并适配参数」这一决策，Morera 定理的实质证明待 ComplexToolkit 回填。
+      open Complex Metric Set
+      example (f : ℂ → ℂ) (Ω : Set ℂ) (hΩ : IsOpen Ω)
+          (hcont : ContinuousOn f Ω)
+          (hint : ∀ z w : ℂ, ComplexToolkit.rectangle z w ⊆ Ω →
+            ComplexToolkit.boundaryRectIntegral f z w = 0) :
+          DifferentiableOn ℂ f Ω := by
+        ⟦HOLE:1⟧
+    holes:
+      - key: "1"
+        prompt: 闭合全纯结论（填入矩形 Morera 桥接引理及其参数）
+        match: exact
+        answer: "exact ComplexToolkit.morera_rectangle Ω hΩ f hcont hint"
+    reference:
+      code: |
+        open Complex Metric Set
+        example (f : ℂ → ℂ) (Ω : Set ℂ) (hΩ : IsOpen Ω)
+            (hcont : ContinuousOn f Ω)
+            (hint : ∀ z w : ℂ, ComplexToolkit.rectangle z w ⊆ Ω →
+              ComplexToolkit.boundaryRectIntegral f z w = 0) :
+            DifferentiableOn ℂ f Ω := by
+          exact ComplexToolkit.morera_rectangle Ω hΩ f hcont hint
+      walkthrough:
+        - "Morera 是 Cauchy 的逆：连续 f 在每个 Ω 内矩形围道上积分为零。"
+        - "固定基点构造原函数 F(z)=∫_{z₀}^{z} f；围道积分为零保证 F 与路径无关（良定义）。"
+        - "可证 F 全纯且 F'=f，故 f 全纯；填答即调用矩形 Morera 桥接引理及其五个参数。"
+    blanks:
+      - layer: L1
+        slotKey: relation
+        prompt: Morera 定理与 Cauchy 定理是什么关系？
+        answer: "Morera 是 Cauchy 定理的逆定理：由矩形围道积分为零推出 f 全纯。"
+      - layer: L2
+        slotKey: antiderivative
+        prompt: 补全句式：Morera 证明 = 构造原函数 F + ____ + F'=f。
+        answer: "路径无关（围道积分为零保证 F 良定义）"
+    l2check:
+      type: keywords
+      mustInclude: ["逆", "原函数", "路径无关"]
+      mustExclude: ["等价"]

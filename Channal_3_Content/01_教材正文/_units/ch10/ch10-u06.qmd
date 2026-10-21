@@ -1,0 +1,144 @@
+# 用复分析方法解热方程与 Laplace 方程
+
+## 引入
+
+本章收官，我们把 Fourier 变换与复分析用于两个最基本的偏微分方程：**热方程** $\partial_t u=\partial_x^2 u$ 与 **Laplace 方程** $\Delta u=0$。核心思想：**Fourier 变换把微分算子变成乘法算子**。在频率空间，热方程的解就是乘以一个指数因子 $e^{-4\pi^2\xi^2 t}$，Laplace 方程在上半平面的解就是乘以 $e^{-2\pi|\xi|y}$。
+
+复分析在哪里起作用？一方面，解的核函数（热核、Poisson 核）都是复平面上全纯或亚纯的对象；另一方面，核的 Fourier 变换可用围道积分算出。热核与 Poisson 核的解析性质（半群、调和性、逼近恒等）都由复分析保证。
+
+## 严格陈述
+
+**定义 1（热核）** 对 $t>0$，
+$$H_t(x)=\frac{1}{\sqrt{4\pi t}}e^{-x^2/(4t)}.$$
+
+**定理 1（热方程的解）** 设 $f\in\mathcal S$，则
+$$u(x,t)=(H_t*f)(x)=\int_{-\infty}^{\infty}H_t(x-y)f(y)\,dy$$
+在 $t>0$ 时光滑，满足热方程
+$$\frac{\partial u}{\partial t}=\frac{\partial^2 u}{\partial x^2},$$
+且当 $t\to0^+$ 时 $u(x,t)\to f(x)$（一致收敛）。其频率表示为
+$$\hat u(\xi,t)=\hat f(\xi)e^{-4\pi^2\xi^2 t}.$$
+
+**定义 2（上半平面 Poisson 核）** 对 $y>0$，
+$$P_y(x)=\frac{1}{\pi}\frac{y}{x^2+y^2}.$$
+
+**定理 2（上半平面 Dirichlet 问题）** 设 $f$ 在 $\mathbb R$ 上有界连续，则
+$$u(x,y)=\int_{-\infty}^{\infty}P_y(x-\xi)f(\xi)\,d\xi\qquad(y>0)$$
+在上半平面调和（$\Delta u=0$），且当 $y\to0^+$ 时 $u(x,y)\to f(x)$。其频率表示为
+$$\hat u(\xi,y)=\hat f(\xi)e^{-2\pi|\xi|y}.$$
+
+**定理 3（单位圆盘 Dirichlet 问题）** 设 $f$ 在单位圆周上连续，则
+$$u(re^{i\theta})=\frac{1}{2\pi}\int_{-\pi}^{\pi}\frac{1-r^2}{1-2r\cos(\theta-\phi)+r^2}f(e^{i\phi})\,d\phi$$
+是单位圆盘内的调和函数，且当 $r\to1^-$ 时 $u\to f$。
+
+## 讲解与推理
+
+**第一，热方程：频率空间的常微分方程。** 对方程 $\partial_t u=\partial_x^2 u$ 关于 $x$ 作 Fourier 变换。由 $\widehat{\partial_x^2 u}(\xi)=(2\pi i\xi)^2\hat u=-4\pi^2\xi^2\hat u$，得
+$$\frac{\partial\hat u}{\partial t}(\xi,t)=-4\pi^2\xi^2\hat u(\xi,t).$$
+这是关于 $t$ 的常微分方程，解为
+$$\hat u(\xi,t)=\hat f(\xi)e^{-4\pi^2\xi^2 t}.$$
+
+**第二，热核的来源。** 上式右端的乘子 $e^{-4\pi^2\xi^2 t}$ 正是热核的变换：由第一单元例 4，$\widehat{H_t}(\xi)=e^{-4\pi^2\xi^2 t}$。由卷积定理 $\hat u=\hat f\cdot\widehat{H_t}=\widehat{f*H_t}$，即 $u=H_t*f$。
+
+**第三，热核的性质。**
+- **正性与归一**：$H_t>0$ 且 $\int H_t=1$（Gauss 积分）。
+- **半群**：$H_t*H_s=H_{t+s}$，对应乘子相乘 $e^{-4\pi^2\xi^2t}\cdot e^{-4\pi^2\xi^2s}=e^{-4\pi^2\xi^2(t+s)}$。
+- **逼近恒等**：$t\to0^+$ 时 $H_t$ 集中到原点（宽度约 $\sqrt t$），故 $H_t*f\to f$。
+- **光滑化**：$t>0$ 时 $u$ 是 $x$ 的整函数，即使 $f$ 不光滑。这是热方程"瞬时平滑"的复分析表述。
+
+**第四，Laplace 方程：上半平面。** 对 $\Delta u=u_{xx}+u_{yy}=0$ 关于 $x$ 作 Fourier 变换：
+$$\partial_y^2\hat u(\xi,y)-4\pi^2\xi^2\hat u(\xi,y)=0.$$
+这是关于 $y$ 的常微分方程，通解为
+$$\hat u(\xi,y)=A(\xi)e^{-2\pi|\xi|y}+B(\xi)e^{2\pi|\xi|y}.$$
+要求 $y\to\infty$ 时解有界，故 $B=0$；初值 $\hat u(\xi,0)=\hat f(\xi)$ 定出 $A=\hat f$：
+$$\hat u(\xi,y)=\hat f(\xi)e^{-2\pi|\xi|y}.$$
+乘子 $e^{-2\pi|\xi|y}$ 是 Poisson 核的变换：$\widehat{P_y}(\xi)=e^{-2\pi|\xi|y}$。故 $u=P_y*f$。
+
+**第五，Poisson 核的解析性。** $P_y(x)=\dfrac{1}{\pi}\dfrac{y}{x^2+y^2}$ 是上半平面上的调和函数，也是 $\dfrac{1}{\pi}\operatorname{Im}\dfrac{1}{x-iy}$ 的实部。它的变换 $e^{-2\pi|\xi|y}$ 可用围道积分（对 $\dfrac{e^{-2\pi i x\xi}}{x^2+y^2}$ 在极点 $\pm iy$ 处取留数）算出；其中 $|\xi|$ 的绝对值为解析延拓带来"折点"，恰好对应 Poisson 核的调和性质。
+
+**第六，圆盘情形与 Cauchy 核。** 单位圆盘的 Poisson 核
+$$\frac{1-r^2}{1-2r\cos\theta+r^2}=\operatorname{Re}\frac{1+re^{i\theta}}{1-re^{i\theta}}$$
+是 Cauchy 核的实部。由 Cauchy 积分公式，
+$$u(re^{i\theta})=\frac{1}{2\pi}\int_{-\pi}^{\pi}P_r(\theta-\phi)f(\phi)\,d\phi$$
+是圆内调和函数。这显示 **Poisson 核等于 Cauchy 核的实部**，把调和函数与全纯函数联系起来。
+
+**第七，常见误解。**
+- **混淆两个乘子**：热方程用 $e^{-4\pi^2\xi^2 t}$（$\xi$ 的二次），Laplace 方程用 $e^{-2\pi|\xi|y}$（$\xi$ 的一次，含绝对值）。绝对值来自"$y\to\infty$ 有界"的边界选择。
+- **以为热核与 Poisson 核是同一对象**：前者是 Gauss 型，后者是有理型；它们分别是 $\partial_t$ 与 $\partial_y$ 方程的解核。
+- **忽略光滑化**：热方程在 $t>0$ 时解无限光滑，这是核的整函数性带来的，不是初值的性质。
+- **忘记逼近恒等的归一**：两个核的积分都是 $1$，这是 $u\to f$ 的关键。
+
+**第八，** 频率空间为什么把问题变简单。热方程 $\partial_tu=\partial_x^2u$ 在 Fourier 变换下变成
+$$\partial_t\hat u(\xi)=-4\pi^2\xi^2\hat u(\xi),$$
+这是一个**关于每个频率 $\xi$ 独立的一阶常微分方程**，解为 $\hat u(\xi,t)=\hat f(\xi)e^{-4\pi^2\xi^2 t}$。**"偏微分方程变成常微分方程"的实质是"一个耦合的偏微分方程变成一族互不相干的常微分方程"**——空间上的耦合被频率标签完全解码了。物理上这是"用波函数叠加来解扩散"的表述。
+
+**第九，** 热核的五个性质各有什么用。正性 $H_t>0$ 保证解是初值的正线性组合（无振荡）；归一 $\int H_t=1$ 保证常值初值保持不变；半群 $H_t*H_s=H_{t+s}$ 保证分步求解等价于一步；逼近恒等 $H_t\to\delta$ 保证 $t\to0$ 时回到初值；光滑化 $H_t*f$ 比 $f$ 光滑。**这五条恰好是把"热方程的物理解"翻译成"数学上要验证的性质"的完整清单**——每一条都对应一个可观测的物理事实。
+
+**第十，** Laplace 方程的相似图景。Laplace 方程 $\partial_x^2u+\partial_y^2u=0$ 在二维可以用**复分析**处理：若 $u$ 是调和函数，则存在全纯的复势 $F=\varphi+i\psi$（$u$ 是它的实部或虚部），于是调和性被"一维化"了——复函数的全纯性恰好编码了 Cauchy–Riemann 方程。**这与 Fourier 方法形成有趣的对照：Fourier 把偏微分方程在频率上对角化，复分析把二维问题降为一维的全纯性。** 两者的共同点是"找到使方程解耦的结构"。
+
+## 示例
+
+**例 1（计算型：解热方程初值问题）** 解 $\partial_t u=\partial_x^2 u$，$u(x,0)=f(x)=\chi_{[-1,1]}(x)$，写出 $t>0$ 时的表达式。
+
+解答：由定理 1，
+$$u(x,t)=\int_{-\infty}^{\infty}H_t(x-y)f(y)\,dy=\int_{-1}^{1}\frac{1}{\sqrt{4\pi t}}e^{-(x-y)^2/(4t)}\,dy.$$
+作替换 $z=(x-y)/\sqrt{4t}$，则 $dy=-\sqrt{4t}\,dz$，得
+$$u(x,t)=\frac{1}{\sqrt\pi}\int_{(x-1)/\sqrt{4t}}^{(x+1)/\sqrt{4t}}e^{-z^2}\,dz=\frac12\left[\operatorname{erf}\!\left(\frac{x+1}{2\sqrt t}\right)-\operatorname{erf}\!\left(\frac{x-1}{2\sqrt t}\right)\right].$$
+当 $t\to0^+$，积分区间收缩，$u\to\chi_{[-1,1]}$；当 $t\to\infty$，$u\to0$（总热量守恒但弥散到无穷）。
+
+**例 2（计算型：上半平面 Dirichlet 问题）** 解上半平面 Laplace 方程，边界值 $f(x)=\chi_{[-1,1]}(x)$。
+
+解答：
+$$u(x,y)=\int_{-1}^{1}\frac{1}{\pi}\frac{y}{(x-\xi)^2+y^2}\,d\xi.$$
+作替换 $\xi=x+y\tan\theta$（$d\xi=y\sec^2\theta\,d\theta$，且 $(x-\xi)^2+y^2=y^2\sec^2\theta$）：
+$$u(x,y)=\frac{1}{\pi}\int_{\theta_1}^{\theta_2}d\theta=\frac{\theta_2-\theta_1}{\pi},$$
+其中 $\theta_1=\arctan\dfrac{-1-x}{y}$，$\theta_2=\arctan\dfrac{1-x}{y}$。即 $u$ 等于从点 $(x,y)$ 看向区间 $[-1,1]$ 的**张角除以 $\pi$**。这正是调和函数的"视角"几何解释：$u$ 是边界上的调和测度。$y\to0^+$ 时，张角在 $|x|<1$ 内趋于 $\pi$、在 $|x|>1$ 内趋于 $0$，故 $u\to f$。
+
+**例 3（概念辨析型：热核与 Poisson 核的关系）** 说明热核的半群性质，并比较热核与 Poisson 核的乘子。
+
+解答：热核半群 $H_t*H_s=H_{t+s}$ 由乘子相乘
+$$e^{-4\pi^2\xi^2t}\cdot e^{-4\pi^2\xi^2s}=e^{-4\pi^2\xi^2(t+s)}$$
+保证，体现"先演化 $t$ 再演化 $s$ 等于一次演化 $t+s$"。若把 $t$ 换成 $iy$（虚时间），乘子变为 $e^{-4\pi^2\xi^2 iy}=e^{-2\pi i(2\pi\xi^2 y)}$，对应自由粒子的 Schrödinger 方程演化核。Poisson 核则对应 $e^{-2\pi|\xi|y}$，是"分数阶扩散"的解核。**辨析要点**：热核是"二次乘子"，Poisson 核是"一次（带绝对值）乘子"，二者分别是 $\partial_t=\partial_x^2$ 与 $\Delta=0$ 的基本解。
+
+**例 4（应用型：圆盘上的调和函数）** 用 Poisson 核求解单位圆盘 Dirichlet 问题，边界值 $f(e^{i\phi})=\cos\phi$。
+
+解答：由定理 3，
+$$u(re^{i\theta})=\frac{1}{2\pi}\int_{-\pi}^{\pi}\frac{1-r^2}{1-2r\cos(\theta-\phi)+r^2}\cos\phi\,d\phi.$$
+用 Poisson 核的 Fourier 展开
+$$\frac{1-r^2}{1-2r\cos\alpha+r^2}=1+2\sum_{n\ge1}r^n\cos n\alpha,$$
+代入得
+$$u(re^{i\theta})=\frac{1}{2\pi}\int_{-\pi}^{\pi}\Big(1+2\sum_{n\ge1}r^n\cos n(\theta-\phi)\Big)\cos\phi\,d\phi.$$
+由三角函数的正交性，只有 $n=1$ 项存活，且 $\dfrac{1}{\pi}\int_{-\pi}^{\pi}\cos(\theta-\phi)\cos\phi\,d\phi=\cos\theta$。故
+$$u(re^{i\theta})=r\cos\theta.$$
+即解为 $u(x,y)=x$（其中 $x=r\cos\theta$），它是调和函数且在边界上等于 $\cos\theta$。这与"调和函数由边界值唯一确定"一致，也说明 Poisson 核展开式是求解的实用工具。
+
+## 要点小结
+
+对照本单元的学习目标：
+
+1. **核心方法**：Fourier 变换把 $\partial_x^2$ 变成乘 $-4\pi^2\xi^2$，从而把偏微分方程化为频率空间的常微分方程。
+2. **热方程**：$\hat u(\xi,t)=\hat f(\xi)e^{-4\pi^2\xi^2 t}$，解为 $u=H_t*f$；热核 $H_t=\dfrac{1}{\sqrt{4\pi t}}e^{-x^2/(4t)}$ 具有正性、归一、半群、逼近恒等与光滑化性质。
+3. **Laplace 方程**：上半平面解为 $u=P_y*f$，$\hat u(\xi,y)=\hat f(\xi)e^{-2\pi|\xi|y}$；Poisson 核 $P_y(x)=\dfrac1\pi\dfrac{y}{x^2+y^2}$。圆盘上的解由 Poisson 核展开求得，其核心是 Cauchy 核的实部。
+4. **复分析的角色**：核函数的变换由围道积分算出，光滑化与解析性由整函数性保证，"调和等于全纯之实部"把两个方程统一起来。
+
+本章从 Fourier 变换的定义与性质出发，经反演与 Parseval、Paley–Wiener、Poisson 求和，走到 Theta 与 Zeta 的函数方程，最后落到热方程与 Laplace 方程。**"把频率视为复变量"这一招贯穿始终**：一旦允许频率取复值，Fourier 分析就变成整函数与围道积分的舞台。
+
+## 习题与练习
+
+下面的练习不给出答案，请先独立完成，再对照要点自查。
+
+**练习 1（计算）** 由 $\widehat{\partial_x^2u}=-4\pi^2\xi^2\hat u$ 推出 $\hat u(\xi,t)=\hat f(\xi)e^{-4\pi^2\xi^2 t}$，并写出 $u(x,t)=\int\hat f(\xi)e^{-4\pi^2\xi^2 t}e^{2\pi ix\xi}d\xi$。
+
+**练习 2（计算）** 验证热核的归一性 $\int_{-\infty}^{\infty}\frac1{\sqrt{4\pi t}}e^{-x^2/(4t)}dx=1$；并验证 $H_t*H_s=H_{t+s}$（用 Fourier 变换）。
+
+**练习 3（辨析）** 说明"偏微分方程变成一族常微分方程"的实质：空间上的耦合去了哪里。
+
+**练习 4（辨析）** 解释热核的正性与归一性分别排除了什么（振荡解、常值初值被改变）。
+
+**练习 5（应用）** 说明复分析方法与 Fourier 方法解二维问题的共同点与不同点：各自找到了什么"解耦结构"。
+
+**自查要点**
+- 频率空间把偏微分方程变成一族互不相干的常微分方程，耦合被频率标签解码。
+- 热核五性质（正性、归一、半群、逼近恒等、光滑化）逐条对应可观测的物理事实。
+- Laplace 方程用复分析时被 Cauchy–Riemann 方程一维化。
+- Fourier 与复分析是两条不同的解耦路径，共同点是"找到使方程解耦的结构"。
+- 半群性质是分步求解等价于一步的数学保证。

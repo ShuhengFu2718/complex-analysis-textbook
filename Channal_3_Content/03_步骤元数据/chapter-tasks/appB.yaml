@@ -1,0 +1,99 @@
+# Channel 3 · 章节任务清单 · appB　单连通性与 Jordan 曲线定理（阅读材料）
+#
+# 本文件是本章「一个学习任务 + 若干证明任务」的唯一事实源。
+# 字段与校验规则见 00_生产规范/章节任务清单规范.md。
+# proofTasks[].stepId 必须命中 proof-ir，entryId 必须命中 proof-ir 条目，unitId 必须命中教材单元索引。
+
+chapterKey: appB
+title: 单连通性与 Jordan 曲线定理（阅读材料）
+studyTask:
+  taskId: appB-study
+  title: 本章教材精读
+  summary: 作为第 3、4 章的理论补注，系统给出单连通性的等价刻画、绕数的整数性与留数统一、Jordan 曲线定理的结构，以及 Cauchy 定理的一般形式与留数定理的统一图景。
+  unitIds:
+    - appB-u01
+    - appB-u02
+    - appB-u03
+    - appB-u04
+    - appB-u05
+proofTasks:
+  - order: 1
+    stepId: appb-simply-01
+    entryId: appb-simply-connected
+    unitId: appB-u01
+    title: 说明单连通性的补集刻画及其几何含义
+    difficulty: 3
+    noQuiz: true
+    layer: L1
+  - order: 2
+    stepId: appb-simply-02
+    entryId: appb-simply-connected
+    unitId: appB-u01
+    title: 说明单连通性的逐点等价刻画与常用判别法
+    difficulty: 3
+    noQuiz: true
+    layer: L1
+  - order: 3
+    stepId: appb-winding-01
+    entryId: appb-winding
+    unitId: appB-u02
+    title: 说明指数映射如何给出绕数的整数性
+    difficulty: 4
+    noQuiz: true
+    layer: L1
+  - order: 4
+    stepId: appb-winding-02
+    entryId: appb-winding
+    unitId: appB-u02
+    title: 说明绕数在曲线与点的变动中如何变化
+    difficulty: 4
+    noQuiz: true
+    layer: L1
+  - order: 5
+    stepId: appb-jordan-01
+    entryId: appb-jordan
+    unitId: appB-u03
+    title: 说明 Jordan 曲线定理的结论及其两个分支的特征
+    difficulty: 5
+    noQuiz: true
+    layer: L1
+  - order: 6
+    stepId: appb-jordan-02
+    entryId: appb-jordan
+    unitId: appB-u03
+    title: 说明 Jordan 曲线定理的证明思路与它为什么在复分析中显得"重"
+    difficulty: 5
+    noQuiz: true
+    layer: L2
+  - order: 7
+    stepId: appb-cauchy-01
+    entryId: appb-cauchy-general
+    unitId: appB-u04
+    title: 说明 Cauchy 积分定理在任意闭曲线形式下的内容与它和单连通的关系
+    difficulty: 3
+    noQuiz: true
+    layer: L2
+  - order: 8
+    stepId: appb-cauchy-02
+    entryId: appb-cauchy-general
+    unitId: appB-u04
+    title: 说明原函数存在与单连通性的等价性
+    difficulty: 3
+    noQuiz: true
+    layer: L2
+  - order: 9
+    stepId: appb-residue-01
+    entryId: appb-residue-jordan
+    unitId: appB-u05
+    title: 说明 Jordan 定理如何在留数定理的证明中发挥作用
+    difficulty: 3
+    noQuiz: true
+    layer: L2
+  - order: 10
+    stepId: appb-residue-02
+    entryId: appb-residue-jordan
+    unitId: appB-u05
+    title: 说明辐角原理的计数解释及其与绕数的统一
+    difficulty: 3
+    noQuiz: true
+    layer: L2

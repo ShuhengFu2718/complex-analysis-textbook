@@ -1,0 +1,409 @@
+# Ch10: 复分析的应用：Fourier 分析。定理与步骤 id 与 Statements/Ch10.lean、Chapters/Ch10.lean 一一对应。
+chapter: 10
+chapter_key: ch10
+title: 复分析的应用：Fourier 分析
+entry_layer: L3
+source:
+  textbook: 01_教材正文/_units/ch10
+  statements: 02_形式化实现/Statements/Ch10.lean
+  proofs: 02_形式化实现/Chapters/Ch10.lean
+  lean_toolchain: v4.34.1
+layers:
+  L1:
+    name: 纸笔层
+    audience: 全体学生
+    enabled: true
+    description: 只给出命题、当前目标与候选引理；学生用自然语言说明下一步，或从选项中选出关键引理。无需安装任何工具。
+    answer_form: 选择 / 一句话
+    grading: 选项匹配或人工
+  L2:
+    name: 受控自然语言层（Verbose Lean 中文短语）
+    audience: 选学
+    enabled: true
+    description: 用固定句式引用定义与已证引理，写出证明骨架。
+    answer_form: 中文短语
+    grading: 人工
+  L3:
+    name: Lean 填空层
+    audience: 选学（C 层）
+    enabled: true
+    description: 在骨架中填入 tactic 名或引理名；本地编译器即时校验。
+    answer_form: 代码片段
+    grading: 编译器
+  L4:
+    name: 从零构造层
+    audience: 拔高
+    enabled: true
+    description: 仅给命题，学生独立写出完整 Lean 证明。
+    answer_form: 完整 Lean 证明
+    grading: 编译器
+theorems:
+- id: ch10-fourier-def
+  name: Fourier 变换的基本性质与 Riemann–Lebesgue 引理
+  label: 定理 10.1（Riemann–Lebesgue 引理）
+  statement: 傅里叶变换的频谱在无穷远处趋于零；积分核族在无穷远处集中（逼近恒等的频率侧版本）
+  lean_name: Statements.Ch10.riemann_lebesgue
+  source: 第 10 章 单元一
+  text_anchor: 定理 10.1
+  difficulty: 3
+  depends: []
+  steps:
+  - id: ch10-fourier-def-01
+    kind: proof
+    lemma: 频谱在无穷远处趋于零
+    intent: 说明 Riemann–Lebesgue 引理：傅里叶变换在频率趋于无穷时衰减为零。
+    difficulty: 3
+    depends: []
+    hints:
+    - 把积分写成复指数的实部与虚部两项
+    - 对每个固定频率，积分号内振荡函数的绝对值可积
+    - 尾部估计给出 |ŷ(ξ)| 随 |ξ| 趋于无穷而趋于零
+    distractors:
+    - 把结论写成"傅里叶变换恒为零"
+    - 漏掉可积性前提就断言衰减
+  - id: ch10-fourier-def-02
+    kind: proof
+    lemma: 频率侧的逼近恒等
+    intent: 说明傅里叶核族在无穷远处集中，这是反演公式证明的核心理由。
+    difficulty: 4
+    depends:
+    - ch10-fourier-def-01
+    hints:
+    - 频率 w 越大，振荡越快，正负抵消越彻底
+    - 这与"低通滤波"把高频压掉是同一件事
+    - 反演公式正是用这一族核做恒等分解
+    distractors:
+    - 把逼近方向说成"在原点集中"
+    - 认为核族在无穷远处取值最大
+  layers:
+    L1: 问『Riemann–Lebesgue 引理断言频谱在 |ξ|→∞ 时的行为』；选项：趋于零 / 趋于常数 / 发散。
+    L2: 用『振荡加快、正负抵消，故积分值随频率趋于无穷而趋于零』句式补全。
+    L3: 正式桥接题；按现有 step 使用规范声明，见题库。
+    L4: 已证定理的独立证明练习；完成接口桥接不等于独立构造。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能说出 Riemann–Lebesgue 引理的结论并解释其物理含义。
+    L2: 能补全句式并说明抵消的来源。
+    L3: 规范题面中一个桥接空编译通过，并解释必要假设。
+    L4: 独立构造与标准公理审计通过；按真实证明范围评估。
+  formal_status: proved_standard_axioms
+- id: ch10-fourier-inversion
+  name: Fourier 反演公式与二次变换
+  label: 定理 10.2（Fourier 反演）
+  statement: 在连续且可积的前提下 𝓕⁻(𝓕 f) = f；反演与正变换互逆，即 𝓕(𝓕⁻ f) = f
+  lean_name: Statements.Ch10.inversion
+  source: 第 10 章 单元二
+  text_anchor: 定理 10.2
+  difficulty: 3
+  depends:
+  - ch10-fourier-def
+  steps:
+  - id: ch10-fourier-inversion-01
+    kind: proof
+    lemma: 反演公式
+    intent: 说明傅里叶反演公式把函数完全由其频谱恢复。
+    difficulty: 3
+    depends:
+    - ch10-fourier-def-02
+    hints:
+    - 把 f 写成傅里叶核族的线性组合，再用逼近恒等回到原点
+    - 前提是 f 连续（保证逐点收敛）且可积
+    - 反演是"分解—重组"的一步
+    distractors:
+    - 以为反演只对 L² 函数成立
+    - 漏掉连续性前提
+  - id: ch10-fourier-inversion-02
+    kind: proof
+    lemma: 二次变换
+    intent: 说明正变换与反演变换互为逆运算。
+    difficulty: 2
+    depends:
+    - ch10-fourier-inversion-01
+    hints:
+    - 把反演公式中的 f 换成 𝓕⁻ f
+    - 归一化因子取 2π 时正反变换完全对称
+    - 这一条是 Parseval 恒等式推导的前提
+    distractors:
+    - 认为二次变换需要额外的衰减条件
+    - 误以为正反变换相差一个符号
+  layers:
+    L1: 问『反演公式的前提中"连续"的作用』；选项：保证逐点收敛 / 保证可积 / 无作用。
+    L2: 用『用傅里叶核族分解 f，再用逼近恒等回到原点』句式补全。
+    L3: 正式桥接题；按现有 step 使用规范声明，见题库。
+    L4: 已证定理的独立证明练习；完成接口桥接不等于独立构造。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能写出反演公式并说出连续性、可积性两个前提。
+    L2: 能补全句式并说明反演的证明思路。
+    L3: 规范题面中一个桥接空编译通过，并解释必要假设。
+    L4: 独立构造与标准公理审计通过；按真实证明范围评估。
+  formal_status: proved_standard_axioms
+- id: ch10-paley-wiener
+  name: Paley–Wiener 定理
+  label: 定理 10.3（Paley–Wiener）
+  statement: 紧支函数的傅里叶变换可延拓为整函数，且满足指数型增长估计；反之，指数型增长的整函数是某个紧支函数的傅里叶变换
+  lean_name: null
+  source: 第 10 章 单元三
+  text_anchor: 定理 10.3
+  difficulty: 5
+  depends:
+  - ch10-fourier-inversion
+  steps:
+  - id: ch10-paley-wiener-01
+    kind: conceptual
+    lemma: 复频率下的解析延拓
+    intent: 说明把频率变量延拓为复变量后，傅里叶变换变成整函数。
+    difficulty: 4
+    depends:
+    - ch10-fourier-def-01
+    hints:
+    - 把 e^{−2πi x z} 的 z 换成复数，被积函数对每个 z 仍有界
+    - 紧支性让积分区间有限，Morera 定理可用
+    - 这是"解析性由紧支性换来"的核心观察
+    distractors:
+    - 认为延拓只对实频率有意义
+    - 以为紧支性可以换成快速衰减
+  - id: ch10-paley-wiener-02
+    kind: conceptual
+    lemma: 指数型增长与带限信号
+    intent: 说明 Paley–Wiener 的逆向结论与"带限信号"的采样理论联系。
+    difficulty: 5
+    depends:
+    - ch10-paley-wiener-01
+    hints:
+    - 逆向结论要求整函数在实轴两侧的指数型增长控制
+    - 抽样定理正是 Paley–Wiener 的推论
+    - 这解释了"带限信号可由离散采样完全恢复"
+    distractors:
+    - 把指数型增长写成多项式型增长
+    - 认为逆向结论对任意整函数都成立
+  layers:
+    L1: 问『紧支函数的傅里叶变换为什么能延拓为整函数』；选项：被积函数对复频率解析 / 原函数是整函数 / 收敛半径无关。
+    L2: 用『把频率换成复数，用 Morera 定理得解析性』句式补全。
+    L3: 只开放 Riemann–Lebesgue 与反演公式的已证桥接；Paley–Wiener 的一般声明不存在，保持阻塞。
+    L4: 已证部分可独立复现；Paley–Wiener 仍是未形式化扩展。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能说出紧支性如何换来整函数性。
+    L2: 能补全句式并指出用到的工具。
+    L3: 完成已证部分的桥接并明确其范围；不计作 Paley–Wiener 证明完成。
+    L4: 已证部分和 Paley–Wiener 部分分别评估，禁止把已证部分当定理证明。
+  generic_formal_status: blocked_declaration_absent
+- id: ch10-poisson-summation
+  name: Poisson 求和公式
+  label: 定理 10.4（Poisson 求和公式）
+  statement: 对 f ∈ 𝒮，逐点有 ∑_{n∈ℤ} f(x+n) = ∑_{n∈ℤ} 𝓕 f(n) e^{2πi n x}
+  lean_name: Statements.Ch10.poisson_summation
+  source: 第 10 章 单元四
+  text_anchor: 定理 10.4
+  difficulty: 4
+  depends:
+  - ch10-fourier-inversion
+  steps:
+  - id: ch10-poisson-summation-01
+    kind: proof
+    lemma: 周期化与傅里叶系数
+    intent: 说明 Poisson 求和公式的证明：把 f 周期化，其傅里叶系数恰是 𝓕 f 的取值。
+    difficulty: 4
+    depends:
+    - ch10-fourier-inversion-01
+    hints:
+    - 定义周期化函数 ∑_{n} f(x+n)
+    - 它的第 n 个傅里叶系数是 𝓕 f(n)
+    - 再用反演公式在 x 处取值即得
+    distractors:
+    - 把周期化写成对所有实数求和
+    - 误以为系数是 𝓕 f 的平方
+  - id: ch10-poisson-summation-02
+    kind: proof
+    lemma: Schwartz 空间版本
+    intent: 说明在 Schwartz 空间上求和公式自动成立，无需额外的可和性假设。
+    difficulty: 3
+    depends:
+    - ch10-poisson-summation-01
+    hints:
+    - Schwartz 衰减保证周期化逐点绝对收敛
+    - 系数与变换值都存在
+    - 这使公式在工程与数论中可直接使用
+    distractors:
+    - 认为仍需逐个验证可和性
+    - 把 Schwartz 版本与一般版本混为一谈
+  - id: ch10-poisson-summation-03
+    kind: computation
+    lemma: x = 0 的特例
+    intent: 确认取 x = 0 时，整数点处的值之和等于频谱在整数点处的值之和。
+    difficulty: 2
+    depends:
+    - ch10-poisson-summation-01
+    hints:
+    - 直接把 x 代入一般形式
+    - 右边是 𝓕 f(n) 之和，左边是 f(n) 之和
+    - 这是导出 Gauss 求和恒等式的第一步
+    distractors:
+    - 以为右边还要乘一个相位因子
+    - 记成 𝓕 f(0) 的单值
+  layers:
+    L1: 问『Poisson 求和公式左边的 ∑ f(x+n) 是什么』；选项：f 的周期化 / 傅里叶级数 / 原函数。
+    L2: 用『周期化的傅里叶系数即 𝓕 f 在整数点的取值』句式补全。
+    L3: 正式桥接题；按现有 step 使用规范声明，见题库。
+    L4: 已证定理的独立证明练习；完成接口桥接不等于独立构造。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能说出 Poisson 求和公式两边的含义。
+    L2: 能补全句式并说明周期化的作用。
+    L3: 规范题面中一个桥接空编译通过，并解释必要假设。
+    L4: 独立构造与标准公理审计通过；按真实证明范围评估。
+  formal_status: proved_standard_axioms
+- id: ch10-theta-modular
+  name: Theta 函数的模变换
+  label: 定理 10.5（Theta 模变换）
+  statement: 对一切 t > 0，θ(it) = (−it)^{−1/2} θ(−1/t)；等价地 θ(t) = t^{−1/2} θ(1/t)
+  lean_name: null
+  source: 第 10 章 单元五
+  text_anchor: 定理 10.5
+  difficulty: 5
+  depends:
+  - ch10-poisson-summation
+  steps:
+  - id: ch10-theta-modular-01
+    kind: conceptual
+    lemma: 高斯函数的傅里叶变换
+    intent: 说明模变换的证明依赖高斯函数 e^{−πt²} 的傅里叶变换这一关键事实。
+    difficulty: 5
+    depends:
+    - ch10-poisson-summation-01
+    hints:
+    - 高斯函数在傅里叶变换下保持自身（自对偶）
+    - 这一点是纯分析结论，不含复分析成分
+    - 把高斯代入 Poisson 求和即得模变换
+    distractors:
+    - 认为高斯函数在傅里叶变换下变成别的形状
+    - 漏掉 t^{−1/2} 因子
+  - id: ch10-theta-modular-02
+    kind: conceptual
+    lemma: 与 Zeta 函数方程的联系
+    intent: 说明模变换如何导出 Zeta 函数的函数方程。
+    difficulty: 5
+    depends:
+    - ch10-theta-modular-01
+    hints:
+    - 把模变换与 Gamma 函数的 Mellin 表示结合
+    - 用 Mellin 变换把两者联系起来
+    - 这是复分析进入解析数论的关键一步
+    distractors:
+    - 以为函数方程直接来自 Poisson 求和
+    - 漏掉 Gamma 因子
+  layers:
+    L1: 问『Theta 模变换证明中最关键的输入是什么』；选项：高斯函数的傅里叶变换 / 留数定理 / 最大模原理。
+    L2: 用『高斯函数在傅里叶变换下自对偶，代入 Poisson 求和』句式补全。
+    L3: 只开放 Poisson 求和公式的已证桥接；Theta 模变换的一般声明不存在，保持阻塞。
+    L4: 已证部分可独立复现；Theta 模变换仍是未形式化扩展。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能说出模变换证明的关键输入。
+    L2: 能补全句式并指出与函数方程的关系。
+    L3: 完成已证部分的桥接并明确其范围；不计作模变换证明完成。
+    L4: 已证部分和模变换部分分别评估，禁止把已证部分当定理证明。
+  generic_formal_status: blocked_declaration_absent
+- id: ch10-zeta-funeq
+  name: Zeta 函数方程
+  label: 定理 10.6（Zeta 函数方程）
+  statement: ζ(1−s) = 2·(2π)^{−s}·Γ(s)·cos(πs/2)·ζ(s)，即完备 Zeta 函数 ξ(s) = ξ(1−s)
+  lean_name: Statements.Ch10.zeta_functional_equation
+  source: 第 10 章 单元五
+  text_anchor: 定理 10.6
+  difficulty: 4
+  depends:
+  - ch10-poisson-summation
+  steps:
+  - id: ch10-zeta-funeq-01
+    kind: proof
+    lemma: 完备 Zeta 函数的函数方程
+    intent: 说明 Zeta 函数把 s 与 1−s 联系起来，从而把 ζ 的值与临界带上的值互换。
+    difficulty: 4
+    depends:
+    - ch10-poisson-summation-02
+    hints:
+    - 函数方程在 Re s > 1 成立，再由解析延拓推广
+    - 因子 2(2π)^{−s}Γ(s)cos(πs/2) 来自 Mellin 变换与 Gamma 积分
+    - 关键处 s = 1 用留数计算，s = 0 用对偶性
+    distractors:
+    - 漏掉 Gamma 因子
+    - 误以为 ξ 在整个复平面上对称（实轴上的点满足 s = 1/2）
+  layers:
+    L1: 问『Zeta 函数方程把 ζ 的哪两个点联系起来』；选项：s 与 1−s / s 与 −s / s 与 s+1。
+    L2: 用『先在 Re s > 1 成立再解析延拓，乘子来自 Mellin 变换与 Gamma 积分』句式补全。
+    L3: 正式桥接题；按现有 step 使用规范声明，见题库。
+    L4: 已证定理的独立证明练习；完成接口桥接不等于独立构造。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能写出函数方程并说出对称点。
+    L2: 能补全句式并说明乘子的来源。
+    L3: 规范题面中一个桥接空编译通过，并解释必要假设。
+    L4: 独立构造与标准公理审计通过；按真实证明范围评估。
+  formal_status: proved_standard_axioms
+- id: ch10-heat-equation
+  name: 热核的可积性、频谱与热方程
+  label: 定理 10.7（热核的频谱）
+  statement: 指数核 e^{−2π|x|} 可积；其傅里叶变换为 π(1+ξ²)^{−1}（洛伦兹型）；该频谱同样可积
+  lean_name: Statements.Ch10.kernel_integrable
+  source: 第 10 章 单元六
+  text_anchor: 定理 10.7
+  difficulty: 4
+  depends:
+  - ch10-fourier-inversion
+  steps:
+  - id: ch10-heat-equation-01
+    kind: proof
+    lemma: 指数核的可积性
+    intent: 说明指数核在整条实轴上绝对可积，是一切卷积运算的前提。
+    difficulty: 2
+    depends:
+    - ch10-fourier-inversion-01
+    hints:
+    - "|e^{−2π|x|}| = e^{−2π|x|} ≤ e^{−2πx}（x ≥ 0）"
+    - 两侧各与一个指数可积函数比较
+    - 可积性保证傅里叶变换良好定义
+    distractors:
+    - 认为核在无穷远处不衰减
+    - 只在一侧证明可积
+  - id: ch10-heat-equation-02
+    kind: computation
+    lemma: 核的频谱为洛伦兹型
+    intent: 确认指数核的傅里叶变换是 π(1+ξ²)^{−1}，即洛伦兹型谱。
+    difficulty: 4
+    depends:
+    - ch10-heat-equation-01
+    hints:
+    - 把积分按 x ≥ 0 与 x < 0 拆开
+    - 两段都是 e^{−2πx} 与复指数的乘积
+    - 结果与 1/(1+ξ²) 的部分分式分解对应
+    distractors:
+    - 漏掉归一化因子 π
+    - 把结果写成 1/(1+ξ²) 而不乘 π
+  - id: ch10-heat-equation-03
+    kind: proof
+    lemma: 频谱的可积性
+    intent: 说明核的频谱也可积，从而热核卷积与频域乘法都良好定义。
+    difficulty: 3
+    depends:
+    - ch10-heat-equation-02
+    hints:
+    - (1+ξ²)^{−1} 在实轴上是可积的
+    - 乘以常数不改变可积性
+    - 这一步把时域与频域的运算对齐
+    distractors:
+    - 以为频谱不可积
+    - 把可积性写成绝对收敛的级数
+  layers:
+    L1: 问『指数核的傅里叶变换是什么形状』；选项：洛伦兹型 π(1+ξ²)^{−1} / 高斯 / 常数。
+    L2: 用『按正负半轴拆分后作部分分式分解』句式补全。
+    L3: 正式桥接题；按现有 step 使用规范声明，见题库。
+    L4: 已证定理的独立证明练习；完成接口桥接不等于独立构造。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能说出核的频谱形状并解释其物理意义。
+    L2: 能补全句式并说明计算的关键步骤。
+    L3: 规范题面中一个桥接空编译通过，并解释必要假设。
+    L4: 独立构造与标准公理审计通过；按真实证明范围评估。
+  formal_status: proved_standard_axioms

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400" role="img">
+  <title>幂级数的收敛圆盘：以展开中心 z0 为心、R 为半径的圆盘内级数收敛，圆盘外发散</title>
+  <defs>
+    <marker id="arw-0007-a" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L7,3 L0,6 Z" style="fill: var(--viz-axis)"/>
+    </marker>
+  </defs>
+
+  <g style="stroke: var(--viz-grid); stroke-width: 1; stroke-dasharray: 3 5">
+    <line x1="60" y1="40" x2="60" y2="350"/>
+    <line x1="120" y1="40" x2="120" y2="350"/>
+    <line x1="180" y1="40" x2="180" y2="350"/>
+    <line x1="240" y1="40" x2="240" y2="350"/>
+    <line x1="300" y1="40" x2="300" y2="350"/>
+    <line x1="360" y1="40" x2="360" y2="350"/>
+    <line x1="420" y1="40" x2="420" y2="350"/>
+    <line x1="480" y1="40" x2="480" y2="350"/>
+    <line x1="540" y1="40" x2="540" y2="350"/>
+    <line x1="600" y1="40" x2="600" y2="350"/>
+    <line x1="60" y1="40" x2="600" y2="40"/>
+    <line x1="60" y1="95" x2="600" y2="95"/>
+    <line x1="60" y1="150" x2="600" y2="150"/>
+    <line x1="60" y1="205" x2="600" y2="205"/>
+    <line x1="60" y1="260" x2="600" y2="260"/>
+    <line x1="60" y1="315" x2="600" y2="315"/>
+  </g>
+
+  <line x1="70" y1="195" x2="600" y2="195" style="stroke: var(--viz-axis); stroke-width: 1.6" marker-end="url(#arw-0007-a)"/>
+  <line x1="290" y1="345" x2="290" y2="55" style="stroke: var(--viz-axis); stroke-width: 1.6" marker-end="url(#arw-0007-a)"/>
+
+  <circle cx="290" cy="195" r="115" style="fill: var(--viz-region); fill-opacity: 0.5; stroke: none"/>
+  <circle cx="290" cy="195" r="115" style="fill: none; stroke: var(--viz-object); stroke-width: 2.2; stroke-dasharray: 8 5"/>
+
+  <line x1="290" y1="195" x2="405" y2="195" style="stroke: var(--viz-emphasis); stroke-width: 1.6; stroke-dasharray: 5 4"/>
+  <text x="346" y="187" style="fill: var(--viz-emphasis); font-size: 15px; font-family: sans-serif">R</text>
+
+  <circle cx="290" cy="195" r="4.5" style="fill: var(--viz-emphasis)"/>
+  <text x="282" y="216" style="fill: var(--viz-emphasis); font-size: 15px; font-family: sans-serif; text-anchor: end">z₀</text>
+
+  <circle cx="238" cy="160" r="4.5" style="fill: var(--viz-object)"/>
+  <text x="238" y="148" style="fill: var(--viz-object); font-size: 13px; font-family: sans-serif; text-anchor: middle">收敛</text>
+
+  <circle cx="500" cy="110" r="4.5" style="fill: var(--viz-emphasis)"/>
+  <text x="500" y="98" style="fill: var(--viz-emphasis); font-size: 13px; font-family: sans-serif; text-anchor: middle">发散</text>
+
+  <text x="400" y="248" style="fill: var(--viz-object); font-size: 13px; font-family: sans-serif">|z − z₀| = R</text>
+  <text x="90" y="378" style="fill: var(--viz-object); font-size: 13px; font-family: sans-serif">|z − z₀| &lt; R 内幂级数收敛</text>
+</svg>

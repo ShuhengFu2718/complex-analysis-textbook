@@ -1,0 +1,852 @@
+---
+title: "第 5 章　幂级数、Taylor 与 Laurent 展开"
+subtitle: "复分析形式化互动教程 · 核心层"
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    code-fold: true
+    html-math-method: mathjax
+  pdf:
+    documentclass: book
+    number-sections: true
+---
+
+# 第 5 章　幂级数、Taylor 与 Laurent 展开
+
+## 5.0 章首导航
+
+<!-- 模块 1：章首导航 -->
+
+**几何与物理全景。** 在第 4 章里，我们从 Cauchy 积分公式推导出一条惊人的结论：全纯函数在每一点附近都可以写成**幂级数（power series）**
+$$f(z)=\sum_{n=0}^{\infty}a_n(z-z_0)^n,\qquad a_n=\frac{f^{(n)}(z_0)}{n!}.$$
+这就是 **Taylor 展开（Taylor expansion）**——它把"全纯"从一条局部的复线性近似（第 2 章）升级为**无穷次可微 + 局部由多项式逼近**的强结构。
+
+但 Taylor 展开只在**一个圆盘**内收敛。如果 $f$ 在 $z_0$ 附近有奇点（比如 $f(z)=1/(z(z-1))$ 在 $z=0$ 处），圆盘半径就被最近的奇点卡住了。要描述**环形区域**（annulus）上的行为，我们需要把负幂次也放进来——这就是 **Laurent 展开（Laurent expansion）**：
+$$f(z)=\sum_{n=-\infty}^{\infty}a_n(z-z_0)^n=\underbrace{\sum_{n=0}^{\infty}a_n(z-z_0)^n}_{\text{解析部分}}+\underbrace{\sum_{n=1}^{\infty}\frac{a_{-n}}{(z-z_0)^n}}_{\text{主部（principal part）}}.$$
+
+**物理直觉先行。** 在物理中，Laurent 展开的**主部**刻画了响应函数的**奇点结构**：极点（pole）对应束缚态/共振，**留数（residue）**$a_{-1}$ 就是共振强度（第 6 章会系统计算）。例如，阻尼谐振子的响应函数
+$$G(\omega)=\frac{1}{\omega_0^2-\omega^2-i\gamma\omega}$$
+在复 $\omega$ 平面有两个极点 $\omega=\pm\sqrt{\omega_0^2-\gamma^2/4}-i\gamma/2$，它们的 Laurent 展开主部直接给出共振峰的位置与宽度。
+
+**本章问题引入。**
+- 幂级数 $\sum a_n(z-z_0)^n$ 在哪些 $z$ 上收敛？**收敛半径（radius of convergence）**$R$ 怎么算？
+- 为什么全纯函数的 Taylor 展开**必然**收敛到自身？（解析 ⇔ 局部 Taylor）
+- 全纯函数的**零点（zero）**为什么必然**孤立（isolated）**？为什么"在一个区域上恒为零"能推出"处处为零"？（**恒等定理（identity theorem）**）
+- Laurent 展开在**环域**上唯一存在，它如何把奇点分成**可去（removable）/极点（pole）/本质（essential）**三类？
+- 零点和极点的**阶（order）**怎么用 Laurent 系数定义？
+
+**学习目标（对应大纲 1.3 的 A/B/C 编号）。**
+
+- **A3（数学，必达）**：掌握收敛半径与 Cauchy–Hadamard 公式；理解幂级数逐项可导/可积；证明解析 ⇔ 局部 Taylor 展开；掌握零点孤立性与恒等定理；会写 Laurent 展开；会分类孤立奇点并判断阶数。
+- **B2（物理，必达）**：理解 Laurent 展开 = 响应函数奇点结构，极点 = 共振/束缚态；为第 6 章留数定理与第 9 章 Green 函数极点分析预埋物理图像。
+- **C0–C3（形式化，选学分层）**：读得懂本章证明骨架（C0，纸笔填空）；能用受控自然语言补全定理引用型证明（C1，B 层）；能用 `apply`/`exact`/`rw`/`calc` 等 tactic 补全 Lean 填空（C2，C 层）；能独立形式化一个小定理（C3，拔高）。
+
+**与前后章的衔接。**
+本章**承**第 4 章：Taylor 展开的系数公式 $a_n=f^{(n)}(z_0)/n!$ 来自第 4 章的高阶导数公式；零点孤立性依赖"全纯 ⇒ 局部 Taylor"。本章**启**第 6 章：留数 $\operatorname{Res}(f,z_0)=a_{-1}$ 就是 Laurent 系数的 $-1$ 次项，留数定理的证明直接依赖 Laurent 展开；第 6 章的辐角原理、Rouché 定理也建立在恒等定理之上。
+
+---
+
+## 5.1 正文论述
+
+<!-- 模块 2：正文论述 -->
+
+### 5.1.1 幂级数与收敛半径
+
+**定义 5.1（幂级数）。** 设 $z_0\in\mathbb{C}$，$\{a_n\}_{n=0}^{\infty}\subset\mathbb{C}$。形如
+$$\sum_{n=0}^{\infty}a_n(z-z_0)^n$$
+的级数称为以 $z_0$ 为中心的**幂级数**。当 $z=z_0$ 时级数和为 $a_0$（$n=0$ 项）；对 $z\neq z_0$，级数的收敛性由系数序列 $\{a_n\}$ 控制。
+
+**定理 5.1（收敛半径，Cauchy–Hadamard 公式）。** 对任意幂级数 $\sum_{n=0}^{\infty}a_n(z-z_0)^n$，存在 $R\in[0,\infty]$（称为**收敛半径**，radius of convergence），使得：
+1. 若 $|z-z_0|<R$，级数**绝对收敛**；
+2. 若 $|z-z_0|>R$，级数**发散**；
+3. $R$ 由 **Cauchy–Hadamard 公式**给出：
+$$\boxed{\;\frac{1}{R}=\limsup_{n\to\infty}|a_n|^{1/n}.\;}$$
+
+**证明骨架（填空 5.1）。** 固定 $z\neq z_0$，令 $w=|z-z_0|$。由根值判别法（实分析）：级数 $\sum |a_n|w^n$ 收敛当且仅当 $\limsup_{n\to\infty}(|a_n|w^n)^{1/n}<1$。
+把 $w$ 提出：$(|a_n|w^n)^{1/n}=w\cdot|a_n|^{1/n}$。令 $L=\limsup_{n\to\infty}|a_n|^{1/n}$（允许 $L=\infty$）。则
+- 当 $wL<1$（即 $w<1/L$）时，级数绝对收敛；
+- 当 $wL>1$（即 $w>1/L$）时，级数发散。
+令 $R=1/L$（约定 $1/0=\infty$，$1/\infty=0$），即得结论。$\square$
+
+> **填空 5.1〔L2〕**〔step `ch05-cauchy-hadamard-01`〕
+> 在根值判别法的步骤中，为什么必须用 $\limsup$（上极限）而非普通极限 $\lim$？
+> 若 $a_n=1$（$n$ 为偶数）、$a_n=2^n$（$n$ 为奇数），$\lim_{n\to\infty}|a_n|^{1/n}$ 是否存在？$\limsup_{n\to\infty}|a_n|^{1/n}$ 的值是多少？
+> ____
+> <details><summary>提示</summary>普通极限要求序列收敛到单一值；此时 $|a_n|^{1/n}$ 交替取 $1$（偶数项）与 $2$（奇数项），在 $1$ 与 $2$ 之间振荡，$\lim$ 不存在，但 $\limsup$ 取所有聚点的上确界，始终存在（此处 $\limsup=2$，对应收敛半径 $R=1/2$）。</details>
+
+**推论 5.1（收敛半径的比值公式）。** 若 $a_n\neq 0$ 且极限 $\lim_{n\to\infty}|a_{n+1}/a_n|=\rho$ 存在，则
+$$R=\frac{1}{\rho}=\lim_{n\to\infty}\left|\frac{a_n}{a_{n+1}}\right|.$$
+这是 Cauchy–Hadamard 在"比值判别法"下的实用版本，常用于具体计算。〔step `ch05-radius-ratio-01`〕
+
+### 5.1.2 幂级数的逐项可导与可积
+
+**定理 5.2（幂级数的解析性）。** 设幂级数 $f(z)=\sum_{n=0}^{\infty}a_n(z-z_0)^n$ 的收敛半径为 $R>0$。则：
+1. $f$ 在开圆盘 $D(z_0,R)$ 上**全纯**〔step `ch05-power-series-analytic-02`〕；
+2. $f$ 在 $D(z_0,R)$ 上可以**逐项求导**任意次：
+$$f^{(k)}(z)=\sum_{n=k}^{\infty}n(n-1)\cdots(n-k+1)\,a_n(z-z_0)^{n-k},\quad k\geq 1,$$
+且这些导数级数的收敛半径仍为 $R$〔step `ch05-power-series-analytic-03`〕；
+3. $f$ 在 $D(z_0,R)$ 内沿任意分段 $C^1$ 曲线可以**逐项积分**：
+$$\int_\gamma f(z)\,dz=\sum_{n=0}^{\infty}a_n\int_\gamma(z-z_0)^n\,dz,$$
+且右端级数在 $\gamma$ 上一致收敛。〔step `ch05-power-series-integral-01`〕
+
+**证明思路。** 对任意 $0<\rho<R$，再选 $\rho<q<R$。
+原级数在半径 $q$ 的点处绝对收敛，故数列 $|a_n|q^n$ 有界。
+对任意固定阶数 $k$，$n^k(\rho/q)^n$ 可和；由此可给导数级数在
+$\overline{D(z_0,\rho)}$ 上建立可和主控列，Weierstrass M-判别法保证一致收敛。
+逐项导数公式因此在收敛开圆盘内成立，系数为 $n(n-1)\cdots(n-k+1)a_n$。
+这里不假设边界级数 $\sum |a_n|R^n$ 收敛。
+积分时，有限 $C^1$ 曲线的像集紧含于圆盘，$\gamma'$ 在参数紧区间有界，
+同样的绝对主控允许交换含 $\gamma'$ 的围道积分与级数。$\square$
+
+**注 5.1（适用范围与复分析的刚性）。** 实幂级数和复幂级数都在收敛半径内部
+可以任意次逐项求导。例如 $\sum_{n\ge1}x^n/n^2$ 在实端点 $x=1$ 收敛，
+但导数级数在该端点发散；相同系数的复幂级数在 $z=1$ 也有同样的边界问题。
+这里要区分的是收敛开圆盘与边界。复分析额外的刚性在于：全纯性自动给出局部
+Taylor 展开与恒等定理等结论。这来自复可微的结构，并不是实数与复数上
+“一致收敛”这一定义有强弱差异。
+
+### 5.1.3 解析函数与 Taylor 展开
+
+**定义 5.2（解析函数）。** 设 $f$ 在开集 $\Omega$ 上定义。若对每个 $z_0\in\Omega$，存在 $r>0$ 使 $f$ 在 $D(z_0,r)$ 上等于一个收敛的幂级数
+$$f(z)=\sum_{n=0}^{\infty}a_n(z-z_0)^n,\quad z\in D(z_0,r),$$
+则称 $f$ 在 $\Omega$ 上**解析（analytic）**。
+
+在第 2 章里，"全纯（holomorphic）"与"解析"曾作为同义词使用。现在我们可以给出精确的等价关系：
+
+**定理 5.3（解析 ⇔ 局部 Taylor 展开）。** 设 $f$ 在开集 $\Omega$ 上全纯。则 $f$ 在 $\Omega$ 上解析，且对每个 $z_0\in\Omega$，其 Taylor 展开系数为
+$$a_n=\frac{f^{(n)}(z_0)}{n!},\quad n\geq 0,$$
+收敛半径 $R\geq\operatorname{dist}(z_0,\partial\Omega)$（即到 $\Omega$ 边界的距离）。
+反之，解析函数必全纯。〔step `ch05-analytic-iff-taylor-01`〕
+
+**证明骨架（填空 5.2）。**
+$(\Rightarrow)$ 设 $f$ 在 $\Omega$ 上全纯。固定 $z_0\in\Omega$，令 $R=\operatorname{dist}(z_0,\partial\Omega)$。对任意 $0<r<R$，$f$ 在 $\overline{D(z_0,r)}$ 上全纯。由第 4 章高阶导数公式（Cauchy 导数公式）：
+$$f^{(n)}(z_0)=\frac{n!}{2\pi i}\oint_{\partial D(z_0,r)}\frac{f(\zeta)}{(\zeta-z_0)^{n+1}}\,d\zeta.$$
+令 $a_n=f^{(n)}(z_0)/n!$。对 $|z-z_0|<r$，把 $\frac{1}{\zeta-z_0-(z-z_0)}$ 展开为几何级数并逐项积分，得
+$$f(z)=\sum_{n=0}^{\infty}a_n(z-z_0)^n,\quad |z-z_0|<r.$$
+由 $r<R$ 任意，级数在 $D(z_0,R)$ 上收敛到 $f$。〔step `ch05-analytic-iff-taylor-02`〕
+$(\Leftarrow)$ 若 $f$ 在 $\Omega$ 上解析，则 $f$ 局部等于幂级数，由定理 5.2 幂级数全纯，故 $f$ 全纯〔step `ch05-analytic-iff-taylor-03`〕。$\square$
+
+> **填空 5.2〔L2〕**〔step `ch05-taylor-coeff-01`〕
+> 在 $(\Rightarrow)$ 方向的几何级数展开中，$\frac{1}{\zeta-z}=\frac{1}{\zeta-z_0-(z-z_0)}$ 展开为 $\sum_{n=0}^{\infty}\frac{(z-z_0)^n}{(\zeta-z_0)^{n+1}}$ 需要什么条件？为什么逐项积分合法？
+> ____
+> <details><summary>提示</summary>条件：$|z-z_0|<|\zeta-z_0|=r$（即 $z$ 在积分圆周内部）。逐项积分的合法性由第 4 章"一致收敛全纯函数序列的极限仍全纯"（定理 4.8）保证。</details>
+
+### 5.1.4 零点孤立性与恒等定理
+
+**定理 5.4（零点孤立性，isolated zeros）。** 设 $f$ 在区域 $\Omega$ 上全纯且不恒为零。若 $f(z_0)=0$，则存在 $r>0$ 使
+$$f(z)\neq 0\quad\text{对所有 }z\in D(z_0,r),\ z\neq z_0.$$
+换言之，全纯非零函数的**零点**都是孤立的（isolated）。
+
+**证明骨架。** 由定理 5.3，$f$ 在 $z_0$ 附近有 Taylor 展开
+$$f(z)=\sum_{n=m}^{\infty}a_n(z-z_0)^n,\quad a_m\neq 0,\ m\geq 1.$$
+（$m$ 是第一个非零系数的下标，即零点的**阶**，见 §5.1.6。）
+提取因子：$f(z)=(z-z_0)^m\,g(z)$，其中 $g(z)=a_m+a_{m+1}(z-z_0)+\cdots$ 在 $z_0$ 附近解析且 $g(z_0)=a_m\neq 0$。由 $g$ 的连续性，存在 $r>0$ 使 $g(z)\neq 0$ 在 $D(z_0,r)$ 上恒成立。故在 $D(z_0,r)$ 上 $f(z)=0$ 的唯一解是 $z=z_0$〔step `ch05-isolated-zeros-02`〕。$\square$
+
+**定理 5.5（恒等定理，identity theorem）。** 设 $f,g$ 在区域 $\Omega$ 上全纯。若 $\{z\in\Omega:f(z)=g(z)\}$ 在 $\Omega$ 内有**聚点**（accumulation point），则 $f=g$ 在整个 $\Omega$ 上成立。
+
+**等价表述。** 若 $f$ 在区域 $\Omega$ 上全纯，且存在 $z_0\in\Omega$ 及 $\Omega$ 中收敛于 $z_0$ 的序列 $\{z_k\}$ 使 $f(z_k)=0$，则 $f$ 在 $\Omega$ 上恒为零。〔step `ch05-identity-thm-seq-01`〕
+
+**证明骨架（填空 5.3）。** 令 $h=f-g$，则 $h$ 在 $\Omega$ 上全纯，且 $h(z_k)=0$，$z_k\to z_0\in\Omega$。令
+$$S=\{z\in\Omega:\exists\text{ 序列 }w_n\to z,\ w_n\neq z,\ h(w_n)=0\}$$
+为 $h$ 的**非孤立零点**的集合。$S$ 非空（$z_0\in S$）。由零点孤立性，$S$ 中每点都是 $h$ 的孤立零点，故 $S$ 是 $\Omega$ 的**闭子集**。另一方面，对任意 $z^*\in S$，在 $z^*$ 附近 $h(z)=(z-z^*)^m g(z)$，$g(z^*)\neq 0$，由 $g$ 连续性 $g\neq 0$ 在 $z^*$ 某邻域内成立，故 $h=0$ 在该邻域内恒成立——这说明 $S$ 也是**开子集**。$\Omega$ 是区域（连通），故 $S=\Omega$ 或 $S=\varnothing$。但 $S\neq\varnothing$，故 $S=\Omega$，即 $h\equiv 0$。$\square$
+
+> **填空 5.3〔L2〕**〔step `ch05-identity-thm-01`〕
+> 为什么 $S$ 必须是**开集**？提示：在 $z^*\in S$ 附近把 $h$ 写成 $(z-z^*)^m g(z)$，$g(z^*)\neq 0$。$g$ 连续性能推出什么？
+> ____
+> <details><summary>提示</summary>$g$ 连续 + $g(z^*)\neq 0$ $\Rightarrow$ 存在邻域 $D(z^*,\delta)$ 上 $g\neq 0$，故 $h=0$ 在该邻域内仅由 $(z-z^*)^m=0$ 给出，即 $h\equiv 0$ 在 $D(z^*,\delta)$ 上恒成立。</details>
+
+**推论 5.2（全纯函数的刚性）。** 若 $f$ 在区域 $\Omega$ 上全纯，且 $f$ 在 $\Omega$ 的某个**开子集**上恒为零，则 $f$ 在 $\Omega$ 上恒为零。
+
+这是复分析与实分析最根本的差异：**全纯函数由局部信息完全决定**（"刚性"），而实光滑函数可以在局部"切断"而不影响其他区域（"柔性"）。
+
+
+**形式化适用条件核对（2026-10-11）。** 任意阶导数公式中的点应在收敛开圆盘内。
+有限参数区间 `[s,t]` 上的围道积分为
+$\int_s^t f(\gamma(x))\gamma'(x)\,dx$，逐项公式也保留该导数因子。
+区域内“存在一个非零点”用于零点阶证明时必须与区域连通性同时使用。
+多项式增长上界只能排除本质主部，正极点阶还要求
+$\lim_{z\to z_0}|f(z)|=\infty$；零函数和可去函数不满足后一个要求。
+
+### 5.1.5 Laurent 展开
+
+Taylor 展开要求 $f$ 在**整个圆盘** $D(z_0,R)$ 上全纯。如果 $f$ 在 $z_0$ 附近有奇点（如 $f(z)=1/z$ 在 $z=0$），Taylor 展开就失效了——我们需要允许**负幂次**的 Laurent 展开。
+
+**定理 5.6（Laurent 展开，Laurent expansion）。** 设 $f$ 在环域 $A(z_0;r,R)=\{z:r<|z-z_0|<R\}$ 上全纯（$0\leq r<R\leq\infty$）。则存在唯一系数序列 $\{a_n\}_{n\in\mathbb{Z}}\subset\mathbb{C}$ 使
+$$f(z)=\sum_{n=-\infty}^{\infty}a_n(z-z_0)^n,\quad z\in A(z_0;r,R),$$
+且该级数在 $A$ 的任意紧子集上**一致收敛**。系数由**Laurent 公式**给出：
+$$a_n=\frac{1}{2\pi i}\oint_{\partial D(z_0,\rho)}\frac{f(\zeta)}{(\zeta-z_0)^{n+1}}\,d\zeta,\quad r<\rho<R,\ n\in\mathbb{Z},$$
+其中 $\partial D(z_0,\rho)$ 为正向圆周。
+
+**证明骨架（填空 5.4）。** 固定 $z\in A(z_0;r,R)$，选取 $r<\rho_1<|z-z_0|<\rho_2<R$。由 Cauchy 积分公式（第 4 章定理 4.1）的"挖洞圆环"版本：
+$$f(z)=\frac{1}{2\pi i}\oint_{\partial D(z_0,\rho_2)}\frac{f(\zeta)}{\zeta-z}\,d\zeta-\frac{1}{2\pi i}\oint_{\partial D(z_0,\rho_1)}\frac{f(\zeta)}{\zeta-z}\,d\zeta.$$
+对第一个积分，$|\zeta-z_0|=\rho_2>|z-z_0|$，把 $\frac{1}{\zeta-z}$ 展开为**几何级数**（$\frac{1}{\zeta-z_0}\cdot\frac{1}{1-(z-z_0)/(\zeta-z_0)}$）：
+$$\frac{1}{\zeta-z}=\sum_{n=0}^{\infty}\frac{(z-z_0)^n}{(\zeta-z_0)^{n+1}},\quad |z-z_0|<\rho_2.$$
+逐项积分（一致收敛保证合法）得 $a_n(z-z_0)^n$（$n\geq 0$）。
+对第二个积分，$|\zeta-z_0|=\rho_1<|z-z_0|$，把 $\frac{1}{\zeta-z}$ 展开为**负幂次几何级数**（提取 $(z-z_0)$ 因子）：
+$$\frac{1}{\zeta-z}=-\frac{1}{z-z_0}\cdot\frac{1}{1-(\zeta-z_0)/(z-z_0)}=-\sum_{n=1}^{\infty}\frac{(\zeta-z_0)^{n-1}}{(z-z_0)^n},\quad \rho_1<|z-z_0|.$$
+逐项积分得 $a_{-n}(z-z_0)^{-n}$（$n\geq 1$），其中 $a_{-n}$ 的公式与定理陈述一致。$\square$
+
+> **填空 5.4〔L2〕**〔step `ch05-laurent-exp-01`〕
+> 在负幂次展开的步骤中，为什么必须提取**负号**？如果漏掉负号，$a_{-1}$ 系数会变成什么？
+> ____
+> <details><summary>提示</summary>$\frac{1}{\zeta-z}=\frac{1}{-(z-\zeta)}=-\frac{1}{z-\zeta}$。负号来自分母的 $\zeta-z=-(z-\zeta)$。漏掉负号会使 $a_{-1}$ 反号，进而留数 $\operatorname{Res}(f,z_0)=a_{-1}$ 反号（第 6 章）。</details>
+
+**推论 5.3（Laurent 展开的唯一性）。** 若 $\sum_{n\in\mathbb{Z}}a_n(z-z_0)^n$ 与 $\sum_{n\in\mathbb{Z}}b_n(z-z_0)^n$ 在环域 $A(z_0;r,R)$ 上收敛到同一函数，则 $a_n=b_n$ 对所有 $n\in\mathbb{Z}$ 成立。
+
+**证明。** 由系数公式 $a_n=\frac{1}{2\pi i}\oint\frac{f(\zeta)}{(\zeta-z_0)^{n+1}}d\zeta$，$f$ 唯一决定系数〔step `ch05-laurent-unique-01`〕。$\square$
+
+### 5.1.6 孤立奇点分类与零极点阶
+
+Laurent 展开的主部（负幂次部分）直接给出了**孤立奇点（isolated singularity）**的分类。
+
+**定义 5.3（孤立奇点）。** 设 $f$ 在穿孔圆盘 $D^*(z_0,r)=\{z:0<|z-z_0|<r\}$ 上全纯。称 $z_0$ 为 $f$ 的**孤立奇点**。
+
+**定理 5.7（孤立奇点分类）。** 设 $z_0$ 为 $f$ 的孤立奇点，$f$ 在 $D^*(z_0,r)$ 上的 Laurent 展开为 $f(z)=\sum_{n=-\infty}^{\infty}a_n(z-z_0)^n$。则 $z_0$ 恰属以下三类之一：
+
+| 类型 | 定义（主部） | Laurent 特征 | 极限行为 |
+|------|------------|-------------|---------|
+| **可去奇点（removable singularity）** | 主部恒为零：$a_n=0$ 对所有 $n<0$ | $f(z)=\sum_{n=0}^{\infty}a_n(z-z_0)^n$ | $\lim_{z\to z_0}f(z)=a_0$ 存在有限 |
+| **极点（pole）** | 主部仅有**有限项**非零：存在 $m\geq 1$ 使 $a_{-m}\neq 0$，$a_n=0$ 对所有 $n<-m$ | $f(z)=\sum_{n=-m}^{\infty}a_n(z-z_0)^n$ | $\lim_{z\to z_0}|f(z)|=\infty$ |
+| **本质奇点（essential singularity）** | 主部有**无穷多项**非零：存在无限个 $n<0$ 使 $a_n\neq 0$ | $f(z)=\sum_{n=-\infty}^{\infty}a_n(z-z_0)^n$ | $\lim_{z\to z_0}f(z)$ 不存在（Weierstrass：值域在 $\mathbb{C}$ 中稠密） |
+
+$m$ 称为极点的**阶（order）**：$m=1$ 时称**简单极点（simple pole）**。
+
+**证明骨架。** 分类由主部的项数直接给出〔step `ch05-singularity-class-01`〕。极限行为由 Laurent 展开的截断估计：
+- 可去奇点：令 $f(z_0):=a_0$，则 $f$ 在 $D(z_0,r)$ 上全纯（Riemann 可去奇点定理，**提案**）〔step `ch05-removable-sing-01`〕。
+- 极点：$f(z)=\frac{a_{-m}}{(z-z_0)^m}+\cdots+\frac{a_{-1}}{z-z_0}+a_0+\cdots$。令 $g(z)=(z-z_0)^m f(z)$，则 $g$ 在 $z_0$ 处有可去奇点且 $g(z_0)=a_{-m}\neq 0$，故 $|f(z)|\sim|a_{-m}|/|z-z_0|^m\to\infty$。
+- 本质奇点（Casorati–Weierstrass，选读）：设实际 Laurent 展开的非零负幂支集无限。
+  若某个足够小的穿孔圆盘避开给定值 $w$ 的一个 $\varepsilon$ 邻域，则
+  $g=1/(f-w)$ 在该盘有界。Riemann 补值定理把 $g$ 延拓为中心附近的解析函数，
+  从而 $f=1/g+w$ 在中心亚纯。
+  若延拓后的 $g(z_0)\ne0$，则 $1/g+w$ 在中心解析，原奇点可去。
+  若 $g(z_0)=0$，它的去心值非零，故不可能在中心邻域恒零；局部零点阶定理给
+  $g(z)=(z-z_0)^m h(z)$，其中 $m>0$、$h$ 解析且 $h(z_0)\ne0$，原函数因此有有限阶极点。
+  亚纯定义给出某个整数 $n\ge0$，使 $(z-z_0)^n f(z)$ 在中心解析，故它局部有界。
+  选 $M$ 大于这个界和 $n$，并把半径缩到小于 $1$，可得
+  $|f(z)|\le M/|z-z_0|^M$。圆周系数估计于是给
+  $|a_{-k}|\le M\rho^{k-M}$；对 $k>M$ 令 $\rho\to0$，得 $a_{-k}=0$。
+  这使非零负幂支集有限，与本质奇点假设矛盾。
+  因此每个穿孔邻域的像都在 $\mathbb C$ 中稠密。
+  取 $\varepsilon_k=\delta_k=1/(k+1)$，逐项选点即得
+  $z_k\to z_0$ 且 $f(z_k)\to w$。若存在有限极限 $L$，取 $w=L+1$，
+  则同一序列的函数值须同时趋于 $L$ 与 $L+1$，与极限唯一性矛盾。$\square$
+
+**定义 5.4（零点与极点的阶）。** 设 $f$ 在 $z_0$ 附近全纯，$f(z_0)=0$。$f$ 的 Taylor 展开中第一个非零系数的下标 $m\geq 1$ 称为 $z_0$ 处零点的**阶（order）**，记作 $\operatorname{ord}_{z_0}f=m$。〔step `ch05-order-zero-01`〕
+若 $z_0$ 是 $f$ 的 $m$ 阶极点，则定义 $\operatorname{ord}_{z_0}f=-m$。〔step `ch05-order-pole-01`〕
+若 $f(z_0)\neq 0$ 且 $f$ 在 $z_0$ 全纯，则 $\operatorname{ord}_{z_0}f=0$。
+
+**命题 5.1（零点与极点的阶的运算）。** 设 $f,g$ 在 $z_0$ 附近亚纯（meromorphic），则
+$$\operatorname{ord}_{z_0}(fg)=\operatorname{ord}_{z_0}f+\operatorname{ord}_{z_0}g,\quad \operatorname{ord}_{z_0}(f/g)=\operatorname{ord}_{z_0}f-\operatorname{ord}_{z_0}g.$$
+（亚纯函数 = 局部为两个全纯函数之商，第 6 章系统讨论。）
+
+> **填空 5.5〔L2〕**〔step `ch05-order-mul-01`〕
+> 设 $f(z)=(z-1)^2(z+2)^3$，$g(z)=1/(z-1)$。求 $\operatorname{ord}_1 f$、$\operatorname{ord}_1 g$、$\operatorname{ord}_1(fg)$，并验证 $\operatorname{ord}_1(fg)=\operatorname{ord}_1 f+\operatorname{ord}_1 g$。
+> ____
+> <details><summary>提示</summary>$f$ 在 $z=1$ 处 Taylor 展开首项为 $(z-1)^2$（$z+2\neq 0$），故 $\operatorname{ord}_1 f=2$。$g$ 在 $z=1$ 有简单极点，$\operatorname{ord}_1 g=-1$。$fg=(z-1)(z+2)^3$，$\operatorname{ord}_1(fg)=1=2+(-1)$。</details>
+
+---
+
+## 5.2 知识卡片
+
+<!-- 模块 3：知识卡片 -->
+
+| 中文 | English | 符号 | 备注 |
+|------|---------|------|------|
+| 收敛半径 | radius of convergence | $R$ | Cauchy–Hadamard: $1/R=\limsup\|a_n\|^{1/n}$ |
+| 幂级数 | power series | $\sum a_n(z-z_0)^n$ | 第 5 章核心对象 |
+| 泰勒展开 | Taylor expansion | $f=\sum a_n(z-z_0)^n$ | $a_n=f^{(n)}(z_0)/n!$ |
+| 洛朗展开 | Laurent expansion | $\sum_{n\in\mathbb{Z}}a_n(z-z_0)^n$ | 允许负幂次 |
+| 环域 | annulus | $A(z_0;r,R)$ | $r<\|z-z_0\|<R$ |
+| 整函数 | entire function | — | 在全 $\mathbb{C}$ 上全纯 |
+| 零点 | zero | — | $f(z_0)=0$ |
+| 零点孤立性 | isolated zeros | — | 定理 5.4 |
+| 恒等定理 | identity theorem | — | 定理 5.5 |
+| 孤立奇点 | isolated singularity | — | 穿孔圆盘上全纯 |
+| 可去奇点 | removable singularity | — | 主部为零 |
+| 极点 | pole | — | 主部有限项 |
+| 本质奇点 | essential singularity | — | 主部无穷项 |
+| $m$ 阶极点 | pole of order $m$ | — | $a_{-m}\neq 0$，$a_n=0$（$n<-m$） |
+| 亚纯函数 | meromorphic function | — | 局部为两全纯函数之商 |
+| 主部 | principal part | $\sum_{n=1}^{\infty}a_{-n}(z-z_0)^{-n}$ | Laurent 负幂次部分 |
+
+**易错点对照。**
+
+| 易错点 | 正确理解 | 错误理解 |
+|--------|---------|---------|
+| 收敛半径 $R$ 的端点行为 | $R$ 只管**开圆盘**内收敛，端点需单独判别 | 以为 $|z-z_0|=R$ 上必收敛 |
+| $\limsup$ vs $\lim$ | $\limsup$ 始终存在，$\lim$ 可能不存在 | 用 $\lim$ 代替 Cauchy–Hadamard |
+| 零点孤立性前提 | 必须"不恒为零" | 忽略"不恒为零"条件，误以为 $f\equiv 0$ 的零点也孤立 |
+| 恒等定理的"聚点" | 聚点必须在**区域内部** | 以为边界上的聚点也足够 |
+| Laurent 展开的环域 | 不同环域对应不同 Laurent 系数 | 以为一个函数只有一个 Laurent 展开 |
+| 极点阶数 vs 留数 | $m$ 阶极点 $\Rightarrow$ $a_{-m}\neq 0$，留数 $a_{-1}$ 可能为零 | 以为 $m$ 阶极点的留数一定非零 |
+
+---
+
+## 5.3 例题
+
+<!-- 模块 4：例题 -->
+
+### 例 5.1（计算：收敛半径）
+
+求下列幂级数的收敛半径：
+1. $\displaystyle\sum_{n=0}^{\infty}\frac{z^n}{n!}$（$e^z$ 的 Taylor 级数）；
+2. $\displaystyle\sum_{n=0}^{\infty}z^n=\frac{1}{1-z}$（几何级数）；
+3. $\displaystyle\sum_{n=0}^{\infty}n!\,z^n$.
+
+**解。**
+1. $a_n=1/n!$。比值公式：$\left|\frac{a_n}{a_{n+1}}\right|=\frac{(n+1)!}{n!}=n+1\to\infty$，故 $R=\infty$。$e^z$ 是**整函数（entire function）**，在整个 $\mathbb{C}$ 上收敛。
+2. $a_n=1$。$\limsup|a_n|^{1/n}=1$，故 $R=1$。在 $|z|=1$ 上级数发散（通项不趋于零）。
+3. $a_n=n!$。$\limsup|n!|^{1/n}=\infty$（由 Stirling 公式 $n!\sim\sqrt{2\pi n}(n/e)^n$），故 $R=0$。级数仅在 $z=0$ 处收敛。
+
+---
+
+### 例 5.2（概念辨析：Taylor vs Laurent）
+
+判断下列函数在 $z=0$ 附近的展开是 Taylor 还是 Laurent，并指出收敛域：
+1. $f(z)=\dfrac{1}{1-z}$；
+2. $f(z)=\dfrac{1}{z(z-1)}$.
+
+**解。**
+1. $f$ 在 $D(0,1)$ 上全纯，Taylor 展开 $\sum_{n=0}^{\infty}z^n$，收敛半径 $R=1$（最近的奇点在 $z=1$）。
+2. $f$ 在 $z=0$ 有孤立奇点（穿孔圆盘 $0<|z|<1$ 上全纯）。在环域 $A(0;0,1)$ 上的 Laurent 展开：
+$$\frac{1}{z(z-1)}=-\frac{1}{z}-\frac{1}{1-z}=-\frac{1}{z}-\sum_{n=0}^{\infty}z^n,\quad 0<|z|<1.$$
+主部为 $-1/z$（一项），故 $z=0$ 是**简单极点**，留数 $a_{-1}=-1$。
+
+---
+
+### 例 5.3（物理应用：阻尼谐振子的响应函数）
+
+阻尼谐振子的复频率响应函数为
+$$G(\omega)=\frac{1}{\omega_0^2-\omega^2-i\gamma\omega},\quad \gamma>0.$$
+在复 $\omega$ 平面上找出所有孤立奇点，判断类型，求 Laurent 展开的主部。
+
+**解。** 分母的零点为 $\omega^2+i\gamma\omega-\omega_0^2=0$，解得
+$$\omega_\pm=-\frac{i\gamma}{2}\pm\sqrt{\omega_0^2-\frac{\gamma^2}{4}}.$$
+$\omega_\pm$ 都是**简单极点**（分母为一次零点）。在 $\omega_+$ 附近的 Laurent 展开：
+$$G(\omega)=\frac{a_{-1}}{\omega-\omega_+}+a_0+a_1(\omega-\omega_+)+\cdots,$$
+其中 $a_{-1}=\operatorname{Res}(G,\omega_+)=\lim_{\omega\to\omega_+}(\omega-\omega_+)G(\omega)=\frac{1}{2\omega_++i\gamma}$。
+物理上，$\omega_\pm$ 的实部给出共振频率，虚部给出阻尼/衰减率；留数 $a_{-1}$ 的模给出共振强度。
+
+---
+
+### 例 5.4（综合：恒等定理应用）
+
+设 $f$ 在 $\mathbb{C}$ 上全纯，且在实轴上 $f(x)=\sin x$ 对所有 $x\in\mathbb{R}$ 成立。证明 $f(z)=\sin z$ 对所有 $z\in\mathbb{C}$ 成立。
+
+**证明。** $g(z)=f(z)-\sin z$ 在 $\mathbb{C}$ 上全纯，且在实轴 $\mathbb{R}$ 上 $g(x)=0$。$\mathbb{R}$ 在 $\mathbb{C}$ 中有聚点（例如 $0$ 的任意邻域都含实轴上的点），由恒等定理（定理 5.5），$g\equiv 0$ 在 $\mathbb{C}$ 上成立，故 $f=\sin z$。$\square$
+
+**注。** 这是**解析延拓（analytic continuation）**的最简单情形：实轴上的 $\sin x$ 唯一决定了整个复平面上的 $\sin z$。物理中，实频域的测量数据通过解析延拓唯一确定复频域的响应函数，这就是**Kramers–Kronig 色散关系**（第 6 章）的数学基础。
+
+---
+
+### 例 5.5（综合：零极点阶数与 Laurent 展开）
+
+求 $f(z)=\dfrac{e^z-1}{z^3}$ 在 $z=0$ 处的 Laurent 展开，判断奇点类型，求零点/极点阶。
+
+**解。** $e^z-1=\sum_{n=1}^{\infty}\frac{z^n}{n!}$，故
+$$f(z)=\sum_{n=1}^{\infty}\frac{z^{n-3}}{n!}=\frac{1}{z^2}+\frac{1}{2!\,z}+\frac{1}{3!}+\frac{z}{4!}+\cdots.$$
+主部含两项（$z^{-2}$ 与 $z^{-1}$），故 $z=0$ 是**二阶极点**，$\operatorname{ord}_0 f=-2$。留数 $a_{-1}=1/2$。
+
+---
+
+## 5.4 物理锚点专栏
+
+<!-- 模块 5：物理锚点专栏 -->
+
+::: {.callout-note title="物理锚点：Laurent 展开 = 响应函数的奇点结构"}
+
+在量子力学、电动力学与统计物理中，**响应函数（response function）**$G(z)$（如 Green 函数、极化率、磁化率）通常是复变函数，其 Laurent 展开的**主部**直接编码了物理可观测的**共振与束缚态**信息。
+
+**极点 = 共振/束缚态。** 以阻尼谐振子为例（例 5.3），响应函数
+$$G(\omega)=\frac{1}{\omega_0^2-\omega^2-i\gamma\omega}$$
+的两个极点 $\omega_\pm$ 位于复平面的下半平面（$\operatorname{Im}\omega_\pm=-\gamma/2<0$）。它们的 Laurent 主部 $a_{-1}/(\omega-\omega_\pm)$ 在实轴附近的贡献给出**Breit–Wigner 共振峰**：
+$$|G(\omega)|^2\approx\frac{|a_{-1}|^2}{(\omega-\operatorname{Re}\omega_+)^2+(\gamma/2)^2},$$
+半高全宽 $\Delta\omega=\gamma$ 正是极点虚部的两倍。
+
+**留数 = 共振强度。** $a_{-1}=\operatorname{Res}(G,\omega_+)$ 的模给出共振峰的强度，其相位对应共振的**相移**。
+
+**本质奇点 = 非微扰效应。** 若响应函数在有限远处有本质奇点（如瞬子贡献 $e^{-S_0/g^2}$），则它**不能**由微扰展开（幂级数）捕捉——这是量子场论中**瞬子（instanton）**与**重整化群（renormalization group）**的数学根源。
+
+**Kramers–Kronig 关系。** 由 $G(\omega)$ 在上半平面的解析性（因果性 $G(t)=0$ 对 $t<0$），其实部与虚部由 Hilbert 变换互为 Hilbert 变换：
+$$\operatorname{Re}G(\omega)=\frac{1}{\pi}\,\text{P.V.}\int_{-\infty}^{\infty}\frac{\operatorname{Im}G(\omega')}{\omega'-\omega}\,d\omega',\quad
+\operatorname{Im}G(\omega)=-\frac{1}{\pi}\,\text{P.V.}\int_{-\infty}^{\infty}\frac{\operatorname{Re}G(\omega')}{\omega'-\omega}\,d\omega'.$$
+这正是第 6 章留数定理的直接应用。
+
+:::
+
+---
+
+<!-- step id: ch05-power-series-analytic-01 -->
+
+## 5.5 形式化深化（选学）
+
+<!-- 模块 6：形式化深化 -->
+
+### B 层：受控自然语言（Verbose Lean 中文）填空
+
+本节用**受控自然语言**把定理 5.3（解析 ⇔ 局部 Taylor）的关键步骤翻译为"中文短语 + 引理引用"。请在横线处填入正确的**引理名**或**短语**。
+
+> **填空 5.6〔L2〕**〔step `ch05-taylor-coeff-01`〕
+>
+> **定理：** 设 $f$ 在开圆盘 $D(z_0,R)$ 上全纯。则 $f$ 在 $D(z_0,R)$ 上等于其 Taylor 级数。
+>
+> **证明（受控自然语言）：**
+>
+> 第一步（构造系数）。对 $0<r<R$，令 $a_n:=$ ______（引用第 4 章高阶导数公式）______。
+>
+> 第二步（几何级数展开）。对 $z\in D(z_0,r)$，把 $\frac{1}{\zeta-z}$ 写成 $\frac{1}{\zeta-z_0-(z-z_0)}$，利用 $|z-z_0|<r=|\zeta-z_0|$，展开为 ______（几何级数）______。
+>
+> 第三步（逐项积分）。由第 4 章定理 4.8（一致收敛全纯序列的极限仍全纯），逐项积分合法，得 $f(z)=\sum_{n=0}^{\infty}a_n(z-z_0)^n$。
+>
+> 第四步（半径）。由 $r<R$ 任意，级数在 $D(z_0,R)$ 上收敛。$\square$
+
+<details><summary>提示</summary>第一步：$a_n=\frac{1}{2\pi i}\oint\frac{f(\zeta)}{(\zeta-z_0)^{n+1}}d\zeta$（Cauchy 导数公式）。第二步：$\sum_{n=0}^{\infty}\frac{(z-z_0)^n}{(\zeta-z_0)^{n+1}}$。</details>
+
+---
+
+### C 层：Lean 关卡
+
+以下是已核验规范定理的完整可编译引用示例；单洞练习位于同名 stepId 的题库。
+证明实现见 `Chapters/Ch05.lean` 与其导入的 `ComplexToolkit.PowerSeries`、
+`PowerSeriesIntegral`、`Laurent`、`LaurentCoefficients`、`ZeroOrder`、`PoleOrder`。
+练习验证数学假设与结论的实际类型，不以抽象 P↔Q 题代替。
+
+四处适用范围必须保留：导数公式只在收敛开圆盘内；围道积分使用有限区间与 γ′；
+零点阶保留区域连通性；正极点阶还需 ‖f‖→∞ 以排除可去奇点。
+
+#### 关卡 5.1：幂级数的解析性（L3）
+
+〔step `ch05-power-series-analytic-02`〕
+
+```lean
+import Mathlib
+import ComplexToolkit
+
+open Complex Metric Set Filter MeasureTheory
+open scoped Topology BigOperators NNReal ENNReal
+
+example {a : ℕ → ℂ} {c : ℂ} {R : ℝ}
+    (hsum : ∀ z ∈ ball c R, Summable fun n => a n * (z - c) ^ n) :
+    AnalyticOnNhd ℂ (fun z => ∑' n, a n * (z - c) ^ n) (ball c R) := by
+  exact ComplexToolkit.power_series_analyticOnNhd hsum
+```
+
+<details><summary>证明路线与适用条件</summary>直接使用由圆盘内收敛已证明的 AnalyticOnNhd。 本题的函数是原系数级数，不是抽象命题 P。</details>
+
+#### 关卡 5.2：零点孤立性（L3）
+
+〔step `ch05-isolated-zeros-01`〕
+
+```lean
+import Mathlib
+import ComplexToolkit
+
+open Complex Metric Set Filter MeasureTheory
+open scoped Topology BigOperators NNReal ENNReal
+
+private theorem ch05QmdIsolatedZeros
+    {f : ℂ → ℂ} {Ω : Set ℂ} (hΩ : IsOpen Ω) (hconn : IsPreconnected Ω)
+    (hf : AnalyticOn ℂ f Ω) (h_nonzero : ∃ z ∈ Ω, f z ≠ 0)
+    (z₀ : ℂ) (hz₀_mem : z₀ ∈ Ω) (hz₀ : f z₀ = 0) :
+    ∃ r > 0, ball z₀ r ⊆ Ω ∧ ∀ z ∈ ball z₀ r, z ≠ z₀ → f z ≠ 0 := by
+  -- @step:ch05-isolated-zeros-01 用 Mathlib 的孤立零点二分引理
+  -- 由 h_nonzero 知 f 不恒为零，故零点孤立
+  -- @step:ch05-isolated-zeros-02 提取因子 (z-z₀)^m g(z)，g(z₀)≠0
+  have hf' : AnalyticOnNhd ℂ f Ω := (hΩ.analyticOn_iff_analyticOnNhd).mp hf
+  have hz₀_at : AnalyticAt ℂ f z₀ := hf' z₀ hz₀_mem
+  rcases hz₀_at.eventually_eq_zero_or_eventually_ne_zero with hzero | hne
+  · obtain ⟨z, hz_mem, hz_ne⟩ := h_nonzero
+    exact absurd (AnalyticOnNhd.eqOn_zero_of_preconnected_of_eventuallyEq_zero hf' hconn hz₀_mem hzero hz_mem) hz_ne
+  · rw [eventually_nhdsWithin_iff] at hne
+    rw [Metric.eventually_nhds_iff] at hne
+    obtain ⟨r, hrpos, hr⟩ := hne
+    obtain ⟨r', hr'pos, hr'sub⟩ := Metric.isOpen_iff.mp hΩ z₀ hz₀_mem
+    refine ⟨min r r', lt_min hrpos hr'pos, ?_, ?_⟩
+    · exact (Metric.ball_subset_ball (min_le_right _ _)).trans hr'sub
+    · intro z hz hzne
+      exact hr (lt_of_lt_of_le (Metric.mem_ball.mp hz) (min_le_left _ _)) hzne
+
+example
+    {f : ℂ → ℂ} {Ω : Set ℂ} (hΩ : IsOpen Ω) (hconn : IsPreconnected Ω)
+    (hf : AnalyticOn ℂ f Ω) (h_nonzero : ∃ z ∈ Ω, f z ≠ 0)
+    (z₀ : ℂ) (hz₀_mem : z₀ ∈ Ω) (hz₀ : f z₀ = 0) :
+    ∃ r > 0, ball z₀ r ⊆ Ω ∧ ∀ z ∈ ball z₀ r, z ≠ z₀ → f z ≠ 0 := by
+  exact ch05QmdIsolatedZeros hΩ hconn hf h_nonzero z₀ hz₀_mem hz₀
+```
+
+<details><summary>证明路线与适用条件</summary>规范孤立零点证明使用恒零/去心非零二分及连通恒等定理排除恒零分支。 保留 IsPreconnected Ω、区域内非零点及 f(z₀)=0，不能只用另一分支的非零点。</details>
+
+#### 关卡 5.3：恒等定理（L3）
+
+〔step `ch05-identity-thm-01`〕
+
+```lean
+import Mathlib
+import ComplexToolkit
+
+open Complex Metric Set Filter MeasureTheory
+open scoped Topology BigOperators NNReal ENNReal
+
+private theorem ch05QmdIdentity
+    {f g : ℂ → ℂ} {Ω : Set ℂ} (hΩ : IsOpen Ω) (hconn : IsPreconnected Ω)
+    (hf : AnalyticOn ℂ f Ω) (hg : AnalyticOn ℂ g Ω)
+    (s : Set ℂ) (hs : s ⊆ Ω) (hs_acc : ∃ z₀ ∈ Ω, ∃ᶠ z in 𝓝[≠] z₀, z ∈ s)
+    (heq : EqOn f g s) :
+    EqOn f g Ω := by
+  -- @step:ch05-identity-thm-01 用 Mathlib 的 eqOn_of_preconnected
+  -- 令 h = f - g，则 h 在 Ω 上全纯，在 s 上为零
+  -- @step:ch05-identity-thm-02 全纯函数之差全纯
+  -- 由聚点假设 s 在 Ω 中有聚点
+  obtain ⟨z₀, hz₀_mem, hacc⟩ := hs_acc
+  have hf' : AnalyticOnNhd ℂ f Ω := (hΩ.analyticOn_iff_analyticOnNhd).mp hf
+  have hg' : AnalyticOnNhd ℂ g Ω := (hΩ.analyticOn_iff_analyticOnNhd).mp hg
+  exact AnalyticOnNhd.eqOn_of_preconnected_of_frequently_eq hf' hg' hconn hz₀_mem
+    (hacc.mono fun z hz => heq hz)
+
+example
+    {f g : ℂ → ℂ} {Ω : Set ℂ} (hΩ : IsOpen Ω) (hconn : IsPreconnected Ω)
+    (hf : AnalyticOn ℂ f Ω) (hg : AnalyticOn ℂ g Ω)
+    (s : Set ℂ) (hs : s ⊆ Ω) (hs_acc : ∃ z₀ ∈ Ω, ∃ᶠ z in 𝓝[≠] z₀, z ∈ s)
+    (heq : EqOn f g s) :
+    EqOn f g Ω := by
+  exact ch05QmdIdentity hΩ hconn hf hg s hs hs_acc heq
+```
+
+<details><summary>证明路线与适用条件</summary>内部聚点的去心邻域 Frequently 与 EqOn 得到频繁相等。 将开区域上的 AnalyticOn 转为 AnalyticOnNhd，再应用连通恒等定理。</details>
+
+#### 关卡 5.4：Laurent 展开的系数公式（L3）
+
+〔step `ch05-laurent-coeff-01`〕
+
+```lean
+import Mathlib
+import ComplexToolkit
+
+open Complex Metric Set Filter MeasureTheory
+open scoped Topology BigOperators NNReal ENNReal
+
+example
+    {f : ℂ → ℂ} {z₀ : ℂ} {r R : ℝ} (hr : 0 ≤ r) (hR : r < R)
+    (hf : AnalyticOn ℂ f {z | r < dist z z₀ ∧ dist z z₀ < R})
+    (a : ℤ → ℂ)
+    (ha : ∀ z ∈ {z | r < dist z z₀ ∧ dist z z₀ < R},
+      HasSum (fun n : ℕ => a n * (z - z₀) ^ n +
+              a (-(n + 1)) * (z - z₀) ^ (-(n + 1) : ℤ)) (f z))
+    (n : ℤ) {ρ : ℝ} (hrρ : r < ρ) (hρR : ρ < R) :
+    a n = (2 * Real.pi * I)⁻¹ *
+      circleIntegral (fun ζ => f ζ / (ζ - z₀) ^ (n + 1 : ℤ)) z₀ ρ := by
+  exact ComplexToolkit.laurent_coeff_formula hr hR hf a ha n hrρ hρR
+```
+
+<details><summary>证明路线与适用条件</summary>即使只给配对 HasSum，+ρ 与 −ρ 的求和项也能分离并控制两侧系数。 逐项圆周积分只保留幂次 −1 的一项，因此公式覆盖所有 n:ℤ。</details>
+
+#### 关卡 5.5：有限 C¹ 曲线的逐项围道积分（L3）
+
+〔step `ch05-power-series-integral-01`〕
+
+```lean
+import Mathlib
+import ComplexToolkit
+
+open Complex Metric Set Filter MeasureTheory
+open scoped Topology BigOperators NNReal ENNReal
+
+example
+    {a : ℕ → ℂ} {z₀ : ℂ} {R : ℝ} (hR : 0 < R)
+    (hsum : ∀ z ∈ ball z₀ R, Summable fun n => a n * (z - z₀) ^ n)
+    {γ : ℝ → ℂ} (hγ : ContDiffOn ℝ 1 γ Set.univ) {s t : ℝ}
+    (hγ_range : ∀ x ∈ Set.uIcc s t, γ x ∈ ball z₀ R) :
+    (∫ x in s..t, (∑' n, a n * (γ x - z₀) ^ n) * deriv γ x) =
+      ∑' n, a n * ∫ x in s..t, (γ x - z₀) ^ n * deriv γ x := by
+  exact ComplexToolkit.power_series_curve_integral hR hsum (contDiffOn_univ.mp hγ) hγ_range
+```
+
+<details><summary>证明路线与适用条件</summary>积分区间 s..t 有限，像集位于圆盘；围道积分含 deriv γ x。 紧集上的较大半径与有界 γ′ 给出绝对可和控制，再交换求和与积分。</details>
+
+#### 关卡 5.6：圆盘内的任意阶导数（L3）
+
+〔step `ch05-power-series-analytic-03`〕
+
+```lean
+import Mathlib
+import ComplexToolkit
+
+open Complex Metric Set Filter MeasureTheory
+open scoped Topology BigOperators NNReal ENNReal
+
+example {a : ℕ → ℂ} {z₀ : ℂ} {R : ℝ} (hR : 0 < R)
+    (hsum : ∀ z ∈ ball z₀ R, Summable fun n => a n * (z - z₀) ^ n)
+    (k : ℕ) (z : ℂ) (hz : z ∈ ball z₀ R) :
+    iteratedDeriv k (fun w => ∑' n, a n * (w - z₀) ^ n) z =
+      ∑' n, (n.descFactorial k : ℂ) * a n * (z - z₀) ^ (n - k) := by
+  exact (ComplexToolkit.power_series_analytic_local hR hsum).2 k z hz
+```
+
+<details><summary>证明路线与适用条件</summary>先取得规范定理的第二个合取结论，再传入 k、z 和 hz。 必须保留 hz；圆盘外和边界的 totalized tsum/deriv 不受该定理控制。</details>
+
+#### 关卡 5.7：连通区域内的零点阶（L3）
+
+〔step `ch05-order-zero-01`〕
+
+```lean
+import Mathlib
+import ComplexToolkit
+
+open Complex Metric Set Filter MeasureTheory
+open scoped Topology BigOperators NNReal ENNReal
+
+example
+    {f : ℂ → ℂ} {Ω : Set ℂ} (hΩ : IsOpen Ω) (hconn : IsPreconnected Ω) (hf : AnalyticOn ℂ f Ω)
+    (z₀ : ℂ) (hz₀_mem : z₀ ∈ Ω) (hz₀ : f z₀ = 0) (h_nonzero : ∃ z ∈ Ω, f z ≠ 0) :
+    ∃ (m : ℕ) (g : ℂ → ℂ), 0 < m ∧
+      (∃ r > 0, ball z₀ r ⊆ Ω ∧
+        (∀ z ∈ ball z₀ r, f z = (z - z₀) ^ m * g z) ∧
+        AnalyticOn ℂ g (ball z₀ r) ∧
+        g z₀ ≠ 0) := by
+  exact ComplexToolkit.order_of_zero_connected hΩ hconn hf z₀ hz₀_mem hz₀ h_nonzero
+```
+
+<details><summary>证明路线与适用条件</summary>IsPreconnected Ω 将一个非零点传播为排除局部恒零的证据。 f(z₀)=0 与解析局部因子提取共同推出 m>0、g(z₀)≠0。 IsPreconnected Ω 必须保留；不连通区域中的非零点可能位于另一连通分支。</details>
+
+#### 关卡 5.8：增长界与实际极点阶（L3）
+
+〔step `ch05-order-pole-01`〕
+
+```lean
+import Mathlib
+import ComplexToolkit
+
+open Complex Metric Set Filter MeasureTheory
+open scoped Topology BigOperators NNReal ENNReal
+
+example
+    {f : ℂ → ℂ} {z₀ : ℂ} {r : ℝ} (hr : 0 < r)
+    (hf : AnalyticOn ℂ f {z | 0 < dist z z₀ ∧ dist z z₀ < r})
+    (h_pole : ∃ M > 0, ∀ z ∈ {z | 0 < dist z z₀ ∧ dist z z₀ < r},
+      ‖f z‖ ≤ M / ‖z - z₀‖ ^ M)
+    (h_infty : Filter.Tendsto (fun z => ‖f z‖) (𝓝[≠] z₀) Filter.atTop) :
+    ∃ (m : ℕ) (a : ℤ → ℂ), 0 < m ∧
+      (∀ z ∈ {z | 0 < dist z z₀ ∧ dist z z₀ < r},
+        HasSum (fun n : ℕ => a n * (z - z₀) ^ n +
+          a (-(n + 1)) * (z - z₀) ^ (-(n + 1) : ℤ)) (f z)) ∧
+      a (-(m : ℤ)) ≠ 0 ∧ ∀ n < -(m : ℤ), a n = 0 := by
+  exact ComplexToolkit.order_of_pole_nonremovable hr hf h_pole h_infty
+```
+
+<details><summary>证明路线与适用条件</summary>圆周系数估计 ‖a₋ₖ‖≤Mρ^(k−M) 在 k>M 时令 ρ→0 得零。 h_infty 排除所有负幂系数都为零的可去情形；增长上界本身也允许 f=0。</details>
+
+#### 关卡 5.9：Laurent 存在与紧集一致收敛（L3）
+
+〔step `ch05-laurent-exp-01`〕
+
+```lean
+import Mathlib
+import ComplexToolkit
+
+open Complex Metric Set Filter MeasureTheory
+open scoped Topology BigOperators NNReal ENNReal
+
+example
+    {f : ℂ → ℂ} {z₀ : ℂ} {r R : ℝ} (hr : 0 ≤ r) (hR : r < R)
+    (hf : AnalyticOn ℂ f {z | r < dist z z₀ ∧ dist z z₀ < R}) :
+    ∃ a : ℤ → ℂ,
+      (∀ z ∈ {z | r < dist z z₀ ∧ dist z z₀ < R},
+        HasSum (fun n : ℕ => a n * (z - z₀) ^ n +
+                a (-(n + 1)) * (z - z₀) ^ (-(n + 1) : ℤ)) (f z)) ∧
+      (∀ K : Set ℂ, K ⊆ {z | r < dist z z₀ ∧ dist z z₀ < R} → IsCompact K →
+        TendstoUniformlyOn (fun N : ℕ => fun z =>
+          (Finset.sum (Finset.range N) fun n => a n * (z - z₀) ^ n) +
+          (Finset.sum (Finset.range N) fun n =>
+            a (-(n + 1)) * (z - z₀) ^ (-(n + 1) : ℤ))) f Filter.atTop K) := by
+  exact ComplexToolkit.laurent_expansion hr hR hf
+```
+
+<details><summary>证明路线与适用条件</summary>内外圆 Cauchy 变换分别给正幂和负幂级数。 同一固定圆定义系数，半径独立性与两个绝对可和主控列给紧集一致收敛。</details>
+
+#### 关卡 5.10：Laurent 唯一性（L3）
+
+〔step `ch05-laurent-unique-01`〕
+
+```lean
+import Mathlib
+import ComplexToolkit
+
+open Complex Metric Set Filter MeasureTheory
+open scoped Topology BigOperators NNReal ENNReal
+
+example
+    {f : ℂ → ℂ} {z₀ : ℂ} {r R : ℝ} (hr : 0 ≤ r) (hR : r < R)
+    (hf : AnalyticOn ℂ f {z | r < dist z z₀ ∧ dist z z₀ < R})
+    {a b : ℤ → ℂ}
+    (ha : ∀ z ∈ {z | r < dist z z₀ ∧ dist z z₀ < R},
+      HasSum (fun n : ℕ => a n * (z - z₀) ^ n +
+              a (-(n + 1)) * (z - z₀) ^ (-(n + 1) : ℤ)) (f z))
+    (hb : ∀ z ∈ {z | r < dist z z₀ ∧ dist z z₀ < R},
+      HasSum (fun n : ℕ => b n * (z - z₀) ^ n +
+              b (-(n + 1)) * (z - z₀) ^ (-(n + 1) : ℤ)) (f z)) :
+    a = b := by
+  exact ComplexToolkit.laurent_unique hr hR hf ha hb
+```
+
+<details><summary>证明路线与适用条件</summary>在同一环域选择中间半径；a 与 b 的系数公式右边相同。 不能用不同环域的不同展开作为唯一性的反例。</details>
+
+#### 关卡 5.11：孤立奇点的主部分类（L3）
+
+〔step `ch05-singularity-class-01`〕
+
+```lean
+import Mathlib
+import ComplexToolkit
+
+open Complex Metric Set Filter MeasureTheory
+open scoped Topology BigOperators NNReal ENNReal
+
+example
+    {f : ℂ → ℂ} {z₀ : ℂ} {r : ℝ} (hr : 0 < r)
+    (hf : AnalyticOn ℂ f {z | 0 < dist z z₀ ∧ dist z z₀ < r}) :
+    ∃ a : ℤ → ℂ,
+      (∀ z ∈ {z | 0 < dist z z₀ ∧ dist z z₀ < r},
+        HasSum (fun n : ℕ => a n * (z - z₀) ^ n +
+                a (-(n + 1)) * (z - z₀) ^ (-(n + 1) : ℤ)) (f z)) ∧
+      ((∀ n < 0, a n = 0) ∨
+       (∃ m : ℕ, 0 < m ∧ a (-(m : ℤ)) ≠ 0 ∧
+         ∀ n < -(m : ℤ), a n = 0) ∨
+       (Set.Infinite {n : ℤ | n < 0 ∧ a n ≠ 0})) := by
+  exact ComplexToolkit.isolated_singularity_classification hr hf
+```
+
+<details><summary>证明路线与适用条件</summary>先实际构造 Laurent 展开，再对负幂非零支集作空、有限非空、无限分类。 主部三分本身不推出稠密性；稠密性另用本节的倒数补值与系数估计证明。</details>
+
+Laurent 主部三分与本质奇点稠密性使用不同证明：前者由非零负支集分类，后者由有界倒数补值、亚纯增长和系数估计矛盾得到。新增规范证明见 `ComplexToolkit.EssentialDensity`；本段发布需完成该新增模块的独立编译与公理审计。
+
+---
+
+## 5.6 习题
+
+<!-- 模块 7：习题 -->
+
+### ★ 基础题（计算 / 概念）
+
+**5.1（计算，收敛半径）** 求下列幂级数的收敛半径：
+(1) $\sum_{n=0}^{\infty}\dfrac{z^n}{2^n}$；
+(2) $\sum_{n=0}^{\infty} n^2 z^n$；
+(3) $\sum_{n=0}^{\infty} \dfrac{z^n}{n^2}$；
+(4) $\sum_{n=0}^{\infty} \dfrac{z^{2n}}{(2n)!}$（$\cosh z$ 的级数）。
+
+**5.2（计算，Taylor 展开）** 求下列函数在 $z=0$ 处的 Taylor 展开，并指出收敛半径：
+(1) $f(z)=z\,e^z$；
+(2) $f(z)=\dfrac{1}{1+z^2}$；
+(3) $f(z)=\sin(z^2)$.
+
+**5.3（概念，零点孤立性）** 判断正误并说明理由：
+(1) 若 $f$ 在 $\mathbb{C}$ 上全纯且 $f(1/n)=0$ 对所有 $n\in\mathbb{N}$ 成立，则 $f\equiv 0$。
+(2) 若 $f$ 在 $\mathbb{C}$ 上全纯且 $f(n)=0$ 对所有 $n\in\mathbb{N}$ 成立，则 $f\equiv 0$。
+(3) $f(z)=\sin(1/z)$ 在 $z=0$ 附近全纯。
+
+**5.4（计算，Laurent 展开）** 求下列函数在指定环域上的 Laurent 展开：
+(1) $f(z)=\dfrac{1}{z(z-2)}$，$A(0;0,2)$；
+(2) $f(z)=z\,e^{1/z}$，$A(0;0,\infty)$；
+(3) $f(z)=\dfrac{1}{(z-1)(z-2)}$，$A(0;1,2)$ 与 $A(0;0,1)$。
+
+**5.5（计算，奇点分类）** 找出下列函数在 $\mathbb{C}$ 中的所有孤立奇点，判断类型，求极点阶数：
+(1) $f(z)=\dfrac{\sin z}{z^2}$；
+(2) $f(z)=\dfrac{1}{e^z-1}$；
+(3) $f(z)=\dfrac{z^2+1}{z(z-1)^2}$. 
+
+**5.6（计算，零极点阶）** 求 $f(z)=\dfrac{(z-1)^3\sin z}{z^2(z+2)}$ 在 $z=0$、$z=1$、$z=-2$ 处的 $\operatorname{ord} f$。
+
+**5.7（概念，恒等定理）** 设 $f$ 在区域 $\Omega$ 上全纯，且 $\operatorname{Re}f(z)=0$ 对所有 $z\in\Omega$ 成立。证明 $f$ 是常数。
+
+**5.8（计算，主部）** 写出 $f(z)=\dfrac{1}{z^2+1}$ 在 $z=i$ 处的 Laurent 主部。
+
+### ★★ 进阶题（概念 / 物理）
+
+**5.9（概念，恒等定理）** 设 $f$ 在 $\mathbb{C}$ 上全纯，且在单位圆周上 $f(e^{i\theta})=\cos\theta$。求 $f(z)$。
+
+**5.10（概念，解析延拓）** 设 $f$ 在 $D(0,1)$ 上全纯，$g$ 在 $D(2,1)$ 上全纯，且在 $D(0,1)\cap D(2,1)$ 上 $f=g$。证明存在 $F$ 在 $D(0,1)\cup D(2,1)$ 上全纯使 $F|_D(0,1)=f$，$F|_D(2,1)=g$。
+
+**5.11（物理，共振极点）** 阻尼谐振子的响应函数 $G(\omega)=1/(\omega_0^2-\omega^2-i\gamma\omega)$。
+(1) 求两个极点 $\omega_\pm$ 的 Laurent 主部；
+(2) 证明在实轴附近 $|G(\omega)|^2\approx\dfrac{1}{4(\omega^2+\gamma^2/4)}$（弱阻尼 $\gamma\ll\omega_0$ 近似）；
+(3) 解释为什么极点必须在**下半平面**（$\operatorname{Im}\omega<0$）才能保证因果性（$G(t)=0$ 对 $t<0$）。
+
+**5.12（物理，Kramers–Kronig）** 设 $\chi(\omega)$ 是上半平面解析的响应函数（因果性保证），且 $\chi(\omega)\to 0$ 当 $|\omega|\to\infty$。用留数定理（第 6 章预告）推导 Kramers–Kronig 关系：
+$$\operatorname{Re}\chi(\omega)=\frac{1}{\pi}\,\text{P.V.}\int_{-\infty}^{\infty}\frac{\operatorname{Im}\chi(\omega')}{\omega'-\omega}\,d\omega'.$$
+
+**5.13（概念，本质奇点）** 证明 $f(z)=e^{1/z}$ 在 $z=0$ 处有本质奇点。提示：沿正实轴 $z=x\to 0^+$ 时 $f(z)\to\infty$，沿负实轴 $z=-x\to 0^-$ 时 $f(z)\to 0$。
+
+**5.14（计算，Taylor 系数）** 设 $f(z)=\log(1+z)$（主支，$\log 1=0$）。求 $f$ 在 $z=0$ 处的 Taylor 展开与收敛半径。
+
+**5.15（概念，零点阶数）** 设 $f$ 在 $z_0$ 有 $m$ 阶零点，$g$ 在 $z_0$ 有 $n$ 阶零点。求 $f+g$ 在 $z_0$ 的零点阶数（分情况讨论）。
+
+**5.16（计算，Laurent + 留数预告）** 用 Laurent 展开求 $\operatorname{Res}(f,0)$：
+(1) $f(z)=\dfrac{e^z}{z^2}$；
+(2) $f(z)=\dfrac{1}{z^2\sin z}$；
+(3) $f(z)=\cot z=\dfrac{\cos z}{\sin z}$（在 $z=0$）。
+
+### ★★★ 拔高题（物理 / 形式化）
+
+**5.17（物理，Green 函数极点）** 一维自由粒子的 Green 函数 $G(x,E)$ 满足
+$$\left(-\frac{d^2}{dx^2}-E\right)G(x,E)=\delta(x).$$
+(1) 求 $G(x,E)$ 的 Fourier 变换 $\tilde{G}(k,E)$；
+(2) 把 $\tilde{G}$ 写成 $k$ 的有理函数，找出极点；
+(3) 解释极点 $E=k^2$ 的物理意义（能量本征值）。
+
+**5.18（物理，色散关系）** 用 Kramers–Kronig 关系证明：若 $\chi(\omega)$ 是因果响应函数，则其**实部**可由**虚部在全频段的积分**唯一重构。这在实验上意味着：测量吸收谱（$\operatorname{Im}\chi$）即可预测折射率（$\operatorname{Re}\chi$）。
+
+**5.19（形式化，L3）** 在 Lean 中形式化命题："若 $f$ 在 $D(0,1)$ 上全纯且 $f(1/n)=0$ 对所有 $n\geq 2$ 成立，则 $f\equiv 0$。" 使用 `AnalyticOn.eqOn_of_preconnected` 与 `Metric.ball`。
+
+**5.20（形式化，L3）** 在 Lean 中形式化命题："若 $f$ 在 $D(0,R)$ 上全纯，则其 Taylor 级数 $\sum_{n=0}^{\infty}\frac{f^{(n)}(0)}{n!}z^n$ 在 $D(0,R)$ 上收敛到 $f$。" 使用 `HasFPowerSeriesOnBall` 与 `AnalyticOn`。
+
+**5.21（形式化，L4）** 用 `IsolatedZeros` 引理形式化并证明："若 $f$ 在区域 $\Omega$ 上全纯且不恒为零，则其零点集没有聚点。"
+
+**5.22（物理，综合）** 考虑函数 $f(z)=\dfrac{1}{z^2+1}$。
+(1) 求 $f$ 在 $z=i$ 与 $z=-i$ 处的 Laurent 展开主部；
+(2) 用留数预告（第 6 章）计算 $\int_{-\infty}^{\infty}\frac{dx}{x^2+1}$；
+(3) 解释这个积分在物理中对应**Cauchy 分布**的归一化常数。
+
+**5.23（概念，刚性 vs 柔性）** 构造一个 $C^\infty$ 实函数 $f:\mathbb{R}\to\mathbb{R}$ 使 $f(x)=0$ 对 $x\leq 0$ 但 $f(x)\neq 0$ 对 $x>0$。解释为什么复全纯函数不可能有这种"局部切断"行为。
+
+**5.24（计算，综合 Laurent）** 求 $f(z)=\dfrac{1}{z(z-1)(z-2)}$ 在 $A(0;0,1)$、$A(0;1,2)$、$A(0;2,\infty)$ 上的三个 Laurent 展开，并指出每个展开的收敛域。
+
+---
+
+## 5.7 本章小结与延伸阅读
+
+<!-- 模块 8：本章小结与延伸阅读 -->
+
+### 知识地图
+
+```mermaid
+graph TD
+  A["幂级数 ∑ aₙ(z-z₀)ⁿ"] --> B["收敛半径 R<br>Cauchy–Hadamard: 1/R = limsup |aₙ|^(1/n)"]
+  A --> C["逐项可导/可积<br>（定理 5.2）"]
+  C --> D["解析 ⇔ 局部 Taylor<br>（定理 5.3）"]
+  D --> E["零点孤立性<br>（定理 5.4）"]
+  E --> F["恒等定理<br>（定理 5.5）"]
+  F --> G["解析刚性：局部 → 整体"]
+  D --> H["Laurent 展开<br>（定理 5.6）"]
+  H --> I["孤立奇点分类"]
+  I --> J["可去奇点"]
+  I --> K["极点（m 阶）"]
+  I --> L["本质奇点"]
+  K --> M["留数 a₋₁<br>→ 第 6 章"]
+  K --> N["零极点阶<br>ord_{z₀} f"]
+```
+
+### 延伸阅读
+
+| 参考书 | 对应章节 | 阅读建议 |
+|--------|---------|---------|
+| **Stein–Shakarchi** | Ch1.2.3（幂级数），Ch3.1（Laurent） | 主教材：定理 5.1–5.7 的完整证明 |
+| **Needham, Visual Complex Analysis** | §2.6（幂级数），§4.3（Laurent） | 几何直观：收敛圆盘="amplitwist 的累加"，环域="挖去奇点的 Cauchy 积分" |
+| **谭小江、伍胜健** | §4.2–4.3（幂级数），§5.1–5.2（Laurent） | 中文术语标准化，习题风格与本章一致 |
+| **数学物理方法（Arfken）** | §6.3（Green 函数极点），§7.1（色散关系） | 物理锚点：共振极点、Kramers–Kronig |
+| **Lang, Complex Analysis** | Ch II（形式幂级数系统处理） | 拔高：形式幂级数环的代数结构 |
+
+### 与第 6 章的衔接预告
+
+第 6 章将从 Laurent 系数 $a_{-1}$ 中抽象出**留数**概念 $\operatorname{Res}(f,z_0)$，并证明**留数定理**：
+$$\oint_{\partial R} f(z)\,dz = 2\pi i\sum_{k}\operatorname{Res}(f,z_k),$$
+其中 $z_k$ 是矩形 $R$ 内部的全部孤立奇点。这将是全书**物理应用最密集**的一章——用留数计算实积分（共振积分、Fourier 型积分、Kramers–Kronig 关系）全部依赖本章的 Laurent 展开与奇点分类。

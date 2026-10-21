@@ -1,0 +1,169 @@
+# 物理锚点：Kramers–Kronig 与 Green 函数极点
+
+## 引入
+
+本章的留数技术有一个最辉煌的物理应用：**Kramers–Kronig 色散关系**。它把线性响应函数的实部与虚部联系起来，使得"测量吸收谱就能预测折射率"成为可能。它的数学基础正是"解析性（因果性）+ 留数/主值"。
+
+另一个核心应用是 **Green 函数极点分析**：Green 函数（响应核）的极点位置编码了系统的物理谱——极点 = 共振/束缚态，留数 = 共振强度。
+
+本单元把这两个应用讲清楚，作为全章的收官。
+
+## 严格陈述
+
+**定理 1（Kramers–Kronig 关系）** 设线性响应函数 $\chi(\omega)$ 在闭上半平面 $\overline{\operatorname{Im}\omega\ge0}$ 全纯、在 $|\omega|\to\infty$ 时 $\chi\to0$，且满足实信号条件 $\chi(-\omega)=\overline{\chi(\omega)}$。则
+$$\operatorname{Re}\chi(\omega_0)=\frac{1}{\pi}\mathrm{P.V.}\int_{-\infty}^{\infty}\frac{\operatorname{Im}\chi(\omega)}{\omega-\omega_0}\,d\omega,$$
+$$\operatorname{Im}\chi(\omega_0)=-\frac{1}{\pi}\mathrm{P.V.}\int_{-\infty}^{\infty}\frac{\operatorname{Re}\chi(\omega)}{\omega-\omega_0}\,d\omega.$$
+
+**命题 1（Green 函数极点）** 频域 Green 函数 $G(\omega)=\dfrac{1}{D(\omega)}$ 的极点位置：
+- 实轴下方近旁的极点 = **共振**（准束缚态）；
+- 负虚轴上的极点 = **束缚态/衰减模**；
+- 留数给出态归一化/共振强度。
+
+## 讲解与推理
+
+**第一，因果性 ⇒ 上半平面解析。** 因果性（响应不先于驱动）等价于 $\chi(\omega)$ 在闭上半平面全纯、在 $|\omega|\to\infty$ 时 $\chi\to0$。这是 Kramers–Kronig 关系的前提。
+
+**第二，缩进围道的构造。** 对实频率 $\omega_0$，考察
+$$\oint\frac{\chi(\omega)}{\omega-\omega_0}\,d\omega$$
+沿"实轴（在 $\omega_0$ 处缩进半圆）$+$ 上半大圆弧"的围道。
+
+- **大圆弧**：由 $\chi\to0$ 与约当引理，贡献为零；
+- **缩进半圆**：绕 $\omega_0$ 的半个小圆，向上缩进（把 $\omega_0$ 排除在围道内部之外），绕行方向为顺时针，贡献 $-i\pi\,\chi(\omega_0)$（半个留数，符号由绕行方向决定）；
+- **实轴部分**：给出主值积分 $\mathrm{P.V.}\int\frac{\chi(\omega)}{\omega-\omega_0}d\omega$。
+
+**第三，用留数定理。** 实轴以上无奇点（因果性），围道不含 $\omega_0$ 本身（被缩进绕开），故围道积分为零：
+$$\mathrm{P.V.}\int_{-\infty}^{\infty}\frac{\chi(\omega)}{\omega-\omega_0}\,d\omega-i\pi\chi(\omega_0)=0.$$
+于是
+$$\mathrm{P.V.}\int_{-\infty}^{\infty}\frac{\chi(\omega)}{\omega-\omega_0}\,d\omega=i\pi\chi(\omega_0).$$
+
+**第四，分离实部虚部。** 左边积分对实 $\omega,\omega_0$ 的实部虚部，等于 $\chi$ 的实部虚部的主值积分。这里需小心：$i\pi\chi(\omega_0)=i\pi(\operatorname{Re}\chi+i\operatorname{Im}\chi)=-\pi\operatorname{Im}\chi+i\pi\operatorname{Re}\chi$。把左边的被积函数也拆成实部虚部，比较即得
+$$\mathrm{P.V.}\int_{-\infty}^{\infty}\frac{\operatorname{Re}\chi(\omega)}{\omega-\omega_0}\,d\omega=-\pi\,\operatorname{Im}\chi(\omega_0),\qquad
+\mathrm{P.V.}\int_{-\infty}^{\infty}\frac{\operatorname{Im}\chi(\omega)}{\omega-\omega_0}\,d\omega=\pi\,\operatorname{Re}\chi(\omega_0),$$
+再结合实信号条件 $\chi(-\omega)=\overline{\chi(\omega)}$ 化简，即得 Kramers–Kronig 关系。
+
+**第五，物理含义。** 介质的折射率（$\operatorname{Re}\chi$）与吸收（$\operatorname{Im}\chi$）**不是独立量**，而由留数/主值积分互推。实验上：测量全频段的吸收谱（虚部），就能重构折射率（实部）。这是光学、凝聚态与高能物理中色散关系的统一来源。
+
+**第六，Green 函数极点。** 频域 Green 函数一般是 $G(\omega)=1/D(\omega)$。其极点结构直接读出物理谱：
+- **阻尼振子**：$D(\omega)=\omega_0^2-\omega^2-2i\gamma\omega$，极点在 $\pm\sqrt{\omega_0^2-\gamma^2}-i\gamma$；实部 = 振荡频率，虚部 = 衰减率（寿命 $\tau=1/(2\gamma)$）。
+- **场论传播子**：标量传播子 $G(p)=\frac{i}{p^2-m^2+i\varepsilon}$，极点 $p^2=m^2$ 对应质量为 $m$ 的粒子；留数给出态归一化。
+- **束缚态与共振**：$D$ 的实轴下方近旁极点 = 共振；虚轴上极点 = 束缚态/衰减模。
+
+用留数对频率积分（如上一章的例 6.4）可得时域响应，其衰减/振荡直接由极点读出。**物理结论：算 Green 函数 $\Leftrightarrow$ 找极点 $\Leftrightarrow$ 定谱。**
+
+**第七，常见误解。**
+- **以为 KK 关系是独立于因果性的假设**：它是因果性（上半平面解析）的直接推论。
+- **忘记实信号条件**：$\chi(-\omega)=\overline{\chi(\omega)}$ 用于化简最终形式。
+- **把极点位置与留数混淆**：位置给谱（频率/寿命），留数给强度/归一化。
+- **忽略缩进半圆的 $\pi/2$ 因子**：缩进半圆绕半个圆周，给半个留数（$i\pi$ 而非 $2\pi i$）。
+
+**第八，KK 推导中的全部记账。** 把三段贡献再列一次，作为可复核的清单：
+
+1. **实轴段**（在 $\omega_0$ 两侧断开）：给出 $\mathrm{P.V.}\int\frac{\chi(\omega)}{\omega-\omega_0}d\omega$。
+2. **缩进半圆**（向上缩进，顺时针绕行）：$-i\pi\chi(\omega_0)$。**"半个留数"的说法提醒我们它只贡献 $2\pi i$ 的一半；符号由绕行方向定，每次都要画图确认。**
+3. **上半大圆弧**：零。这一步靠的是 $\chi\to0$（若被积函数只有 $O(1)$ 的衰减，还需约当引理的指数衰减来救）。
+
+围道内部既无 $\chi$ 的极点（因果性保证上半平面解析），也无 $\omega_0$（已被缩进排除），故围道积分为零，三段相加得 $\mathrm{P.V.}\int\frac{\chi}{\omega-\omega_0}d\omega=i\pi\chi(\omega_0)$。
+
+**注意这条等式的右边是 $i\pi\chi(\omega_0)$ 而不是 $2\pi i\chi(\omega_0)$：差的那一半正是"缩进半圆只走半个圈"造成的。** 很多错误来自在这里照搬留数定理的 $2\pi i$。
+
+**第九，实信号条件带来的化简。** 真实物理系统的响应满足实信号条件 $\chi(-\omega)=\overline{\chi(\omega)}$，于是 $\operatorname{Re}\chi$ 是偶的、$\operatorname{Im}\chi$ 是奇的。把 KK 关系的主值积分拆成负半轴与正半轴（负半轴用 $\omega'=-x$ 换元）：
+$$\mathrm{P.V.}\int_{-\infty}^{\infty}\frac{\operatorname{Im}\chi(\omega')}{\omega'-\omega}d\omega'=\int_0^\infty\operatorname{Im}\chi(x)\left(\frac{1}{x-\omega}+\frac{1}{x+\omega}\right)dx=\int_0^\infty\frac{2x\,\operatorname{Im}\chi(x)}{x^2-\omega^2}dx .$$
+于是 KK 关系可以只写在正频段：
+$$\operatorname{Re}\chi(\omega)=\frac{2}{\pi}\mathrm{P.V.}\int_0^\infty\frac{\omega'\,\operatorname{Im}\chi(\omega')}{\omega'^2-\omega^2}\,d\omega' .$$
+**这是实验上最常用的形式：只测正频率的吸收谱，就能定出正频率的色散。** 分子上的 $\omega'$ 因子不是笔误，它来自奇偶性。
+
+**第十，Green 函数极点的完整分类。** 把"极点即谱"这句话展开成一张清单（按位置而非按公式）：
+
+- **上半平面**：**不允许有极点**。这是因果性的直接后果（响应不先于驱动）。若算出的极点跑到上半平面，说明 $i\varepsilon$ 处方或边界条件搞反了。
+- **实轴附近下方（$|\operatorname{Im}z|\ll1$）**：**共振 / 准束缚态**。宽度由 $|\operatorname{Im}z|$ 给出，寿命 $\tau=1/(2|\operatorname{Im}z|)$。
+- **实轴上**：**阈值**。此处是连续谱的起点，留数一般发散，说明"离散的极点谱"在这一频率退化为连续谱。
+- **负虚轴**：**束缚态 / 衰减模**。对应真正的、指数衰减的束缚态，$\operatorname{Im}z=-\alpha$ 给出衰减常数。
+- **留数**：给出**强度与归一化**。对束缚态，留数就是态的归一化系数（波函数在无穷远处的衰减系数）；对共振，留数给出共振的耦合强度。
+
+**物理结论：算 Green 函数 $\Leftrightarrow$ 找极点 $\Leftrightarrow$ 定谱；而"谱"不仅是频率清单，还包括每个峰的强度与宽度。**
+
+**第十一，$i\varepsilon\to0^+$ 处方的物理含义。** 传播子里常出现 $\frac{i}{E-p^2+m^2-i\varepsilon}$ 或 $D(\omega)+i\varepsilon$。这里的 $\varepsilon$ 只是一个极小的正数，但它的作用是**把极点从实轴上推到实轴下方**，从而确定因果性。数值上它还保证了积分路径的处方（$i0^+$ 或 $i0^-$）明确无歧义。**"$\varepsilon$ 的符号"不是数值细节，而是"因果性方向"的选择**：推到下平面对应推迟解（响应在驱动之后），推到上平面对应提前解（违反因果性，物理上被排除）。
+
+**第十二，实验可测性与高频信息。** KK 关系的一个常被忽略的要点是：要把 $\operatorname{Im}\chi$ 积分成 $\operatorname{Re}\chi$，需要**全频段**的 $\operatorname{Im}\chi$，且需要知道 $\chi$ 在 $|\omega|\to\infty$ 的行为（这正是定理 1 的假设）。这带来两个实践含义：
+
+- **高频段通常是"已知"或"易测"的**（非相对论性极限下响应趋于零），所以 KK 关系在实验上是可用的；
+- **若高频衰减很慢**，直接积分会发散或收敛极慢，实验上常用"减去渐近项"（subtracted KK）的方法：先减去一个已知的渐近行为再做积分。这与复分析中"减去主导项再闭合围道"的技巧是同一个思想。
+
+**第十三，常见误解（续）。**
+- **把 $2\pi i$ 直接搬到 KK 关系里**：缩进半圆只给"半个留数"，系数是 $\pi$ 而不是 $2\pi$。
+- **以为 KK 关系对任意函数都成立**：它是"上半平面解析 + 高频衰减"这两个条件的推论。
+- **忽略 $\omega'$ 因子**：只在正频段书写时，那个因子是实信号条件带来的，不可丢。
+- **把极点位置与留数的作用混为一谈**：位置给频率与寿命，留数给强度与归一化。
+- **以为 $i\varepsilon$ 只是数值技巧**：它是因果性的编码方式。
+- **认为 KK 关系是精确到没有近似的**：它是精确关系，但"由吸收谱重构色散"在实验中受限于频段覆盖、分辨率与噪声。
+
+## 示例
+
+**例 1（计算型：KK 关系的推导）** 用缩进围道推导 Kramers–Kronig 关系。
+
+解答：见上面的推导。关键步骤：
+1. 取"实轴（缩进 $\omega_0$）$+$ 上半大圆弧"围道；
+2. 大圆弧贡献为零（$\chi\to0$ + 约当引理）；
+3. 缩进半圆贡献 $i\pi\chi(\omega_0)$；
+4. 围道内无奇点，留数定理给出
+$$\mathrm{P.V.}\int\frac{\chi(\omega)}{\omega-\omega_0}d\omega+i\pi\chi(\omega_0)=0;$$
+5. 分离实部虚部，结合 $\chi(-\omega)=\overline{\chi(\omega)}$，得
+$$\operatorname{Re}\chi(\omega_0)=\frac1\pi\mathrm{P.V.}\int\frac{\operatorname{Im}\chi(\omega)}{\omega-\omega_0}d\omega.$$
+
+**例 2（计算型：阻尼振子的极点）** 说明阻尼振子 Green 函数 $G(\omega)=\frac{1}{\omega_0^2-\omega^2-2i\gamma\omega}$ 的极点及物理含义（$\gamma>0$，$\omega_0>\gamma$）。
+
+解答：极点为
+$$\omega_\pm=\pm\sqrt{\omega_0^2-\gamma^2}-i\gamma,$$
+都在下半平面。实部 $\pm\sqrt{\omega_0^2-\gamma^2}$ 给出两个振荡频率；虚部 $-\gamma$ 给出衰减率，寿命 $\tau=1/(2\gamma)$。
+
+用留数对频率积分得时域响应 $G(t)=e^{-\gamma t}\frac{\sin(\sqrt{\omega_0^2-\gamma^2}\,t)}{\sqrt{\omega_0^2-\gamma^2}}$（$t>0$）。**极点实部差 = 振荡频率，虚部 = 衰减率。** 这正是"极点位置 = 共振频率与寿命"的最简模型。
+
+**例 3（概念辨析型：Yukawa 势的力程）** 用留数计算 $\int_{-\infty}^{\infty}\frac{e^{ikr}}{k^2+m^2}dk$，说明指数衰减与力程 $1/m$。
+
+解答：$f=\frac{1}{k^2+m^2}$ 在上半平面有极点 $k=im$（简单）。由约当引理（$r>0$），
+$$\int_{-\infty}^{\infty}\frac{e^{ikr}}{k^2+m^2}dk=2\pi i\operatorname{Res}\left(\frac{e^{ikr}}{k^2+m^2},im\right)=2\pi i\frac{e^{i(im)r}}{2im}=2\pi i\frac{e^{-mr}}{2im}=\frac{\pi}{m}e^{-mr}.$$
+结果是 $\frac{\pi}{m}e^{-mr}$，含指数衰减 $e^{-mr}$，衰减长度（力程）为 $1/m$。这就是 Yukawa 势（核力的介子交换势）的经典推导：**极点位置（$im$）给出力程**，留数给出强度。
+
+**例 4（应用型：光学色散）** 说明为什么折射率与吸收系数由 KK 关系互定。
+
+解答：复折射率 $n(\omega)=n_R(\omega)+in_I(\omega)$（$n_R$ 对应折射率、$n_I$ 对应吸收）是因果响应函数，满足 KK 关系。因此：
+- 若测得全频段吸收谱 $n_I(\omega)$，由 KK 关系重构折射率 $n_R(\omega)$；
+- 反之亦然。
+
+物理上，这与"色散"（折射率随频率变化）和"吸收"的内在联系一致：吸收峰附近折射率必有反常色散。KK 关系给出了这种联系的定量表达，其数学基础正是本单元推导的留数/主值分解。
+
+## 要点小结
+
+对照本单元的学习目标，应掌握以下要点：
+
+1. **Kramers–Kronig 关系**：$\operatorname{Re}\chi$ 与 $\operatorname{Im}\chi$ 由主值积分互推。推导用"实轴缩进 + 上半大圆弧"围道，缩进半圆贡献 $i\pi$，大圆弧为零。
+2. **因果性 = 上半平面解析**：这是 KK 关系的前提，也是极点必须在下半平面的原因。
+3. **Green 函数极点 = 谱**：极点位置给共振频率与寿命；留数给强度/归一化。$\varepsilon\to0^+$ 的选择编码因果性。
+4. **物理统一图像**：算 Green 函数 $\Leftrightarrow$ 找极点 $\Leftrightarrow$ 定谱；折射率与吸收由 KK 互相决定。
+
+本章（也是全书主线）结束。我们从留数定义、留数定理、留数计算讲到辐角原理、Rouché 定理与代数基本定理，再用留数计算四类实积分（有理函数、三角有理式、Fourier 型、多值函数），最后落到物理上的色散关系与 Green 函数。**"积分—级数—留数"这条主线在此收束**：前面的局部假设（全纯）最终变现为可计算的全局工具。
+
+## 习题与练习
+
+下面的练习不给出答案，请先独立完成，再对照要点自查。
+
+**练习 1（计算型）** 用缩进围道计算
+$$\mathrm{P.V.}\int_{-\infty}^{\infty}\frac{dx}{x-a}\qquad(a\in\mathbb{R}),$$
+并说明这个结果与"实轴上的极点贡献半个留数"这一说法如何对应（分别讨论向上缩进与向下缩进两种画法）。
+
+**练习 2（计算型）** 对洛伦兹振子响应 $\chi(z)=\dfrac{1}{\omega_0^2-z^2-2i\gamma z}$：(a) 写出 $\operatorname{Im}\chi(\omega)$ 的显式形式，并指出它在弱阻尼极限下的线型与半高全宽；(b) 用 KK 关系的主值积分形式核对 $\operatorname{Re}\chi(\omega)$ 与 $\operatorname{Im}\chi(\omega)$ 满足本单元的定理 1（可取具体参数做数值核对）；(c) 说明在共振两侧 $\operatorname{Re}\chi$ 的符号如何变化，并给出物理解释。
+
+**练习 3（概念辨析）** 说明"Green 函数在上半平面没有极点"与因果性的对应关系。如果算出的极点出现在上半平面，物理上意味着什么？在积分路径上，$i\varepsilon$ 处方起什么作用？
+
+**练习 4（概念辨析）** 缩进半圆只贡献"半个留数"，为什么系数是 $\pi$ 而不是 $2\pi$？绕行方向如何影响符号？为什么推荐每次画图而不是背符号？另外，KK 关系若用正频段形式书写，被积函数里出现的 $\omega'$ 因子是从哪里来的？
+
+**练习 5（应用型）** 某介质的吸收谱 $\operatorname{Im}\chi(\omega)$ 已知。(a) 说明由 KK 关系重构 $\operatorname{Re}\chi$ 需要哪些额外信息（频段覆盖、高频行为），以及缺了它们会出现什么困难；(b) 说明吸收峰附近 $\operatorname{Re}\chi$ 的典型行为（反常色散）及其物理后果；(c) 结合本单元的极点分类，讨论"共振在色散曲线上的表现"与"共振在吸收曲线上的表现"之间的关系。
+
+**自查要点**
+- 能否说清 KK 关系成立的两个前提（上半平面解析与高频衰减），并独立复述缩进围道的三段记账、核对 $\pi$ 与 $2\pi$ 的差别？
+- 能否说明实信号条件如何把 KK 关系化到正频段，以及 $\omega'$ 因子的来历？
+- 能否按极点位置（实轴下方、实轴上、负虚轴、上半平面）分类，并指出各类的物理对象？
+- 能否解释 $i\varepsilon$ 处方为什么编码的是因果性方向？
+- 能否说明"由吸收谱重构色散"的实验可行性及其限制？
+
+以上练习可在本章的证明任务中逐条对应，把纸面推导变成可检验的证明步骤。

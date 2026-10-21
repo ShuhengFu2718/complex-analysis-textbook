@@ -1,0 +1,78 @@
+chapterKey: ch04
+title: Cauchy 积分公式及其推论
+segment: analysis
+order: 4
+units:
+  - unitId: ch04-u01
+    order: 1
+    title: Cauchy 积分公式
+    objectives:
+      - 掌握 Cauchy 积分公式的陈述
+      - 会通过"挖洞圆环"技巧证明该公式
+      - 理解"边界值决定内部值"这一刚性含义
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch04-cauchy-formula]
+  - unitId: ch04-u02
+    order: 2
+    title: 高阶导数公式与无穷次可微
+    objectives:
+      - 掌握高阶导数公式（Cauchy 微分公式）
+      - 理解全纯函数无穷次可微，并与实分析对比
+      - 知道导数公式来自把积分号内的导数算出
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch04-higher-deriv]
+  - unitId: ch04-u03
+    order: 3
+    title: Cauchy 估计
+    objectives:
+      - 会陈述并证明 Cauchy 估计
+      - 会用 Cauchy 估计给出导数模的上界
+      - 理解它是控制全纯函数增长率的硬约束
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch04-cauchy-estimate]
+  - unitId: ch04-u04
+    order: 4
+    title: Liouville 定理与代数基本定理
+    objectives:
+      - 会证明 Liouville 定理：有界整函数必为常数
+      - 会用 Liouville 定理证明代数基本定理
+      - 会处理多项式增长界推出多项式的情形
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch04-liouville, ch04-fta]
+  - unitId: ch04-u05
+    order: 5
+    title: 最大模原理
+    objectives:
+      - 掌握最大模原理及其边界取最大值的推论
+      - 会用积分平均公式证明最大模原理
+      - 会用它求闭区域上全纯函数模的最值
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch04-max-mod, ch04-max-mod-region]
+  - unitId: ch04-u06
+    order: 6
+    title: Morera 定理与一致收敛
+    objectives:
+      - 掌握 Morera 定理（Cauchy 定理的逆定理）
+      - 理解一致收敛保持全纯性与含参积分的全纯性
+      - 说明"全纯 ⇔ 矩形围道积分为零"的积分刻画
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch04-morera, ch04-uniform-conv]
+  - unitId: ch04-u07
+    order: 7
+    title: Schwarz 反射原理与解析延拓
+    objectives:
+      - 理解 Schwarz 反射原理的陈述与条件
+      - 认识解析延拓的思想
+      - 说明反射原理与色散关系的联系
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: [ch04-schwarz-reflect, ch04-parametric-int]
+  - unitId: ch04-u08
+    order: 8
+    title: 物理锚点：Poisson 积分与调和边值
+    objectives:
+      - 理解 Cauchy 积分公式的实部即 Poisson 积分公式
+      - 说明二维 Dirichlet 问题的唯一解由 Poisson 积分给出
+      - 建立"边界完全决定内部"的因果性图像
+    supportLayers: [L1, L2, L3, L4]
+    entryRefs: []
+    conceptual: true

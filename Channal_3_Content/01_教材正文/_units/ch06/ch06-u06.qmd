@@ -1,0 +1,208 @@
+# 用留数计算实积分（二）：Fourier 型积分与约当引理
+
+## 引入
+
+形如
+$$\int_{-\infty}^{\infty}f(x)e^{iax}\,dx\qquad(a>0,\ f\text{ 在实轴上无奇点})$$
+的积分叫 **Fourier 型积分**。它不能像有理函数那样用"$O(R^{-2})$"估计来闭合圆弧——因为 $|e^{iaz}|=1$（在实轴上无衰减），单靠 $f$ 的衰减可能不够。
+
+解决办法是 **约当引理**（Jordan's lemma）：在与 $e^{iaz}$ 结合后，上半圆弧上的积分趋于零的条件**比 ML 估计宽松得多**——只需 $|f|\to0$ 即可（不要求 $O(R^{-2})$）。这是一个极为实用的工具。
+
+## 严格陈述
+
+**引理 1（约当引理）** 设 $f$ 在上半平面（除有限极点外）连续，且 $|f(z)|\to0$（$|z|\to\infty$，$\operatorname{Im}z\ge0$）。则对 $a>0$，
+$$\lim_{R\to\infty}\int_{C_R}f(z)e^{iaz}\,dz=0,\qquad C_R:\ z=Re^{i\theta},\ \theta\in[0,\pi].$$
+
+**定理 1（Fourier 型积分）** 设 $f$ 在上半平面除有限极点外全纯，且满足约当引理条件（$|f|\to0$），则对 $a>0$，
+$$\int_{-\infty}^{\infty}f(x)e^{iax}\,dx=2\pi i\sum_{\operatorname{Im}z_j>0}\operatorname{Res}\left(f(z)e^{iaz},z_j\right).$$
+
+## 讲解与推理
+
+**第一，为什么不能用普通 ML 估计。** 在 $C_R$ 上，$|e^{iaz}|=e^{-aR\sin\theta}$（当 $z=Re^{i\theta}$，$\operatorname{Im}(e^{i\theta})=\sin\theta$）。当 $\theta$ 接近 $0$ 或 $\pi$（即靠近实轴）时，$\sin\theta\approx0$，$e^{iaz}$ 的模接近 $1$，没有衰减。所以 $|f e^{iaz}|$ 的上界不能简单地给出 $O(R^{-2})$ 之类的衰减，ML 估计会失效（给出与 $R$ 无关的界，不趋于零）。
+
+**第二，约当引理的核心估计。** 在 $C_R$ 上，
+$$|e^{iaz}|=|e^{iaR\cos\theta}e^{-aR\sin\theta}|=e^{-aR\sin\theta}.$$
+利用 $\sin\theta\ge\frac{2}{\pi}\theta$（$0\le\theta\le\pi/2$，对称到 $[\pi/2,\pi]$），得
+$$\int_{C_R}|e^{iaz}||dz|=\int_0^\pi e^{-aR\sin\theta}R\,d\theta.$$
+利用对称性：
+$$=2R\int_0^{\pi/2}e^{-aR\sin\theta}\,d\theta\le2R\int_0^{\pi/2}e^{-2aR\theta/\pi}\,d\theta.$$
+计算积分：
+$$2R\cdot\frac{\pi}{2aR}(1-e^{-aR})=\frac{\pi}{a}(1-e^{-aR})\le\frac{\pi}{a}.$$
+这个界**与 $R$ 无关**！再乘以 $\sup_{C_R}|f(z)|\to0$，即得结论。
+
+**第三，关键差别：指数衰减远强于 $1/R^2$。** $e^{-aR\sin\theta}$ 提供的角向衰减 $\frac{\pi}{a}$（常数）比 $1/R^2$ 弱，但配合 $|f|\to0$，整体趋于零。更重要的是：**约当引理只要求 $|f|\to0$**，而不要求 $O(R^{-2})$。这大大扩展了适用范围——很多 $f$ 只满足 $|f|=O(1/R)$，用约当引理仍可闭合。
+
+**第四，为什么要求 $a>0$。** 当 $a>0$ 时，$e^{iaz}$ 在上半平面（$\sin\theta>0$）指数衰减，故向上闭合。若 $a<0$，则需向下闭合（用 $e^{iaz}$ 在下半平面的衰减），并取下半平面极点。
+
+**第五，计算步骤。**
+1. 把实积分写成 $\int_{-\infty}^\infty f(x)e^{iax}dx$（$a>0$）；
+2. 用上半平面大半圆闭合；
+3. 由约当引理，圆弧贡献为零；
+4. 积分等于 $2\pi i$ 乘以上半平面极点处 $f(z)e^{iaz}$ 的留数之和。
+
+**第六，处理实轴上的极点（柯西主值）。** 若 $f$ 在实轴上有极点，需用**柯西主值**（Cauchy principal value）$\mathrm{P.V.}\int$：对称地挖去实轴上的奇点（缩进小半圆）。缩进半圆贡献一半留数（$i\pi$ 因子）。经典例子是 $\int_{-\infty}^\infty\frac{\sin x}{x}dx$（$x=0$ 是可去奇点，用极限处理）。
+
+**第七，常见误解。**
+- **用 ML 估计处理 Fourier 积分**：会得到不趋于零的界，必须用约当引理。
+- **忘记 $a>0$ 的闭合方向**：$a>0$ 向上闭合，$a<0$ 向下闭合。
+- **实轴极点不用主值硬算**：需缩进围道取主值。
+- **取实部/虚部时机**：先算出 $\int f e^{iax}dx$（复数），再按题目需要取实部（$\cos$）或虚部（$\sin$）。
+
+**第八，约当引理在指数衰减场景下为什么特别有力。** 把第二点的估计再看一遍，重点是**$R$ 的去向**。
+
+回顾：有理函数方法要求 $|f(z)|=O(R^{-2})$，圆弧长 $\pi R$，两者相乘才趋于零；而约当引理只要求 $|f(z)|\to0$。这个差别悬殊到不像同一种方法。差别就来自 $e^{iaz}$。
+
+把角积分单独看：
+$$\int_0^\pi e^{-aR\sin\theta}\,d\theta=2\int_0^{\pi/2}e^{-aR\sin\theta}d\theta\le2\int_0^{\pi/2}e^{-2aR\theta/\pi}d\theta=\frac{\pi}{aR}\bigl(1-e^{-aR}\bigr).$$
+**注意右端是 $O(1/R)$ 而不是 $O(1)$。** 这正是指数因子的作用：$e^{-aR\sin\theta}$ 在 $\theta$ 远离 $0,\pi$ 的区域把贡献压死，只有靠近 $\theta=0$ 与 $\theta=\pi$ 两端的一个角宽度 $O(1/R)$ 的薄层还"存活"。所以
+$$\int_{C_R}|f(z)e^{iaz}|\,|dz|\le \pi R\cdot\sup_{C_R}|f(z)|\cdot\frac{\pi}{aR}\cdot\bigl(1-e^{-aR}\bigr)\le\frac{\pi^2}{a}\sup_{C_R}|f(z)| .$$
+**弧长带来的 $R$ 与角积分的 $1/R$ 精确抵消，剩下一个与 $R$ 无关的常数 $\frac{\pi}{a}$ 乘以 $\sup|f|$。** 只要 $f\to0$，结论成立。
+
+**这就是"指数衰减场景"的特殊之处：指数因子自身承担了几乎全部的衰减任务，$f$ 只需负责"不趋于零就行"。** 对比 $a=0$ 的情形：此时角积分退化为 $\pi$，估计变成 $\pi R\sup|f|$，必须 $f=O(R^{-2})$——与有理函数法完全一致。**指数因子正是那个把 $O(R^{-2})$ 放宽成 $O(1)$ 的东西。**
+
+物理上还有一层解读：$e^{iaz}$ 把无穷远处的贡献**压缩到围道端点附近的两个薄层**里，而薄层紧贴实轴，$f$ 在那里本来就取实轴上的值。**所以对 $f$ 的要求不是"在无穷远处衰减得多快"，而是"有极限"**——这是一个弱得多、也更符合物理实际的条件。
+
+**第九，约当引理的适用面与边界。** 上面已经看到 $a>0$ 向上、$a<0$ 向下。还有几点必须说清：
+
+- **$a$ 可以是任意正实数，不必是整数**，甚至可以是复数（取 $\operatorname{Re}a>0$）——但那时的"正虚部"要相应改为"$\operatorname{Im}a<0$"的方向。**方向由指数因子的衰减方向唯一决定，不由被积函数的奇性决定。**
+- **$f$ 只需在闭上半平面有界并趋于零**，不需要全纯；有有限个极点即可（极点单独处理）。
+- **若 $f$ 在上半平面不趋于零（例如 $f\equiv1$），结论不成立**：此时 $\int_0^\infty e^{-iax}dx$ 本身就不收敛。这说明约当引理的"$f\to0$"是本质的，不是技术性条件。
+- **指数衰减也可以来自 $e^{-az}$、$e^{i\alpha z}$（$\alpha<0$）、$e^{z^2}$（在某些扇形）等**，判据统一为"在所选扇形/半平面内指数衰减"。
+
+**第十，用共轭性省一半工作。** 由于 $\overline{e^{iax}}=e^{-iax}$，若 $f$ 满足 $\overline{f(\bar z)}=f(z)$（实系数型，即上下对称），则
+$$\int_{-\infty}^{\infty}f(x)e^{-iax}dx=\overline{\int_{-\infty}^{\infty}f(x)e^{iax}dx}.$$
+**所以 $a>0$ 与 $a<0$ 的两个积分互为共轭，只需算一个。** 更常用的推论：若 $f$ 是实函数且在实轴上无奇点，则
+$$\int_{-\infty}^{\infty}f(x)\sin(ax)dx\ \text{是奇函数在偶区间上的积分，其值由虚部给出；}$$
+而 $f$ 为偶函数时 $\int f\sin$ 恒为零（奇函数积分为零），$\int f\cos$ 由实部给出。**奇偶性可以省掉一半工作，是这类题目的第一反应。**
+
+**第十一，处理实轴极点的完整记账。** 若 $f$ 在实轴上有奇点（最常见是实轴上的简单极点），标准做法是**缩进围道 + 柯西主值**：
+
+- 围道：实轴从 $-R$ 到 $R$，但在每个实轴极点处用小半圆**向上缩进**（把极点排除在围道内部之外），最后加上半平面大圆弧。
+- 缩进小半圆（逆时针方向绕过、但极点在内部一侧时）的贡献是 $\mp i\pi\,\operatorname{Res}$：绕半圈给"半个留数"，符号由绕行方向决定。
+- 加上 $i\varepsilon$ 处的凹口方向，要一遍遍核对。
+
+**纪律：先写清楚"极点是在围道内还是被排除在外"，符号随之唯一确定。** 教材中常见的约定是"缩进半圆贡献 $i\pi\operatorname{Res}$"或"$-i\pi\operatorname{Res}$"，二者都常见，区别只在围道走向。**与其背符号，不如每次都画一遍图。**
+
+**第十二，常见误解（续）。**
+- **以为约当引理能处理 $a=0$**：不行，$a=0$ 时它退化为有理函数法的条件。
+- **以为 $f$ 必须解析**：约当引理只要求 $f$ 在上半平面连续、趋于零；有有限个极点不影响。
+- **在 $a>0$ 时向下闭合**：得到的是 $a<0$ 的答案的共轭，符号与极点集合全错。
+- **主值与普通积分不分**：实轴上有奇点时，题目要的是主值，答案里必须写清。
+- **先取实部/虚部再计算**：应先算复积分，最后再取所需的部分。
+
+## 示例
+
+**例 1（余弦积分）** 计算 $\displaystyle\int_{-\infty}^{\infty}\frac{\cos x}{1+x^2}\,dx$。
+
+解答：考虑围道积分 $\oint_{[-R,R]+C_R}\frac{e^{iz}}{1+z^2}dz$。
+
+$f(z)=\frac{1}{1+z^2}$ 在上半平面只有极点 $z=i$（简单）。由约当引理（$a=1>0$，$|f|\to0$），圆弧贡献为零。
+
+留数：
+$$\operatorname{Res}\left(\frac{e^{iz}}{1+z^2},i\right)=\frac{e^{i\cdot i}}{2i}=\frac{e^{-1}}{2i}.$$
+故围道积分
+$$=2\pi i\cdot\frac{e^{-1}}{2i}=\pi e^{-1}.$$
+实轴部分为 $\int_{-\infty}^\infty\frac{\cos x+i\sin x}{1+x^2}dx$，其虚部 $\int\frac{\sin x}{1+x^2}dx=0$（奇函数）。故
+$$\int_{-\infty}^{\infty}\frac{\cos x}{1+x^2}\,dx=\operatorname{Re}(\pi e^{-1})=\frac{\pi}{e}.$$
+
+**例 2（含 $x\sin x$ 的积分）** 计算 $\displaystyle\int_{-\infty}^{\infty}\frac{x\sin x}{x^2+1}\,dx$。
+
+解答：考虑 $\oint\frac{ze^{iz}}{z^2+1}dz$。上半平面极点 $z=i$，留数：
+$$\operatorname{Res}\left(\frac{ze^{iz}}{z^2+1},i\right)=\frac{i e^{i\cdot i}}{2i}=\frac{e^{-1}}{2}.$$
+围道积分 $=2\pi i\cdot\frac{e^{-1}}{2}=\pi i e^{-1}$。
+
+实轴部分 $=\int\frac{x\cos x}{x^2+1}dx+i\int\frac{x\sin x}{x^2+1}dx$。前者被积函数为奇函数，积分为 $0$。故所求 $=\operatorname{Im}(\pi i e^{-1})=\pi e^{-1}=\frac{\pi}{e}$。
+
+**例 3（约当引理的条件）** 用约当引理计算 $\displaystyle\int_{-\infty}^{\infty}\frac{e^{ix}}{x^2+4}\,dx$（并由此得对应的 $\cos$ 积分）。
+
+解答：$f=\frac{1}{z^2+4}$，上半平面极点 $z=2i$（简单）。$|f|\to0$，满足约当引理。
+
+留数：$\operatorname{Res}(\frac{e^{iz}}{z^2+4},2i)=\frac{e^{i\cdot2i}}{2\cdot2i}=\frac{e^{-2}}{4i}$。
+围道积分 $=2\pi i\cdot\frac{e^{-2}}{4i}=\frac{\pi e^{-2}}{2}$。
+
+故 $\int_{-\infty}^\infty\frac{\cos x}{x^2+4}dx=\frac{\pi e^{-2}}{2}$，虚部为零。
+
+**例 4（概念辨析型：为什么 $\sin x/x$ 要用主值）** 说明为什么 $\int_{-\infty}^\infty\frac{\sin x}{x}dx$ 需要柯西主值。
+
+解答：$\frac{\sin x}{x}$ 在 $x=0$ 处的极限为 $1$（可去奇点，因为 $\sin x/x\to1$）。严格说被积函数在 $0$ 无定义，但可连续延拓。计算时考虑 $\oint\frac{e^{iz}}{z}dz$。
+
+$z=0$ 在实轴上，围道需在其处**缩进小半圆**（避免经过奇点），取**柯西主值**。缩进半圆贡献 $-i\pi\cdot\operatorname{Res}$（半圆对应半个留数，符号取决于绕行方向）。最终得到
+$$\mathrm{P.V.}\int_{-\infty}^\infty\frac{\sin x}{x}dx=\pi.$$
+（这是著名的 Dirichlet 积分。）关键是 $z=0$ 在积分路径上，必须用主值处理，不能直接套"实轴无奇点"的公式。
+
+**例 5（应用型：色散关系的第一课——由吸收谱重构色散）** 考虑单个洛伦兹振子的推迟响应
+$$\chi(z)=\frac{1}{\omega_0^2-z^2-2i\gamma z},\qquad \omega_0>0,\ \gamma>0,$$
+并假设 $\gamma<\omega_0$。要求：(a) 写出它的极点并解释其物理含义；(b) 写出实轴上的吸收线形；(c) 用缩进围道计算色散积分并由此得到两条色散关系；(d) 说明这些关系的实用价值。
+
+解答：
+
+**步骤一（极点 → 因果性）。** 解 $\omega_0^2-z^2-2i\gamma z=0$ 得
+$$z_\pm=\pm\Omega-i\gamma,\qquad \Omega=\sqrt{\omega_0^2-\gamma^2}.$$
+**两个极点都在下半平面**，这正是因果响应的标志：上半平面没有极点，意味着响应只由初始条件决定。极点的实部 $\pm\Omega$ 给出共振频率，虚部 $-\gamma$ 给出衰减率。
+
+**步骤二（吸收线形）。** 在实轴上把分母有理化：
+$$\chi(\omega)=\frac{\omega_0^2-\omega^2+2i\gamma\omega}{(\omega_0^2-\omega^2)^2+4\gamma^2\omega^2},$$
+故
+$$\operatorname{Im}\chi(\omega)=\frac{2\gamma\omega}{(\omega_0^2-\omega^2)^2+4\gamma^2\omega^2},\qquad
+\operatorname{Re}\chi(\omega)=\frac{\omega_0^2-\omega^2}{(\omega_0^2-\omega^2)^2+4\gamma^2\omega^2}.$$
+在弱阻尼极限 $\gamma\ll\omega_0$ 下，$\operatorname{Im}\chi$ 集中于 $\omega\approx\omega_0$：
+$$\operatorname{Im}\chi(\omega)\simeq\frac{\gamma}{2\omega_0}\cdot\frac{1}{(\omega-\omega_0)^2+\gamma^2}.$$
+**这是标准洛伦兹线型：半高全宽 $2\gamma$（与寿命 $\tau=1/\gamma$ 挂钩），峰高 $1/(2\gamma\omega_0)$，线型下的总面积 $\pi/(2\omega_0)$。** 物理上，$\operatorname{Im}\chi$ 正比于"单位驱动所能吸收的能量"，也就是实验上直接测到的吸收谱。
+
+**步骤三（缩进围道算色散积分）。** 考虑
+$$K(\omega):=\mathrm{P.V.}\int_{-\infty}^{\infty}\frac{\chi(\omega')}{\omega'-\omega}\,d\omega'.$$
+取围道：实轴从 $-R$ 到 $R$，在 $z=\omega$ 处**向上缩进**一个小半圆（把极点排除在围道内部之外），再接上半大圆弧（逆时针）。由约当引理（$\chi\to0$）大圆弧贡献为零——事实上此处 $|\chi(z)/(z-\omega)|=O(R^{-3})$，乘弧长 $O(R)$ 后为 $O(R^{-2})$，平凡地趋于零。
+
+围道内部既不含 $\chi$ 的极点（它们都在下半平面），也不含被缩进排除的 $z=\omega$，故留数定理给出零：
+$$\mathrm{P.V.}\int_{-\infty}^{\infty}\frac{\chi(\omega')}{\omega'-\omega}d\omega'+\underbrace{(-i\pi\chi(\omega))}_{\text{顺时针缩进半圆}}+\underbrace{0}_{\text{大圆弧}}=0 .$$
+（缩进半圆绕行方向为顺时针，贡献"半个留数" $-i\pi\chi(\omega)$。）于是
+$$K(\omega)=i\pi\chi(\omega)=-\pi\,\operatorname{Im}\chi(\omega)+i\pi\,\operatorname{Re}\chi(\omega).$$
+
+**步骤四（分离实部虚部）。** 左边按被积函数的实虚部拆开：
+$$K(\omega)=\mathrm{P.V.}\int\frac{\operatorname{Re}\chi(\omega')}{\omega'-\omega}d\omega'+i\,\mathrm{P.V.}\int\frac{\operatorname{Im}\chi(\omega')}{\omega'-\omega}d\omega'.$$
+比较实部与虚部，得到两条色散关系：
+$$\boxed{\ \mathrm{P.V.}\int_{-\infty}^{\infty}\frac{\operatorname{Im}\chi(\omega')}{\omega'-\omega}\,d\omega'=\pi\,\operatorname{Re}\chi(\omega)\ },\qquad
+\boxed{\ \mathrm{P.V.}\int_{-\infty}^{\infty}\frac{\operatorname{Re}\chi(\omega')}{\omega'-\omega}\,d\omega'=-\pi\,\operatorname{Im}\chi(\omega)\ } .$$
+
+**步骤五（物理读法）。** 把步骤二代入步骤四：只要测得全频段的吸收谱 $\operatorname{Im}\chi$，就能算出 $\operatorname{Re}\chi$——**吸收谱与色散不是两个独立量，而是同一个因果函数的两种表现**。特别地，在共振附近 $\operatorname{Re}\chi(\omega)=\frac{\omega_0^2-\omega^2}{(\omega_0^2-\omega^2)^2+4\gamma^2\omega^2}$ 在 $\omega=\omega_0$ 两侧变号：低频侧为正、高频侧为负，峰值远离共振。**这就是"反常色散"——吸收峰附近折射率（色散）必然出现的反常行为，它不是巧合，而是因果性的直接后果。**
+
+**步骤六（本章的位置）。** 上面只处理了最简单的单极点模型。一般的因果响应、实信号条件 $\chi(-\omega)=\overline{\chi(\omega)}$ 带来的化简与对称性，以及 KK 关系的完整陈述，留待本章最后一单元系统展开。
+
+## 要点小结
+
+对照本单元的学习目标，应掌握以下要点：
+
+1. **约当引理**：$|f|\to0$（上半平面）时，$\lim_{R\to\infty}\int_{C_R}fe^{iaz}dz=0$（$a>0$）。核心是 $e^{iaz}$ 的角向指数衰减 $e^{-aR\sin\theta}$，估计给出与 $R$ 无关的界。
+2. **Fourier 型积分**：$\int_{-\infty}^\infty f(x)e^{iax}dx=2\pi i\sum_{\operatorname{Im}z_j>0}\operatorname{Res}(fe^{iaz},z_j)$（$a>0$）。
+3. **闭合方向**：$a>0$ 向上闭合；$a<0$ 向下闭合。
+4. **实轴极点**：用柯西主值缩进围道，缩进半圆贡献半个留数。
+5. **取实/虚部**：先算复积分，再按需取。
+
+下一单元处理多值函数积分与键孔围道。
+
+## 习题与练习
+
+下面的练习不给出答案，请先独立完成，再对照要点自查。
+
+**练习 1（计算型）** 计算
+$$\int_{-\infty}^{\infty}\frac{\cos(ax)}{x^2+b^2}\,dx\qquad(a>0,\ b>0),$$
+并由此写出 $\displaystyle\int_{-\infty}^{\infty}\frac{x\sin(ax)}{x^2+b^2}dx$（提示：先算复积分 $\int\frac{e^{iax}}{x^2+b^2}dx$，再用奇偶性）。
+
+**练习 2（计算型）** 计算
+$$\int_{0}^{\infty}\frac{\cos(ax)}{x^2+b^2}\,dx\qquad(a>0,\ b>0),$$
+并说明它与练习 1 的结果之间只差一个什么因子，以及这个因子由什么决定。
+
+**练习 3（概念辨析）** 约当引理与普通 ML 估计的差别在哪里？请从"$R$ 的去向"这一角度解释：为什么指数因子 $e^{iaz}$ 把对 $f$ 的衰减要求从 $O(R^{-2})$ 放宽到了"$f\to0$"？如果去掉指数因子，结论会怎样？
+
+**练习 4（概念辨析）** 为什么 $a>0$ 时向上闭合、$a<0$ 时向下闭合？若误用方向，会在哪两个环节出错（极点集合与整体符号）？另外说明实轴上有极点时，缩进半圆贡献的"半个留数"如何确定符号，为什么推荐"每次画图"而不是"背符号"。
+
+**练习 5（应用型）** 设 $\chi$ 是满足因果性条件（在闭上半平面解析、$|\omega|\to\infty$ 时 $\chi\to0$）的响应函数。(a) 用实轴缩进 + 上半大圆弧的围道证明 $\mathrm{P.V.}\int\frac{\chi(\omega')}{\omega'-\omega}d\omega'=i\pi\chi(\omega)$，并逐步说明大圆弧与缩进半圆各自的贡献；(b) 由该式分离实部虚部，写出两条色散关系；(c) 对例 5 的洛伦兹振子取具体参数（如 $\omega_0=2,\gamma=0.1,\omega=1$ 与 $\omega=3$），用闭式结果核对 $\operatorname{Re}\chi$ 的符号在共振两侧确实相反，并解释这与"反常色散"的关系。
+
+**自查要点**
+- 能否说清约当引理中 $R$ 的去向（角积分的 $O(1/R)$ 抵消弧长的 $O(R)$），并解释指数因子与被积函数各自承担了多少衰减任务？
+- 能否由 $a$ 的符号正确判断闭合方向，并说出误用方向会在哪两步出错？
+- 能否用奇偶性或共轭性把工作量减半？
+- 处理实轴极点时，是否先确定了"极点被包含还是被排除"再定符号？
+- 能否说明色散关系的实用价值：为什么只测吸收谱就足以重构色散？
+
+以上练习可在本章的证明任务中逐条对应，把纸面推导变成可检验的证明步骤。

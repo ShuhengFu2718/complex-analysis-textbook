@@ -1,0 +1,395 @@
+# Ch13: Theta 函数及其应用。定理与步骤 id 与 Statements/Ch13.lean、Chapters/Ch13.lean 一一对应。
+chapter: 13
+chapter_key: ch13
+title: Theta 函数及其应用
+entry_layer: L3
+source:
+  textbook: 01_教材正文/_units/ch13
+  statements: 02_形式化实现/Statements/Ch13.lean
+  proofs: 02_形式化实现/Chapters/Ch13.lean
+  lean_toolchain: v4.34.1
+layers:
+  L1:
+    name: 纸笔层
+    audience: 全体学生
+    enabled: true
+    description: 只给出命题、当前目标与候选引理；学生用自然语言说明下一步，或从选项中选出关键引理。无需安装任何工具。
+    answer_form: 选择 / 一句话
+    grading: 选项匹配或人工
+  L2:
+    name: 受控自然语言层（Verbose Lean 中文短语）
+    audience: 选学
+    enabled: true
+    description: 用固定句式引用定义与已证引理，写出证明骨架。
+    answer_form: 中文短语
+    grading: 人工
+  L3:
+    name: Lean 填空层
+    audience: 选学（C 层）
+    enabled: true
+    description: 在骨架中填入 tactic 名或引理名；本地编译器即时校验。
+    answer_form: 代码片段
+    grading: 编译器
+  L4:
+    name: 从零构造层
+    audience: 拔高
+    enabled: true
+    description: 仅给命题，学生独立写出完整 Lean 证明。
+    answer_form: 完整 Lean 证明
+    grading: 编译器
+theorems:
+- id: ch13-theta-def
+  name: Theta 函数的定义与收敛性
+  label: 定理 13.1（Theta 函数的定义与解析性）
+  statement: θ(τ) = Σ_{n∈ℤ} e^{πin²τ} 在 Im τ > 0 上绝对收敛、逐项可微，从而是上半平面上的全纯函数
+  lean_name: Statements.Ch13.jacobiTheta_series
+  source: 第 13 章 单元一
+  text_anchor: 定理 13.1
+  difficulty: 3
+  depends: []
+  steps:
+  - id: ch13-series-01
+    kind: proof
+    lemma: 自然数展开与绝对收敛
+    intent: 说明 theta 级数在上半平面绝对收敛，并可整理成自然数的展开。
+    difficulty: 3
+    depends: []
+    hints:
+    - "|e^{πin²τ}| = e^{−πn² Im τ} 构成高斯衰减"
+    - 对称性把正负 n 配对，得到 1 + 2Σ
+    - 绝对收敛保证逐项运算合法
+    distractors:
+    - 认为在实轴上级数仍绝对收敛
+    - 漏掉常数项 1
+  - id: ch13-analytic-02
+    kind: proof
+    lemma: 上半平面的可微性
+    intent: 说明 theta 函数在上半平面逐项可微，因而是全纯函数。
+    difficulty: 4
+    depends:
+    - ch13-series-01
+    hints:
+    - 导数项的衰减比原项更快一个 n² 因子
+    - Weierstrass 逐项求导判据
+    - 这是"theta 是全纯函数"这一步的形式化内容
+    distractors:
+    - 认为只在实轴上收敛
+    - 漏掉逐项可微所需的一致收敛
+  - id: ch13-continuous-03
+    kind: proof
+    lemma: 上半平面的连续性
+    intent: 说明 theta 函数在上半平面连续，为模变换的陈述准备好前提。
+    difficulty: 2
+    depends:
+    - ch13-analytic-02
+    hints:
+    - 连续性是可微性的直接推论
+    - 但需要独立陈述以便引用
+    - 这保证了模变换等式有意义
+    distractors:
+    - 以为连续性需要另外的证明
+    - 以为在边界上也连续
+  layers:
+    L1: 问『θ(τ) 的级数在哪个区域绝对收敛』；选项：Im τ > 0 / 整平面 / 实轴上。
+    L2: 用『|e^{πin²τ}| = e^{−πn² Im τ} 构成高斯衰减』句式补全。
+    L3: 正式桥接题；按现有 step 使用规范声明，见题库。
+    L4: 已证定理的独立证明练习；完成接口桥接不等于独立构造。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能说出 theta 级数的收敛区域与自然数展开。
+    L2: 能补全句式并说明高斯衰减的作用。
+    L3: 规范题面中一个桥接空编译通过，并解释必要假设。
+    L4: 独立构造与标准公理审计通过；按真实证明范围评估。
+  formal_status: proved_standard_axioms
+- id: ch13-theta-periodic
+  name: Theta 函数的 2-周期性
+  label: 定理 13.2（Theta 的 2-周期性）
+  statement: θ(τ + 2) = θ(τ)，即 theta 函数以 2 为周期
+  lean_name: Statements.Ch13.theta_two_periodic
+  source: 第 13 章 单元二
+  text_anchor: 定理 13.2
+  difficulty: 2
+  depends:
+  - ch13-theta-def
+  steps:
+  - id: ch13-periodic-04
+    kind: proof
+    lemma: 2-周期性
+    intent: 确认 theta 函数在平移 2 后取值不变。
+    difficulty: 2
+    depends:
+    - ch13-series-01
+    hints:
+    - 把 n 换成 n + 2 不改变 n² 模 4 的余数
+    - 求和项被分成四类余数类
+    - 只有 n² ≡ 0 (mod 4) 的项在平移后回到自身
+    distractors:
+    - 把周期写成 1
+    - 以为只有偶数 n 的项不变
+  layers:
+    L1: 问『theta 函数的周期是多少』；选项：2 / 1 / π。
+    L2: 用『n² 模 4 的余数类在平移 2 后被置换』句式补全。
+    L3: 正式桥接题；按现有 step 使用规范声明，见题库。
+    L4: 已证定理的独立证明练习；完成接口桥接不等于独立构造。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能说出 theta 的周期并说明其来源。
+    L2: 能补全句式并说明余数类的作用。
+    L3: 规范题面中一个桥接空编译通过，并解释必要假设。
+    L4: 独立构造与标准公理审计通过；按真实证明范围评估。
+  formal_status: proved_standard_axioms
+- id: ch13-theta-transform
+  name: Theta 函数的模变换律
+  label: 定理 13.3（Theta 的模变换）
+  statement: θ(T²τ) = θ(τ)；θ(Sτ) = (−iτ)^{1/2} θ(τ)，其中 T、S 为模群生成元
+  lean_name: Statements.Ch13.jacobiTheta_T_invariant
+  source: 第 13 章 单元二
+  text_anchor: 定理 13.3
+  difficulty: 5
+  depends:
+  - ch13-theta-periodic
+  steps:
+  - id: ch13-modular-T-05
+    kind: proof
+    lemma: T² 作用下的不变性
+    intent: 说明 theta 函数在平移生成元 T 的平方作用下不变。
+    difficulty: 4
+    depends:
+    - ch13-periodic-04
+    hints:
+    - T 把 τ 变成 τ + 1
+    - 平移 1 使 n² 的奇偶项互换
+    - 偶项与奇项的两部分分别按 (1 + τ) 与 τ 变换
+    distractors:
+    - 误认为 θ 在平移 1 下不变
+    - 把 T² 写成 T
+  - id: ch13-modular-S-06
+    kind: proof
+    lemma: S 作用下的变换律
+    intent: 说明 theta 函数在反演生成元 S 作用下带平方根因子变换。
+    difficulty: 5
+    depends:
+    - ch13-modular-T-05
+    hints:
+    - S 把 τ 变成 −1/τ
+    - 换元后级数变成高斯型二次型
+    - 用 Poisson 求和或配方法得到平方根因子
+    distractors:
+    - 把因子写成 τ^{1/2}
+    - 漏掉负号
+  layers:
+    L1: 问『theta 函数在 S 变换下乘什么因子』；选项：(−iτ)^{1/2} / τ / 1。
+    L2: 用『S 把 τ 变成 −1/τ，换元后得到高斯二次型与平方根因子』句式补全。
+    L3: 正式桥接题；按现有 step 使用规范声明，见题库。
+    L4: 已证定理的独立证明练习；完成接口桥接不等于独立构造。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能写出 T² 不变性与 S 变换律。
+    L2: 能补全句式并说明平方根因子的来源。
+    L3: 规范题面中一个桥接空编译通过，并解释必要假设。
+    L4: 独立构造与标准公理审计通过；按真实证明范围评估。
+  formal_status: proved_standard_axioms
+- id: ch13-theta-product
+  name: Theta 的乘积公式与 Jacobi 恒等式
+  label: 定理 13.4（Theta 乘积公式）
+  statement: θ(τ) = ∏_{n≥1} (1 − e^{2πinτ})(1 + e^{(2n−1)πiτ})²；由此得 Jacobi 三重积与恒等式
+  lean_name: null
+  source: 第 13 章 单元三
+  text_anchor: 定理 13.4
+  difficulty: 5
+  depends:
+  - ch13-theta-transform
+  steps:
+  - id: ch13-product-01
+    kind: conceptual
+    lemma: 乘积公式
+    intent: 说明 theta 函数的乘积展开及其成立的条件。
+    difficulty: 5
+    depends:
+    - ch13-modular-S-06
+    hints:
+    - 用 q = e^{πiτ} 把级数写成 q 展开
+    - 系数比较给出乘积
+    - 无穷乘积在 |q| < 1 上收敛
+    distractors:
+    - 认为乘积公式在任意 τ 成立
+    - 漏掉平方因子
+  - id: ch13-product-02
+    kind: conceptual
+    lemma: Jacobi 恒等式
+    intent: 说明由乘积公式导出的 Jacobi 恒等式族。
+    difficulty: 5
+    depends:
+    - ch13-product-01
+    hints:
+    - 对乘积取对数并比较系数
+    - 得到 θ 的三次型恒等式
+    - 这是 theta 理论的代数核心
+    distractors:
+    - 以为恒等式只是定义
+    - 把三次型记号写错
+  layers:
+    L1: 问『theta 的乘积公式中的每个因子形如什么』；选项：(1 − q^{2n})(1 + q^{2n−1})² / (1 − q^n) / (1 + q^n)²。
+    L2: 用『写成 q 展开后比较系数得到乘积』句式补全。
+    L3: 只开放模变换的已证桥接；乘积公式的一般声明不存在，保持阻塞。
+    L4: 已证部分可独立复现；乘积公式仍是未形式化扩展。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能写出乘积公式的形式。
+    L2: 能补全句式并说明比较系数的做法。
+    L3: 完成已证部分的桥接并明确其范围；不计作乘积公式证明完成。
+    L4: 已证部分和乘积公式部分分别评估，禁止把已证部分当定理证明。
+  generic_formal_status: blocked_declaration_absent
+- id: ch13-theta-generating
+  name: Theta 的生成函数与二平方和
+  label: 定理 13.5（二平方和定理）
+  statement: r₂(n) = 4 Σ_{d|n} χ₄(d)，其中 χ₄ 是模 4 的特征；等价地 r₂(n) = 4(d₁(n) − d₃(n))
+  lean_name: null
+  source: 第 13 章 单元四
+  text_anchor: 定理 13.5
+  difficulty: 4
+  depends:
+  - ch13-theta-product
+  steps:
+  - id: ch13-generating-01
+    kind: conceptual
+    lemma: theta 作为计数母函数
+    intent: 说明 theta 函数的系数如何编码二平方和的表示数。
+    difficulty: 4
+    depends:
+    - ch13-product-02
+    hints:
+    - θ(τ)² = Σ r₂(n) e^{πinτ}
+    - 系数是平方表示的个数
+    - 这是"母函数"思想的典范
+    distractors:
+    - 认为系数是平方和的值
+    - 漏掉有序计数的约定
+  - id: ch13-generating-02
+    kind: conceptual
+    lemma: 算术级数公式
+    intent: 说明 r₂(n) 的显式公式及其与因子和的关系。
+    difficulty: 4
+    depends:
+    - ch13-generating-01
+    hints:
+    - 奇偶 n 分别讨论
+    - 结果是 4 乘以模 4 特征加权的因子和
+    - 特征 χ₄ 只在奇因子处取 ±1
+    distractors:
+    - 漏掉因子 4
+    - 以为公式对 n = 0 也成立
+  layers:
+    L1: 问『r₂(n) 的显式公式是什么』；选项：4Σ_{d|n} χ₄(d) / 4(n−1) / 2^n。
+    L2: 用『θ² 的系数给出二平方和个数，按奇偶 n 分别求和』句式补全。
+    L3: 只开放已证桥接；二平方和定理的一般声明不存在，保持阻塞。
+    L4: 已证部分可独立复现；表示数公式仍是未形式化扩展。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能写出 r₂(n) 的显式公式。
+    L2: 能补全句式并说明母函数的作用。
+    L3: 完成已证部分的桥接并明确其范围；不计作表示数公式证明完成。
+    L4: 已证部分和表示数公式部分分别评估，禁止把已证部分当定理证明。
+  generic_formal_status: blocked_declaration_absent
+- id: ch13-theta-four-squares
+  name: 四平方和与表示数公式
+  label: 定理 13.6（Jacobi 四平方定理）
+  statement: r₄(n) = 8 Σ_{d|n, 4∤d} d；等价地 r₄(n) = 8σ(n) − 32σ(n/4)
+  lean_name: null
+  source: 第 13 章 单元五
+  text_anchor: 定理 13.6
+  difficulty: 5
+  depends:
+  - ch13-theta-generating
+  steps:
+  - id: ch13-four-squares-01
+    kind: conceptual
+    lemma: 四平方母函数
+    intent: 说明 θ⁴ 的系数编码四平方和的表示数。
+    difficulty: 4
+    depends:
+    - ch13-generating-02
+    hints:
+    - θ⁴ = Σ r₄(n) e^{πinτ}
+    - 系数是有序四元组的个数
+    - 与二平方情形同一套方法
+    distractors:
+    - 认为系数是非负整数元的个数
+    - 漏掉 8 这个因子
+  - id: ch13-four-squares-02
+    kind: conceptual
+    lemma: Jacobi 公式
+    intent: 说明 Jacobi 四平方定理的显式形式及其几何来源。
+    difficulty: 5
+    depends:
+    - ch13-four-squares-01
+    hints:
+    - 模 4 分类后对 n 与 n/4 分别求因子和
+    - 结果 8σ(n) − 32σ(n/4)
+    - 这与四维格点计数定理一致
+    distractors:
+    - 把系数写成 4 而不是 8
+    - 漏掉 n/4 的修正项
+  layers:
+    L1: 问『r₄(n) 的公式是什么』；选项：8Σ_{d|n,4∤d} d / 4σ(n) / 8n。
+    L2: 用『θ⁴ 的系数给出四平方个数，按模 4 分类求因子和』句式补全。
+    L3: 只开放已证桥接；四平方定理的一般声明不存在，保持阻塞。
+    L4: 已证部分可独立复现；四平方定理仍是未形式化扩展。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能写出 r₄(n) 的显式公式。
+    L2: 能补全句式并说明模 4 分类的作用。
+    L3: 完成已证部分的桥接并明确其范围；不计作四平方定理证明完成。
+    L4: 已证部分和四平方定理部分分别评估，禁止把已证部分当定理证明。
+  generic_formal_status: blocked_declaration_absent
+- id: ch13-theta-physics
+  name: Theta 函数在物理中的应用
+  label: 定理 13.7（环面上的热核与配分函数）
+  statement: 环面 ℂ/Λ 上的热核与配分函数由 theta 函数给出；其低温行为由模变换决定，呈现 e^{−c/T} 的指数抑制
+  lean_name: null
+  source: 第 13 章 单元六
+  text_anchor: 定理 13.7
+  difficulty: 4
+  depends:
+  - ch13-theta-transform
+  steps:
+  - id: ch13-physics-01
+    kind: conceptual
+    lemma: 环面热核与配分函数
+    intent: 说明环面上的配分函数与热核如何由 theta 函数给出。
+    difficulty: 4
+    depends:
+    - ch13-modular-S-06
+    hints:
+    - 平移不变的算符在环面上对角化
+    - 特征值是格点上的二次型
+    - 求和即 theta 级数
+    distractors:
+    - 以为配分函数是常数
+    - 漏掉格点求和
+  - id: ch13-physics-02
+    kind: conceptual
+    lemma: 低温行为与模变换
+    intent: 说明模变换如何把低温与高温区域互换，从而给出指数抑制的低温行为。
+    difficulty: 5
+    depends:
+    - ch13-physics-01
+    hints:
+    - S 变换把 Im τ 变成 1/Im τ
+    - 高温下级数发散，变换后在小 Im τ 处收敛
+    - 这给出 WKB 式的指数行为
+    distractors:
+    - 以为低温行为是幂律
+    - 漏掉模变换在其中的作用
+  layers:
+    L1: 问『环面配分函数由什么给出』；选项：theta 级数 / 常数 / 指数。
+    L2: 用『平移不变算符在环面上对角化，特征值是格点上的二次型』句式补全。
+    L3: 只开放模变换的已证桥接；物理应用的一般声明不存在，保持阻塞。
+    L4: 已证部分可独立复现；物理应用仍是未形式化扩展。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能说出环面配分函数与 theta 的关系及低温行为。
+    L2: 能补全句式并说明模变换的作用。
+    L3: 完成已证部分的桥接并明确其范围；不计作物理应用证明完成。
+    L4: 已证部分和物理应用部分分别评估，禁止把已证部分当定理证明。
+  generic_formal_status: blocked_declaration_absent

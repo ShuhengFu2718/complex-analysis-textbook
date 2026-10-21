@@ -1,0 +1,504 @@
+# =====================================================================
+# Proof IR · 第 6 章　留数辐角原理与实积分计算
+# ---------------------------------------------------------------------
+# step id 与 Chapters/Ch06.lean 中的 `-- @step:` 注释及正文定理编号一一对应。
+# =====================================================================
+
+chapter: 6
+chapter_key: ch06
+title: "留数辐角原理与实积分计算"
+entry_layer: L3
+source:
+  textbook: "01_教材正文/Ch06_留数辐角原理与实积分计算.qmd"
+  statements: "02_形式化实现/Statements/Ch06.lean"
+  proofs: "02_形式化实现/Chapters/Ch06.lean"
+  lean_toolchain: "v4.34.1"
+
+layers:
+  L1:
+    name: 纸笔层
+    audience: 全体学生
+    enabled: true
+    description: >-
+      只给出命题、当前目标与候选引理；学生用自然语言说明下一步，
+      或从 S4 生成的选项中选出关键引理。无需安装任何工具。
+    answer_form: 选择 / 一句话
+    grading: 选项匹配或人工
+  L2:
+    name: 受控自然语言层（Verbose Lean 中文短语）
+    audience: 选学
+    enabled: true
+    description: "用固定句式引用定义与已证引理，写出证明骨架。"
+    answer_form: 中文短语
+    grading: 人工
+  L3:
+    name: Lean 填空层
+    audience: 选学（C 层）
+    enabled: true
+    description: >-
+      在 {.lean} 骨架中填入 tactic 名或引理名；本地 `lake build`
+      或网页 IDE 即时由编译器校验。
+    answer_form: 代码片段
+    grading: 编译器
+  L4:
+    name: 从零构造层
+    audience: 拔高
+    enabled: true
+    description: 仅给命题，学生独立写出完整 Lean 证明。
+    answer_form: 完整 Lean 证明
+    grading: 编译器
+
+theorems:
+
+  # ── 定义 6.1：留数（A-04 补录，对应 qmd 定义 6.1 与 lean rfl 良构步）──
+  # label 对齐注记（F-03）：本条对应 qmd 定义 6.1（留数）；lean 侧为 rfl 良构回归步（已桥接），
+  #   不设证明关卡，L3/L4 缓开。
+  - id: ch06-residue-def
+    label: "定义 6.1（留数）"
+    statement: "Res(f, z₀) = a₋₁（Laurent 展开 (z-z₀)⁻¹ 项系数），等价于 (2πi)⁻¹∮_{∂D(z₀,r)} f（0<r<R，与 r 无关）"
+    lean_name: "ComplexToolkit.residue"
+    source: "第 6 章 定义 6.1"
+    text_anchor: "填空 6.1"
+    difficulty: 1
+    depends: []
+    steps:
+      - id: ch06-residue-def-01
+        kind: definition
+        lemma: "ComplexToolkit.residue（定义自反性；lean 已以 rfl 桥接）"
+        intent: "留数 = Laurent 系数 a₋₁ 的定义性展开"
+        difficulty: 1
+        depends: []
+        hints:
+          - "Res(f,z₀) 即 Laurent 展开中 (z-z₀)⁻¹ 项的系数"
+          - "等价定义：(2πi)⁻¹∮_{∂D(z₀,r)} f，与 r 的选取无关"
+          - "lean 良构回归：`ComplexToolkit.residue f z₀ = ComplexToolkit.residue f z₀` 由 rfl 给出"
+        distractors:
+          - "把留数记成 a₀ 或其他 Laurent 系数（应为 (z-z₀)⁻¹ 项系数）"
+          - "以为留数依赖小圆半径 r 的选取"
+    layers:
+      L1: "问『留数对应 Laurent 展开的哪一项系数』；选项：a₋₁ / a₀ / a₁"
+      L2: "用『Res(f,z₀) 的定义等式是 a₋₁』句式复述。"
+      L3: "定义步 rfl 已桥接（无证明内容，不设关卡）。"
+      L4: "缓开（定义步不设独立构造）。"
+    exit_check:
+      is_L1_self_contained: true
+      L1: "能计算正交性积分并复述『留数＝Laurent 展开中唯一对闭围道积分有贡献的系数』即通过。"
+      L2: "能补全定义等式 Res(f,z₀) = a₋₁ 并指认其对应 step。"
+      L3: "缓开——定义步 rfl 已桥接（不设关卡）。"
+      L4: "缓开（同上）。"
+
+  # ── 定理 6.1：留数定理常数 2πi ≠ 0 ──────────────────────────────
+  # label 对齐注记（F-03）：本条（2πi ≠ 0）在 qmd 无独立编号，正文出现于关卡 C6-1 场景。
+  - id: ch06-residue-thm-01
+    label: "定理 6.1"
+    statement: "(2 : ℂ) * Real.pi * Complex.I ≠ 0"
+    lean_name: "Chapters.Ch06.two_pi_I_ne_zero"
+    difficulty: 1
+    depends: []
+    steps:
+      - id: ch06-residue-thm-01
+        kind: proof
+        lemma: "mul_ne_zero, Real.pi_ne_zero, Complex.I_ne_zero"
+        intent: "确认归一化因子非零：2 ≠ 0、π ≠ 0、i ≠ 0，三者乘积非零"
+        difficulty: 1
+        depends: []
+        hints:
+          - "域中非零元乘积仍非零"
+          - "π 是正实数，故 (π : ℂ) ≠ 0"
+          - "i² = -1 保证 i ≠ 0"
+        distractors:
+          - "误以为 2πi = 0（混淆复数零与实数零）"
+          - "忘记逐因子验证非零"
+      - id: ch06-residue-thm-01b
+        kind: reference
+        lemma: "inv_mul_cancel₀"
+        intent: "2πi 与其倒数相乘为 1（可除环中的标准约去）"
+        difficulty: 1
+        depends: [ch06-residue-thm-01]
+        hints:
+          - "非零元的倒数存在且满足 a⁻¹·a = 1"
+          - "这是『约去 2πi』推理的前置事实"
+        distractors:
+          - "未验证非零就直接约去"
+    layers:
+      L1: "问『为什么能约去 2πi』；选项：2πi ≠ 0 / 2πi = 0 / 2πi = 1"
+      L2: "用『逐因子非零 → 乘积非零 → 可约去』句式补全。"
+      L3: "填 `exact mul_ne_zero (mul_ne_zero h2 hpi) Complex.I_ne_zero`。"
+      L4: "独立证明 2πi ≠ 0 并完成倒数约去。"
+    exit_check:
+      is_L1_self_contained: true
+      L1: "能逐个验证 2、π、i 非零并说明乘积非零即通过。"
+      L2: "能用『逐因子非零 → 乘积非零 → 可约去』句式补全推理链，并指认两句各对应哪个 step。"
+      L3: "关卡 C6-1 编译通过＋复盘题达成（习题 6.28）。"
+      L4: "独立给出与 Chapters/Ch06.lean 同构的证明。"
+
+  # ── 定理 6.2：留数定理（矩形围道） ───────────────────────────────
+  - id: ch06-residue-thm-02
+    label: "定理 6.2（留数定理）"
+    statement: "∮_{∂R} f = 2πi · Σ Res(f, z_k)（矩形围道内极点留数和）"
+    lean_name: "ComplexToolkit.rectangle_residue_theorem"
+    difficulty: 3
+    depends: [ch06-residue-thm-01]
+    steps:
+      - id: ch06-residue-thm-02-step
+        kind: proof
+        lemma: "Laurent 系数积分表示 + FTC（待 S2）"
+        intent: "statement-only：留数为自研内部包；依赖矩形围道积分 API 与 Laurent 系数"
+        difficulty: 3
+        depends: [ch06-residue-thm-01]
+        hints:
+          - "核心思路：f 在每个极点附近展开为 Laurent 级数"
+          - "留数 a₋₁ 即 (z-z₀)⁻¹ 项系数"
+          - "矩形围道积分 = 2πi · Σ a₋₁"
+        distractors:
+          - "忘记乘以 2πi"
+          - "遗漏围道内部的某个极点"
+    layers:
+      L1: "问『留数定理的结论形式』；选项：2πi·ΣRes / ΣRes / 2πi·f"
+      L2: "用『Laurent 展开 → 提取 a₋₁ → 围道积分求和』句式补全。"
+      L3: "填 `#check @ComplexToolkit.rectangle_residue_theorem`（statement-only）。"
+      L4: "独立陈述留数定理并证明（待 S2 迭代）。"
+    exit_check:
+      is_L1_self_contained: true
+      L1: "能写出留数定理的标准形式并解释 2πi 的来源即通过。"
+      L2: "能补全句式与两个空，并说明割缝抵消的定向理由。"
+      L3: "缓开（statement-only，ComplexToolkit 接口）。"
+      L4: "缓开（statement-only，ComplexToolkit 接口）。"
+
+  # ── 定理 6.3：简单极点留数公式 ───────────────────────────────────
+  - id: ch06-simple-pole-01
+    label: "定理 6.3（简单极点）"
+    statement: "Res(f, z₀) = lim_{z→z₀} (z-z₀)·f(z)（f = g/(z-z₀)，g 在 z₀ 解析）"
+    lean_name: "ComplexToolkit.residue_simplePole"
+    difficulty: 2
+    depends: [ch06-residue-thm-02]
+    steps:
+      - id: ch06-simple-pole-01-step
+        kind: computation
+        lemma: "residue = a₋₁ 的定义展开 + Filter.EventuallyEq"
+        intent: "statement-only：依赖 residue 由洛朗系数实现后补齐"
+        difficulty: 2
+        depends: [ch06-residue-thm-02-step]
+        hints:
+          - "简单极点即 Laurent 展开中 a₋₁ 为最低负幂项"
+          - "极限 lim (z-z₀)f(z) 恰提取 a₋₁"
+          - "g 解析保证 g(z₀) 有限且非零"
+        distractors:
+          - "把简单极点公式与高阶极点混淆"
+          - "忘记 g(z₀) ≠ 0 的条件"
+    layers:
+      L1: "问『简单极点留数的计算公式』；选项：lim(z-z₀)f / f'(z₀) / f(z₀)"
+      L2: "用『提取 (z-z₀) 因子后取极限』句式补全。"
+      L3: "填 `#check @ComplexToolkit.residue_simplePole`（statement-only）。"
+      L4: "独立证明简单极点留数公式。"
+    exit_check:
+      is_L1_self_contained: true
+      L1: "能写出 lim(z-z₀)f(z) 并解释为何它等于留数即通过。"
+      L2: "能补全句式与 a₋₁=r，并说出 `∀ᶠ z in 𝓝[≠] z₀` 表达『在 z₀ 附近』（习题 6.29 前置）。"
+      L3: "缓开（statement-only，ComplexToolkit 接口）。"
+      L4: "缓开（statement-only，ComplexToolkit 接口）。"
+
+  # ── 定理 6.4：m 阶极点留数公式 ───────────────────────────────────
+  - id: ch06-pole-order-01
+    label: "定理 6.4（m 阶极点）"
+    statement: "Res(f, z₀) = 1/(m-1)! · lim_{z→z₀} d^{m-1}/dz^{m-1}[(z-z₀)^m · f(z)]"
+    lean_name: "ComplexToolkit.residue_pole_order"
+    difficulty: 3
+    depends: [ch06-simple-pole-01]
+    steps:
+      - id: ch06-pole-order-01-step
+        kind: computation
+        lemma: "iteratedDeriv, Nat.factorial, Laurent 系数—导数关系"
+        intent: "m=1 退化为简单极点公式；一般公式依赖 iteratedDeriv 与洛朗展开"
+        difficulty: 3
+        depends: [ch06-simple-pole-01-step]
+        hints:
+          - "m 阶极点：Laurent 展开最低负幂为 (z-z₀)⁻ᵐ"
+          - "乘以 (z-z₀)^m 后消去负幂，再求 m-1 阶导数提取 a₋₁"
+          - "m=1 时退化为简单极点公式 Res = g(z₀)"
+        distractors:
+          - "误用 m! 而非 (m-1)!（正确分母为 (m-1)!）"
+          - "误用 m 阶导而非 (m-1) 阶导（正确求导阶数为 m-1）"
+    layers:
+      L1: "问『m 阶极点留数公式中求导的阶数』；选项：m-1 / m / m+1"
+      L2: "用『消去负幂 → 求导 → 取极限 → 除以 (m-1)!』句式补全。"
+      L3: "填 `simp`（m=1 退化情形可证）；一般情形 `exact ComplexToolkit.Hole`。"
+      L4: "独立证明 m 阶极点留数公式并验证 m=1 退化。"
+    exit_check:
+      is_L1_self_contained: true
+      L1: "能写出公式并验证 m=1 时退化为简单极点即通过。"
+      L2: "能补全句式，并说出 j=m-1 的来历（下标满足 j-m=-1）。"
+      L3: "缓开（statement-only，ComplexToolkit 接口）。"
+      L4: "缓开（statement-only，ComplexToolkit 接口）。"
+
+  # ── 定理 6.5：留数总和为零（无穷远点） ───────────────────────────
+  - id: ch06-infinity-01
+    label: "定理 6.5（无穷远点留数和）"
+    statement: "所有有限极点留数 + Res(f, ∞) = 0"
+    lean_name: "ComplexToolkit.residueAtInfinity"
+    difficulty: 4
+    depends: [ch06-residue-thm-02]
+    steps:
+      - id: ch06-infinity-01-step
+        kind: proof
+        lemma: "大矩形围道留数定理 + ∞ 处 Laurent 展开"
+        intent: "statement-only：需先实现 residueAtInfinity（提案加入 SimplePole）"
+        difficulty: 4
+        depends: [ch06-residue-thm-02-step]
+        hints:
+          - "用充分大的矩形围道包围所有有限极点"
+          - "围道积分 = 2πi · Σ 有限极点留数"
+          - "令围道趋于无穷，积分 → -2πi · Res(f, ∞)"
+        distractors:
+          - "忘记无穷远点的留数定义"
+          - "忽略扩充复平面 OnePoint ℂ 上的 API"
+    layers:
+      L1: "问『所有留数之和』；选项：0 / 2πi / 取决于 f"
+      L2: "用『大矩形围道 + 令围道→∞』句式补全。"
+      L3: "填 `exact ComplexToolkit.Hole`（statement-only）。"
+      L4: "独立证明留数总和为零。"
+    exit_check:
+      is_L1_self_contained: true
+      L1: "能说明为何所有留数之和为零即通过。"
+      L2: "能补全句式并解释负号来自 w=1/z 的定向反转。"
+      L3: "缓开（statement-only，ComplexToolkit 接口）。"
+      L4: "缓开（statement-only，ComplexToolkit 接口）。"
+
+  # ── 定理 6.6：辐角原理 ───────────────────────────────────────────
+  - id: ch06-argument-principle-01
+    label: "定理 6.6（辐角原理）"
+    statement: "∮_{∂R} f'/f = 2πi · (N - P)（N 零点数，P 极点数）"
+    lean_name: "ComplexToolkit.argument_principle"
+    difficulty: 3
+    depends: [ch06-residue-thm-02]
+    steps:
+      - id: ch06-argument-principle-01-step
+        kind: proof
+        lemma: "f'/f 的对数导数分解 + 留数定理"
+        intent: "statement-only：自研内部包；证明路线为 f'/f 的对数导数分解"
+        difficulty: 3
+        depends: [ch06-residue-thm-02-step]
+        hints:
+          - "在零点 z₀ 处 f(z) = (z-z₀)^N · g(z)，f'/f = N/(z-z₀) + g'/g"
+          - "留数为 N（零点）或 -P（极点）"
+          - "由留数定理得围道积分 = 2πi·(N-P)"
+        distractors:
+          - "混淆零点与极点的留数符号"
+          - "忘记对数导数分解"
+    layers:
+      L1: "问『辐角原理的结论中零点与极点的符号』；选项：+N, -P / +N, +P / -N, -P"
+      L2: "用『对数导数分解 → 留数求和 → 留数定理』句式补全。"
+      L3: "填 `#check @ComplexToolkit.argument_principle`（statement-only）。"
+      L4: "独立证明辐角原理。"
+    exit_check:
+      is_L1_self_contained: true
+      L1: "能写出辐角原理并解释零点与极点留数符号相反即通过。"
+      L2: "能补全句式并说明 h′/h 为什么不贡献。"
+      L3: "缓开（statement-only，ComplexToolkit 接口）。"
+      L4: "缓开（statement-only，ComplexToolkit 接口）。"
+
+  # ── 定理 6.7：Rouché 定理 ────────────────────────────────────────
+  # 记法注记（C-07）：本条用 |f-g|<|f|（f_t=f+t(g-f) 同伦）；正文定理 6.7 用 |g|<|f|（f_t=f+tg），
+  #   经 g↔f+g 换名等价；出题附换算说明。
+  - id: ch06-rouche-01
+    label: "定理 6.7（Rouché）"
+    statement: "|f - g| < |f| on ∂R ⇒ f 与 g 在 R 内零点数相同"
+    lean_name: "ComplexToolkit.rouche"
+    difficulty: 3
+    depends: [ch06-argument-principle-01]
+    steps:
+      - id: ch06-rouche-01-step
+        kind: proof
+        lemma: "辐角原理 + 零点计数的连续性论证（同伦/整值连续）"
+        intent: "statement-only：依赖辐角原理与零点计数的连续性论证"
+        difficulty: 3
+        depends: [ch06-argument-principle-01-step]
+        hints:
+          - "考虑 f_t = f + t(g-f)，t ∈ [0,1]"
+          - "由 |f-g| < |f| 保证 f_t 在边界上不为零"
+          - "零点数 N(f_t) 连续且整值，故为常数"
+        distractors:
+          - "忽略边界条件 |f-g| < |f|"
+          - "忘记零点数连续且整值 ⇒ 常数"
+    layers:
+      L1: "问『Rouché 定理的边界条件』；选项：|f-g| < |f| / |f-g| < |g| / |f| < |g|"
+      L2: "用『同伦 f_t + 边界非零 + 整值连续』句式补全。"
+      L3: "填 `#check @ComplexToolkit.rouche`（statement-only）。"
+      L4: "独立证明 Rouché 定理。"
+    exit_check:
+      is_L1_self_contained: true
+      L1: "能说明同伦论证与整值连续的关键步骤即通过。"
+      L2: "能补全句式，并说明『连续整值 ⇒ 常数』用在哪一步。"
+      L3: "缓开（statement-only，ComplexToolkit 接口）。"
+      L4: "缓开（statement-only，ComplexToolkit 接口）。"
+
+  # ── 定理 6.8：代数基本定理（本章路径） ──────────────────────────
+  - id: ch06-argument-principle-02
+    label: "定理 6.8（代数基本定理）"
+    statement: "∀ p : Polynomial ℂ, 0 < p.degree → ∃ z, p(z) = 0"
+    lean_name: "Statements.Ch06.fundamental_theorem_of_algebra"
+    difficulty: 2
+    depends: [ch06-rouche-01]
+    steps:
+      - id: ch06-argument-principle-02-step
+        kind: proof
+        lemma: "Rouché 定理 + 主导项 z^n"
+        intent: "本章由 Rouché 导出；Mathlib 已有 Complex.isAlgClosed，本条重在演示证明路径"
+        difficulty: 2
+        depends: [ch06-rouche-01-step]
+        hints:
+          - "取充分大圆盘，主导项 a_n z^n 在边界上支配其余项"
+          - "由 Rouché 得 p 与 a_n z^n 零点数相同"
+          - "a_n z^n 有 n 个零点（计重数），故 p 至少有一个零点"
+        distractors:
+          - "忘记取充分大圆盘"
+          - "忽略主导项支配条件"
+    layers:
+      L1: "问『用 Rouché 证明代数基本定理的关键比较对象』；选项：z^n / 1 / 0"
+      L2: "用『充分大圆盘 + 主导项支配 + Rouché』句式补全。"
+      L3: "填 `#check @Statements.Ch06.fundamental_theorem_of_algebra`（statement-only）。"
+      L4: "独立用 Rouché 证明代数基本定理。"
+    exit_check:
+      is_L1_self_contained: true
+      L1: "能说明为何取充分大圆盘并与 z^n 比较即通过。"
+      L2: "能补全句式、写出『n 个零点（计重数）』并说明 |R|/|z|ⁿ→0 的理由。"
+      L3: "缓开（statement-only，ComplexToolkit 接口）。"
+      L4: "缓开（statement-only，ComplexToolkit 接口）。"
+
+  # ── 定理 6.9：有理函数实积分 ─────────────────────────────────────
+  # label 对齐注记（F-03）：本组（yaml 定理 6.9–6.12）对应 qmd §2.5.1–2.5.4 方法公式
+  #   （约当引理＝qmd 引理 6.9）；本条＝qmd §2.5.1（有理函数实积分）。
+  - id: ch06-real-rational-01
+    label: "定理 6.9（有理函数实积分）"
+    statement: "∫_{-∞}^{∞} P(x)/Q(x) dx = 2πi · Σ Res（上半平面极点），deg Q ≥ deg P + 2"
+    lean_name: "ComplexToolkit.real_rational_integral"
+    difficulty: 3
+    depends: [ch06-residue-thm-02]
+    steps:
+      - id: ch06-real-rational-01-step
+        kind: computation
+        lemma: "留数定理 + 上半圆围道 + 大圆弧积分趋于零"
+        intent: "statement-only：依赖 residue / rectangle_residue_theorem 的实现"
+        difficulty: 3
+        depends: [ch06-residue-thm-02-step]
+        hints:
+          - "构造上半圆围道：实轴 [-R, R] + 上半圆弧"
+          - "deg Q ≥ deg P + 2 保证圆弧积分 → 0"
+          - "实轴积分 = 2πi · 上半平面极点留数和"
+        distractors:
+          - "忘记验证圆弧积分趋于零的条件"
+          - "遗漏上半平面的某个极点"
+    layers:
+      L1: "问『有理函数实积分的围道选择』；选项：上半圆 / 下半圆 / 矩形"
+      L2: "用『上半圆围道 + 圆弧衰减 + 留数求和』句式补全。"
+      L3: "填 `exact ComplexToolkit.Hole`（statement-only）。"
+      L4: "独立计算有理函数实积分。"
+    exit_check:
+      is_L1_self_contained: true
+      L1: "能说明上半圆围道的选择理由与圆弧衰减条件即通过。"
+      L2: "能补全句式，并对 1/(1+x²) 完整走一遍五步。"
+      L3: "缓开（statement-only，ComplexToolkit 接口）。"
+      L4: "缓开（statement-only，ComplexToolkit 接口）。"
+
+  # ── 定理 6.10：三角有理函数积分 ──────────────────────────────────
+  # label 对齐注记（F-03）：本条＝qmd §2.5.2（三角有理式，组注记见定理 6.9 条）。
+  - id: ch06-trig-rational-01
+    label: "定理 6.10（三角有理函数积分）"
+    statement: "∫₀^{2π} R(cos θ, sin θ) dθ = -i ∮_{|z|=1} R((z+z⁻¹)/2, (z-z⁻¹)/(2i)) · dz/z"
+    lean_name: "ComplexToolkit.trig_rational_integral"
+    difficulty: 3
+    depends: [ch06-residue-thm-02]
+    steps:
+      - id: ch06-trig-rational-01-step
+        kind: computation
+        lemma: "z = e^{iθ} 代换 + 留数定理"
+        intent: "statement-only：依赖 residue 的实现"
+        difficulty: 3
+        depends: [ch06-residue-thm-02-step]
+        hints:
+          - "令 z = e^{iθ}，则 cos θ = (z+z⁻¹)/2，sin θ = (z-z⁻¹)/(2i)"
+          - "dθ = dz/(iz)，积分化为单位圆上的围道积分"
+          - "用留数定理计算"
+        distractors:
+          - "忘记 dθ = dz/(iz) 的代换"
+          - "cos/sin 的 z 表达式写反"
+    layers:
+      L1: "问『三角有理函数积分的代换』；选项：z = e^{iθ} / z = e^{-iθ} / z = cos θ"
+      L2: "用『z = e^{iθ} 代换 + 化简 + 留数定理』句式补全。"
+      L3: "填 `exact ComplexToolkit.Hole`（statement-only）。"
+      L4: "独立计算三角有理函数积分。"
+    exit_check:
+      is_L1_self_contained: true
+      L1: "能写出 z = e^{iθ} 代换并正确化简 cos/sin 即通过。"
+      L2: "能补全句式并完成 a+b cosθ 例的极点定位与留数计算。"
+      L3: "缓开（statement-only，ComplexToolkit 接口）。"
+      L4: "缓开（statement-only，ComplexToolkit 接口）。"
+
+  # ── 定理 6.11：Jordan 引理 ───────────────────────────────────────
+  # label 对齐注记（F-03）：本条＝qmd §2.5.3，qmd 编号为引理 6.9（约当引理）。
+  - id: ch06-jordan-01
+    label: "定理 6.11（Jordan 引理）"
+    statement: "|∫_{C_R} f(z) e^{iaz} dz| → 0（R → ∞，a > 0，C_R 上半圆弧）"
+    lean_name: "ComplexToolkit.jordan_lemma"
+    difficulty: 4
+    depends: [ch06-real-rational-01]
+    steps:
+      - id: ch06-jordan-01-step
+        kind: estimate
+        lemma: "指数衰减估计 + ML 不等式"
+        intent: "statement-only：Jordan 引理的指数衰减估计可在 S2 用 MeasureTheory 独立形式化"
+        difficulty: 4
+        depends: [ch06-real-rational-01-step]
+        hints:
+          - "在上半圆弧上 |e^{iaz}| = e^{-a R sin θ} ≤ e^{-a R · 2θ/π}"
+          - "f(z) 的衰减由 |f(z)| ≤ M/R^k 控制"
+          - "ML 估计给出积分上界 → 0"
+        distractors:
+          - "忽略 e^{iaz} 的指数衰减"
+          - "忘记验证 f 的衰减条件"
+    layers:
+      L1: "问『Jordan 引理中 e^{iaz} 在上半圆弧的模』；选项：e^{-aR sin θ} / e^{aR sin θ} / 1"
+      L2: "用『指数衰减 + ML 估计 → 0』句式补全。"
+      L3: "填 `exact ComplexToolkit.Hole`（statement-only）。"
+      L4: "独立证明 Jordan 引理。"
+    exit_check:
+      is_L1_self_contained: true
+      L1: "能写出 e^{iaz} 的模并说明指数衰减即通过。"
+      L2: "能补全句式，并对比『指数衰减可积性 vs 1/R²』的关键差别。"
+      L3: "缓开（statement-only，ComplexToolkit 接口）。"
+      L4: "缓开（statement-only，ComplexToolkit 接口）。"
+
+  # ── 定理 6.12：多值函数实积分 ────────────────────────────────────
+  # label 对齐注记（F-03）：本条＝qmd §2.5.4（多值函数积分；"键孔围道"为提案术语）。
+  - id: ch06-multivalued-01
+    label: "定理 6.12（多值函数实积分）"
+    statement: "∫₀^{∞} x^{α-1} R(x) dx（α ∉ ℤ，用钥匙孔围道）"
+    lean_name: "ComplexToolkit.multivalued_integral"
+    difficulty: 4
+    depends: [ch06-residue-thm-02]
+    steps:
+      - id: ch06-multivalued-01-step
+        kind: computation
+        lemma: "钥匙孔围道 + 分支切割 + 留数定理"
+        intent: "statement-only：依赖 residue 的实现；需处理分支切割与多值性"
+        difficulty: 4
+        depends: [ch06-residue-thm-02-step]
+        hints:
+          - "钥匙孔围道：大圆弧 + 上沿 + 下沿 + 小圆弧"
+          - "上沿取主分支 arg ∈ (0, 2π)，下沿 arg = 2π"
+          - "上下沿积分差一个 e^{2πiα} 因子"
+          - "留数和给出结果"
+        distractors:
+          - "忽略分支切割"
+          - "上下沿因子写反"
+    layers:
+      L1: "问『多值函数积分的围道选择』；选项：钥匙孔 / 上半圆 / 矩形"
+      L2: "用『钥匙孔围道 + 分支切割 + 上下沿因子差』句式补全。"
+      L3: "填 `exact ComplexToolkit.Hole`（statement-only）。"
+      L4: "独立计算多值函数实积分。"
+    exit_check:
+      is_L1_self_contained: true
+      L1: "能说明钥匙孔围道的设计与上下沿因子差即通过。"
+      L2: "能补全句式并复演 I 的方程求解（1-e^{2πia}=-2ie^{iπa}sin πa 化简）。"
+      L3: "缓开（statement-only，ComplexToolkit 接口）。"
+      L4: "缓开（statement-only，ComplexToolkit 接口）。"

@@ -1,0 +1,509 @@
+# Channel 3 · Proof IR · 第 1 章　复数与复平面
+#
+# 本文件是第 1 章的证明中间表示（Proof IR）SSOT，供 L1–L4 四层交互投影。
+# 每条定理包含：steps[]（id/kind/lemma/意图/难度/依赖/hints/distractors）
+#                + layers（L1–L4 规则）+ exit_check（四层预期结果，is_L1_self_contained 标记 L1 自足性）。
+#
+# step id 规则：ch<NN>-<定理简名>-<序号>，与正文填空位、Lean 文件 `-- @step:` 一一对应。
+# 层级定义：L1 纸笔填空 | L2 受控自然语言（Verbose Lean 中文）| L3 Lean 填空 | L4 从零构造。
+
+# 豁免条目：以下五个单元在正文中无填空/关卡 step 绑定（qmd 无 step id 引用），按陈述级教学，
+# 不入 proof-ir steps（豁免登记依据：教学设计 §2.8/§2.10/§2.11/§2.13/§2.14 精简卡）：
+#   - 定理 1.6（极坐标形式）：lean 对应 `polar_decomposition` 为 statement-only，正文仅陈述级；
+#   - 定理 1.8（de Moivre）：lean 对应 `de_moivre` 为 statement-only，主证据为例 1.1/1.4 与习题 1.5–1.8；
+#   - 定理 1.11（ℂ 的完备性）：lean 对应 `cauchySeq_tendsto` 为 statement-only，正文仅陈述级；
+#   - 定义 1.4（辐角与主辐角）：概念定义，无可绑定的形式化陈述；
+#   - 定义 1.9（扩充复平面与黎曼球面）：仅 `OnePoint ℂ` 类型登记，无独立陈述。
+
+chapter: 1
+chapter_key: ch01
+title: "复数与复平面"
+namespace: Ch01
+statements_file: "02_形式化实现/Statements/Ch01.lean"
+chapters_file: "02_形式化实现/Chapters/Ch01.lean"
+main_tactics: ["ring", "Complex.ext", "simp", "Complex.normSq", "norm_add_le"]
+
+# 全章统一的层级规则（各定理可针对性覆盖）
+layers_legend:
+  L1:
+    desc: "纸笔填空：仅需域/共轭/模的定义与一次代数化简。"
+    allowed_lemmas: ["z̄ 定义", "|z|² = zz̄", "Re/Im 拆分", "共轭对加减乘分配"]
+    forbidden: ["极限/拓扑论证", "Euler 公式", "Cauchy 列"]
+  L2:
+    desc: "受控自然语言（Verbose Lean 中文）：用固定句式引用定义与已证引理。"
+    allowed_lemmas: ["定理 1.2–1.5", "推论 1.1", "Re ζ ≤ |ζ|"]
+    forbidden: ["自由引入新引理", "跳跃不等式"]
+  L3:
+    desc: "Lean 填空：受限 tactic 集 + Mathlib 白名单，补 `sorry` 占位。"
+    allowed_tactics: ["ext", "simp", "ring", "rw", "exact", "apply", "linarith", "nlinarith"]
+    allowed_mathlib: ["Complex.conj_re", "Complex.conj_im", "Complex.mul_re", "Complex.mul_im",
+                      "Complex.normSq_apply", "Complex.normSq_mul", "norm_add_le",
+                      "abs_norm_sub_norm_le", "Complex.abs_re_le_norm", "Complex.abs_im_le_norm"]
+  L4:
+    desc: "从零构造：自选定理、自写陈述与证明，命名对齐 Mathlib。"
+    allowed_tactics: ["全部"]
+    required: ["定理陈述正确", "零 sorry", "命名不与 Mathlib 冲突"]
+
+theorems:
+
+  # ------------------------------------------------------------------ #
+  - id: ch01-field-nonzero
+    name: normSq_eq_zero
+    statement: "Complex.normSq z = 0 ↔ z = 0"
+    source: "第 1 章 定理 1.1（域结构）"
+    difficulty: 1
+    text_anchor: "填空 1.1"
+    steps:
+      - id: ch01-field-nonzero-01
+        kind: computation
+        lemma: "z z̄ = |z|² 且 |z|² > 0 当 z ≠ 0"
+        intent: "把逆元存在性归约为模平方非零，再由域公理排除零因子。"
+        difficulty: 1
+        deps: []
+        hints:
+          - "先算 z · z̄ = x² + y²，它是非负实数。"
+          - "z ≠ 0 意味着 x, y 不全为零，故 x² + y² > 0。"
+        distractors:
+          - "把 |z|² 误当作 z²（展开错误）。"
+          - "误以为 |z|² 可能是负的。"
+      - id: ch01-inv-conj-01
+        role: substep   # 折叠步骤：逆元公式并入 ch01-field-nonzero（正文填空 1.1 同段）
+        kind: computation
+        lemma: "eq_div_iff, mul_conj, field_simp"
+        intent: "由 mul_conj 与域除法构造逆元公式 z⁻¹ = z̄/|z|²。"
+        difficulty: 1
+        deps: [ch01-mul-conj-01]
+    layers:
+      L1: "直接填 |z|²。"
+      L2: "用『z z̄ = |z|²，故 z⁻¹ = z̄/|z|²』句式补全。"
+      L3: "填空 `z * conj z = (↑(normSq z) : ℂ)`（见关卡 ch01-mul-conj-01）。"
+      L4: "自行陈述并证明 `Complex.normSq_eq_zero`。"
+    exit_check:
+      is_L1_self_contained: true
+      L1: "学习者能复述『模平方把复数分母变成正实数』，并据此写出逆元公式。"
+      L2: "学习者能用『由 z z̄ = |z|² 且 z ≠ 0，得 z⁻¹ = z̄/|z|²』句式补全逆元推导，并说出 |z|² ∈ ℝ≥0 是分母合法的原因。"
+      # 缓开（待回填）：本体 `normSq_eq_zero` 规范证明回填后补写 L3/L4（L3 现借道已桥接关卡 ch01-mul-conj-01）。
+
+  # ------------------------------------------------------------------ #
+  - id: ch01-sub-conj
+    name: sub_conj
+    statement: "z - conj z = (↑(2 * z.im) : ℂ) * I"
+    source: "第 1 章 定理 1.2(5)"
+    difficulty: 1
+    text_anchor: "填空 1.2"
+    steps:
+      - id: ch01-sub-conj-01
+        kind: computation
+        lemma: "conj_re, conj_im"
+        intent: "由共轭定义直接提取虚部公式 Im z = (z - z̄)/(2i)。"
+        difficulty: 1
+        deps: []
+        hints:
+          - "写 z = x + iy, z̄ = x - iy，相减。"
+          - "结果应为纯虚数 2iy。"
+        distractors:
+          - "误得 2x（把虚部当实部）。"
+          - "漏掉因子 i。"
+    layers:
+      L1: "填 2i Im z。"
+      L2: "用『实部抵消，虚部翻倍再乘 i』补全。"
+      L3: "填空 `z - conj z = (↑(2 * z.im) : ℂ) * I`。"
+      L4: "证明并陈述对偶公式 `z + z̄ = 2 Re z`。"
+    exit_check:
+      is_L1_self_contained: true
+      L1: "学习者能由 z + z̄ 与 z − z̄ 计算出 Re z = (z+z̄)/2 与 Im z = (z−z̄)/(2i)。"
+      L2: "学习者能补全句型『相减时实部抵消，虚部翻倍再乘 i』并指认其对应 step。"
+      L3: "学习者完成 `z - conj z = (↑(2 * z.im) : ℂ) * I` 的同型挖空并编译通过，且能说出每段 tactic 在拆什么。"
+      L4: "学习者独立证明对偶公式 z + z̄ = 2 Re z，以及 z·z̄ 为实数。"
+
+  # ------------------------------------------------------------------ #
+  - id: ch01-mul-conj
+    name: mul_conj
+    statement: "z * conj z = (↑(Complex.normSq z) : ℂ)"
+    source: "第 1 章 定理 1.3–1.4（|z|² = z z̄）"
+    difficulty: 1
+    text_anchor: "填空 1.3；C 层关卡 2"
+    steps:
+      - id: ch01-mul-conj-01
+        kind: computation
+        lemma: "mul_re, mul_im, conj_re, conj_im, normSq_apply"
+        intent: "把『模可乘』的代数根源落到 z z̄ ∈ ℝ 上。"
+        difficulty: 1
+        deps: [ch01-sub-conj-01]
+        hints:
+          - "用 Complex.ext 拆成实部、虚部两个目标。"
+          - "实部 = x² + y²，虚部 = 0。"
+        distractors:
+          - "把 z z̄ 写成 z²。"
+          - "实部符号写反（-y·(-y) 误作 -y²）。"
+    layers:
+      L1: "填 overline{zw} = z̄w̄（由共轭对乘法分配、定理 1.2；即填空 1.3 的空位）。"
+      L2: "用『模平方分解』句式补全乘法性证明。"
+      L3: "填 `ext <;> simp [...] <;> ring`（关卡 ch01-mul-conj-01）。"
+      L4: "陈述并证明 `Complex.normSq_mul`。"
+    exit_check:
+      is_L1_self_contained: true
+      L1: "学习者能判断 |z|² = zz̄ 与 z² 的真伪，并能说明前者恒为实数。"
+      L2: "学习者能补全句型『模平方分解：zz̄ = |z|² ∈ ℝ，于是 |zw|² = (z z̄)(w w̄)，开方得模可乘』并复述定理 1.4 证明的两步骨架。"
+      L3: "学习者完成关卡 2（`z * conj z = ↑(normSq z)`）并编译通过，且能对出 `Complex.normSq_apply` 与 x²+y² 的对应（习题 1.19 同型）。"
+      L4: "学习者独立陈述并证明 `Complex.normSq_mul`。"
+
+  # ------------------------------------------------------------------ #
+  - id: ch01-conj-mul
+    name: conj_mul
+    statement: "conj (z * w) = conj z * conj w"
+    source: "第 1 章 定理 1.2(2)"
+    difficulty: 2
+    text_anchor: "B 层 Verbose Lean"
+    steps:
+      - id: ch01-conj-mul-01
+        kind: algebraic-identity
+        lemma: "mul_re, conj_re"
+        intent: "验证共轭对乘法分配（实部）。"
+        difficulty: 2
+        deps: []
+        hints:
+          - "左侧实部 = x₁x₂ - y₁y₂；右侧同样。"
+        distractors:
+          - "把 (x₁x₂ - y₁y₂) 误算为 (x₁x₂ + y₁y₂)。"
+      - id: ch01-conj-mul-02
+        kind: algebraic-identity
+        lemma: "mul_im, conj_im"
+        intent: "验证共轭对乘法分配（虚部）。"
+        difficulty: 2
+        deps: [ch01-conj-mul-01]
+        hints:
+          - "两侧虚部均为 -(x₁y₂ + y₁x₂)。"
+        distractors:
+          - "虚部符号写反。"
+    layers:
+      L1: "填展开式两行。"
+      L2: "用『展开实虚部比较』句式两段补全。"
+      L3: "填 `ext <;> simp [...] <;> ring`。"
+      L4: "由 conj_mul 推出 |zw| = |z||w|。"
+    exit_check:
+      is_L1_self_contained: true
+      L1: "学习者能独立写出共轭乘法分配的两行实虚部验证。"
+      L2: "学习者按『展开实虚部比较』分实部段、虚部段两段补全且全对，并能说出每个空对应 ch01-conj-mul-01 / ch01-conj-mul-02。"
+      L3: "学习者完成依正文示范代码抽行改 `ComplexToolkit.Hole` 的挖空版并编译通过。"
+      L4: "学习者由 conj_mul 推出 |zw| = |z||w|。"
+
+  # ------------------------------------------------------------------ #
+  - id: ch01-add-conj
+    name: add_conj
+    statement: "z + conj z = (↑(2 * z.re) : ℂ)"
+    source: "第 1 章 定理 1.2(4)"
+    difficulty: 1
+    text_anchor: "C 层关卡 1"
+    steps:
+      - id: ch01-add-conj-01
+        kind: computation
+        lemma: "conj_re, conj_im"
+        intent: "提取实部公式。"
+        difficulty: 1
+        deps: []
+        hints:
+          - "z + z̄ = (x+iy)+(x-iy) = 2x。"
+        distractors:
+          - "误得 2iy。"
+    layers:
+      L1: "填 2 Re z。"
+      L2: "用『实部翻倍、虚部抵消』补全。"
+      L3: "填 `ext <;> simp [...] <;> ring`。"
+      L4: "证明 `z * conj z` 为实数。"
+    exit_check:
+      is_L1_self_contained: true
+      L1: "学习者能由 z + z̄ 与 z − z̄ 计算出 Re z = (z+z̄)/2 与 Im z = (z−z̄)/(2i)。"
+      L2: "学习者能补全句型『实部翻倍、虚部抵消』并指认其对应 step。"
+      L3: "学习者完成关卡 1（`z + conj z = ↑(2 * z.re)`）并编译通过，且能说出每段 tactic 在拆什么。"
+      L4: "学习者独立证明对偶公式 z + z̄ = 2 Re z，以及 z·z̄ 为实数。"
+
+  # ------------------------------------------------------------------ #
+  - id: ch01-triangle-ineq
+    name: triangle_ineq
+    statement: "‖z + w‖ ≤ ‖z‖ + ‖w‖"
+    source: "第 1 章 定理 1.5"
+    difficulty: 2
+    text_anchor: "填空 1.4"
+    steps:
+      - id: ch01-triangle-ineq-01
+        kind: estimate
+        lemma: "Re ζ ≤ |ζ|"
+        intent: "用模平方展开，把交叉项 Re(z w̄) 以 |z||w| 上界控制，再开方。"
+        difficulty: 2
+        deps: [ch01-mul-conj-01]
+        hints:
+          - "|z+w|² = |z|² + 2Re(z w̄) + |w|²。"
+          - "对 ζ = z w̄ 用 Re ζ ≤ |ζ| = |z||w|。"
+          - "右边凑成 (|z|+|w|)² 后开方。"
+        distractors:
+          - "直接用 Re(z w̄) ≤ |z|² + |w|²（过弱，得不到正确常数）。"
+          - "忘记开方时模非负。"
+      # 合法缺省：等号条件步未单独形式化（数学步，无独立 lean 行/注释）。
+      - id: ch01-triangle-ineq-02
+        role: substep   # 折叠步骤：等号条件并入 ch01-triangle-ineq-01（正文填空 1.4 同段）
+        kind: equality-condition
+        lemma: "Re ζ = |ζ| ⇔ ζ 为非负实数"
+        intent: "刻画等号：z w̄ ≥ 0，即 z, w 同向。"
+        difficulty: 2
+        deps: [ch01-triangle-ineq-01]
+        hints:
+          - "等号 ⇔ Re(z w̄) = |z w̄| ⇔ z w̄ ∈ [0, ∞)。"
+        distractors:
+          - "误认为等号 ⇔ z = w。"
+    layers:
+      L1: "填等号成立条件：z w̄ 为非负实数（z、w 同向；即填空 1.4 的空位）。"
+      L2: "用『展开—估计—开方』三段句式补全。"
+      L3: "`exact norm_add_le z w`（引用现成引理）。"
+      L4: "自证三角不等式并刻画等号条件。"
+    exit_check:
+      is_L1_self_contained: true
+      L1: "学习者完成步骤排序且与 steps 拓扑序（-01 → -02）一致；能独立写出 |z+w|² 的完整展开并指出需估计的交叉项。"
+      L2: "学习者能用『展开—估计—开方』三段句式补全证明，并说出等号 ⇔ z、w 同向。"
+      L3: "学习者完成一行引用关 `exact norm_add_le z w` 并编译通过，且能说明『引用 Mathlib 一般引理』与『自证』的分工。"
+      L4: "学习者独立自证三角不等式并刻画等号条件。"
+
+  # ------------------------------------------------------------------ #
+  - id: ch01-reverse-triangle-ineq
+    name: reverse_triangle_ineq
+    statement: "|‖z‖ - ‖w‖| ≤ ‖z - w‖"
+    source: "第 1 章 推论 1.1"
+    difficulty: 2
+    text_anchor: "C 层关卡 3；习题 1.11"
+    steps:
+      - id: ch01-reverse-triangle-ineq-01
+        kind: inequality-derivation
+        lemma: "norm_add_le（两次）"
+        intent: "由三角不等式两个方向拼出绝对值的界。"
+        difficulty: 2
+        deps: [ch01-triangle-ineq-01]
+        hints:
+          - "把 z 写作 (z-w)+w 得 |z| ≤ |z-w|+|w|。"
+          - "对称地对调 z, w，合并两条得结论。"
+        distractors:
+          - "把结论方向写反（|z-w| ≤ ||z|-|w||）。"
+          - "只用一个方向，无法得到绝对值。"
+    layers:
+      L1: "填两个方向的三角不等式。"
+      L2: "用『两方向估界后合并』句式补全。"
+      L3: "`exact abs_norm_sub_norm_le z w`。"
+      L4: "自证逆三角不等式。"
+    exit_check:
+      is_L1_self_contained: true
+      L1: "学习者能说明为何需要两个方向才能得到带绝对值的结论。"
+      L2: "学习者能补全句型『两方向估界（z = (z−w)+w 与对调）后合并为绝对值』并写出两条中间不等式。"
+      L3: "学习者完成关卡 3（`exact abs_norm_sub_norm_le z w`）并编译通过。"
+      L4: "学习者独立自证逆三角不等式。"
+
+  # ------------------------------------------------------------------ #
+  - id: ch01-compact-closed
+    name: closedBall_isCompact
+    statement: "IsCompact (Metric.closedBall c r)（0 ≤ r）"
+    source: "第 1 章 定理 1.9–1.10（紧 vs 闭）"
+    difficulty: 2
+    text_anchor: "填空 1.6"
+    steps:
+      - id: ch01-compact-closed-01
+        kind: conceptual-distinction
+        lemma: "Heine–Borel：紧 ⇔ 闭且有界"
+        intent: "辨析『闭』与『紧』：闭集可无界，故未必紧。"
+        difficulty: 2
+        deps: []
+        hints:
+          - "取 S = {Re z ≥ 0}：闭但不有界。"
+          - "序列 z_n = n 无收敛子列。"
+        distractors:
+          - "误答『闭 ⇒ 紧』。"
+          - "把『有界』与『开』混淆。"
+    layers:
+      L1: "填『无界（不含于任何有界圆盘）』。"
+      L2: "用『闭 + 有界 = 紧；反例不有界』句式补全。"
+      L3: "`exact isCompact_closedBall c r`。已核验（静态）：`isCompact_closedBall`（`ProperSpace` 类字段，经 `export ProperSpace (isCompact_closedBall)` 出根命名空间，`Mathlib/Topology/MetricSpace/ProperSpace.lean`；ℂ 为 ProperSpace，签名 `IsCompact (Metric.closedBall x r)`）。"
+      L4: "陈述并证明『紧集闭且有界』的另一方向。"
+    exit_check:
+      is_L1_self_contained: true
+      L1: "学习者能构造一个闭而不紧的集合，并说明缺了『有界』。"
+      L2: "学习者能补全句型『闭 + 有界 = 紧（Heine–Borel）；反例闭而不有界，序列无收敛子列』并逐条判断定理 1.10 的三行。"
+      # 缓开（statement-only）：`closedBall_isCompact` 规范证明回填后补写 L3/L4。
+
+  # ------------------------------------------------------------------ #
+  - id: ch01-euler
+    name: euler_formula
+    statement: "Complex.exp (↑θ * I) = ↑(cos θ) + ↑(sin θ) * I"
+    source: "第 1 章 定理 1.7"
+    difficulty: 2
+    text_anchor: "填空 1.5"
+    steps:
+      - id: ch01-euler-01
+        kind: identity
+        lemma: "cos²θ + sin²θ = 1"
+        intent: "由欧拉公式验证 |e^{iθ}| = 1，理解单位圆。"
+        difficulty: 2
+        deps: [ch01-mul-conj-01]
+        hints:
+          - "e^{iθ} 的实部为 cos θ、虚部为 sin θ。"
+          - "故 |e^{iθ}|² = cos²θ + sin²θ = 1。"
+        distractors:
+          - "误把 |e^{iθ}| 写成 e^{|θ|}。"
+    layers:
+      L1: "填 1。"
+      L2: "用『实虚部—模平方—三角恒等式』句式补全。"
+      L3: "`rw [Complex.exp_ofReal_mul_I]`。已核验（静态）：`Complex.exp_ofReal_mul_I`（Mathlib `Analysis/Complex/Trigonometric.lean`，namespace `Complex`，签名 `exp (x * I) = Real.cos x + Real.sin x * I`）。"
+      L4: "由欧拉公式推 de Moivre 与倍角公式。"
+    exit_check:
+      is_L1_self_contained: true
+      L1: "学习者能写出 |e^{iθ}| = 1 并说明其几何含义为单位圆。"
+      L2: "学习者能补全句型『取实虚部（cos θ、sin θ）→ 算模平方 → 用三角恒等式收尾』并说出每段对应 step `-01` 的哪个动作。"
+      # 缓开（statement-only）：`euler_formula` 规范证明回填后补写 L3/L4。
+
+  # ------------------------------------------------------------------ #
+  - id: ch01-normSq-nonneg
+    name: normSq_nonneg
+    statement: "0 ≤ Complex.normSq z"
+    source: "第 1 章 定理 1.3；习题 1.20"
+    difficulty: 1
+    text_anchor: "习题 1.20"
+    steps:
+      - id: ch01-normSq-nonneg-01
+        kind: computation
+        lemma: "平方非负"
+        intent: "证明模平方（进而是模）是良定义的非负实数。"
+        difficulty: 1
+        deps: [ch01-mul-conj-01]
+        hints:
+          - "normSq z = x² + y²，两者均非负。"
+        distractors:
+          - "误认为复数的『平方』可能为负。"
+    layers:
+      L1: "填 x² + y² ≥ 0。"
+      L2: "用『模平方分解后由平方非负』句式补全。"
+      L3: "`exact Complex.normSq_nonneg z`。"
+      L4: "证明 |z| ≥ 0 且 |z| = 0 ⇔ z = 0。"
+    exit_check:
+      is_L1_self_contained: true
+      L1: "学习者能说明为何 |z| = √(x²+y²) 是良定义的。"
+      L2: "学习者能补全句型『模平方分解为 x²+y²，由平方非负得 |z|² ≥ 0』并说出它依赖 step `-01` 的 deps 关系。"
+      L3: "学习者完成一行关 `exact Complex.normSq_nonneg z` 并编译通过。"
+      L4: "学习者独立证明 |z| ≥ 0 且 |z| = 0 ⇔ z = 0。"
+
+  # ------------------------------------------------------------------ #
+  # 以下四条为反向补录（lean `-- @step:` 已有而 yaml 原缺，见教学设计 §6 反向清单）。
+  - id: ch01-normSq-mul
+    name: normSq_mul
+    statement: "Complex.normSq (z * w) = Complex.normSq z * Complex.normSq w"
+    source: "第 1 章 定理 1.4（模的乘法性，平方形式）"
+    difficulty: 1
+    text_anchor: "定理 1.4 证明骨架（正文 1.2.2）"
+    steps:
+      - id: ch01-normSq-mul-01
+        kind: computation
+        lemma: "Complex.normSq_mul"
+        intent: "直接引用 Mathlib 的模平方乘法性。"
+        difficulty: 1
+        deps: []
+        hints:
+          - "由共轭对乘法分配，|zw|² = (zw)(conj zw) = (z z̄)(w w̄)。"
+          - "两边开方并注意模非负，即得 |zw| = |z||w|。"
+        distractors:
+          - "把 |zw|² 写成 |z|² + |w|²。"
+          - "开方时忘记模非负，丢掉绝对值。"
+    layers:
+      L1: "填 |zw|² = (z z̄)(w w̄)（由共轭分配拆积）。"
+      L2: "用『分解—拆积—开方』句式补全模可乘证明。"
+      L3: "`exact Complex.normSq_mul z w`。"
+      L4: "由本步开方得 |zw| = |z||w|，并自证 `Complex.normSq_mul`。"
+    exit_check:
+      is_L1_self_contained: true
+      L1: "学习者能写出 |zw|² = (z z̄)(w w̄) 并说明用了共轭对乘法分配。"
+      L2: "学习者能复述『分解—拆积—开方』的模可乘证明链。"
+      L3: "学习者完成一行关 `exact Complex.normSq_mul z w` 并编译通过。"
+      L4: "学习者独立证明模平方乘法性并推出 |zw| = |z||w|。"
+
+  # ------------------------------------------------------------------ #
+  - id: ch01-normSq-star
+    name: normSq_conj
+    statement: "Complex.normSq (star z) = Complex.normSq z"
+    source: "第 1 章 定理 1.3（共轭对模的相容性，前半 |z̄| = |z|）"
+    difficulty: 1
+    text_anchor: "定理 1.3（正文 1.2.2）"
+    steps:
+      - id: ch01-normSq-star-01
+        kind: computation
+        lemma: "conj_re, conj_im, normSq_apply"
+        intent: "展开定义后比较 |z̄|² 与 |z|²。"
+        difficulty: 1
+        deps: []
+        hints:
+          - "z̄ = x - iy，故 |z̄|² = x² + (-y)² = x² + y² = |z|²。"
+        distractors:
+          - "把 (-y)² 算成 -y²。"
+    layers:
+      L1: "填 x² + y²（关键：(-y)² = y²）。"
+      L2: "用『展开定义后比较』句式补全。"
+      L3: "填 `ext <;> simp [Complex.conj_re, Complex.conj_im, Complex.normSq_apply] <;> ring`。"
+      L4: "自行陈述并证明 `Complex.normSq_conj`。"
+    exit_check:
+      is_L1_self_contained: true
+      L1: "学习者能写出 |z̄|² = x² + (-y)² = x² + y² = |z|²。"
+      L2: "学习者能补全句型『展开定义后比较』并指出 (-y)² = y² 是关键。"
+      # 缓开（待回填）：`normSq_conj` 规范证明回填后补写 L3/L4。
+
+  # ------------------------------------------------------------------ #
+  - id: ch01-star-add
+    name: conj_add
+    statement: "star (z + w) = star z + star w"
+    source: "第 1 章 定理 1.2(1)"
+    difficulty: 1
+    text_anchor: "定理 1.2(1)（正文 1.2.2）"
+    steps:
+      - id: ch01-star-add-01
+        kind: computation
+        lemma: "conj_re, conj_im"
+        intent: "拆实虚部，验证共轭对加法分配。"
+        difficulty: 1
+        deps: []
+        hints:
+          - "左侧实部 = x₁ + x₂，虚部 = -(y₁ + y₂)；右侧相同。"
+        distractors:
+          - "把虚部写成 -(y₁ - y₂)（漏掉分配）。"
+    layers:
+      L1: "填两侧实虚部各一行（相加后取共轭 = 分别取共轭再相加）。"
+      L2: "用『实虚部分别相加、再取镜像』句式补全。"
+      L3: "填 `ext <;> simp [Complex.conj_re, Complex.conj_im]`。"
+      L4: "结合共轭对乘法分配，说明共轭是 ℂ 的环自同构。"
+    exit_check:
+      is_L1_self_contained: true
+      L1: "学习者能写出 (z+w)̄ = z̄ + w̄ 的实虚部两行验证。"
+      L2: "学习者能补全句型『实虚部分别相加、再取镜像』。"
+      L3: "学习者完成 `ext <;> simp [Complex.conj_re, Complex.conj_im]` 挖空并编译通过。"
+      L4: "学习者能结合共轭保加法与乘法，说明共轭是 ℂ 的环自同构。"
+
+  # ------------------------------------------------------------------ #
+  - id: ch01-star-star
+    name: conj_conj
+    statement: "star (star z) = z"
+    source: "第 1 章 定理 1.2(3)"
+    difficulty: 1
+    text_anchor: "定理 1.2(3)（正文 1.2.2）"
+    steps:
+      - id: ch01-star-star-01
+        kind: computation
+        lemma: "conj_re, conj_im"
+        intent: "共轭两次还原（对合）。"
+        difficulty: 1
+        deps: []
+        hints:
+          - "x + iy 取两次共轭，虚部符号翻转两次回到原值。"
+        distractors:
+          - "误认为 z̄̄ = -z。"
+    layers:
+      L1: "填 z（两次镜像回到原处）。"
+      L2: "用『镜像的镜像』句式补全。"
+      L3: "填 `ext <;> simp [Complex.conj_re, Complex.conj_im]`。"
+      L4: "在一般 star 对合的框架下复述 `star_star`。"
+    exit_check:
+      is_L1_self_contained: true
+      L1: "学习者能说明 z̄̄ = z（两次镜像还原）并写出实虚部验证。"
+      L2: "学习者能补全句型『镜像的镜像回到原处』。"
+      L3: "学习者完成 `ext <;> simp [Complex.conj_re, Complex.conj_im]` 挖空并编译通过。"
+      L4: "学习者能对一般对合 star 复述 `star_star` 并举出非复数实例。"

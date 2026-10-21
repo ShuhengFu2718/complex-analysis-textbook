@@ -1,0 +1,212 @@
+# Gamma 函数的定义与解析性
+
+## 引入
+
+阶乘 $n!=1\cdot2\cdots n$ 只对非负整数有定义。一个自然的问题随之而来：**能不能把阶乘"插值"成一个光滑函数，使得它在正整数上取 $n!$ 的值，而在实数乃至复数上都有定义？**
+
+这个问题不是纯粹的智力游戏。在物理中，凡是出现"任意维度积分""任意幂次的相空间体积""统计力学配分函数"的地方，阶乘都会以连续参数的形式出现；在数论中，Riemann Zeta 函数的函数方程必须借助 $\Gamma$ 才能写出；在概率论中，Beta 分布、Dirichlet 分布、$\chi^2$ 分布都以 $\Gamma$ 为归一化常数。
+
+Euler 给出的答案是下面的积分：
+
+$$\Gamma(s)=\int_0^\infty t^{s-1}e^{-t}\,dt.$$
+
+它就是本章的主角。本单元先把它定义清楚，说明它在什么范围内收敛，再证明它在右半平面 $\operatorname{Re}s>0$ 上**全纯**。这一步非常关键：一旦解析性成立，前面的 Cauchy 理论、Taylor/Laurent 展开、留数工具就全部可以作用在 $\Gamma$ 上，后面的延拓与函数方程才成为可能。
+
+几何直观：$\Gamma(s)$ 的积分把 $t^{s-1}$ 的"幂增长"与 $e^{-t}$ 的"指数衰减"做了一次权衡——在 $t\to0$ 处由 $t^{s-1}$ 控制，要求 $\operatorname{Re}s>0$；在 $t\to\infty$ 处由 $e^{-t}$ 控制，自动收敛。$\Gamma$ 的解析性正是这两个端点估计的产物。
+
+## 严格陈述
+
+**定义 1（Gamma 函数）** 对满足 $\operatorname{Re}s>0$ 的复数 $s$，定义
+$$\Gamma(s):=\int_0^\infty t^{s-1}e^{-t}\,dt,$$
+其中 $t^{s-1}:=e^{(s-1)\log t}$，$\log t$ 取实轴上的实对数。
+
+**命题 1（收敛性）** 定义 1 中的积分在半平面 $\operatorname{Re}s>0$ 上绝对收敛；若 $\operatorname{Re}s\le0$，该积分在 $t=0$ 端发散。
+
+**定理 1（Gamma 函数的解析性）** $\Gamma(s)$ 在右半平面 $H=\{s:\operatorname{Re}s>0\}$ 上全纯，且其导数可通过对被积函数求导得到：
+$$\Gamma'(s)=\int_0^\infty t^{s-1}e^{-t}\log t\,dt,\qquad \operatorname{Re}s>0.$$
+
+**命题 2（与阶乘的关系）** 对任意非负整数 $n$，
+$$\Gamma(n+1)=n!.$$
+
+## 讲解与推理
+
+**第一，为什么是 $t^{s-1}$ 而不是 $t^{s}$。** 若把定义写成 $\int_0^\infty t^{s}e^{-t}dt$，则分部积分会给出 $\Gamma$ 与自身的关系差一个偏移，且正整数处的值是 $(n-1)!$ 而非 $n!$。取 $t^{s-1}$ 使得 $\Gamma(n+1)=n!$，这正是我们希望的"阶乘推广"。这个下标选择是全书统一的约定。
+
+**第二，收敛性的分端估计。** 把积分拆成 $\int_0^1+\int_1^\infty$ 两段。
+
+- 在 $t\to0$ 附近，$e^{-t}\to1$，被积函数等价于 $t^{s-1}=t^{\sigma-1}e^{i\tau\log t}$（记 $s=\sigma+i\tau$）。其模为 $t^{\sigma-1}$。当 $\sigma>0$ 时 $\int_0^1 t^{\sigma-1}dt=1/\sigma$ 收敛；当 $\sigma\le0$ 时 $\int_0^1 t^{\sigma-1}dt$ 发散。这解释了为什么要求 $\operatorname{Re}s>0$。
+- 在 $t\to\infty$ 附近，$e^{-t}$ 指数衰减，压倒任意幂增长 $t^{\sigma-1}$（对任意实数 $\sigma$ 都成立），所以 $\int_1^\infty t^{\sigma-1}e^{-t}dt$ 总收敛。
+
+两段都收敛，故 $\int_0^\infty$ 绝对收敛。注意：**发散只发生在 $t=0$ 端，且只由实部决定**，虚部 $\tau$ 只贡献振荡相位 $t^{i\tau}$，不改变模的大小。
+
+**第三，解析性的证明（局部一致收敛 + Morera）。** 解析性的标准手段是"积分号下求导"或 Morera 定理，两者都需要**局部一致收敛**。
+
+固定紧集 $K\subset H$。由于 $K$ 紧，存在 $\sigma_0>0$ 使 $\operatorname{Re}s\ge\sigma_0$ 对所有 $s\in K$ 成立。于是
+$$|t^{s-1}e^{-t}|=t^{\operatorname{Re}s-1}e^{-t}\le t^{\sigma_0-1}e^{-t}\quad(0<t\le1),\qquad |t^{s-1}e^{-t}|\le t^{M-1}e^{-t}\quad(t\ge1),$$
+其中 $M=\max_{s\in K}\operatorname{Re}s$。而
+$$\int_0^1 t^{\sigma_0-1}e^{-t}dt\le\int_0^1 t^{\sigma_0-1}dt=\frac1{\sigma_0}<\infty,\qquad \int_1^\infty t^{M-1}e^{-t}dt<\infty.$$
+这说明被积函数族在 $K$ 上有与 $s$ 无关的可积控制函数。由 Weierstrass 一致收敛判别法，$\Gamma$ 在 $K$ 上一致收敛，从而连续。
+
+再用 Morera 定理：任取 $K$ 内的小闭三角形 $\Delta$，由 Fubini 定理交换积分次序
+$$\oint_{\partial\Delta}\Gamma(s)\,ds=\int_0^\infty\left(\oint_{\partial\Delta}t^{s-1}e^{-t}\,ds\right)dt=0,$$
+因为内层对 $s$ 的积分被积函数 $t^{s-1}e^{-t}$ 关于 $s$ 全纯，由 Cauchy 定理为零。于是 $\Gamma$ 在任意闭三角形上的积分都为零，由 Morera 定理得 $\Gamma$ 在 $H$ 上全纯。
+
+**第四，导数公式。** 有了局部一致收敛，同样可以在积分号下求导：对 $t^{s-1}=e^{(s-1)\log t}$ 关于 $s$ 求导得 $t^{s-1}\log t$。控制函数为 $t^{\sigma_0-1}e^{-t}|\log t|$（在 $0$ 端 $t^{\sigma_0-1}|\log t|$ 可积），故
+$$\Gamma'(s)=\int_0^\infty t^{s-1}e^{-t}\log t\,dt.$$
+反复求导得到 $n$ 阶导数公式，这说明 $\Gamma$ 在 $H$ 上无穷次可导（本来就是全纯的推论）。
+
+**第五，$\Gamma(n+1)=n!$ 的证明。** 取 $s=n+1$（$n$ 为非负整数），则
+$$\Gamma(n+1)=\int_0^\infty t^{n}e^{-t}dt.$$
+分部积分（$u=t^n,\,dv=e^{-t}dt$）：
+$$\int_0^\infty t^{n}e^{-t}dt=\Big[-t^ne^{-t}\Big]_0^\infty+n\int_0^\infty t^{n-1}e^{-t}dt=n\Gamma(n).$$
+边界项为零（$t\to\infty$ 指数衰减，$t\to0$ 时 $t^n\to0$，$n\ge1$）。于是递推 $\Gamma(n+1)=n\Gamma(n)$。又
+$$\Gamma(1)=\int_0^\infty e^{-t}dt=1.$$
+递推得 $\Gamma(n+1)=n!$。特别地 $\Gamma(1)=0!=1$，$\Gamma(2)=1!=1$，$\Gamma(3)=2!=2$，$\Gamma(4)=3!=6$。注意 $\Gamma(1)=\Gamma(2)=1$ 是巧合，不要由此误推 $\Gamma$ 是常函数。
+
+**第六，分部积分的合法性：一个必须逐项检查的细节。** 分部积分
+$$\int_0^\infty t^{s}e^{-t}dt=\Big[-t^{s}e^{-t}\Big]_0^\infty+s\int_0^\infty t^{s-1}e^{-t}dt$$
+的合法性完全依赖两个边界项，而它们各自对应一个不同的端点：
+
+- 在 $t\to\infty$ 处：$|t^{s}e^{-t}|=t^{\sigma}e^{-t}\to0$。理由是"指数胜过任何幂"：取 $a>0$，当 $t$ 充分大时 $e^{-t}\le t^{-a}$，于是 $t^{\sigma}e^{-t}\le t^{\sigma-a}$，取 $a>\sigma$ 即得趋零。这一步对**任意**实数 $\sigma$ 都成立，因此无穷端永远是良性的。
+- 在 $t\to0$ 处：$|t^{s}e^{-t}|=t^{\sigma}$，它趋于 $0$ 当且仅当 $\sigma>0$。
+
+于是 $\operatorname{Re}s>0$ 这个条件不是我们"选择"的，而是**分部积分的边界项强制要求的**。这一点有直接后果：若忘记检查 $t=0$ 端，就会把 $\Gamma(s+1)=s\Gamma(s)$ 错误地"推广"到 $\operatorname{Re}s\le0$。而在那些点上，左端积分发散、右端 $\Gamma(s)$ 本身也有极点，恒等式只在**延拓意义**下成立，这一点留待第二单元与第五单元说明。
+
+**第七，"唯一插值"这个说法本身需要小心。** 阶乘 $n!$ 在正整数上的取值已知，但把它光滑地延拓到实轴上的方式**有无穷多种**（任取一个光滑插值再乘一个在正整数上取 $1$ 的因子即可）。$\Gamma$ 之所以特殊，是因为它同时满足两个结构条件：函数方程 $\Gamma(s+1)=s\Gamma(s)$ 与**对数凸性**
+$$\Gamma\bigl(\lambda x+(1-\lambda)y\bigr)\le\Gamma(x)^{\lambda}\Gamma(y)^{1-\lambda}\qquad(x,y>0,\ 0<\lambda<1).$$
+对数凸性可以用积分与 Cauchy–Schwarz 不等式从定义直接得到。这两条合起来唯一确定 $\Gamma$，这正是 Bohr–Mollerup 定理的结论（我们在第二单元末尾再回到这一点）。**所以"阶乘的自然推广"不是一句修辞，而是一个可证明的唯一性陈述。**
+
+**第八，$\Gamma$ 作为配分函数：物理动机的具体化。** 在统计物理中，一维谐振子的配分函数是
+$$Z=\iint e^{-\beta H(p,q)}dp\,dq,\qquad H=\frac{p^2}{2m}+\frac12m\omega^2 q^2.$$
+分离变量后
+$$Z=\left(\int_{-\infty}^{\infty}e^{-\beta p^2/(2m)}dp\right)\left(\int_{-\infty}^{\infty}e^{-\beta m\omega^2q^2/2}dq\right)=\sqrt{\frac{2\pi m}{\beta}}\cdot\sqrt{\frac{2\pi}{\beta m\omega^2}}=\frac{2\pi}{\beta\omega}.$$
+这个计算用到的正是 Gauss 积分，也就是 $\Gamma(1/2)$ 的化身。更一般地，幂律势 $H=c|q|^{\nu}$（$c>0$）给出
+$$Z=2\int_0^\infty e^{-\beta c q^{\nu}}dq=\frac{2}{\nu}(\beta c)^{-1/\nu}\Gamma\!\left(\frac1\nu\right),$$
+其中用了代换 $t=\beta c\,q^{\nu}$。**势的幂次与 $\Gamma$ 的参数取倒数关系**，这就是为什么 $\Gamma$ 会出现在一切幂律统计里：标度不变性、临界涨落、无标度网络的度分布都由此而来。
+
+**第九，常见误解。**
+
+- **以为定义式对全平面有效**：定义 1 只在 $\operatorname{Re}s>0$ 上成立。$\operatorname{Re}s\le0$ 时必须先做延拓（下一单元与第五单元处理）。
+- **把 $t^{s-1}$ 当成实数幂**：对复 $s$，$t^{s-1}$ 是 $e^{(s-1)\log t}$，含振荡相位 $t^{i\tau}$，不能只写 $t^{\sigma-1}$ 就认为被积函数取实值。
+- **以为解析性只靠"逐项求导"**：必须先用局部一致收敛控制，否则积分号下求导不合法。
+- **混淆 $\Gamma(s)$ 与 $1/\Gamma(s)$**：$\Gamma$ 本身在 $H$ 上无零点且无极点，但延拓后 $1/\Gamma$ 是全纯的，这个区别后面很重要。
+- **以为 $\Gamma$ 在正整数之间"线性插值"**：阶乘的连续插值不唯一，$\Gamma$ 只是其中被对数凸性与函数方程唯一确定的那一个。
+- **把 $\operatorname{Re}s>0$ 当成技术性约定**：它是 $t=0$ 端可积性与分部积分边界项共同强制的结果，没有任何放宽余地。
+- **以为积分号下求导是无条件合法的**：必须验证控制函数 $t^{\sigma_0-1}e^{-t}|\log t|$ 可积；特别地 $\int_0^1t^{\sigma_0-1}|\log t|dt=1/\sigma_0^2<\infty$，这一点要检查而不是想当然。
+- **以为 $\Gamma$ 在右半平面无零点可由积分定义直接看出**：积分定义只给出"有定义且全纯"，无零点要靠反射公式（第二单元）。
+
+## 示例
+
+**例 1（计算型：基本积分值）** 计算 $\Gamma(1)$、$\Gamma(2)$、$\Gamma(5)$ 与 $\Gamma(1/2)$。
+
+解答：
+$$\Gamma(1)=\int_0^\infty e^{-t}dt=\Big[-e^{-t}\Big]_0^\infty=1.$$
+$$\Gamma(2)=1\cdot\Gamma(1)=1.$$
+$$\Gamma(5)=4! =24.$$
+对 $\Gamma(1/2)$，作代换 $t=u^2$（$dt=2u\,du$）：
+$$\Gamma(1/2)=\int_0^\infty t^{-1/2}e^{-t}dt=\int_0^\infty u^{-1}e^{-u^2}\cdot2u\,du=2\int_0^\infty e^{-u^2}du=\sqrt{\pi}.$$
+最后一步用了 Gauss 积分 $\int_0^\infty e^{-u^2}du=\sqrt{\pi}/2$。所以 $\Gamma(1/2)=\sqrt{\pi}$。
+
+**例 2（计算型：用定义直接算一个非整数点）** 求 $\Gamma(3/2)$。
+
+解答：由递推 $\Gamma(s+1)=s\Gamma(s)$（在例 3 中证明），取 $s=1/2$：
+$$\Gamma(3/2)=\frac12\Gamma(1/2)=\frac12\sqrt{\pi}=\frac{\sqrt{\pi}}{2}.$$
+若不用递推而直接用定义：$\Gamma(3/2)=\int_0^\infty t^{1/2}e^{-t}dt$，作 $t=u^2$ 得 $2\int_0^\infty u^2e^{-u^2}du$，再用 $\int_0^\infty u^2e^{-u^2}du=\sqrt{\pi}/4$ 得同样结果。两种途径一致，说明递推公式与定义相容。
+
+**例 3（概念辨析型：解析性需要条件）** 说明为什么不能对任意复 $s$ 直接写 $\Gamma(s)=\int_0^\infty t^{s-1}e^{-t}dt$。
+
+解答：取 $s=-1+i\tau$（$\sigma=-1\le0$）。在 $t\to0$ 端，$|t^{s-1}e^{-t}|=t^{-2}e^{-t}\sim t^{-2}$，而 $\int_0^1 t^{-2}dt$ 发散，故积分无意义。即使 $s$ 是负实数（如 $s=-1$），积分也发散。因此定义 1 的适用范围必须限制为 $\operatorname{Re}s>0$。
+
+进一步辨析：$\Gamma(-1)$ 并非"不存在"。通过下一单元的延拓，$\Gamma$ 在 $s=-1$ 处有一个简单极点，留数为 $-1$。**"定义式发散"与"函数无定义"是两回事**：前者是表达式的问题，后者要靠延拓后的函数来回答。这正是解析延拓的威力所在。
+
+**例 4（应用型：维数正则化中的 $\Gamma$）** 在 $d$ 维空间中，单位球体积为 $V_d=\dfrac{\pi^{d/2}}{\Gamma(d/2+1)}$。验证 $d=2,3$ 的情形，并说明这个公式为什么对非整数 $d$ 也有意义。
+
+解答：$d=2$ 时 $V_2=\pi^{1}/\Gamma(2)=\pi/1=\pi$，即单位圆面积，正确。$d=3$ 时 $V_3=\pi^{3/2}/\Gamma(5/2)$。由递推 $\Gamma(5/2)=\frac32\Gamma(3/2)=\frac32\cdot\frac{\sqrt\pi}{2}=\frac{3\sqrt\pi}{4}$，于是
+$$V_3=\frac{\pi^{3/2}}{3\sqrt\pi/4}=\frac{4\pi}{3},$$
+即单位球体积，正确。
+
+关键在于：右侧表达式对任意 $d$ 都有意义（只要 $\Gamma(d/2+1)$ 不为零、不取极点），于是"球体积"这一几何量被解析延拓到了非整数维数。这正是量子场论"维数正则化"的思想：把维度当作连续参数，发散表现为 $\Gamma$ 的极点，用延拓后的 $\Gamma$ 做减法消去发散。**几何量的维数依赖被 $\Gamma$ 光滑地"编码"了。**
+
+**例 5（计算型：高斯积分作为 $\Gamma(1/2)$ 的推论）** 计算 $\displaystyle\int_0^\infty e^{-ax^2}dx$（$a>0$）。
+
+解答：作代换 $t=ax^2$，$dt=2ax\,dx$，$x=\sqrt{t/a}$，$dx=\dfrac{1}{2\sqrt{at}}dt$。于是
+$$\int_0^\infty e^{-ax^2}dx=\frac{1}{2\sqrt a}\int_0^\infty t^{-1/2}e^{-t}dt=\frac{1}{2\sqrt a}\Gamma\!\left(\frac12\right)=\frac{1}{2}\sqrt{\frac{\pi}{a}}.$$
+所以全实轴上
+$$\int_{-\infty}^\infty e^{-ax^2}dx=\sqrt{\frac{\pi}{a}}.$$
+这个结果在任何含高斯型积分的物理问题中都要用：Maxwell–Boltzmann 速度分布的归一化、路径积分里的自由粒子传播子、量子力学中的波包扩散、统计力学中的高斯型配分函数（上面例子里已经出现过一次），全部归约到 $\Gamma(1/2)=\sqrt\pi$ 这一个常数上。**一个积分、两种写法、一个来源。**
+
+**例 6（概念辨析型：收敛域的边界 $\operatorname{Re}s=0$ 为什么也不行）** 有人主张："在 $t\to0$ 端，被积函数带有振荡因子 $t^{i\tau}$，所以即使 $\operatorname{Re}s=0$，振荡相消也可能让积分收敛。"请判断这一说法。
+
+解答：**这个判断是错的，振荡救不了 $\operatorname{Re}s=0$ 的情形。** 取 $s=i\tau$（$\tau\neq0$），则
+$$t^{s-1}=t^{i\tau-1}=t^{-1}e^{i\tau\log t},\qquad \int_0^1t^{i\tau-1}dt=\frac{1-\varepsilon^{i\tau}}{i\tau}\Big|_{\varepsilon\to0}.$$
+关键是 $\varepsilon^{i\tau}=e^{i\tau\log\varepsilon}$ 的模恒为 $1$，随 $\varepsilon\to0$ **在单位圆上无限次旋转而不收敛**。因此上面的不定积分极限不存在，原积分在 $t=0$ 端发散。
+
+对照 $\operatorname{Re}s>0$ 的情形：$\int_\varepsilon^1t^{\sigma-1+i\tau}dt$ 的分子里多出因子 $\varepsilon^{\sigma}$，它把旋转"压"向 $0$，极限才存在。**结论：$\operatorname{Re}s>0$ 是且仅是收敛条件，连边界 $\operatorname{Re}s=0$ 也不行。** 一般地，"振荡能否救命"取决于振幅是否同时趋于零；只靠相位旋转而振幅不减的振荡是无济于事的。
+
+**例 7（应用型：幂律势的配分函数与 $\Gamma$ 参数的倒数律）** 一维系统哈密顿量为 $H=c|q|^{\nu}$（$c>0$，$\nu>0$），温度为 $\beta^{-1}$。求配分函数 $Z=\int_{-\infty}^{\infty}e^{-\beta c|q|^{\nu}}dq$，并验证 $\nu=1$ 与 $\nu=2$ 两个特例。
+
+解答：偶函数，故
+$$Z=2\int_0^\infty e^{-\beta c q^{\nu}}dq.$$
+令 $t=\beta c\,q^{\nu}$，则 $q=(t/\beta c)^{1/\nu}$，$dq=\frac{1}{\nu}(\beta c)^{-1/\nu}t^{1/\nu-1}dt$。因此
+$$Z=\frac{2}{\nu}(\beta c)^{-1/\nu}\int_0^\infty t^{1/\nu-1}e^{-t}dt=\frac{2}{\nu}(\beta c)^{-1/\nu}\Gamma\!\left(\frac1\nu\right).$$
+
+验证特例。取 $\nu=1$：$Z=\dfrac{2}{1}(\beta c)^{-1}\Gamma(1)=2/(\beta c)$；直接积分为 $\int_{-\infty}^{\infty}e^{-\beta c|q|}dq=2\int_0^\infty e^{-\beta c q}dq=2/(\beta c)$，一致。取 $\nu=2$：$Z=\dfrac{2}{2}(\beta c)^{-1/2}\Gamma(1/2)=\sqrt{\pi/(\beta c)}$；直接积分为 Gauss 积分 $\int_{-\infty}^{\infty}e^{-\beta c q^2}dq=\sqrt{\pi/(\beta c)}$，一致。
+
+**物理读法：配分函数对温度的依赖被完全装进 $\Gamma(1/\nu)$ 这一"形状因子"里，剩下的 $(\beta c)^{-1/\nu}$ 是纯粹的标度律。** 例如 $\nu\to\infty$ 时势变成本质上是硬墙，$Z\to2/(\beta c)$，与 $\nu=1$ 相同（此时 $1/\nu\to0$，$\Gamma(1/\nu)\sim1/\nu$，极限需细致处理）；而 $\nu<1$ 时 $\Gamma(1/\nu)$ 迅速增长，反映势的"软化"让粒子可及的区域扩大。这类"幂律 $\leftrightarrow\Gamma$ 参数"的换算在临界现象与标度理论中反复出现。
+
+**例 8（计算型：从 $\Gamma$ 到 $B$ 的换元与极限核对）** 把本章的两个主角放进同一个积分里：对实数 $a>0$、$b>0$，用换元把区间积分化为无穷区间积分，并说明这个关系为什么是"$\Gamma$ 决定一切"的自然结果，以及取 $a=1$ 时能读出什么。
+$$\int_0^1x^{a-1}(1-x)^{b-1}dx=\frac{\Gamma(a)\Gamma(b)}{\Gamma(a+b)},$$
+并说明为什么这个关系是"$\Gamma$ 决定一切"的自然结果，而把 $b$ 取为无穷、$a=1$ 的极限则给出调和级数发散的另一种说法。
+
+解答：（第一部分留到第三单元正式证明，这里只做量纲与极限的预告。）把 $x=t/(1+t)$ 代入左端，被积函数的 $x$ 部分化为 $(1+t)^{-a}$，$(1-x)$ 部分化为 $(1+t)^{-b}$，而 $dx=(1+t)^{-2}dt$，于是
+$$\int_0^1x^{a-1}(1-x)^{b-1}dx=\int_0^\infty t^{a-1}(1+t)^{-(a+b)}dt.$$
+这正是 $\Gamma(a)\Gamma(b)/\Gamma(a+b)$ 的另一种表示（$B$ 函数的标准积分形式），两条路径给出同一个值。
+
+取 $a=1$，$b\to\infty$：$B(1,b)=\dfrac{\Gamma(1)\Gamma(b)}{\Gamma(b+1)}=\dfrac1b\to0$，但形式上 $\int_0^1(1-x)^{b-1}dx$ 确实趋于 $0$（质量集中到 $x=0$ 附近宽度 $1/b$）。而取 $a=1$、$b$ 固定时 $B(1,b)=1/b$ 精确成立。**"$\Gamma$ 的比值 $\Gamma(b)/\Gamma(b+1)=1/b$"把无穷区间上的质量分配（$b$ 个单位长度的切片）压缩成一个简单的倒数。** 这个 $\Gamma$ 的比值结构正是本单元"配分函数 = Gamma 积分"在组合与概率中的对应物。
+
+**例 9（应用型：$\Gamma$ 积分作为费米与玻色配分函数的一般形状）** 一维单能级系统中，能级间隔为 $\varepsilon$，占据数可取 $0,1$（费米）或任意非负整数（玻色）。写出两种情形下的配分函数，并指出它们与 $\Gamma$ 的联系。
+
+解答：两种情形的配分函数分别是
+$$Z_F=\sum_{n=0}^{1}e^{-\beta n\varepsilon}=1+e^{-\beta\varepsilon},\qquad Z_B=\sum_{n=0}^{\infty}e^{-\beta n\varepsilon}=\frac{1}{1-e^{-\beta\varepsilon}}.$$
+它们是**几何级数**，与 $\Gamma$ 无关。联系出现在把能级变成**连续谱**时：若能级密度为 $g(\varepsilon)$，则
+$$Z=\int_0^\infty\frac{g(\varepsilon)}{1\mp e^{-\beta\varepsilon}}d\varepsilon\quad(\text{玻色 }-,\ \text{费米 }+),$$
+其中被积函数的分母在 $\varepsilon\to0$ 处有奇性。以三维自由玻色气体（态密度 $g(\varepsilon)\propto\varepsilon^{1/2}$）为例，
+$$Z\propto\int_0^\infty\frac{\varepsilon^{1/2}}{e^{\beta\varepsilon}-1}d\varepsilon=\frac{\Gamma(3/2)}{\beta^{3/2}}\zeta\!\left(\frac32\right),$$
+这里同时出现了 $\Gamma$ 与 $\zeta$：$\Gamma$ 来自换元后的幂次积分，$\zeta$ 来自 $1/(e^x-1)=\sum_{n\ge1}e^{-nx}$ 的展开。**几何级数 → 连续谱 → $\Gamma$ 与 $\zeta$**，这是本章后续四个单元的入口。
+
+## 要点小结
+
+对照本单元的学习目标，应掌握以下要点：
+
+1. **积分定义与收敛区域**：$\Gamma(s)=\int_0^\infty t^{s-1}e^{-t}dt$ 在 $\operatorname{Re}s>0$ 上绝对收敛；发散只出现在 $t=0$ 端，且只由 $\operatorname{Re}s\le0$ 触发。
+2. **解析性**：用局部一致收敛（Weierstrass 判别法）加 Morera 定理证明 $\Gamma$ 在右半平面全纯，并可在积分号下求导，得到 $\Gamma'(s)=\int_0^\infty t^{s-1}e^{-t}\log t\,dt$。
+3. **阶乘推广**：由分部积分得递推 $\Gamma(s+1)=s\Gamma(s)$，配合 $\Gamma(1)=1$ 得 $\Gamma(n+1)=n!$；$\Gamma(1/2)=\sqrt{\pi}$ 是后续所有半整数计算的基础。
+4. **延拓的必要性**：定义式只覆盖右半平面，"$\Gamma(-1)$ 是什么"必须靠解析延拓回答，这为下一单元与 Zeta 的延拓埋下伏笔。
+
+下一单元推导 $\Gamma$ 的函数方程与反射公式，把 $\Gamma$ 的取值网络完全展开。
+
+## 习题与练习
+
+下面的练习不给出答案，请先独立完成，再对照要点自查。
+
+**练习 1（计算型）** 对 $\operatorname{Re}s>0$，用分部积分逐步把 $\Gamma(s+3)$ 约化到 $\Gamma(s)$，写出所乘的因子；再取 $s=1/2$ 与 $s=2$ 分别算出 $\Gamma(7/2)$ 与 $\Gamma(5)$ 的精确值。
+
+**练习 2（计算型）** 计算 $\displaystyle\int_0^\infty x^3 e^{-x^2}dx$ 与 $\displaystyle\int_{-\infty}^{\infty}e^{-3x^2/2}dx$，要求全部用 $\Gamma$ 函数与 $\sqrt\pi$ 表达，并说明每一步用到的是本单元的哪一条结论。
+
+**练习 3（概念辨析）** 有人写道："$\Gamma(s)=\int_0^\infty t^{s-1}e^{-t}dt$ 对一切复数 $s$ 都成立，只要取适当的极限。"请指出这句话在哪些 $s$ 上是错的、错在哪里，并解释"表达式发散"与"函数无定义"这两个说法为什么必须分开。
+
+**练习 4（概念辨析）** 说明为什么"在积分号下求导"这一步需要先证明局部一致收敛；若跳过这一步直接写 $\Gamma'(s)=\int_0^\infty t^{s-1}e^{-t}\log t\,dt$，会遇到哪些具体的技术障碍？另外，为什么控制函数里出现的 $|\log t|$ 仍然是可积的？
+
+**练习 5（应用）** 考虑一维体系 $H=c|q|^\nu$（$c>0$，$\nu>0$）。请写出配分函数 $Z(\beta)$ 的闭式，指出 $\Gamma$ 的参数与 $\nu$ 之间的关系，并讨论 $\nu\to\infty$（硬墙极限）时 $Z$ 的行为，解释这一行为与 $\nu=1$ 的结果为何相同。
+
+**练习 6（应用）** 三维自由玻色气体的态密度为 $g(\varepsilon)\propto\varepsilon^{1/2}$。请写出其配分函数积分在换元之后的形式，指出其中出现的 $\Gamma$ 与 $\zeta$ 分别来自哪一步，并说明为什么在 $\varepsilon\to0$ 端需要把 $\zeta$ 的行为与 $\Gamma$ 的行为一并考虑。
+
+**自查要点**
+- 收敛域 $\operatorname{Re}s>0$ 由 $t=0$ 端强制，不是可放宽的约定；发散只发生在这一端。
+- 分部积分必须逐项检查 $t=0$ 与 $t=\infty$ 两处边界项，$\operatorname{Re}s>0$ 正是 $t=0$ 端的要求。
+- 解析性证明的骨架是"紧集上一致收敛 + Morera"，而不是直接"逐项求导"。
+- $\Gamma(1/2)=\sqrt\pi$ 是全章最常被调用的常数；任何 $\Gamma$ 值都要尽量约化到它或整数阶乘。
+- 阶乘的连续推广唯一，靠的是函数方程加对数凸性，而不是"看起来最自然"。
+- 物理中"配分函数 = 某个 $\Gamma$ 积分"时，要同时记住积分的收敛条件与参数对应关系。
+
+以上纸笔练习完成后，可到本章的练习任务中逐条对应，把结论形式化为可检验的证明。

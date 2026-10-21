@@ -1,0 +1,514 @@
+# Ch07: Gamma 函数与 Zeta 函数。定理与步骤 id 与 Statements/Ch07.lean、Chapters/Ch07.lean 一一对应。
+chapter: 7
+chapter_key: ch07
+title: Gamma 函数与 Zeta 函数
+entry_layer: L3
+source:
+  textbook: 01_教材正文/_units/ch07
+  statements: 02_形式化实现/Statements/Ch07.lean
+  proofs: 02_形式化实现/Chapters/Ch07.lean
+  lean_toolchain: v4.34.1
+layers:
+  L1:
+    name: 纸笔层
+    audience: 全体学生
+    enabled: true
+    description: 只给出命题、当前目标与候选引理；学生用自然语言说明下一步，或从选项中选出关键引理。无需安装任何工具。
+    answer_form: 选择 / 一句话
+    grading: 选项匹配或人工
+  L2:
+    name: 受控自然语言层（Verbose Lean 中文短语）
+    audience: 选学
+    enabled: true
+    description: 用固定句式引用定义与已证引理，写出证明骨架。
+    answer_form: 中文短语
+    grading: 人工
+  L3:
+    name: Lean 填空层
+    audience: 选学（C 层）
+    enabled: true
+    description: 在骨架中填入 tactic 名或引理名；本地编译器即时校验。
+    answer_form: 代码片段
+    grading: 编译器
+  L4:
+    name: 从零构造层
+    audience: 拔高
+    enabled: true
+    description: 仅给命题，学生独立写出完整 Lean 证明。
+    answer_form: 完整 Lean 证明
+    grading: 编译器
+theorems:
+- id: ch07-gamma-def
+  name: Gamma 函数的积分定义与收敛性
+  label: 定义 7.1（Gamma 积分）
+  statement: Γ(s) = ∫₀^∞ x^{s−1}e^{−x} dx（Re s > 0 时绝对收敛）
+  lean_name: Statements.Ch07.gamma_eq_integral
+  source: 第 7 章 单元一
+  text_anchor: 定义 7.1
+  difficulty: 1
+  depends: []
+  steps:
+  - id: ch07-gamma-def-01
+    kind: definition
+    lemma: Gamma 积分定义
+    intent: 确认 Gamma 函数由半轴上的无穷积分给出。
+    difficulty: 1
+    depends: []
+    hints:
+    - Gamma 函数的定义是 ∫₀^∞ x^{s−1}e^{−x} dx，积分区间是 (0,∞)
+    - 指数上的因子 x^{s−1} 中 s 可以是复数，这正是 Gamma 能在复平面上解析延拓的原因
+    - 定义域条件是 Re s > 0；在此之外积分不再收敛
+    distractors:
+    - 把积分下限写成 −∞
+    - 把衰减因子写成 e^{−x²}
+    - 忘记 Re s > 0 的收敛条件
+  - id: ch07-gamma-def-02
+    kind: estimate
+    lemma: 被积函数在 (0,∞) 上可积
+    intent: 说明 Gamma 积分的被积函数在正半轴上可积，因而积分有意义。
+    difficulty: 2
+    depends:
+    - ch07-gamma-def-01
+    hints:
+    - 在 (0,1) 上只需控制 x^{Re s − 1} 的可积性
+    - 在 (1,∞) 上 e^{−x} 的指数衰减压过任何幂次
+    - 两段分别可积，合起来即在 (0,∞) 上可积
+    distractors:
+    - 只在 (1,∞) 上论证可积而漏掉 (0,1) 端
+    - 认为 e^{−x} 不足以压过任意幂次
+    - 把可积性说成"绝对收敛"以外的更强条件
+  layers:
+    L1: 问『Gamma 函数的定义积分的上限与衰减因子』；选项：∫₀^∞ x^{s−1}e^{−x}dx / ∫_{−∞}^∞ x^{s−1}e^{−x}dx / ∫₀^∞ x^{s−1}e^{−x²}dx
+    L2: 用『Gamma 是 x^{s−1}e^{−x} 在正半轴上的无穷积分』句式补全。
+    L3: 正式桥接题；按现有 step 使用规范声明，见题库。
+    L4: 已证定理的独立证明练习；完成接口桥接不等于独立构造。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能写出 Gamma 积分的上下限与衰减因子，并说出 Re s > 0 的意义。
+    L2: 能补全句式并指出收敛区间来自 x^{s−1} 在原点的行为。
+    L3: 规范题面中一个桥接空编译通过，并解释必要假设。
+    L4: 独立构造与标准公理审计通过；按真实证明范围评估。
+  formal_status: proved_standard_axioms
+- id: ch07-gamma-basic
+  name: Gamma 的初值与整点值
+  label: 定理 7.2（Γ(1) 与阶乘）
+  statement: Γ(1) = 1；Γ(n+1) = n!（n 为非负整数）
+  lean_name: Statements.Ch07.gamma_one
+  source: 第 7 章 单元一
+  text_anchor: 定理 7.2
+  difficulty: 1
+  depends:
+  - ch07-gamma-def
+  steps:
+  - id: ch07-gamma-basic-01
+    kind: computation
+    lemma: Γ(1) 的初值
+    intent: 由 Gamma 积分直接算出 Γ(1) = 1。
+    difficulty: 1
+    depends:
+    - ch07-gamma-def-01
+    hints:
+    - 把 s = 1 代入定义，积分化为 ∫₀^∞ e^{−x} dx
+    - 这个积分的值是 1
+    - 初值 Γ(1) = 1 是后续一切阶乘关系的基准
+    distractors:
+    - 把 Γ(1) 记成 0
+    - 误以为 Γ(1) = Γ(0)
+  - id: ch07-gamma-basic-02
+    kind: computation
+    lemma: 整点处的阶乘值
+    intent: 说明 Gamma 在非负整数处取到阶乘。
+    difficulty: 1
+    depends:
+    - ch07-gamma-basic-01
+    hints:
+    - 函数方程 Γ(s+1) = s·Γ(s) 反复用下去即可把 Γ(n+1) 降到 Γ(1)
+    - 每用一次就乘一个正整数
+    - 于是 Γ(n+1) = n·(n−1)·…·1·Γ(1) = n!
+    distractors:
+    - 把 n! 记成 (n+1)!
+    - 认为 Γ(n+1) = n·n!
+    - 忘记最后要乘上 Γ(1) = 1
+  layers:
+    L1: 问『Γ(1) 等于多少』与『Γ(n+1) 与 n! 的关系』。
+    L2: 用『把函数方程连用 n 次再乘上 Γ(1)』句式补全。
+    L3: 正式桥接题；按现有 step 使用规范声明，见题库。
+    L4: 已证定理的独立证明练习；完成接口桥接不等于独立构造。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能说出 Γ(1) = 1 并解释整点值如何由函数方程连用得到。
+    L2: 能补全句式并指出连用次数与乘上的因子。
+    L3: 规范题面中一个桥接空编译通过，并解释必要假设。
+    L4: 独立构造与标准公理审计通过；按真实证明范围评估。
+  formal_status: proved_standard_axioms
+- id: ch07-gamma-funeq
+  name: Gamma 的函数方程、反射公式与倍增公式
+  label: 定理 7.3–7.4（函数方程与反射公式）
+  statement: Γ(s+1) = s·Γ(s)；Γ(z)·Γ(1−z) = π/sin(πz)；Γ(s)·Γ(s+½) = Γ(2s)·2^{1−2s}·√π
+  lean_name: Statements.Ch07.gamma_add_one
+  source: 第 7 章 单元二
+  text_anchor: 定理 7.3
+  difficulty: 3
+  depends:
+  - ch07-gamma-basic
+  steps:
+  - id: ch07-gamma-funeq-01
+    kind: proof
+    lemma: 函数方程 Γ(s+1) = s·Γ(s)
+    intent: 由分部积分得到 Gamma 的函数方程。
+    difficulty: 2
+    depends:
+    - ch07-gamma-def-01
+    hints:
+    - 对定义积分按分部积分，边界项含 x^s e^{−x}，趋于零
+    - 剩下的积分正是 Γ(s)
+    - 于是 Γ(s+1) = s·Γ(s)
+    distractors:
+    - 把函数方程写成 Γ(s+1) = (s+1)·Γ(s)
+    - 忘记边界项趋于零的条件 Re s > 0
+  - id: ch07-gamma-funeq-02
+    kind: proof
+    lemma: Euler 反射公式
+    intent: 说明 Gamma 在 z 与 1−z 处的乘积由正弦给出。
+    difficulty: 3
+    depends:
+    - ch07-gamma-funeq-01
+    hints:
+    - 反射公式把 Gamma 与三角函数联系起来，是 Gamma 唯一的"无理"关系
+    - 左端是 Γ(z)·Γ(1−z)，右端是 π/sin(πz)
+    - 在 z = ½ 处给出 Γ(½)² = π，即 Γ(½) = √π
+    distractors:
+    - 把右端写成 2π/sin(πz)
+    - 把左端写成 Γ(z)·Γ(z)
+  - id: ch07-gamma-funeq-03
+    kind: proof
+    lemma: Legendre 倍增公式
+    intent: 说明 Gamma 的倍增关系，把半整数处的值与整点处的值联系起来。
+    difficulty: 3
+    depends:
+    - ch07-gamma-funeq-02
+    hints:
+    - 倍增公式把 Γ(s)·Γ(s+½) 换成 Γ(2s) 与一个 2 的幂
+    - 右侧的因子 2^{1−2s}·√π 是纯代数部分
+    - 与反射公式合用可算出 Γ(½) = √π
+    distractors:
+    - 把 2 的幂写成 2^{2s−1}
+    - 把 √π 写成 π
+  layers:
+    L1: 问『Gamma 的函数方程右端系数是什么』与『反射公式右端是什么』。
+    L2: 用『分部积分得函数方程』与『Γ(z)·Γ(1−z) 等于 π 除以 sin(πz)』句式补全。
+    L3: 正式桥接题；按现有 step 使用规范声明，见题库。
+    L4: 已证定理的独立证明练习；完成接口桥接不等于独立构造。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能写出函数方程与反射公式的完整形式并说明各自的来源。
+    L2: 能补全句式并指出分部积分与三角函数的角色。
+    L3: 规范题面中一个桥接空编译通过，并解释必要假设。
+    L4: 独立构造与标准公理审计通过；按真实证明范围评估。
+  formal_status: proved_standard_axioms
+- id: ch07-beta-gamma
+  name: Beta–Gamma 关系
+  label: 定理 7.5（Beta 与 Gamma）
+  statement: B(p,q) = Γ(p)·Γ(q)/Γ(p+q)，其中 B(p,q) = ∫₀¹ u^{p−1}(1−u)^{q−1} du
+  lean_name: Statements.Ch07.beta_gamma_relation
+  source: 第 7 章 单元三
+  text_anchor: 定理 7.5
+  difficulty: 3
+  depends:
+  - ch07-gamma-funeq
+  steps:
+  - id: ch07-beta-gamma-01
+    kind: proof
+    lemma: 二重积分换元与雅可比因子
+    intent: 说明 Beta–Gamma 关系中那个 Γ(p+q) 是怎么从换元的雅可比因子来的。
+    difficulty: 3
+    depends:
+    - ch07-gamma-funeq-02
+    hints:
+    - 把 Γ(p)·Γ(q) 写成二重积分，再令 x = uv、y = u(1−v)
+    - 雅可比行列式的绝对值恰是 u，它与幂次合并成被积函数的 Beta 因子
+    - 分离出去的那一份积分正是 Γ(p+q)
+    distractors:
+    - 以为换元后不需要雅可比因子
+    - 把分离出去的那一份记成 Γ(p)Γ(q)
+  - id: ch07-beta-gamma-02
+    kind: definition
+    lemma: Beta 积分的定义
+    intent: 确认 Beta 积分在复参数下的定义与收敛条件。
+    difficulty: 2
+    depends:
+    - ch07-beta-gamma-01
+    hints:
+    - Beta 积分是 [0,1] 上的两个幂次因子的乘积
+    - 收敛条件是 Re p > 0 且 Re q > 0
+    - 代换 u ↦ 1−u 给出对称性 B(p,q) = B(q,p)
+    distractors:
+    - 把积分区间写成 (0,∞)
+    - 漏掉 (1−u) 因子
+  layers:
+    L1: 问『Beta–Gamma 关系右端分母是哪个 Gamma』；选项：Γ(p+q) / Γ(p) / Γ(p)Γ(q)。
+    L2: 用『换元 x=uv、y=u(1−v) 后雅可比因子给出 Γ(p+q)』句式补全。
+    L3: 正式桥接题；按现有 step 使用规范声明，见题库。
+    L4: 已证定理的独立证明练习；完成接口桥接不等于独立构造。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能写出 Beta–Gamma 关系并指出分母是 Γ(p+q)。
+    L2: 能补全句式并说明雅可比因子的作用。
+    L3: 规范题面中一个桥接空编译通过，并解释必要假设。
+    L4: 独立构造与标准公理审计通过；按真实证明范围评估。
+  formal_status: proved_standard_axioms
+- id: ch07-zeta-def
+  name: Riemann Zeta 的级数表示
+  label: 定义 7.3（Zeta 级数）
+  statement: ζ(s) = ∑_{n≥1} n^{−s}（Re s > 1 时绝对收敛）；Hurwitz 变体把 n 换成 n+a
+  lean_name: Statements.Ch07.zeta_eq_tsum
+  source: 第 7 章 单元四
+  text_anchor: 定义 7.3
+  difficulty: 2
+  depends:
+  - ch07-gamma-basic
+  steps:
+  - id: ch07-zeta-def-01
+    kind: computation
+    lemma: Dirichlet 级数表示
+    intent: 确认 Zeta 在 Re s > 1 上由整数的倒数幂级数给出。
+    difficulty: 2
+    depends:
+    - ch07-gamma-basic-02
+    hints:
+    - Zeta 是所有正整数的倒数幂之和
+    - 收敛区间是 Re s > 1（与 Gamma 积分的 Re s > 0 不同）
+    - 取对数后可以把它写成素数的欧拉乘积
+    distractors:
+    - 把收敛区间记成 Re s > 0
+    - 把级数从 n = 0 开始
+  - id: ch07-zeta-def-02
+    kind: computation
+    lemma: Hurwitz Zeta 的级数
+    intent: 说明把整数平移成 n+a 得到 Hurwitz 版本，是后续函数方程的载体。
+    difficulty: 3
+    depends:
+    - ch07-zeta-def-01
+    hints:
+    - Hurwitz Zeta 把 n 换成 n + a，a 取 [0,1] 中的实数
+    - a = 0 时它就是 Riemann Zeta
+    - 奇偶两个版本（cosZeta / sinZeta）分别对应偶函数与奇函数部分
+    distractors:
+    - 把 a 的取值范围记成任意复数
+    - 认为 a = 0 时得到的是 Hurwitz Zeta 的奇版本
+  layers:
+    L1: 问『Zeta 的收敛区间是什么』；选项：Re s > 1 / Re s > 0 / 全平面。
+    L2: 用『Zeta 是正整数倒数幂的级数，Hurwitz 版本把 n 平移为 n+a』句式补全。
+    L3: 正式桥接题；按现有 step 使用规范声明，见题库。
+    L4: 已证定理的独立证明练习；完成接口桥接不等于独立构造。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能写出 Zeta 的级数与收敛区间，并说明 Hurwitz 版本的差别。
+    L2: 能补全句式并指出 a 的取值范围。
+    L3: 规范题面中一个桥接空编译通过，并解释必要假设。
+    L4: 独立构造与标准公理审计通过；按真实证明范围评估。
+  formal_status: proved_standard_axioms
+- id: ch07-zeta-ext
+  name: Zeta 的解析延拓与极点结构
+  label: 定理 7.6（解析延拓）
+  statement: ζ 在 ℂ∖{1} 上解析，且 s = 1 是唯一简单极点，Res(ζ, 1) = 1
+  lean_name: Statements.Ch07.zeta_analytic
+  source: 第 7 章 单元五
+  text_anchor: 定理 7.6
+  difficulty: 3
+  depends:
+  - ch07-zeta-def
+  steps:
+  - id: ch07-zeta-ext-01
+    kind: proof
+    lemma: 解析延拓到 s ≠ 1
+    intent: 说明 Zeta 经解析延拓后成为除 s = 1 外全平面上的全纯函数。
+    difficulty: 3
+    depends:
+    - ch07-zeta-def-01
+    hints:
+    - 原级数只覆盖 Re s > 1，必须延拓才能谈零点与函数方程
+    - 延拓的合法性来自交错级数 η 的收敛区间更宽
+    - 延拓后 ζ 在 ℂ ∖ {1} 上解析
+    distractors:
+    - 认为延拓后 ζ 在全平面解析
+    - 把延拓说成"对发散级数求和"
+  - id: ch07-zeta-ext-02
+    kind: computation
+    lemma: s = 1 处留数为 1
+    intent: 确认 ζ 在 s = 1 处的简单极点与留数。
+    difficulty: 3
+    depends:
+    - ch07-zeta-ext-01
+    hints:
+    - 在 s = 1 附近 ζ(s) ≈ 1/(s−1) + γ
+    - 留数为 1 意味着 (s−1)·ζ(s) 在 s → 1 时趋于 1
+    - 这是 Zeta 与 Gamma 共同的"简单极点"结构
+    distractors:
+    - 把留数记成 1/2
+    - 把极点说成二阶极点
+  layers:
+    L1: 问『Zeta 的唯一极点在哪里、留数是多少』；选项：s=1 留数 1 / s=0 留数 1 / s=1 留数 2。
+    L2: 用『延拓后除 s=1 外处处解析，s=1 处留数为 1』句式补全。
+    L3: 正式桥接题；按现有 step 使用规范声明，见题库。
+    L4: 已证定理的独立证明练习；完成接口桥接不等于独立构造。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能说出 Zeta 的唯一极点位置与留数值。
+    L2: 能补全句式并说明延拓与求和的区别。
+    L3: 规范题面中一个桥接空编译通过，并解释必要假设。
+    L4: 独立构造与标准公理审计通过；按真实证明范围评估。
+  formal_status: proved_standard_axioms
+- id: ch07-zeta-funeq
+  name: Zeta 的函数方程
+  label: 定理 7.7（函数方程）
+  statement: Λ(1−s) = Λ(s)，其中 Λ(s) = π^{−s/2}Γ(s/2)ζ(s)；显式地 ζ(1−s) = 2(2π)^{−s}Γ(s)cos(πs/2)ζ(s)
+  lean_name: Statements.Ch07.zeta_funeq_completed
+  source: 第 7 章 单元六
+  text_anchor: 定理 7.7
+  difficulty: 4
+  depends:
+  - ch07-zeta-ext
+  steps:
+  - id: ch07-zeta-funeq-01
+    kind: proof
+    lemma: 完备 Zeta 的对称性
+    intent: 说明 Zeta 的函数方程在乘上幂与 Gamma 因子之后才显出对称。
+    difficulty: 4
+    depends:
+    - ch07-zeta-ext-02
+    hints:
+    - 单独的 ζ 并不关于 s = ½ 对称
+    - 乘上 π^{−s/2}Γ(s/2) 之后，对称性才显现
+    - 对称中心是 s = ½，即 s 与 1−s 互换
+    distractors:
+    - 认为 ζ(s) = ζ(1−s)
+    - 把对称中心记成 s = 0
+  - id: ch07-zeta-funeq-02
+    kind: proof
+    lemma: 函数方程的显式形式
+    intent: 把对称形式展开成含 Gamma 与余弦的显式等式。
+    difficulty: 4
+    depends:
+    - ch07-zeta-funeq-01
+    hints:
+    - 显式形式把完备 Zeta 里的 Gamma 因子拆开
+    - 右端出现 cos(πs/2)，它同时解释了平凡零点
+    - 前提是 s 不是非正整数且 s ≠ 1
+    distractors:
+    - 把 cos(πs/2) 写成 sin(πs/2)
+    - 漏掉条件 s ≠ 1
+  layers:
+    L1: 问『Zeta 函数方程的对称中心在哪』与『显式形式里的三角函数是什么』。
+    L2: 用『乘上 π^{−s/2}Γ(s/2) 后 ζ(1−s) = ζ(s)』句式补全。
+    L3: 正式桥接题；按现有 step 使用规范声明，见题库。
+    L4: 已证定理的独立证明练习；完成接口桥接不等于独立构造。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能指出对称中心是 s = ½，并说明为什么裸的 ζ 不对称。
+    L2: 能补全句式并写出显式形式中的三角因子。
+    L3: 规范题面中一个桥接空编译通过，并解释必要假设。
+    L4: 独立构造与标准公理审计通过；按真实证明范围评估。
+  formal_status: proved_standard_axioms
+- id: ch07-zeta-special
+  name: Zeta 的特殊值与平凡零点
+  label: 定理 7.8（特殊值与平凡零点）
+  statement: ζ(0) = −1/2；ζ(−2n) = 0（n ≥ 1），即 s = −2, −4, −6, … 为平凡零点
+  lean_name: Statements.Ch07.zeta_zero_value
+  source: 第 7 章 单元六
+  text_anchor: 定理 7.8
+  difficulty: 3
+  depends:
+  - ch07-zeta-funeq
+  steps:
+  - id: ch07-zeta-special-01
+    kind: computation
+    lemma: ζ(0) 的值
+    intent: 确认 Zeta 在 s = 0 处的特殊取值。
+    difficulty: 2
+    depends:
+    - ch07-zeta-funeq-01
+    hints:
+    - ζ(0) = −1/2 是解析延拓的结果，不能用原级数直接算
+    - 它与 Bernoulli 数相联系
+    - 负整数值同样来自延拓
+    distractors:
+    - 把 ζ(0) 记成 −1
+    - 试图用级数 ∑ n^0 发散来否定该值
+  - id: ch07-zeta-special-02
+    kind: computation
+    lemma: 平凡零点
+    intent: 说明负偶整数是 Zeta 的零点，并指出它们来自函数方程中的正弦因子。
+    difficulty: 3
+    depends:
+    - ch07-zeta-funeq-02
+    hints:
+    - 函数方程显式形式里的 cos(πs/2) 在负偶整数处为零
+    - 这些零点称为平凡零点，区别于临界带内的非平凡零点
+    - 负奇整数处则不取零（对应 Bernoulli 数非零的那些）
+    distractors:
+    - 把平凡零点记成负奇整数
+    - 认为所有负整数都是零点
+  layers:
+    L1: 问『Zeta 在 s = 0 处的值』与『平凡零点位于哪些点』。
+    L2: 用『ζ(0) = −1/2，负偶整数是平凡零点』句式补全。
+    L3: 正式桥接题；按现有 step 使用规范声明，见题库。
+    L4: 已证定理的独立证明练习；完成接口桥接不等于独立构造。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能说出 ζ(0) 的值与平凡零点的位置。
+    L2: 能补全句式并指出零点来自函数方程的三角因子。
+    L3: 规范题面中一个桥接空编译通过，并解释必要假设。
+    L4: 独立构造与标准公理审计通过；按真实证明范围评估。
+  formal_status: proved_standard_axioms
+- id: ch07-zeta-zeros
+  name: 非平凡零点与 Riemann 假设
+  label: 定义 7.4（临界带与 Riemann 假设）
+  statement: 一切非平凡零点落在 0 < Re s < 1 的临界带内；Riemann 假设断言它们全在直线 Re s = ½ 上
+  lean_name: Statements.Ch07.riemann_hypothesis_statement
+  source: 第 7 章 单元七
+  text_anchor: 定义 7.4
+  difficulty: 4
+  depends:
+  - ch07-zeta-special
+  steps:
+  - id: ch07-zeta-zeros-01
+    kind: conceptual
+    lemma: 零点集的刻画
+    intent: 说明 Zeta 的零点集就是其零点原像，并由零点给出素数分布的信息。
+    difficulty: 3
+    depends:
+    - ch07-zeta-special-02
+    hints:
+    - 平凡零点已被排除后，剩下的非平凡零点全在临界带内
+    - 零点关于实轴与临界线成四重对称
+    - 零点虚部给频率、实部给衰减率
+    distractors:
+    - 把临界带记成 0 < Re s < ½
+    - 认为非平凡零点是可数的有限集
+  - id: ch07-zeta-zeros-02
+    kind: conceptual
+    lemma: Riemann 假设的形式化陈述
+    intent: 准确表述 Riemann 假设，即全部非平凡零点的实部都是 ½。
+    difficulty: 4
+    depends:
+    - ch07-zeta-zeros-01
+    hints:
+    - 假设的形式是"零点实部恒等于 ½"
+    - 它等价于素数计数误差达到 O(√x log²x) 量级
+    - 该猜想至今未被证明
+    distractors:
+    - 把假设写成"零点都在实轴上"
+    - 把临界线记成 Re s = 1
+  layers:
+    L1: 问『非平凡零点落在哪个带里』与『Riemann 假设断言什么』。
+    L2: 用『非平凡零点全在 0<Re s<1，假设进一步要求实部恒为 ½』句式补全。
+    L3: 正式桥接题；按现有 step 使用规范声明，见题库。
+    L4: 已证定理的独立证明练习；完成接口桥接不等于独立构造。
+  exit_check:
+    is_L1_self_contained: true
+    L1: 能说出临界带的范围与 Riemann 假设的精确内容。
+    L2: 能补全句式并区分平凡零点与非平凡零点。
+    L3: 规范题面中一个桥接空编译通过，并解释必要假设。
+    L4: 独立构造与标准公理审计通过；按真实证明范围评估。
+  formal_status: proved_standard_axioms

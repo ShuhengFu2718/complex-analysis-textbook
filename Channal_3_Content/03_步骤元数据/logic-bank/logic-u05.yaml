@@ -1,0 +1,69 @@
+unitId: logic-u05
+exercises:
+  - id: logic-u05-e01
+    type: choice
+    stem: 要证明“对每个自然数 n，1+2+…+n = n(n+1)/2”，最合适的方法是哪些？（多选）
+    options:
+      - 直接证明
+      - 数学归纳法
+      - 反证法
+      - 逆否证明
+    answer: [1]
+    match: set-equal
+    knowledgePoint: 数学归纳法的适用情形
+    commonError: 对含自然数参数的全称命题误选直接证明或反证法，忽略归纳法才针对此类命题
+  - id: logic-u05-e02
+    type: judge
+    stem: 判断：用数学归纳法证明时，只要归纳步成立，就不需要验证基础步。
+    answer: false
+    match: set-equal
+    knowledgePoint: 数学归纳法的两个必备步骤
+    commonError: 漏掉基础步，误以为只要“P(k)→P(k+1)”就足以推出对所有 n 成立
+  - id: logic-u05-e03
+    type: fill
+    stem: 要证明“若 n² 是偶数，则 n 是偶数”，改证其逆否命题“若 n 不是偶数，则 n² 不是偶数”所用的证明方法叫什么？（填“直接证明”“逆否证明”“反证法”或“数学归纳法”）
+    answer: 逆否证明
+    match: in-closed-set
+    knowledgePoint: 逆否证明的识别
+    commonError: 把改证逆否命题误认为反证法，忽略反证法需假设整个结论不成立
+  - id: logic-u05-e04
+    type: order
+    stem: 将用反证法证明“√2 不是有理数”的步骤按正确顺序排列。
+    answer: ["假设 √2 是有理数", "写出 √2 = p/q 且 p、q 互素", "平方得 p² = 2q²，推出 p、q 都是偶数", "与 p、q 互素矛盾，故假设不成立"]
+    match: seq-equal
+    knowledgePoint: 反证法的标准步骤
+    commonError: 把“得出结论不成立”排在发现矛盾之前，导致矛盾未被明确指出
+  - id: logic-u05-e05
+    type: match
+    stem: 将下列待证命题与最合适的证明方法配对。
+    pairFirst:
+      - 若 a、b 都是偶数，则 a+b 是偶数
+      - 若 n² 是偶数，则 n 是偶数
+      - 对所有自然数 n，P(n) 成立
+    pairSecond:
+      - 直接证明
+      - 逆否证明
+      - 数学归纳法
+    answer: ["若 a、b 都是偶数，则 a+b 是偶数 → 直接证明", "若 n² 是偶数，则 n 是偶数 → 逆否证明", "对所有自然数 n，P(n) 成立 → 数学归纳法"]
+    match: set-equal
+    knowledgePoint: 证明方法的选择
+    commonError: 对形如“对所有自然数 n”的命题误用直接证明，忽略归纳法的适用性
+  - id: logic-u05-e06
+    type: judge
+    stem: 判断：反证法证明“P → Q”时，开始的假设是“P 真且 Q 假”。
+    answer: true
+    match: set-equal
+    knowledgePoint: 反证法与逆否证明的假设区别
+    commonError: 把反证法开始时的假设误写成“¬Q”，与逆否证明的假设混为一谈
+  - id: logic-u05-e07
+    type: choice
+    stem: 在数学归纳法的归纳步中，正确的做法是哪些？（多选）
+    options:
+      - 假设 P(k) 成立，并真正用到这个假设。
+      - 直接假设 P(k+1) 成立。
+      - 由 P(k) 推出 P(k+1)。
+      - 不需要任何假设即可推出 P(k+1)。
+    answer: [0, 2]
+    match: set-equal
+    knowledgePoint: 归纳步的书写规范
+    commonError: 把要证的 P(k+1) 当成假设，或完全不用归纳假设，导致归纳步无效

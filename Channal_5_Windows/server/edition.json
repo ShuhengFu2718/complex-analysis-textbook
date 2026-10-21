@@ -1,0 +1,11 @@
+{
+  "edition": "web",
+  "identity": "cookie",
+  "dataManagement": false,
+  "about": {
+    "version": "v1.5",
+    "editionLabel": "网页版",
+    "dataLocations": ["本机学习记录"],
+    "purgeNote": "你的学习记录保存在本机。如需重新开始，可清除浏览器记录后再次访问。"
+  }
+}
