@@ -361,21 +361,53 @@ if ($doRuntime) {
     if ($LASTEXITCODE -ne 0) { Fail 'E_PACKAGE_HASH_MISMATCH' '运行时层包校验未通过。' '安装目录未做任何改动，请重新获取运行时层包。' }
 }
 
-# ③ 应用未运行且端口空闲（默认后端端口 5175）
+# ③ 应用未运行且端口空闲
+# 端口口径与桌面外壳完全一致：5175 只是「首选」端口，实际监听端口在 5175..5194 范围内线性回退
+# （winapp_build/main-src/main.js:46 PREFERRED_PORT=5175、:160 probeFreePort(PREFERRED_PORT, 20)；
+#   winapp_build/main-src/lib/port-probe.js:34-43 依次探测 5175..5194）。
+# 因此「无关进程占用了首选端口」不构成「本应用正在运行」的证据 —— 桌面外壳本就会回退到其它端口，
+# 硬编码单看 5175 会让无关监听者阻断桌面更新（QA-01-release-002）。
+# 判据：只有当监听者就是本应用自身（CourseApp 壳进程，或本安装目录 payload\webapp\server\index.js 的 node 进程）
+#       时，才判为「应用正在运行」并阻断更新；无关进程占用仅提示、不阻断。
 $appProc = Get-Process -Name 'CourseApp' -ErrorAction SilentlyContinue
-$beProc = $null
+$beProc = @()
+$bePids = @()
 try {
-    $beProc = Get-CimInstance Win32_Process -Filter "Name='node.exe'" -ErrorAction SilentlyContinue |
-        Where-Object { $_.CommandLine -and $_.CommandLine -like ('*' + (Join-Path $payloadDir 'webapp\server\index.js') + '*') }
-} catch { $beProc = $null }
-$portBusy = $null
-try { $portBusy = Get-NetTCPConnection -LocalPort 5175 -State Listen -ErrorAction SilentlyContinue } catch { $portBusy = $null }
-if ($appProc -or $beProc -or $portBusy) {
+    $beProc = @(Get-CimInstance Win32_Process -Filter "Name='node.exe'" -ErrorAction SilentlyContinue |
+        Where-Object { $_.CommandLine -and $_.CommandLine -like ('*' + (Join-Path $payloadDir 'webapp\server\index.js') + '*') })
+    $bePids = @($beProc | ForEach-Object { [int]$_.ProcessId })
+} catch { $beProc = @(); $bePids = @() }
+
+$appPorts = @()      # 本应用自身占用的监听端口（阻断更新）
+$otherPorts = @()    # 无关进程占用的监听端口（不阻断，仅提示）
+try {
+    $listeners = @(Get-NetTCPConnection -LocalPort (5175..5194) -State Listen -ErrorAction SilentlyContinue)
+    foreach ($conn in $listeners) {
+        if ($null -eq $conn) { continue }
+        $ownerPid = 0
+        try { $ownerPid = [int]$conn.OwningProcess } catch { $ownerPid = 0 }
+        $isApp = ($bePids -contains $ownerPid)
+        if ((-not $isApp) -and $ownerPid -gt 0) {
+            try {
+                $ownerProc = Get-Process -Id $ownerPid -ErrorAction SilentlyContinue
+                if ($ownerProc -and $ownerProc.ProcessName -eq 'CourseApp') { $isApp = $true }
+            } catch { }
+        }
+        if ($isApp) { $appPorts += [int]$conn.LocalPort } else { $otherPorts += [int]$conn.LocalPort }
+    }
+} catch { $appPorts = @(); $otherPorts = @() }
+$appPorts = @($appPorts | Sort-Object -Unique)
+$otherPorts = @($otherPorts | Sort-Object -Unique)
+
+if ($appProc -or ($beProc.Count -gt 0) -or ($appPorts.Count -gt 0)) {
     $who = @()
     if ($appProc) { $who += 'CourseApp 桌面应用' }
-    if ($beProc)  { $who += '内置后端 node 进程' }
-    if ($portBusy) { $who += '端口 5175 被占用（可能为遗留后端）' }
+    if ($beProc.Count -gt 0) { $who += '内置后端 node 进程' }
+    if ($appPorts.Count -gt 0) { $who += ('本应用占用端口 ' + ($appPorts -join '、')) }
     Fail 'E_APP_RUNNING' ('检测到正在运行的组件：' + ($who -join '；')) '请先完全关闭教材应用（若端口仍被占用，请结束遗留的后端进程），再重新执行更新。'
+}
+if ($otherPorts.Count -gt 0) {
+    Write-Host ('      提示：端口 ' + ($otherPorts -join '、') + ' 被无关进程占用（桌面外壳会自动改用 5175..5194 内的其它端口），不阻断更新')
 }
 
 # ④ 磁盘空间预检（包体量 + 副本体量估算，需 2 倍包体积余量）

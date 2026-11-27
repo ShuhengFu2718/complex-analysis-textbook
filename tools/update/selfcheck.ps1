@@ -149,6 +149,68 @@ function Wait-Health {
     return $false
 }
 
+# 中断留档（REL-1 / QA-05-release-001）：任何异常中断（候选端口全忙 E_PORT_BUSY、服务端未就绪
+# E_SERVER_NOT_READY、其余未捕获异常）都必须落一份 aborted 的 summary.json 并更新
+# selfcheck-latest.json 指针 —— 否则 apply-update 与排查者会读到**上一次**自检的结论
+# （历史日志目录里的旧结论成了「最新结论」，QA-05-release-001 的验收正是堵这个口）。
+function Write-AbortedState {
+    param(
+        [Parameter(Mandatory = $true)][string]$Message,
+        [string]$LogRoot,
+        [string]$StateDir,
+        [string]$RunId,
+        [int]$Port = 0
+    )
+    try {
+        if ([string]::IsNullOrWhiteSpace($LogRoot) -or -not (Test-Path -LiteralPath $LogRoot)) { return }
+        $serverErrTail = ''
+        $serverErrPath = Join-Path $LogRoot 'server.err.log'
+        if (Test-Path -LiteralPath $serverErrPath) {
+            $tail = Get-Content -LiteralPath $serverErrPath -Tail 20 -ErrorAction SilentlyContinue
+            if ($null -ne $tail) { $serverErrTail = ($tail -join "`n") }
+        }
+        $summary = [ordered]@{
+            result   = 'aborted'
+            error    = $Message
+            port     = $Port
+            required = @()
+            optional = @()
+            logDir   = $LogRoot
+        }
+        if ($serverErrTail) { $summary['serverErrTail'] = $serverErrTail }
+        $summary | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $LogRoot 'summary.json') -Encoding UTF8
+
+        if (-not [string]::IsNullOrWhiteSpace($StateDir) -and (Test-Path -LiteralPath $StateDir)) {
+            $pointer = [ordered]@{
+                runId  = $RunId
+                logDir = $LogRoot
+                at     = (Get-Date).ToString('o')
+                passed = $false
+                result = 'aborted'
+                error  = $Message
+            }
+            $pointer | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $StateDir 'selfcheck-latest.json') -Encoding UTF8
+        }
+        Write-Host ('[selfcheck] 已留档中断结论（aborted）：' + $LogRoot)
+    } catch {
+        Write-Host ('[selfcheck] 中断留档失败：' + $_.Exception.Message)
+    }
+}
+
+# 5-judge 跳过（REL-1 / D2）：Lean 环境未就位时判卷步明确记 skipped 并留原因 ——
+# summary.json 与**步骤日志**（5-judge.log）都要能看到「为什么没跑」，不留哑步。
+function New-SkippedJudge {
+    param(
+        [Parameter(Mandatory = $true)][string]$Reason,
+        [Parameter(Mandatory = $true)][string]$LogRoot
+    )
+    $logPath = Join-Path $LogRoot '5-judge.log'
+    [System.IO.File]::WriteAllText($logPath,
+        ('[SKIPPED] ' + $Reason + "`n" + '（判卷就位预检未通过，未执行 verify-judge.mjs —— 这是明确跳过，不是失败）'),
+        (New-Object System.Text.UTF8Encoding $false))
+    return [pscustomobject]@{ Name = '5-judge'; State = 'skipped'; Reason = $Reason; Ms = 0; Log = $logPath }
+}
+
 # 运行一个验证脚本，返回 { name, state, exitCode, ms, log }
 # 使用 .NET Process 直接控制：可注入子进程环境变量、可超时终止、退出码可靠。
 function Invoke-CheckScript {
@@ -212,6 +274,7 @@ function Invoke-CheckScript {
 # ---------------- 隔离准备 ----------------
 
 $guid = [Guid]::NewGuid().ToString('N').Substring(0, 8)
+$runId = [Guid]::NewGuid().ToString('N')   # 本次自检的运行标识（QA-03-release-001）
 $isoRoot = Join-Path $env:TEMP ('c5-selfcheck-' + $guid)
 $isoData = Join-Path $isoRoot 'data'
 $stateDir = Join-Path $installRoot '.update-state'
@@ -219,11 +282,22 @@ $logRoot = Join-Path $stateDir ('logs\' + (Get-Date -Format 'yyyyMMddTHHmmss'))
 New-Item -ItemType Directory -Force -Path $isoData | Out-Null
 New-Item -ItemType Directory -Force -Path $logRoot | Out-Null
 
+# 占位结论（REL-1 / QA-05-release-001）：自检**开始**就写入 aborted 指针与占位 summary ——
+# 之后任何中断（外部超时杀进程、Ctrl+C、断电、未捕获异常）后，selfcheck-latest.json 都指向
+# **本次**运行且标 aborted，绝不残留上一次自检的旧结论（被杀进程来不及写任何东西，
+# 所以「先写占位、完成时覆盖」是唯一能覆盖硬杀路径的方案）。正常完成用 completed 覆盖；
+# 异常路径（catch）用带真实原因的 aborted 覆盖。
+Write-AbortedState -Message ('自检进行中（runId=' + $runId + '）：尚未正常收尾 —— 若读到本结论，说明该次运行被外部终止或崩溃，其结论不可采信') `
+    -LogRoot $logRoot -StateDir $stateDir -RunId $runId -Port 0
+
 $before = Get-DirFingerprint -Path $dataDir
 $copied = Copy-DirReadOnly -Source $dataDir -Destination $isoData
 $afterCopy = Get-DirFingerprint -Path $dataDir
 if ($before.Files -ne $afterCopy.Files -or $before.Digest -ne $afterCopy.Digest) {
     Remove-Item -LiteralPath $isoRoot -Recurse -Force -ErrorAction SilentlyContinue
+    # 该分支在主 try 之外：先把 aborted 占位覆盖为真实原因再抛出（REL-1 中断留档口径一致）
+    Write-AbortedState -Message ('E_ISOLATION_FAILED: 复制隔离数据时真实数据发生变化（' + $before.Files + ' → ' + $afterCopy.Files + '）') `
+        -LogRoot $logRoot -StateDir $stateDir -RunId $runId -Port 0
     throw ('E_ISOLATION_FAILED: 复制隔离数据时真实数据发生变化（' + $before.Files + ' → ' + $afterCopy.Files + '）')
 }
 
@@ -233,15 +307,13 @@ Write-Host ('[selfcheck] 日志目录：' + $logRoot)
 
 # ---------------- 启动服务端 ----------------
 
-$selectedPort = Select-FreePort
-$baseUrl = 'http://localhost:' + $selectedPort
-$nodePath = Get-NodePath
+$nodePath = $null
 
 $envSaved = @{}
 foreach ($pair in @(
         @{ Key = 'C5_DATA_DIR'; Value = $isoData },
         @{ Key = 'C5_CONTENT_DIR'; Value = $contentDir },
-        @{ Key = 'PORT'; Value = [string]$selectedPort })) {
+        @{ Key = 'PORT'; Value = '' })) {
     $envSaved[$pair.Key] = [Environment]::GetEnvironmentVariable($pair.Key, 'Process')
     [Environment]::SetEnvironmentVariable($pair.Key, $pair.Value, 'Process')
 }
@@ -249,8 +321,17 @@ foreach ($pair in @(
 $serverOut = Join-Path $logRoot 'server.out.log'
 $serverErr = Join-Path $logRoot 'server.err.log'
 $serverProc = $null
+$selectedPort = 0
 
 try {
+    # 端口选择纳入中断留档范围（REL-1）：候选范围全忙（E_PORT_BUSY）时同样落 aborted 结论，
+    # 不再静默带退出码 1 离场（那样 apply-update / 排查者只能读到上一次自检的结论）。
+    $nodePath = Get-NodePath
+    $selectedPort = Select-FreePort
+    $baseUrl = 'http://localhost:' + $selectedPort
+    # 服务端从 PORT 环境变量取监听端口（快照已在上方保存，finally 统一还原）
+    [Environment]::SetEnvironmentVariable('PORT', [string]$selectedPort, 'Process')
+
     $serverProc = Start-Process -FilePath $nodePath -ArgumentList 'index.js' -WorkingDirectory $serverDir `
         -NoNewWindow -PassThru -RedirectStandardOutput $serverOut -RedirectStandardError $serverErr
 
@@ -289,17 +370,36 @@ try {
 
     $optional = @()
     if ($SkipJudge) {
-        $optional += [pscustomobject]@{ Name = '5-judge'; State = 'not-applicable'; Reason = '用户选择跳过'; Ms = 0; Log = '' }
+        $optional += New-SkippedJudge -Reason '用户选择跳过（-SkipJudge）' -LogRoot $logRoot
     } else {
         $lakeCmd = Get-Command lake -ErrorAction SilentlyContinue
         $lakeDir = Join-Path $contentDir '02_形式化实现\.lake'
-        if ($null -eq $lakeCmd -or -not (Test-Path -LiteralPath $lakeDir)) {
-            $optional += [pscustomobject]@{ Name = '5-judge'; State = 'not-applicable'; Reason = '判卷暂不可用（缺少本机判卷工具链或缓存）'; Ms = 0; Log = '' }
+        # 判卷就位预检（REL-1 / QA-05-release-001，D2 载荷口径的硬前提）：
+        # 判卷需要**已构建**的 Mathlib olean 缓存。只判断 .lake 目录或 Mathlib.olean 单文件
+        # 存在都不够（QA-01-release-011）：目录在但 mathlib 尚未构建时，`lake env lean` 会触发
+        # **联网克隆**（与「更新链路离线」意图相悖），且必然超出 25s 自检预算 —— 表现为
+        # 「自检在判卷项上莫名超时」。v1.6.1 起发行载荷不再随发 .lake（D2），此预检是
+        # 「环境未配置 ⇒ 明确跳过并留原因」而非失败的唯一关口。
+        $mathlibLibDir = Join-Path $lakeDir 'packages\mathlib\.lake\build\lib\lean'
+        $libFiles = 0
+        if (Test-Path -LiteralPath $mathlibLibDir) {
+            $libFiles = (Get-ChildItem -LiteralPath $mathlibLibDir -Recurse -File -Force -ErrorAction SilentlyContinue | Measure-Object).Count
+        }
+        $skipReason = $null
+        if ($null -eq $lakeCmd) {
+            $skipReason = '判卷暂不可用：未找到 lake 命令（Lean 环境未配置，请参阅《环境配置指南》docs/环境配置.md）'
+        } elseif (-not (Test-Path -LiteralPath $lakeDir)) {
+            $skipReason = '判卷暂不可用：内容目录缺少 .lake（Lean 环境未配置，请参阅《环境配置指南》docs/环境配置.md）'
+        } elseif (-not (Test-Path -LiteralPath $mathlibLibDir) -or $libFiles -le 0) {
+            $skipReason = '判卷暂不可用：Mathlib 构建产物缺失或为空（缺少 packages\mathlib\.lake\build\lib\lean 非空目录，请先执行 lake build，参阅《环境配置指南》docs/环境配置.md）'
+        }
+        if ($null -ne $skipReason) {
+            $optional += New-SkippedJudge -Reason $skipReason -LogRoot $logRoot
         } else {
             $judge = Invoke-CheckScript -Name '5-judge' -ScriptPath (Join-Path $serverDir 'verify-judge.mjs') `
                 -EnvVars @{ C5_BASE_URL = $baseUrl } -LogDir $logRoot
             if ($judge.State -eq 'fail' -and $judge.ExitCode -eq -2) {
-                $judge = [pscustomobject]@{ Name = '5-judge'; State = 'not-applicable'; Reason = '判卷检查超时'; Ms = $judge.Ms; Log = $judge.Log }
+                $judge = [pscustomobject]@{ Name = '5-judge'; State = 'skipped'; Reason = '判卷检查超时（verify-judge 未在预算内完成，已终止）'; Ms = $judge.Ms; Log = $judge.Log }
             }
             $optional += $judge
         }
@@ -329,6 +429,7 @@ try {
     }
 
     $result = [pscustomobject]@{
+        result   = 'completed'
         required = $required
         optional = $optional
         passed   = $passed
@@ -336,11 +437,38 @@ try {
         logDir   = $logRoot
     }
     $result | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $logRoot 'summary.json') -Encoding UTF8
+
+    # 本次自检的定位指针（QA-03-release-001）：apply-update 此前靠「按 mtime 取最新日志目录」来定位本次
+    # 自检的 summary —— 一旦存在 mtime 更晚的历史目录（或本次目录恰好不是最新），就会**读到上一次的结论**，
+    # 事后排查因此被历史日志误导（round-01 的 QA-01-release-013 误判即源于此）。
+    # 故显式写指针文件，由 apply-update 精确读取；并清理过旧的日志目录，避免历史结论混淆。
+    $pointer = [ordered]@{
+        runId  = $runId
+        logDir = $logRoot
+        at     = (Get-Date).ToString('o')
+        passed = $passed
+        result = 'completed'
+    }
+    $pointer | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $stateDir 'selfcheck-latest.json') -Encoding UTF8
+
+    # 清理历史自检日志目录（QA-03-release-001）：历史目录**从不清除** ⇒ 排查时会在多个目录里挑花眼，
+    # 且 apply-update 侧靠 mtime 猜目录时可能被历史目录误导。
+    # 只保留**本次**的目录；逐次运行的结论由 journal.json / update-log.jsonl 留档，不依赖日志目录。
+    $logsRoot = Join-Path $stateDir 'logs'
+    $currentLogName = Split-Path $logRoot -Leaf
+    Get-ChildItem -LiteralPath $logsRoot -Directory -ErrorAction SilentlyContinue |
+        Where-Object { $_.Name -ne $currentLogName } |
+        ForEach-Object { Remove-Item -LiteralPath $_.FullName -Recurse -Force -ErrorAction SilentlyContinue }
+
     Write-Host ('[selfcheck] 总结：' + $(if ($passed) { '通过' } else { '未通过' }))
     if (-not $passed) { exit 1 }
     exit 0
 } catch {
     Write-Host ('[selfcheck] 失败：' + $_.Exception.Message)
+    # 中断留档（REL-1 / QA-05-release-001）：aborted 结论落 summary.json + 更新
+    # selfcheck-latest.json 指针，杜绝 apply-update（apply-update.ps1 :539-549）与排查者
+    # 读到上一次自检的历史结论。
+    Write-AbortedState -Message $_.Exception.Message -LogRoot $logRoot -StateDir $stateDir -RunId $runId -Port $selectedPort
     exit 1
 } finally {
     if ($null -ne $serverProc -and -not $serverProc.HasExited) {

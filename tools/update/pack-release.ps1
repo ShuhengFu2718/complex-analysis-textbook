@@ -122,8 +122,35 @@ $packArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $packLocal, '
 if (-not [string]::IsNullOrWhiteSpace($SourceDataDir)) {
     $packArgs += @('-SourceDataDir', $SourceDataDir)
 }
-& powershell @packArgs
-if ($LASTEXITCODE -ne 0) {
+
+# 捕获子进程输出以便识别具体错误码：子进程把违规写 stderr，PS 5.1 会转成 ErrorRecord，
+# 必须临时放宽错误偏好，否则 Stop 策略会在此中断（与 _test-boundary.ps1 同源问题）。
+$packOutput = @()
+$packCode = 0
+$prevEA = $ErrorActionPreference
+$ErrorActionPreference = 'Continue'
+try {
+    $packOutput = @(& powershell @packArgs 2>&1)
+    $packCode = $LASTEXITCODE
+} finally {
+    $ErrorActionPreference = $prevEA
+}
+foreach ($line in $packOutput) { Write-Host $line }
+
+if ($packCode -ne 0) {
+    # 失败路径清理半成品发行目录（QA-01-release-008）：脚本头注声明「清理半成品」，
+    # 但失败时遗留的空 build\stage 会让 tools/update/test-env.ps1 §⑤ 变成空检（检不到任何东西恒绿）。
+    if (Test-Path -LiteralPath $stageDir) { Remove-Item -LiteralPath $stageDir -Recurse -Force -ErrorAction SilentlyContinue }
+    # 具体子码原样透出（QA-01-release-006）：E_SOURCE_DATA_DIRTY 是「源数据区非空」，
+    # 与产物边界违规 E_BOUNDARY_VIOLATION 是两回事（见 tools/update/README.md 的处置口径），
+    # 混用会把用户引向错误的处置动作。
+    $packCodes = @()
+    foreach ($line in $packOutput) {
+        foreach ($m in [regex]::Matches([string]$line, 'E_[A-Z_]+')) { $packCodes += $m.Value }
+    }
+    if ($packCodes -contains 'E_SOURCE_DATA_DIRTY') {
+        throw 'E_SOURCE_DATA_DIRTY: 源数据目录非空，发行目录生成已中止（详见上方输出）'
+    }
     throw 'E_BOUNDARY_VIOLATION: 发行目录生成失败（详见上方输出）'
 }
 
@@ -257,7 +284,22 @@ try {
     )
 } catch {
     Remove-Item -LiteralPath $zipPath -Force -ErrorAction SilentlyContinue
+    if (Test-Path -LiteralPath $stageDir) { Remove-Item -LiteralPath $stageDir -Recurse -Force -ErrorAction SilentlyContinue }
     throw ('E_BUILD_MISSING: 压缩失败：' + $_.Exception.Message)
+}
+
+# 归一化条目时间戳（QA-01-release-009）：.NET 的 CreateFromDirectory 会把源文件 mtime 写进 zip，
+# 而打包过程会重写少数文件（VERSION / server\edition.json / start.ps1 / runtime\放置说明.txt），
+# 于是同一份源码连续两次打包的 zip 字节不同（实测 1077 条目中 4 条时间戳不同）⇒ 字节级不可复现。
+# 归一化到固定时刻后，同一份源码两次打包产出**逐字节一致**，清单也随之可复现。
+$zipFixedTime = (Get-Date '2000-01-01 00:00:00')
+try {
+    $zipArchive = [System.IO.Compression.ZipFile]::Open($zipPath, [System.IO.Compression.ZipArchiveMode]::Update)
+    try {
+        foreach ($entry in $zipArchive.Entries) { $entry.LastWriteTime = $zipFixedTime }
+    } finally { $zipArchive.Dispose() }
+} catch {
+    Write-Warning ('[pack-release] 条目时间戳归一化失败（功能不受影响，但字节级可复现性会退化）：' + $_.Exception.Message)
 }
 $zipSize = (Get-Item -LiteralPath $zipPath).Length
 Write-Host ('      ' + $zipName + '（' + [Math]::Round($zipSize / 1MB, 2) + ' MB）')

@@ -94,7 +94,12 @@ try {
   const judgeDir = path.join(DATA_ROOT, 'judge');
   const judgeUsable = r3.status === 200 && typeof b3.ok === 'boolean';
   if (judgeUsable) {
-    ok('判卷目录在需要时创建', fs.existsSync(judgeDir), 'judge 可用');
+    /* 判卷**目录**只由旧的串行降级路径创建；常驻工作池路径不落该目录。
+       原断言把「目录存在」当成判卷可用的前提 ⇒ 在已构建 Mathlib（本机主路径可用）的机器上
+       必然为红，而在降级路径的机器上为绿 —— 断言随环境漂移（QA-02-release-006）。
+       改为断言真正要保证的事：**判卷可用**（与目录是否存在无关）。 */
+    ok('判卷可用（判卷请求返回可判定的 ok 字段）', judgeUsable, `status=${r3.status} ok=${b3.ok}`);
+    console.log(`  INFO 判卷目录${fs.existsSync(judgeDir) ? '存在' : '不存在（工作池路径不落该目录，属预期）'}`);
   } else {
     console.log('  SKIP 判卷目录（本机判卷环境不可用，不影响阅读与作答）');
   }

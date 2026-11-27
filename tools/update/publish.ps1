@@ -121,11 +121,25 @@ Add-Result '内容核验' ($content.Code -eq 0) ($content.Output -split "`n" | S
 
 Write-Host '⑤⑥ 能力断言与回归'
 
-$port = 5175
-$occupied = Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue
-if ($null -ne $occupied) {
-    Add-Result '断言端口可用' $false ('端口 ' + $port + ' 已被占用，请关闭占用程序后重试（不会自动结束进程）')
+# 端口范围化（REL-2 / ★R-05 / QA-04-release-005）：不再把 5175 单点写死为「断言端口可用」判据。
+# 口径与桌面外壳（winapp_build/main-src/lib/port-probe.js）对齐：5175..5194 线性探测，
+# 无关进程占用首选端口**不构成**「端口不可用」—— 自动回退下一空闲端口；
+# 只有整段被占才判失败，且逐端口上报占用者 OwningProcess 归属（不自动结束进程）。
+$appPortRange = 5175..5194
+$port = 0
+$busyOwners = @()
+foreach ($candidate in $appPortRange) {
+    $conn = Get-NetTCPConnection -LocalPort $candidate -State Listen -ErrorAction SilentlyContinue
+    if ($null -eq $conn) { $port = $candidate; break }
+    foreach ($op in (@($conn | ForEach-Object { $_.OwningProcess }) | Sort-Object -Unique)) {
+        $pname = try { (Get-Process -Id $op -ErrorAction Stop).ProcessName } catch { 'pid ' + $op }
+        $busyOwners += ('端口 ' + $candidate + ' ← ' + $pname + '（pid ' + $op + '）')
+    }
+}
+if ($port -eq 0) {
+    Add-Result '断言端口可用' $false ('应用端口段 5175..5194 全部被占用，请关闭占用程序后重试（不会自动结束进程）。占用者：' + (($busyOwners | Select-Object -Unique) -join '；'))
 } else {
+    Add-Result '断言端口可用' $true ('选中端口 ' + $port + $(if ($port -ne 5175) { '（5175 被无关进程占用，已按 5175..5194 口径自动回退）' } else { '' }))
     $srvOut = Join-Path $buildRoot 'publish-server.out.log'
     $srvErr = Join-Path $buildRoot 'publish-server.err.log'
     $nodeCmd = Get-Command node -ErrorAction SilentlyContinue

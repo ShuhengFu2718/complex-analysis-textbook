@@ -56,7 +56,11 @@ $updateLogPath = Join-Path $stateDir 'update-log.jsonl'
 $backupDir = $installRoot.TrimEnd('\', '/') + '.prev'
 $versionPath = Join-Path $installRoot 'VERSION'
 
-New-Item -ItemType Directory -Force -Path $stateDir, $snapshotDir, $logDir | Out-Null
+# 「包校验失败 → 安装目录零变化」（QA-01-release-010）：状态目录与 journal 的落盘**推迟到包校验通过之后**。
+# 此前 .update-state 目录与 journal.json 在 precheck 阶段就写入了安装目录，
+# 于是包校验失败时安装目录并非零变化（新增 .update-state/journal.json）。
+# 阶段状态先留在内存，等 package-verified 再落盘 —— 此时安装目录已在校验流程中，不构成「校验失败仍改目录」。
+$script:JournalWriteDeferred = $true
 
 # ---------------- 通用工具 ----------------
 
@@ -209,7 +213,10 @@ function Set-Phase {
     $script:Journal.phase = $Phase
     foreach ($k in $Extra.Keys) { $script:Journal | Add-Member -NotePropertyName $k -NotePropertyValue $Extra[$k] -Force }
     $script:Journal.updatedAt = [DateTime]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ssZ')
-    Write-JsonFile -Path $journalPath -Data $script:Journal
+    # 包校验通过前不落盘（QA-01-release-010）：见 $script:JournalWriteDeferred 的说明
+    if (-not ($script:JournalWriteDeferred -and $Phase -eq 'precheck')) {
+        Write-JsonFile -Path $journalPath -Data $script:Journal
+    }
 }
 
 function Add-UpdateRecord {
@@ -306,6 +313,9 @@ if ($maxVerifyMs -gt 0 -and $verifyMs -gt $maxVerifyMs) {
 }
 
 $packageSha = Get-Sha256Hex -Path $packagePath
+# 包校验已通过 ⇒ 现在才允许触碰安装目录的状态区（QA-01-release-010）
+New-Item -ItemType Directory -Force -Path $stateDir, $snapshotDir, $logDir | Out-Null
+$script:JournalWriteDeferred = $false
 Set-Phase -Phase 'package-verified' -Extra @{ packageSha256 = $packageSha; tempDir = $tempDir }
 
 # 解压到临时目录
@@ -523,10 +533,22 @@ if ($SkipSelfCheck) {
         & powershell -NoProfile -ExecutionPolicy Bypass -File $selfcheckScript -InstallDir $installRoot
         $selfCheckPassed = ($LASTEXITCODE -eq 0)
 
-        $summaryPath = Get-ChildItem -LiteralPath (Join-Path $stateDir 'logs') -Directory -ErrorAction SilentlyContinue |
-            Sort-Object LastWriteTime -Descending | Select-Object -First 1
-        if ($null -ne $summaryPath) {
-            $summary = Read-JsonFile -Path (Join-Path $summaryPath.FullName 'summary.json')
+        # 定位**本次**自检的 summary（QA-03-release-001）：旧实现按「mtime 最新的日志目录」猜，
+        # 一旦有历史目录的 mtime 更晚，就会读到**上一次**的结论 ⇒ 事后排查被历史日志误导。
+        # 现在优先读 selfcheck 写的显式指针；仅当指针缺失（旧版 selfcheck）才回退到 mtime 猜测。
+        $summaryDir = $null
+        $pointerPath = Join-Path $stateDir 'selfcheck-latest.json'
+        if (Test-Path -LiteralPath $pointerPath) {
+            $pointer = Read-JsonFile -Path $pointerPath
+            if ($null -ne $pointer -and $pointer.logDir) { $summaryDir = [string]$pointer.logDir }
+        }
+        if (-not $summaryDir) {
+            $fallback = Get-ChildItem -LiteralPath (Join-Path $stateDir 'logs') -Directory -ErrorAction SilentlyContinue |
+                Sort-Object LastWriteTime -Descending | Select-Object -First 1
+            if ($null -ne $fallback) { $summaryDir = $fallback.FullName }
+        }
+        if ($summaryDir) {
+            $summary = Read-JsonFile -Path (Join-Path $summaryDir 'summary.json')
             if ($null -ne $summary) {
                 foreach ($r in @($summary.required)) {
                     switch ($r.Name) {
