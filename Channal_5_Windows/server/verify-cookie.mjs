@@ -1,5 +1,6 @@
 // cookie 身份与数据隔离验证（Node 原生 fetch，手动管理 Cookie 头）
-const base = 'http://localhost:5175';
+// 基址可由 C5_BASE_URL 覆盖：并行泳道回归时各自指向隔离端口（默认仍为 5175）
+const base = process.env.C5_BASE_URL || 'http://localhost:5175';
 let cookie = '';
 
 async function req(method, path, body) {

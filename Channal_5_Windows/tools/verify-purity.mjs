@@ -42,10 +42,51 @@ function collectFiles(dir, exts, out = []) {
   return out;
 }
 
-/* 动态加载词表模块（ESM） */
-const { PURITY_RULES } = await import(new URL(`file://${lexiconPath.replace(/\\/g, '/')}`).href);
+/* 动态加载词表模块（ESM）。EXEMPT_FACES：答案面豁免维度（U-008/U-014）——
+   判卷口径的字面载体（答案/候选/L2 判定词表/参考代码行/下发指令行）与判卷答案逐字同源，
+   按「文件 glob + 字段路径 + 规则号」登记在词表中，命中落在豁免面则不计违规（豁免计数如实上报）。 */
+const { PURITY_RULES, EXEMPT_FACES = [] } = await import(new URL(`file://${lexiconPath.replace(/\\/g, '/')}`).href);
 
 const violations = [];
+let exemptHits = 0;
+
+/* ---------------- 豁免维度匹配 ---------------- */
+
+/* 文件 glob → 精确匹配（** 跨段，* 单段内） */
+function fileMatches(relKindFile, pattern) {
+  const rx = new RegExp('^' + pattern
+    .replace(/[.+^${}()|[\]\\]/g, '\\$&')
+    .replace(/\*\*/g, '\u0000')
+    .replace(/\*/g, '[^/]*')
+    .replace(/\u0000/g, '.*') + '$');
+  return rx.test(relKindFile);
+}
+
+/* 字段路径模式匹配：模式按 . 分段，作为字段路径的**后缀**比对；
+   裸键名段匹配同名键（可带 [i] 下标），key[i] 精确下标，key[]/* 任意下标。 */
+function segMatch(patSeg, pathSeg) {
+  if (patSeg === pathSeg) return true;
+  const b = patSeg.indexOf('[');
+  if (b < 0) return pathSeg.startsWith(patSeg + '[') && pathSeg.endsWith(']');
+  const name = patSeg.slice(0, b), idx = patSeg.slice(b);
+  if (!pathSeg.startsWith(name + '[') || !pathSeg.endsWith(']')) return false;
+  return idx === '[]' || idx === '[*]' || idx === pathSeg.slice(name.length);
+}
+
+function fieldPathMatches(fieldPath, pattern) {
+  const psegs = fieldPath.split('.');
+  const segs = pattern.split('.');
+  if (segs.length > psegs.length) return false;
+  return segs.every((s, i) => segMatch(s, psegs[psegs.length - segs.length + i]));
+}
+
+/* 命中是否落在豁免面：relKindFile 形如 'quiz-bank/Ch05.yaml' */
+function isExemptFace(relKindFile, fieldPath, ruleId) {
+  return EXEMPT_FACES.some(f =>
+    typeof f.file === 'string' && fileMatches(relKindFile, f.file) &&
+    (f.rules === '*' || (Array.isArray(f.rules) && f.rules.includes(ruleId))) &&
+    (Array.isArray(f.fields) && f.fields.some(p => fieldPathMatches(fieldPath, p))));
+}
 
 /* 扫描范围限定为「面向学习者的可见文案」：
    仅提取源码中会被渲染到界面的字符串字面量（含中文，或含被禁止的英文可见标识），
@@ -132,15 +173,27 @@ const LEARNER_FIELDS = {
   'chapter-tasks': new Set(['title', 'summary'])
 };
 
-/* 递归收集白名单字段的字符串值 */
-function collectLearnerText(node, allowed, out) {
+/* 递归收集白名单字段的字符串值（附字段路径：对象键用 . 连接，数组元素对当前段追加 [i]）。
+   遍历与收集必须分离：旧实现只在「键名本身在白名单内」时才下钻，而 YAML 顶层键
+   （chapter / entries / tasks / …）都不在白名单里 —— 于是整棵子树都不可达，
+   44 个元数据 YAML 实际只检查到了 15 个章标题，「内容源零违规」是假保证
+   （QA-01-content-003）。现改为：下钻到任意深度，只在「该字符串的直接父键在白名单内」时收集。
+   收集语义与豁免维度改造前逐字节一致（数组透传父键名）；新增的只是路径记录，
+   供 EXEMPT_FACES（U-008/U-014）按「文件 + 字段路径」匹配豁免面。 */
+function collectLearnerText(node, allowed, out, keyName, idx, parentPath) {
   if (node == null) return out;
-  if (typeof node === 'string') { out.push(node); return out; }
-  if (Array.isArray(node)) { for (const v of node) collectLearnerText(v, allowed, out); return out; }
+  const label = keyName == null ? '' : keyName + (idx == null ? '' : '[' + idx + ']');
+  if (typeof node === 'string') {
+    if (!keyName || allowed.has(keyName)) out.push({ text: node, path: (parentPath ? parentPath + '.' : '') + label });
+    return out;
+  }
+  const here = (parentPath ? parentPath + '.' : '') + label;
+  if (Array.isArray(node)) {
+    node.forEach((v, i) => collectLearnerText(v, allowed, out, keyName, i, parentPath));
+    return out;
+  }
   if (typeof node === 'object') {
-    for (const [k, v] of Object.entries(node)) {
-      if (allowed.has(k)) collectLearnerText(v, allowed, out);
-    }
+    for (const [k, v] of Object.entries(node)) collectLearnerText(v, allowed, out, k, null, here);
   }
   return out;
 }
@@ -158,7 +211,7 @@ if (CONTENT) {
       for (const rule of PURITY_RULES) {
         for (const re of rule.patterns) {
           const mm = line.match(re);
-          if (mm) violations.push({ file: rel, line: i + 1, ruleId: rule.ruleId, desc: rule.desc, match: mm[0] });
+          if (mm) violations.push({ file: rel, line: i + 1, ruleId: rule.id, desc: rule.desc, match: mm[0] });
         }
       }
     });
@@ -173,14 +226,19 @@ if (CONTENT) {
       for (const f of collectFiles(dir, ['.yaml'])) {
         contentFiles++;
         const rel = path.relative(ROOT, f);
+        const relKindFile = kind + '/' + path.basename(f);
         let doc = null;
         try { doc = yamlMod.load(fs.readFileSync(f, 'utf8')); } catch { continue; }
-        for (const text of collectLearnerText(doc, allowed, [])) {
+        for (const { text, path: fieldPath } of collectLearnerText(doc, allowed, [], null, null, '')) {
           if (!/[\u4e00-\u9fff]/.test(text)) continue;   /* 纯英文标识符不属中文文案 */
           for (const rule of PURITY_RULES) {
             for (const re of rule.patterns) {
               const mm = text.match(re);
-              if (mm) violations.push({ file: rel, line: 0, ruleId: rule.ruleId, desc: rule.desc, match: mm[0] });
+              if (!mm) continue;
+              /* 答案面豁免（U-008/U-014）：命中落在 EXEMPT_FACES 登记的判卷口径字面载体上，
+                 改写即改坏判卷基准（checkFills 字面全等 / samesource 不变式 / L2 关键词）→ 不计违规 */
+              if (isExemptFace(relKindFile, fieldPath, rule.id)) { exemptHits++; continue; }
+              violations.push({ file: rel, line: 0, ruleId: rule.id, desc: rule.desc, match: mm[0] });
             }
           }
         }
@@ -198,4 +256,5 @@ if (violations.length) {
   if (violations.length > 200) console.error(`  …其余 ${violations.length - 200} 处省略`);
   process.exit(1);
 }
-console.log(`[purity] 通过：源码 ${srcFiles.length} 个文件、构建产物 ${distFiles.length} 个文件、内容源 ${contentFiles} 个文件零违规`);
+console.log(`[purity] 通过：源码 ${srcFiles.length} 个文件、构建产物 ${distFiles.length} 个文件、内容源 ${contentFiles} 个文件零违规` +
+  (exemptHits ? `（答案面豁免命中 ${exemptHits} 处，按词表 EXEMPT_FACES 登记：U-008/U-014，研判台账 ADJ-C1-ANS/ADJ-C2-03）` : ''));

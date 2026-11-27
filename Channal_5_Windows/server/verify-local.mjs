@@ -43,11 +43,21 @@ check('all cleared equivalent to fresh', Object.keys(pg3).length === 0);
 check('purge unknown category 400', (await post('/api/purge', { categories: ['nope'] })).status === 400);
 check('purge empty 400', (await post('/api/purge', { categories: [] })).status === 400);
 
-/* 6. 课程与题库物理不可达：清除后课程库完好 */
+/* 6. 课程与题库物理不可达：清除后课程库完好
+   判据与内容规模解耦：v1.6 起内容已由 7 章扩到 15 章，不得再硬编码章数（QA-01-release-001）。
+   改为结构性判据：章数 > 0 ＋ 关键章 ch03 存在 ＋ 每章都有条目。
+   课程库被破坏（清空 / 缺章 / 条目掏空）时该断言仍必失败，不是恒真。 */
 const o = await fetch(`${BASE}/api/outline`).then(j);
-check('course intact after purge', o.chapters?.length === 7);
+const chapters = Array.isArray(o.chapters) ? o.chapters : [];
+const chKeys = chapters.map(c => c?.key);
+const entryTotal = chapters.reduce((n, c) => n + (Array.isArray(c?.entries) ? c.entries.length : 0), 0);
+check('course intact after purge',
+  chapters.length > 0 && chKeys.includes('ch03') &&
+  chapters.every(c => Array.isArray(c?.entries) && c.entries.length > 0),
+  `chapters=${chapters.length} entries=${entryTotal} keys=${chKeys.join(',')}`);
 const q = await fetch(`${BASE}/api/quiz/ch03-ml-est-01`).then(j);
-check('quiz intact after purge', q.mode === 'level' && q.holes?.length === 2);
+/* 挖空数改为「非空」判据（QA-02-release-005）：不写死随内容变化的规模常数 */
+check('quiz intact after purge', q.mode === 'level' && Array.isArray(q.holes) && q.holes.length > 0);
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

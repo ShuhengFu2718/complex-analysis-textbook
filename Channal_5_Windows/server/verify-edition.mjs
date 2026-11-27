@@ -1,5 +1,6 @@
 /* B3 发行版断言（web 版基线）：/api/edition 只读下发 + /api/purge 未注册 404 双保险 */
-const BASE = 'http://localhost:5175';
+/* 基址可由 C5_BASE_URL 覆盖：并行泳道回归时各自指向隔离端口（默认仍为 5175） */
+const BASE = process.env.C5_BASE_URL || 'http://localhost:5175';
 let pass = 0, fail = 0;
 const check = (name, cond, extra = '') => {
   if (cond) { pass++; console.log(`PASS ${name}`); }

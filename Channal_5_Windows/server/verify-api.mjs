@@ -13,7 +13,9 @@ const hdr = { 'Content-Type': 'application/json', Cookie: `learner=${me.learnerI
 /* 1. quiz level：骨架下发且不泄露答案/口径 */
 const q = await fetch(`${BASE}/api/quiz/ch03-ml-est-01`).then(r => r.json());
 const qj = JSON.stringify(q);
-check('quiz level mode+holes', q.mode === 'level' && q.holes?.length === 2);
+/* 挖空数改为「非空」判据（QA-02-release-005）：写死 `=== 2` 会随内容增删挖空而失效
+   （内容扩到 233 步后这类断言即成为「随规模变化的硬编码常数」）。语义仍是「该题有关卡挖空」。 */
+check('quiz level mode+holes', q.mode === 'level' && Array.isArray(q.holes) && q.holes.length > 0);
 check('quiz no answer leak', !qj.includes('"answer"') && !qj.includes('"candidates"') && !qj.includes('"match"'));
 
 /* 2. quiz free 回退（真实 step 未登记题库）。
@@ -28,7 +30,9 @@ check('quiz unknown 404', (await fetch(`${BASE}/api/quiz/no-such-step`)).status 
 const l1 = await fetch(`${BASE}/api/l2check`, { method: 'POST', headers: hdr, body: JSON.stringify({ stepId: 'ch03-goursat-rect-04', text: '矩形四等分后用 ML 估计控制边界积分，迭代至零' }) }).then(r => r.json());
 check('l2check keywords pass', l1.supported === true && l1.passed === true, JSON.stringify(l1));
 const l2 = await fetch(`${BASE}/api/l2check`, { method: 'POST', headers: hdr, body: JSON.stringify({ stepId: 'ch03-goursat-rect-04', text: '直接用 FTC 就行' }) }).then(r => r.json());
-check('l2check fail locates', l2.passed === false && l2.missing?.length === 3 && l2.excluded?.includes('FTC'), JSON.stringify(l2));
+/* 缺失关键词数改为「非空」判据（QA-02-release-005）：写死 `=== 3` 会随题库关键词增删而失效。
+   语义仍是「L2 判定能定位到缺失关键词，且能识别出被排除的词」。 */
+check('l2check fail locates', l2.passed === false && Array.isArray(l2.missing) && l2.missing.length > 0 && l2.excluded?.includes('FTC'), JSON.stringify(l2));
 /* 无口径步骤回退（同样改用永久跳过、无 l2check 的 ch06-argument-principle-02） */
 const l3 = await fetch(`${BASE}/api/l2check`, { method: 'POST', headers: hdr, body: JSON.stringify({ stepId: 'ch06-argument-principle-02', text: '任意' }) }).then(r => r.json());
 check('l2check unsupported fallback', l3.supported === false);
@@ -51,7 +55,8 @@ check('learnmode illegal 400', (await fetch(`${BASE}/api/learnmode`, { method: '
 
 /* 7. reveal */
 const rv = await fetch(`${BASE}/api/quiz/ch03-cauchy-rect-01/reveal`, { method: 'POST', headers: hdr }).then(r => r.json());
-check('reveal reference', rv.reference?.walkthrough?.length === 2);
+/* 参考解析步数改为「非空」判据（QA-02-release-005，同上：不写死随内容变化的步数） */
+check('reveal reference', Array.isArray(rv.reference?.walkthrough) && rv.reference.walkthrough.length > 0);
 check('reveal no-ref 404', (await fetch(`${BASE}/api/quiz/ch03-ml-est-01/reveal`, { method: 'POST', headers: hdr })).status === 404);
 
 console.log(`\n${pass} passed, ${fail} failed`);

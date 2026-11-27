@@ -20,20 +20,34 @@
     "requiredExampleKindsPerChapter": 3,
     "requireExerciseSection": true,
     "minEntryRefsPerUnit": 1,
-    "exampleKindsExemptSegments": ["logic"]
+    "exampleKindsExemptSegments": [
+      "logic"
+    ]
   },
   "chapterTask": {
     "_note": "v1.6：章节任务清单的数量与层分布口径。layerMixMin 为单章口径（在「该章可交付的层」上核验——某章题库不具备某层时该层不参与该章口径，但不得出现）；courseLayerMixMin 为全课程口径。maxProofTasksPerChapter 随内容扩充上调（现最大章 ch05 为 22）。",
     "minStudyTasksPerChapter": 1,
     "minProofTasksPerChapter": 8,
     "maxProofTasksPerChapter": 24,
-    "allowedProofTaskLayers": ["L1", "L2", "L3"],
-    "layerMixMin": { "L1": 0.20, "L2": 0.20, "L3": 0.20 },
-    "courseLayerMixMin": { "L1": 0.30, "L2": 0.20, "L3": 0.15 }
+    "allowedProofTaskLayers": [
+      "L1",
+      "L2",
+      "L3"
+    ],
+    "layerMixMin": {
+      "L1": 0.2,
+      "L2": 0.2,
+      "L3": 0.2
+    },
+    "courseLayerMixMin": {
+      "L1": 0.3,
+      "L2": 0.2,
+      "L3": 0.15
+    }
   },
   "quizBank": {
     "_note": "v1.6：题库对正式 step 的覆盖率下限。1.0 不可达（statement-only 类步骤天然无题面）。分母口径为「该章已形式化的正式步骤」——按 blocked_declaration_absent 登记的阻塞条目没有 Lean 声明，题库无法为其挖空，故不计入分母（其在章节任务清单中以 noQuiz 豁免登记）。当前全课程 151/233=0.65，已形式化章均为 100%，最低章 ch04 为 0.42。",
-    "minQuizCoverageOfSteps": 0.40,
+    "minQuizCoverageOfSteps": 0.4,
     "expectedTotalSteps": 233
   },
   "purity": {
@@ -51,13 +65,17 @@
       "Laurent 环域",
       "留数与孤立奇点",
       "辐角原理",
-      "实积分围道",
-      "共形映射示例"
-    ]
+      "实积分围道"
+    ],
+    "_note": "（release_v161 ADJ-MA-02：「共形映射示例」暂从未建成即登记的 requiredCoverage 摘除——登记了无可执行校验对象即假绿；待可视化建成后再登记。）"
   },
   "logicBank": {
     "minExercisesPerUnit": 6,
-    "requiredTypes": ["choice", "judge", "fill"]
+    "requiredTypes": [
+      "choice",
+      "judge",
+      "fill"
+    ]
   },
   "theme": {
     "saturationMax": 0.45,

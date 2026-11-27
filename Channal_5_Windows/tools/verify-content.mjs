@@ -149,6 +149,7 @@ if (fs.existsSync(PLAN_DIR)) {
     const unitIds = new Set((idx.units || []).map(u => u.unitId));
     const entryIds = new Set((ir.theorems || []).map(t => t.id));
     const stepOwner = new Map();
+    const formalStepIds = new Set();
     let formalSteps = 0;
     for (const t of ir.theorems || []) {
       /* 阻塞条目（blocked_declaration_absent）没有 Lean 声明，题库无法为其挖空；
@@ -156,7 +157,7 @@ if (fs.existsSync(PLAN_DIR)) {
       const blocked = t.generic_formal_status === 'blocked_declaration_absent';
       for (const s of t.steps || []) {
         stepOwner.set(s.id, t.id);
-        if (!s.role && !blocked) formalSteps++;
+        if (!s.role && !blocked) { formalSteps++; formalStepIds.add(s.id); }
       }
     }
     const quizMap = new Map((qb.steps || []).map(s => [s.stepId, s]));
@@ -185,10 +186,17 @@ if (fs.existsSync(PLAN_DIR)) {
     const mix = { L1: 0, L2: 0, L3: 0 };
     const support = { L1: false, L2: false, L3: false };
     let plannedQuizHit = 0;
+    let plannedQuizHitInScope = 0;   /* 与分母同一总体的命中数（见下方注释） */
     for (const t of tasks) {
       if (!t || !stepOwner.has(t.stepId)) { problems.push(`${ch}: 证明任务指向不存在的步骤 ${t.stepId}`); continue; }
       if (seenStep.has(t.stepId)) { problems.push(`${ch}: 证明任务步骤重复 ${t.stepId}`); continue; }
       seenStep.add(t.stepId);
+      /* v1.6.1 BE-3（A9）：difficulty 值域门禁——《章节任务清单规范》§1.1 字段表：
+         proofTasks[].difficulty 必填｜整数｜1–5（ADJ-MA-01 口径修正，原 1–3 为 7 章时代口径）。
+         越界（含缺失/非整数）即报红并指名步骤（qa-content-difficulty-gate / gate-injection 同口径）。 */
+      if (!Number.isInteger(t.difficulty) || t.difficulty < 1 || t.difficulty > 5) {
+        problems.push(`${ch}: 证明任务 difficulty 越界 ${t.stepId}=${JSON.stringify(t.difficulty)}（规范区间 1–5）`);
+      }
       if (t.entryId && t.entryId !== stepOwner.get(t.stepId)) problems.push(`${ch}: 证明任务的知识点与步骤不匹配 ${t.stepId}`);
       if (t.entryId && !entryIds.has(t.entryId)) problems.push(`${ch}: 证明任务指向不存在的知识点 ${t.entryId}`);
       if (!unitIds.has(t.unitId)) problems.push(`${ch}: 证明任务指向不存在的教材单元 ${t.unitId}`);
@@ -203,6 +211,11 @@ if (fs.existsSync(PLAN_DIR)) {
         if (t.noQuiz !== true) problems.push(`${ch}: 无题库任务未标注豁免 ${t.stepId}`);
       } else {
         plannedQuizHit++;
+        /* 覆盖率的分子必须与分母**同一总体**（QA-01-content-009）：
+         * 分母只计「已形式化的正式步骤」，而分子原本把**折叠子步 / 阻塞步**上的带题库任务也算进去
+         * （ch06 有 2 个：ch06-jordan-01、ch06-multivalued-01）⇒ 分子分母不同源，覆盖率被高报
+         * （ch06 登记 90%，按分母总体实为 70%）。此处只把落在分母总体内的命中计入分子。 */
+        if (formalStepIds.has(t.stepId)) plannedQuizHitInScope++;
         support.L3 = true;
         const bl = new Set((q.blanks || []).map(b => b.layer));
         if (bl.has('L1')) support.L1 = true;
@@ -230,7 +243,7 @@ if (fs.existsSync(PLAN_DIR)) {
     }
 
     /* 题库覆盖率（分母为该章已形式化的正式步骤；全章无形式化声明时本项不适用） */
-    const cov = formalSteps ? plannedQuizHit / formalSteps : 1;
+    const cov = formalSteps ? plannedQuizHitInScope / formalSteps : 1;
     const minCov = REGISTRY.quizBank?.minQuizCoverageOfSteps ?? 0;
     if (cov < minCov - 1e-9) {
       problems.push(`${ch}: 题库覆盖率 ${(cov * 100).toFixed(0)}% < 登记下限 ${(minCov * 100).toFixed(0)}%`);
@@ -287,7 +300,34 @@ if (fs.existsSync(vizIdx)) {
     if (/#[0-9a-fA-F]{3,6}\b/.test(svg) && !/var\(--viz-/.test(svg)) problems.push(`可视化 ${it.vizId}: 疑似写死色值`);
     if (/#[0-9a-fA-F]{3,6}\b/.test(svg)) problems.push(`可视化 ${it.vizId}: SVG 含写死十六进制色值`);
   }
-  report.viz = { total: list.length, online: online.length };
+  /* v1.6.1 BE-3（A9）：requiredCoverage 逐项覆盖门禁——登记的每个覆盖对象必须存在
+     至少一条已过质量门的可视化条目，在 title/caption/altText/elementLabels/serves.note
+     中同时含其全部特征词。判据与 tools/qa/lanes/content/qa-content-required-coverage.mjs
+     / qa-content-gate-injection.mjs 逐字对齐（特征词表随脚本归档，两处同步维护）。 */
+  const COVERAGE_TOKENS = {
+    '复平面与复数的几何表示': ['复平面', '复数'],
+    '复数四则运算的几何意义': ['复数', '几何'],
+    '复映射的几何效果': ['复映射'],
+    '围道与积分方向': ['围道', '方向'],
+    '幂级数收敛圆盘': ['幂级数', '收敛'],
+    'Laurent 环域': ['Laurent', '环域'],
+    '留数与孤立奇点': ['留数', '孤立奇点'],
+    '辐角原理': ['辐角'],
+    '实积分围道': ['实积分', '围道'],
+    '共形映射示例': ['共形']
+  };
+  const requiredCoverage = REGISTRY.visualization?.requiredCoverage || [];
+  for (const topic of requiredCoverage) {
+    const tokens = COVERAGE_TOKENS[topic] || [topic];
+    const hit = online.find(v => {
+      const txt = [v.title, v.caption, v.altText, v.serves?.note, ...(v.elementLabels || [])].filter(Boolean).join(' | ');
+      return tokens.every(t => txt.includes(t));
+    });
+    if (!hit) {
+      problems.push(`可视化: 登记覆盖对象「${topic}」无已过质量门的可视化覆盖（requiredCoverage 校验；特征词 ${tokens.join('+')}）`);
+    }
+  }
+  report.viz = { total: list.length, online: online.length, requiredCoverage: requiredCoverage.length };
 } else {
   problems.push('缺少可视化 index.yaml');
 }

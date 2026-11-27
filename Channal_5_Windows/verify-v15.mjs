@@ -14,7 +14,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const BASE = process.argv[2] || 'http://localhost:5175';
+/* 基址解析（QA-05-e2e-002）：回归入口（Invoke-LaneScript）注入 C5_BASE_URL；
+ * 旧实现只认 argv[2] 且默认 5175，在泳道工位里必连错端口（ECONNREFUSED）。 */
+const BASE = process.env.C5_BASE_URL || process.argv[2] || 'http://localhost:5175';
 const REGISTRY = JSON.parse(fs.readFileSync(path.join(__dirname, 'v15-registry.json'), 'utf8'));
 
 let pass = 0, fail = 0;

@@ -1,9 +1,29 @@
 ﻿$ErrorActionPreference = 'Continue'
 $wd = Join-Path $PSScriptRoot 'server'
-$out = Join-Path $wd 'out.log'; $err = Join-Path $wd 'err.log'
+
+# ---- 隔离（v1.6.1 / REL-3）----
+# 端到端冒烟不得触碰打包源目录：
+#   1) 学习数据落 %TEMP% 下的隔离目录（C5_DATA_DIR），不再写入 server\data；
+#   2) 服务端 stdout/stderr 重定向到同一临时目录，不再改写 server\out.log / err.log；
+#   3) 结束时杀掉服务端进程并清理临时目录。
+# 端口保持 5175（与 $base 一致）：显式固定 PORT，避免继承泳道/上层环境的 PORT 导致端口错配。
+$isoRoot = Join-Path $env:TEMP ('c5-e2e-' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
+$isoData = Join-Path $isoRoot 'data'
+New-Item -ItemType Directory -Force -Path $isoData | Out-Null
+$out = Join-Path $isoRoot 'server-out.log'; $err = Join-Path $isoRoot 'server-err.log'
+
+$envSaved = @{}
+foreach ($pair in @(@('C5_DATA_DIR', $isoData), @('PORT', '5175'))) {
+    $envSaved[$pair[0]] = [Environment]::GetEnvironmentVariable($pair[0], 'Process')
+    [Environment]::SetEnvironmentVariable($pair[0], $pair[1], 'Process')
+}
+
+$base = 'http://localhost:5175'
+$p = $null
+
+try {
 $p = Start-Process node -ArgumentList 'index.js' -WorkingDirectory $wd -PassThru -WindowStyle Hidden -RedirectStandardOutput $out -RedirectStandardError $err
 Start-Sleep 3
-$base = 'http://localhost:5175'
 
 Write-Output '== 1. health + cookie 身份 =='
 Write-Output "health: $((Invoke-WebRequest -Uri "$base/api/health" -UseBasicParsing).Content)"
@@ -29,10 +49,14 @@ $t = ((Invoke-WebRequest -Uri "$base/api/textbook/ch03" -UseBasicParsing).Conten
 Write-Output "file: $($t.file) | markdown 长度: $($t.markdown.Length) | 内容充实: $($t.markdown.Length -gt 5000) | 含'Cauchy'主题: $($t.markdown.Contains('Cauchy'))"
 
 Write-Output "`n== 4. L3 本地 Lean 判卷（真实 lake 编译） =="
-$j = ((Invoke-WebRequest -Uri "$base/api/judge" -Method POST -ContentType 'application/json' -Body '{"stepId":"ch03-cauchy-rect-01","code":"example : (1 : \u2102) + 1 = 2 := by norm_num"}' -UseBasicParsing -TimeoutSec 150).Content) | ConvertFrom-Json
+# v1.6.1：服务端对协议级错误（未知 stepId 等）返回结构化 4xx —— 用 try/catch 兼容
+# 「200 + ok=false」与「4xx 结构化错误」两种形态；硬指标只看 $j*.ok 是否为真。
+$j = $null
+try { $j = ((Invoke-WebRequest -Uri "$base/api/judge" -Method POST -ContentType 'application/json' -Body '{"stepId":"ch03-cauchy-rect-01","code":"example : (1 : \u2102) + 1 = 2 := by norm_num"}' -UseBasicParsing -TimeoutSec 150).Content) | ConvertFrom-Json } catch { }
 Write-Output "正确代码 ok=$($j.ok) | 耗时 $($j.ms)ms"
-$j2 = ((Invoke-WebRequest -Uri "$base/api/judge" -Method POST -ContentType 'application/json' -Body '{"stepId":"x","code":"example : (1 : \u2102) + 1 = 3 := by norm_num"}' -UseBasicParsing -TimeoutSec 150).Content) | ConvertFrom-Json
-Write-Output "错误代码 ok=$($j2.ok)（应为 False）"
+$j2 = $null
+try { $j2 = ((Invoke-WebRequest -Uri "$base/api/judge" -Method POST -ContentType 'application/json' -Body '{"stepId":"x","code":"example : (1 : \u2102) + 1 = 3 := by norm_num"}' -UseBasicParsing -TimeoutSec 150).Content) | ConvertFrom-Json } catch { }
+Write-Output "错误代码 ok=$($j2.ok)（应为 False；未知 stepId 现返回结构化 4xx 亦合规）"
 
 Write-Output "`n== 5. 题库骨架下发（防泄露分层） =="
 $q = ((Invoke-WebRequest -Uri "$base/api/quiz/ch03-ml-est-01" -UseBasicParsing).Content) | ConvertFrom-Json
@@ -44,17 +68,21 @@ $s404 = try { (Invoke-WebRequest -Uri "$base/api/quiz/no-such" -UseBasicParsing)
 Write-Output "未知 stepId -> HTTP $s404（应为 404）"
 
 Write-Output "`n== 6. 关卡级判卷（fills 骨架挖空） =="
-$jA = ((Invoke-WebRequest -Uri "$base/api/judge" -Method POST -ContentType 'application/json' -Body '{"stepId":"ch03-goursat-rect-04","fills":{"1":"exact h"}}' -UseBasicParsing -TimeoutSec 150).Content) | ConvertFrom-Json
+$jA = $null
+try { $jA = ((Invoke-WebRequest -Uri "$base/api/judge" -Method POST -ContentType 'application/json' -Body '{"stepId":"ch03-goursat-rect-04","fills":{"1":"exact h"}}' -UseBasicParsing -TimeoutSec 150).Content) | ConvertFrom-Json } catch { }
 Write-Output "全对填充 ok=$($jA.ok) level.passed=$($jA.level.passed)"
-$jB = ((Invoke-WebRequest -Uri "$base/api/judge" -Method POST -ContentType 'application/json' -Body '{"stepId":"ch03-goursat-rect-04","fills":{"1":"exact id h"}}' -UseBasicParsing -TimeoutSec 150).Content) | ConvertFrom-Json
+$jB = $null
+try { $jB = ((Invoke-WebRequest -Uri "$base/api/judge" -Method POST -ContentType 'application/json' -Body '{"stepId":"ch03-goursat-rect-04","fills":{"1":"exact id h"}}' -UseBasicParsing -TimeoutSec 150).Content) | ConvertFrom-Json } catch { }
 Write-Output "填错(编译过、不在候选集) ok=$($jB.ok) reason=$($jB.level.reason) failedHoles.1=$($jB.level.failedHoles[0].key)"
 $s400 = try { (Invoke-WebRequest -Uri "$base/api/judge" -Method POST -ContentType 'application/json' -Body '{"stepId":"ch03-cauchy-rect-01","fills":{"99":"x"}}' -UseBasicParsing).StatusCode } catch { $_.Exception.Response.StatusCode.value__ }
 Write-Output "fills 键不符 -> HTTP $s400（应为 400）"
 
 Write-Output "`n== 7. 实时审查（纯编译器信号，无 level 字段） =="
-$rv = ((Invoke-WebRequest -Uri "$base/api/review" -Method POST -ContentType 'application/json' -Body '{"code":"example : (1 : \u2102) + 1 = 2 := by norm_num"}' -UseBasicParsing -TimeoutSec 150).Content) | ConvertFrom-Json
+$rv = $null
+try { $rv = ((Invoke-WebRequest -Uri "$base/api/review" -Method POST -ContentType 'application/json' -Body '{"code":"example : (1 : \u2102) + 1 = 2 := by norm_num"}' -UseBasicParsing -TimeoutSec 150).Content) | ConvertFrom-Json } catch { }
 Write-Output "ok=$($rv.ok) diagnostics=$($rv.diagnostics.Count) 无level字段=$($null -eq $rv.level)"
-$rv2 = ((Invoke-WebRequest -Uri "$base/api/review" -Method POST -ContentType 'application/json' -Body '{"code":"example : (1 : \u2102) + 1 = 2 := by sorry"}' -UseBasicParsing -TimeoutSec 150).Content) | ConvertFrom-Json
+$rv2 = $null
+try { $rv2 = ((Invoke-WebRequest -Uri "$base/api/review" -Method POST -ContentType 'application/json' -Body '{"code":"example : (1 : \u2102) + 1 = 2 := by sorry"}' -UseBasicParsing -TimeoutSec 150).Content) | ConvertFrom-Json } catch { }
 Write-Output "sorry 检测 hasSorry=$($rv2.goal.hasSorry)"
 
 Write-Output "`n== 8. 学习模式 / 填空作答 / L2 判定（v1.3；身份类断言因 PS 5.1 Cookie 限制仅部分有效，权威断言 = verify-api.mjs / verify-local.mjs） =="
@@ -102,11 +130,10 @@ $v16fail = @($v16 | Select-String '^\s+FAIL\s').Count
 Write-Output "v1.6 验收脚本失败项: $v16fail"
 if ($v16fail -gt 0) { $v16 | Select-String '^\s+FAIL\s' | ForEach-Object { Write-Output "  $_" } }
 
-Stop-Process $p -Force -ErrorAction SilentlyContinue
-Write-Output "`n== server 日志（尾 4 行） =="
+Write-Output "`n== server 日志（尾 4 行，来自隔离临时目录） =="
 Get-Content $out -ErrorAction SilentlyContinue | Select-Object -Last 4
-Write-Output "`n== 学习者分桶文件 =="
-Get-ChildItem (Join-Path $wd 'data\learners') -ErrorAction SilentlyContinue | ForEach-Object { "$($_.Name)  $([Math]::Round($_.Length/1KB,1)) KB" }
+Write-Output "`n== 学习者分桶文件（隔离临时目录） =="
+Get-ChildItem (Join-Path $isoData 'learners') -ErrorAction SilentlyContinue | ForEach-Object { "$($_.Name)  $([Math]::Round($_.Length/1KB,1)) KB" }
 Write-Output "`n== 硬指标汇总（作为退出码，供发布前检查消费） =="
 $hardFail = 0
 if (-not $j.ok) { Write-Output '  FAIL 正确代码应编译通过'; $hardFail++ }
@@ -129,3 +156,13 @@ if ($v16fail -gt 0) { Write-Output '  FAIL v1.6 验收脚本存在失败项'; $h
 Write-Output "硬指标失败项：$hardFail"
 if ($hardFail -gt 0) { exit 1 }
 exit 0
+} finally {
+    # ---- 现场清理（REL-3）：杀服务端 + 清临时目录 + 还原环境变量 ----
+    if ($null -ne $p -and -not $p.HasExited) {
+        try { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue } catch { }
+    }
+    foreach ($k in $envSaved.Keys) {
+        [Environment]::SetEnvironmentVariable($k, $envSaved[$k], 'Process')
+    }
+    Remove-Item -LiteralPath $isoRoot -Recurse -Force -ErrorAction SilentlyContinue
+}

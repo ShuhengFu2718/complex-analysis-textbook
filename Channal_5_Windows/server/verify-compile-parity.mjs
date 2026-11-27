@@ -2,9 +2,8 @@
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { initCompiler, runLean, parseDiagnostics, parseGoal, compilerStats } from './compile.js';
-
-const LAKE_DIR = 'C:/Users/fushu/Documents/Physical Mathematics with Lean/Channal_3_Content/02_形式化实现';
+import { initCompiler, runLean, parseDiagnostics, parseGoal, compilerStats, hasSorryWarning } from './compile.js';
+import { LAKE_DIR } from './config.js';
 const PRELUDE = ['import Mathlib', 'import ComplexToolkit', '', 'set_option autoImplicit false', 'set_option relaxedAutoImplicit false', ''];
 
 const CASES = [
@@ -38,7 +37,9 @@ function cliBaseline(tag, code) {
     child.stdout.on('data', d => { raw += d; });
     child.stderr.on('data', d => { raw += d; });
     child.on('error', e => finish({ ok: false, raw: '', output: e.message, ms: Date.now() - t0 }));
-    child.on('close', code => finish({ ok: code === 0, raw, output: raw, ms: Date.now() - t0 }));
+    /* CLI 基准的 ok 口径必须与服务端一致：编译退出码 0 仍可能带 sorry/admit 警告（QA-01-comp-001）。
+       旧实现只判退出码，与修正后的服务端判据漂移 → 对拍在 sorry 用例上恒红。 */
+    child.on('close', code => finish({ ok: code === 0 && !hasSorryWarning(raw), raw, output: raw, ms: Date.now() - t0 }));
   });
 }
 
@@ -56,6 +57,15 @@ for (let i = 0; i < 180; i++) {
   const s = compilerStats();
   if (s.workers.length && s.workers.every(w => w.ready)) break;
   await new Promise(r => setTimeout(r, 1000));
+}
+/* 必须硬断言工作池真的起来了（QA-01-formal-009）：本脚本对拍的是「CLI 路径 vs LSP 路径」，
+   若因环境原因静默降级为 CLI vs CLI，断言恒真 —— 回归形同虚设。 */
+const mode = compilerStats().mode;
+if (mode !== 'lsp') {
+  console.error(`[verify-compile-parity] 环境不满足：工作池未启用（compiler.mode=${mode}）。`);
+  console.error('  原因通常是 LEAN_PATH 未能解析 → 退回串行编译路径，本脚本将退化为自比、断言恒真。');
+  console.error('  解决：确认 `lake env node -e "console.log(process.env.LEAN_PATH)"` 能取到 LEAN_PATH。');
+  process.exit(2);
 }
 console.log('工作池就绪\n');
 

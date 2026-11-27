@@ -18,7 +18,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const BASE = process.argv[2] || 'http://localhost:5175';
+/* 基址解析（QA-05-e2e-002）：回归入口（Invoke-LaneScript）注入 C5_BASE_URL；
+ * 旧实现只认 argv[2] 且默认 5175，在泳道工位里必连错端口（ECONNREFUSED）。 */
+const BASE = process.env.C5_BASE_URL || process.argv[2] || 'http://localhost:5175';
 const REGISTRY = JSON.parse(fs.readFileSync(path.join(__dirname, 'v15-registry.json'), 'utf8'));
 const CT = REGISTRY.chapterTask || {};
 
@@ -59,11 +61,21 @@ console.log('① 章节任务清单');
 {
   const minT = CT.minProofTasksPerChapter ?? 0;
   const maxT = CT.maxProofTasksPerChapter ?? Infinity;
-  /* 章节清单取自章节任务清单目录（唯一事实源），新增章自动纳入核验 */
-  const planDir = path.join(__dirname, '..', 'Channal_3_Content', '03_步骤元数据', 'chapter-tasks');
-  const chapters = fs.existsSync(planDir)
-    ? fs.readdirSync(planDir).filter(f => f.endsWith('.yaml')).map(f => path.basename(f, '.yaml')).sort()
-    : ['ch00', 'ch01', 'ch02', 'ch03', 'ch04', 'ch05', 'ch06'];
+  /* 章节清单取自章节任务清单目录（唯一事实源），新增章自动纳入核验。
+     内容根优先取回归入口注入的 C5_CONTENT_DIR（QA-05-e2e-003）；
+     找不到清单目录或章数异常时**响亮失败**——旧实现静默回落 7 章，
+     断言从 158 缩到 86 仍然全绿（假绿面）。 */
+  const contentDir = process.env.C5_CONTENT_DIR || path.join(__dirname, '..', 'Channal_3_Content');
+  const planDir = path.join(contentDir, '03_步骤元数据', 'chapter-tasks');
+  if (!fs.existsSync(planDir)) {
+    console.error(`[v16] 环境失败：章节任务清单目录不存在（${planDir}）——拒绝静默回落 7 章的假绿路径（QA-05-e2e-003）`);
+    process.exit(2);
+  }
+  const chapters = fs.readdirSync(planDir).filter(f => f.endsWith('.yaml')).map(f => path.basename(f, '.yaml')).sort();
+  if (chapters.length < 12) {
+    console.error(`[v16] 环境失败：章节清单仅 ${chapters.length} 章（${chapters.join(',')}）——疑似扫描到残缺目录，拒绝缩水断言面（QA-05-e2e-003）`);
+    process.exit(2);
+  }
   for (const ch of chapters) {
     const p = await get(`/api/view/chapters/${ch}/plan`);
     if (p.status !== 200) { ok(`${ch} 任务清单接口可用`, false, `status=${p.status}`); continue; }

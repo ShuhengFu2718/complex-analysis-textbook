@@ -13,7 +13,7 @@ import {
 import { checkFills, assembleSkeleton, checkL2 } from './verify-engine.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const BASE = process.env.BASE || 'http://localhost:5175';
+const BASE = process.env.C5_BASE_URL || process.env.BASE || 'http://localhost:5175';
 const generatedAt = new Date().toISOString();
 const pir = loadProofIR();
 const bank = loadQuizBank([]);

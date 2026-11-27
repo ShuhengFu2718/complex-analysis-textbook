@@ -20,11 +20,21 @@ import { fileURLToPath } from 'node:url';
 import yaml from 'js-yaml';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const QUIZ_DIR = path.resolve(__dirname, '../../Channal_3_Content/03_步骤元数据/quiz-bank');
-const PIR_DIR = path.resolve(__dirname, '../../Channal_3_Content/03_步骤元数据/proof-ir');
-const BASE = process.env.BASE || 'http://localhost:5175';
+/* 内容根：优先 C5_CONTENT_DIR，使泳道工位（server 副本位于 <lane>/server）也能定位共享内容根
+   （QA-01-formal-011 同源问题）；登记表同理，允许从工位根读取。 */
+const CONTENT_ROOT = process.env.C5_CONTENT_DIR
+  ? path.resolve(process.env.C5_CONTENT_DIR)
+  : path.resolve(__dirname, '../../Channal_3_Content');
+const QUIZ_DIR = path.join(CONTENT_ROOT, '03_步骤元数据/quiz-bank');
+const PIR_DIR = path.join(CONTENT_ROOT, '03_步骤元数据/proof-ir');
+const BASE = process.env.C5_BASE_URL || process.env.BASE || 'http://localhost:5175';
 const ONLY = (process.argv[2] || '').toLowerCase().replace(/^ch/, 'ch');
-const EXHAUSTIVE = process.env.EXHAUSTIVE_CANDIDATES === '1';
+/* 候选逐个正向编译：**默认开启**（QA-02-formal-002）。
+   旧实现默认关闭（需 EXHAUSTIVE_CANDIDATES=1）⇒ 必跑回归**从不覆盖**「题库列出的候选是否真的可编译」，
+   于是 `ch03-ml-est-01` 孔 2 的候选 "simp"（编译报 `simp made no progress`）长期漏网。
+   代价：多约 180 次编译（工作池下约 1–2 分钟）；收益：题库候选的可编译性成为硬门禁。
+   ⚠ 开启后本脚本会因**内容层**的坏候选而报红（QA-01-formal-006 / U-002），这是真实信号，不予掩盖。 */
+const EXHAUSTIVE = process.env.EXHAUSTIVE_CANDIDATES !== '0';
 
 /* ── 反向用例表：stepId → { holeKey: 可编译但不匹配的填答 }（取材 proof-ir distractors / 大锤 / 包裹写法）── */
 const NEG = {
