@@ -8,7 +8,7 @@
       payload/
       ├── webapp/web/dist/           前端构建产物（后端按 server/../web/dist 托管）
       ├── webapp/server/             后端（含 node_modules；edition.json 置为「本地版」）
-      ├── Channal_3_Content/         教材正文 + 形式化实现（含 .lake 判卷缓存）+ 题库 + 可视化
+      ├── Channal_3_Content/         教材正文 + 形式化实现（**不含 .lake**，v1.6.1 D2 裁剪）+ 题库 + 可视化
       ├── user-data/                 学习数据落位（空目录）
       └── logs/                      运行日志落位（空目录）
 
@@ -119,13 +119,17 @@ Invoke-Robocopy -Source $ServerSrc -Destination (Join-Path $PayloadRoot 'webapp\
     -ExcludeFiles @('*.log', '*.out', '_*.mjs', '_*.out')
 
 # ---- 3. 内容（教材 + 形式化实现 + 题库 + 可视化）----
+# v1.6.1（D2 载荷激进裁剪）：02_形式化实现\.lake（Lean 构建缓存，实测 8.6 GB / 17 万+ 文件）
+# **整目录不随发** —— 用户本机自配 Lean 环境（见 docs/环境配置.md）；Chapters/*.lean 源文件
+# 保留（特色功能 = 形式化内容展示）。
 $impl = Join-Path $ContentSrc '02_形式化实现'
 Invoke-Robocopy -Source $ContentSrc -Destination (Join-Path $PayloadRoot 'Channal_3_Content') -LogName 'payload-content.log' `
     -ExcludeDirs @(
         (Join-Path $ContentSrc '00_生产规范'),
         (Join-Path $impl '_attempt_tmp'),
         (Join-Path $impl '_proof_verification'),
-        (Join-Path $impl '_quiz_tmp')
+        (Join-Path $impl '_quiz_tmp'),
+        (Join-Path $impl '.lake')
     ) `
     -ExcludeFiles @(
         'ch02-baseline.log', '*.log', '*.ps1', '*.out',
@@ -133,7 +137,17 @@ Invoke-Robocopy -Source $ContentSrc -Destination (Join-Path $PayloadRoot 'Channa
         'codearts-pipeline.yaml', '.lake.lock'
     )
 
-# ---- 4. 发行版标识置为「本地版」（桌面单机形态）----
+# ---- 4. 环境配置指南随包（v1.6.1 / D2：Lean 环境用户自配置，FE-7 降级横幅链接目标）----
+$envGuideSrc = Join-Path (Split-Path $PSScriptRoot -Parent) 'docs\环境配置.md'
+if (Test-Path -LiteralPath $envGuideSrc) {
+    New-Item -ItemType Directory -Force -Path (Join-Path $PayloadRoot 'docs') | Out-Null
+    Copy-Item -LiteralPath $envGuideSrc -Destination (Join-Path $PayloadRoot 'docs\环境配置.md') -Force
+    Write-Output '[stage-payload-v16] 已随包 docs/环境配置.md'
+} else {
+    Write-Warning ('[stage-payload-v16] 未找到环境配置指南（' + $envGuideSrc + '），跳过随包')
+}
+
+# ---- 5. 发行版标识置为「本地版」（桌面单机形态）----
 $edition = [ordered]@{
     edition         = 'local'
     identity        = 'local-file'
@@ -149,11 +163,11 @@ $editionPath = Join-Path $PayloadRoot 'webapp\server\edition.json'
 [System.IO.File]::WriteAllText($editionPath, ($edition | ConvertTo-Json -Depth 6), $utf8NoBom)
 Write-Output '[stage-payload-v16] edition.json 已置为本地版'
 
-# ---- 5. 数据与日志落位（空目录，robocopy 不保留空目录）----
+# ---- 6. 数据与日志落位（空目录，robocopy 不保留空目录）----
 New-Item -ItemType Directory -Path (Join-Path $PayloadRoot 'user-data') -Force | Out-Null
 New-Item -ItemType Directory -Path (Join-Path $PayloadRoot 'logs') -Force | Out-Null
 
-# ---- 6. 核验 ----
+# ---- 7. 核验 ----
 $checks = @(
     'webapp\web\dist\index.html',
     'webapp\server\index.js',
@@ -162,7 +176,7 @@ $checks = @(
     'Channal_3_Content\01_教材正文',
     'Channal_3_Content\02_形式化实现\lakefile.lean',
     'Channal_3_Content\02_形式化实现\lean-toolchain',
-    'Channal_3_Content\02_形式化实现\.lake\packages',
+    'Channal_3_Content\02_形式化实现\Chapters',
     'Channal_3_Content\03_步骤元数据\proof-ir',
     'Channal_3_Content\03_步骤元数据\quiz-bank',
     'Channal_3_Content\03_步骤元数据\chapter-tasks',
@@ -173,6 +187,15 @@ $checks = @(
 )
 foreach ($c in $checks) {
     if (-not (Test-Path -LiteralPath (Join-Path $PayloadRoot $c))) { throw "载荷核验失败：缺失 $c" }
+}
+
+# v1.6.1 载荷口径核验：.lake 整目录不随发；Chapters/*.lean 源保留（特色功能面）
+if (Test-Path -LiteralPath (Join-Path $PayloadRoot 'Channal_3_Content\02_形式化实现\.lake')) {
+    throw '载荷核验失败：02_形式化实现\.lake 不应随发（D2 裁剪口径）'
+}
+$chaptersLean = Get-ChildItem -LiteralPath (Join-Path $PayloadRoot 'Channal_3_Content\02_形式化实现\Chapters') -Filter '*.lean' -File -ErrorAction SilentlyContinue
+if (-not $chaptersLean -or $chaptersLean.Count -le 0) {
+    throw '载荷核验失败：Chapters/*.lean 源文件未保留（特色功能面受损）'
 }
 
 $m = Get-ChildItem -LiteralPath $PayloadRoot -Recurse -File -Force -ErrorAction SilentlyContinue | Measure-Object -Property Length -Sum

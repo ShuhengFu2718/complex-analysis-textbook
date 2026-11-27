@@ -17,7 +17,7 @@ namespace CourseAppSetup
     {
         private const string AppName = "CourseApp";
         internal const string DisplayName = "复分析形式化互动教材";
-        private const string Version = "1.6.0";
+        private const string Version = "1.6.1";
         private const string Publisher = "Physical Mathematics with Lean";
         private const string UninstallKey =
             @"Software\Microsoft\Windows\CurrentVersion\Uninstall\CourseApp";
@@ -174,7 +174,8 @@ namespace CourseAppSetup
             {
                 DialogResult r = MessageBox.Show(
                     "确定要卸载《" + DisplayName + "》吗？\n\n安装目录：" + installDir +
-                    "\n\n注意：payload\\user-data 下的学习数据将一并删除。",
+                    "\n\n学习数据不会删除：payload\\user-data 将在卸载前自动保留至\n" +
+                    KeepRootHint() + " 下的 uninstall-kept-<时间戳> 目录。",
                     "确认卸载", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
                 if (r != DialogResult.Yes) Environment.Exit(0);
             }
@@ -216,19 +217,23 @@ namespace CourseAppSetup
             catch (Exception ex) { Log("移除注册表项失败: " + ex.Message); }
 
             Log("卸载完成");
+            string keptNote = string.IsNullOrEmpty(LastKeptUserDataPath)
+                ? ""
+                : "\n学习数据已保留至：" + LastKeptUserDataPath;
             Console.WriteLine("");
             Console.WriteLine(removed ? "=== 卸载成功 ===" : "=== 卸载完成（部分文件因占用未删除）===");
+            if (!string.IsNullOrEmpty(keptNote)) Console.WriteLine(keptNote.TrimStart('\n'));
             if (!silent)
             {
                 if (removed)
                 {
-                    MessageBox.Show("卸载完成。", DisplayName, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show("卸载完成。" + keptNote, DisplayName, MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
                 else
                 {
                     MessageBox.Show(
                         "卸载已完成，但部分文件因被占用或受终端防护保护未能删除：\n" + installDir +
-                        "\n\n请重启系统后手工删除该目录。",
+                        "\n\n请重启系统后手工删除该目录。" + keptNote,
                         DisplayName, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
             }
@@ -239,6 +244,16 @@ namespace CourseAppSetup
         /// <summary>卸载核心：带按字节进度地删除安装目录（供卸载向导在工作线程调用）。</summary>
         internal static bool UninstallCore(string installDir, IProgressReporter progress)
         {
+            // 学习数据保留（v1.6.1 / REL-4）：payload\user-data 在删除前整体迁出到
+            // %APPDATA%\PhysicalMathCourse\uninstall-kept-<时间戳>；迁移失败时退化为
+            // 就地保留（删除阶段跳过该子树）。两种情况都不再误删学习记录。
+            if (progress != null) progress.Report(0, 1, "", "正在保留学习数据");
+            bool keepInPlace;   // 注：系统 csc（C# 5）不支持内联 out 声明，需先声明
+            string keptPath = PreserveUserData(installDir, out keepInPlace);
+            if (keepInPlace) keptPath = Path.Combine(installDir, "payload", "user-data");
+            LastKeptUserDataPath = keptPath;
+            if (!string.IsNullOrEmpty(keptPath)) Log("卸载：学习数据保留位置 = " + keptPath);
+
             if (progress != null) progress.Report(0, 1, "", "正在统计待删除文件");
 
             // 预扫描文件数/字节数，供进度按数据量推进。
@@ -265,6 +280,11 @@ namespace CourseAppSetup
             // 逐文件删除（可上报进度且单文件失败不中断）。
             foreach (string f in files)
             {
+                // 就地保留退化路径：跳过学习数据子树
+                if (keepInPlace && IsUnderUserData(f, installDir))
+                {
+                    continue;
+                }
                 long size = 0;
                 try { size = new FileInfo(f).Length; } catch { /* 忽略 */ }
                 try
@@ -290,15 +310,110 @@ namespace CourseAppSetup
             {
                 foreach (string d in Directory.GetDirectories(installDir, "*", SearchOption.AllDirectories))
                 {
+                    // 就地保留退化路径：不删学习数据子树内的目录
+                    if (keepInPlace && IsUnderUserData(d, installDir)) continue;
                     try { Directory.Delete(d, false); } catch { /* 非空或占用，忽略 */ }
                 }
-                Directory.Delete(installDir, true);
+                if (!keepInPlace)
+                {
+                    Directory.Delete(installDir, true);
+                }
+                else
+                {
+                    // 就地保留：只删安装目录下已清空的其余部分（user-data 子树留在原地）
+                    try { Directory.Delete(installDir, false); } catch { /* 非空（含 user-data），忽略 */ }
+                }
             }
             catch (Exception ex) { Log("卸载：清理目录失败 —— " + ex.Message); }
 
             bool removed = !Directory.Exists(installDir);
-            Log("卸载：完成（失败文件 " + failed + " 个，目录已删除=" + removed + "）");
+            Log("卸载：完成（失败文件 " + failed + " 个，目录已删除=" + removed +
+                (string.IsNullOrEmpty(keptPath) ? "" : "，学习数据保留于 " + keptPath) + "）");
             return removed;
+        }
+
+        /// <summary>最近一次卸载保留学习数据的落位（供完成提示展示；null/空 = 无数据可保留）。</summary>
+        internal static string LastKeptUserDataPath;
+
+        /// <summary>学习数据保留根的提示文本（确认对话框用）。</summary>
+        private static string KeepRootHint()
+        {
+            return Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                "PhysicalMathCourse");
+        }
+
+        /// <summary>判断路径是否位于安装目录的 payload\user-data 子树内。</summary>
+        private static bool IsUnderUserData(string fullPath, string installDir)
+        {
+            string userDataRoot = Path.Combine(installDir, "payload", "user-data");
+            string norm = fullPath.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            return norm.StartsWith(userDataRoot, StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>
+        /// 卸载前保留学习数据：把 payload\user-data 整体迁出到
+        /// %APPDATA%\PhysicalMathCourse\uninstall-kept-<时间戳>。
+        /// 返回保留位置；无可保留内容返回 null；迁移彻底失败时 keepInPlace=true（就地保留）。
+        /// </summary>
+        internal static string PreserveUserData(string installDir, out bool keepInPlace)
+        {
+            keepInPlace = false;
+            try
+            {
+                string userData = Path.Combine(installDir, "payload", "user-data");
+                if (!Directory.Exists(userData)) return null;
+                bool hasContent = Directory.GetFiles(userData, "*", SearchOption.AllDirectories).Length > 0
+                    || Directory.GetDirectories(userData, "*", SearchOption.AllDirectories).Length > 0;
+                if (!hasContent)
+                {
+                    Log("卸载：payload\\user-data 为空，无需保留");
+                    return null;
+                }
+                string kept = Path.Combine(
+                    KeepRootHint(),
+                    "uninstall-kept-" + DateTime.Now.ToString("yyyyMMdd-HHmmss"));
+                Directory.CreateDirectory(Path.GetDirectoryName(kept));
+                try
+                {
+                    Directory.Move(userData, kept);
+                }
+                catch (Exception moveEx)
+                {
+                    // 跨卷/占用等场景：退化为复制 + 删源
+                    Log("卸载：Directory.Move 失败，退化为复制 —— " + moveEx.Message);
+                    CopyDirectory(userData, kept);
+                    try { Directory.Delete(userData, true); }
+                    catch (Exception delEx)
+                    {
+                        Log("卸载：复制后删除源失败，改就地保留 —— " + delEx.Message);
+                        keepInPlace = true;
+                        return null;
+                    }
+                }
+                Log("卸载：学习数据已保留至 " + kept);
+                return kept;
+            }
+            catch (Exception ex)
+            {
+                Log("卸载：保留学习数据失败（改就地保留 payload\\user-data）—— " + ex.Message);
+                keepInPlace = true;
+                return null;
+            }
+        }
+
+        /// <summary>递归复制目录（跨卷迁移的回退实现）。</summary>
+        private static void CopyDirectory(string src, string dst)
+        {
+            Directory.CreateDirectory(dst);
+            foreach (string f in Directory.GetFiles(src))
+            {
+                File.Copy(f, Path.Combine(dst, Path.GetFileName(f)), true);
+            }
+            foreach (string d in Directory.GetDirectories(src))
+            {
+                CopyDirectory(d, Path.Combine(dst, Path.GetFileName(d)));
+            }
         }
 
         /// <summary>核心安装：预检 → 复制文件 + 建快捷方式 + 写注册表 + 生成卸载程序。</summary>
@@ -351,13 +466,19 @@ namespace CourseAppSetup
                 string dest = Path.Combine(target, rel);
                 long fileBytes = 0;
                 try { fileBytes = new FileInfo(files[i]).Length; } catch { /* 忽略 */ }
+
+                // 数据目录豁免（v1.6.1 / REL-4）：payload\user-data 是学习数据落位目录。
+                // 覆盖安装/升级时**永远复制**，不做「同长度即跳过」判定 —— 否则发行载荷内
+                // user-data 的占位文件会与既有学习记录同长度而被跳过，或用户数据未被刷新。
+                bool isUserDataPath = rel.StartsWith("payload\\user-data", StringComparison.OrdinalIgnoreCase);
+
                 try
                 {
                     string destDir = Path.GetDirectoryName(dest);
                     if (!Directory.Exists(destDir)) Directory.CreateDirectory(destDir);
 
                     FileInfo srcInfo = new FileInfo(files[i]);
-                    if (File.Exists(dest))
+                    if (File.Exists(dest) && !isUserDataPath)
                     {
                         FileInfo dstInfo = new FileInfo(dest);
                         if (dstInfo.Length == srcInfo.Length)
@@ -829,7 +950,7 @@ namespace CourseAppSetup
             };
             var note = new Label
             {
-                Text = "提示：安装包较大（约 11 GB，含 Lean 构建缓存），复制过程可能需要数分钟。",
+                Text = "提示：安装包较大（数 GB，不含 Lean 判卷环境），复制过程可能需要数分钟。\n判卷环境请按随包《环境配置指南》（docs/环境配置.md）自行配置。",
                 Location = new Point(24, 156),
                 Size = new Size(500, 40),
                 ForeColor = Color.DimGray,
@@ -1022,7 +1143,14 @@ namespace CourseAppSetup
                     result.Removed = ok;
                     BeginInvoke(new Action(() =>
                     {
-                        lblDoneTitle.Text = ok ? "卸载完成" : "卸载未完全删除";
+                        if (!string.IsNullOrEmpty(Program.LastKeptUserDataPath))
+                        {
+                            lblDoneTitle.Text = "卸载完成（学习数据已保留）";
+                        }
+                        else
+                        {
+                            lblDoneTitle.Text = ok ? "卸载完成" : "卸载未完全删除";
+                        }
                         ShowPanel(donePanel);
                     }));
                 }
