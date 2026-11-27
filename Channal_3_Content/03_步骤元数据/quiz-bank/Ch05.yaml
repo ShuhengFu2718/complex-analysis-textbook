@@ -228,7 +228,7 @@ steps:
             HasSum (fun n => (iteratedDeriv n f z₀ / Nat.factorial n : ℂ) * (z - z₀) ^ n) (f z)) := by
         exact ch05TeachingTaylorEquiv hΩ
     walkthrough:
-    - 上方辅助引理复制已验 Taylor 规范证明的实际 Mathlib 桥接，完整证明两个方向。
+    - 上方辅助引理复制已验 Taylor 规范证明的实际标准数学库桥接，完整证明两个方向。
     - 本题的等价两侧分别为解析性与实际系数 HasSum。
   blanks:
   - layer: L1
@@ -237,7 +237,7 @@ steps:
     answer: 本题的等价两侧分别为解析性与实际系数 HasSum。
   - layer: L2
     slotKey: actual-proof-route
-    prompt: 复述真实 Mathlib/规范证明桥接路线。
+    prompt: 复述真实标准数学库/规范证明桥接路线。
     answer: 上方辅助引理复制已验 Taylor 规范证明的实际 Mathlib 桥接，完整证明两个方向。；本题的等价两侧分别为解析性与实际系数 HasSum。
   l2check:
     type: keywords
@@ -341,7 +341,7 @@ steps:
     answer: Taylor 系数为 iteratedDeriv n f z₀ / n!；结论是圆盘每点的 HasSum。
   - layer: L2
     slotKey: actual-proof-route
-    prompt: 复述真实 Mathlib/规范证明桥接路线。
+    prompt: 复述真实标准数学库/规范证明桥接路线。
     answer: 先从真实等价定理取正向，再传入原函数的解析性、中心与区域内点证明。；Taylor 系数为 iteratedDeriv n f z₀ / n!；结论是圆盘每点的 HasSum。
   l2check:
     type: keywords
@@ -445,7 +445,7 @@ steps:
     answer: 给出的 ht 是实际幂级数展开，不是目标 AnalyticOn 自身。
   - layer: L2
     slotKey: actual-proof-route
-    prompt: 复述真实 Mathlib/规范证明桥接路线。
+    prompt: 复述真实标准数学库/规范证明桥接路线。
     answer: 逐中心的局部 Taylor HasSum 通过 ofScalars 和 HasFPowerSeriesAt 得解析性。；给出的 ht 是实际幂级数展开，不是目标 AnalyticOn 自身。
   l2check:
     type: keywords
@@ -535,7 +535,7 @@ steps:
     answer: 保留 IsPreconnected Ω、区域内非零点及 f(z₀)=0，不能只用另一分支的非零点。
   - layer: L2
     slotKey: actual-proof-route
-    prompt: 复述真实 Mathlib/规范证明桥接路线。
+    prompt: 复述真实标准数学库/规范证明桥接路线。
     answer: 规范孤立零点证明使用恒零/去心非零二分及连通恒等定理排除恒零分支。；保留 IsPreconnected Ω、区域内非零点及 f(z₀)=0，不能只用另一分支的非零点。
   l2check:
     type: keywords
@@ -587,7 +587,7 @@ steps:
     answer: 由非零解析剩余因子的连续性，零点附近不会出现其他零点。
   - layer: L2
     slotKey: actual-proof-route
-    prompt: 复述真实 Mathlib/规范证明桥接路线。
+    prompt: 复述真实标准数学库/规范证明桥接路线。
     answer: 实际解析因子提取给 f=(z−z₀)^m g、m>0 和 g(z₀)≠0。；由非零解析剩余因子的连续性，零点附近不会出现其他零点。
   l2check:
     type: keywords
@@ -667,7 +667,7 @@ steps:
     answer: 将开区域上的 AnalyticOn 转为 AnalyticOnNhd，再应用连通恒等定理。
   - layer: L2
     slotKey: actual-proof-route
-    prompt: 复述真实 Mathlib/规范证明桥接路线。
+    prompt: 复述真实标准数学库/规范证明桥接路线。
     answer: 内部聚点的去心邻域 Frequently 与 EqOn 得到频繁相等。；将开区域上的 AnalyticOn 转为 AnalyticOnNhd，再应用连通恒等定理。
   l2check:
     type: keywords

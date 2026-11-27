@@ -123,7 +123,7 @@ theorems:
     layers:
       L1: "问『为什么必须用 limsup 而非 lim』；选项：lim 可能不存在 / lim 更强 / lim 更弱"
       L2: "用『limsup 始终存在，取所有聚点的上确界』句式补全。"
-      L3: "填 `exact ComplexToolkit.Hole`（待 Mathlib 桥接后替换）。"
+      L3: "填入本课程证明库的桥接引理（待标准数学库桥接后替换）。"
       L4: "独立证明 Cauchy–Hadamard 公式。"
     exit_check:
       is_L1_self_contained: true
@@ -156,7 +156,7 @@ theorems:
     layers:
       L1: "问『比值公式与 Cauchy–Hadamard 的关系』；选项：特例 / 等价 / 无关"
       L2: "用『极限存在 ⇒ limsup = lim ⇒ 代入 Cauchy–Hadamard』句式补全。"
-      L3: "填 `exact ComplexToolkit.Hole`。"
+      L3: "填入本课程证明库的桥接引理。"
       L4: "独立证明比值公式。"
     exit_check:
       is_L1_self_contained: true
@@ -187,6 +187,8 @@ theorems:
       - 结论包含实际 HasSum，不把幂级数结论另加为假设。
       distractors:
       - 直接用 Summable 而不构造 HasFPowerSeriesOnBall
+      layers:
+        L3: 填写真实规范证明关键行：`exact ComplexToolkit.power_series_on_smaller_ball hq hqR hsum`。
     - id: ch05-power-series-analytic-02
       kind: reference
       lemma: ComplexToolkit.power_series_analyticOnNhd
@@ -199,6 +201,8 @@ theorems:
       - 本题的函数是原系数级数，不是抽象命题 P。
       distractors:
       - 重新用 Cauchy 积分公式证明（冗余）
+      layers:
+        L3: 填写真实规范证明关键行：`exact ComplexToolkit.power_series_analyticOnNhd hsum`。
     - id: ch05-power-series-analytic-03
       kind: reference
       lemma: ComplexToolkit.power_series_analytic_local
@@ -212,16 +216,18 @@ theorems:
       distractors:
       - 忘记调整幂次 (z-z₀)^{n-k}
       - 混淆 descFactorial 与阶乘
+      layers:
+        L3: 填写真实规范证明关键行：`exact (ComplexToolkit.power_series_analytic_local hR hsum).2 k z hz`。
     layers:
       L1: 问『幂级数为什么自动无穷次可微』；选项：一致收敛 + 逐项求导 / 仅一次可微 / 需额外条件
       L2: 圆盘内收敛 → 形式幂级数半径 → AnalyticOnNhd → Taylor 系数与显式重编号；任意阶公式只在圆盘内。
-      L3: 填写真实规范证明关键行：`exact ComplexToolkit.power_series_on_smaller_ball hq hqR hsum`；完整题面见 quiz-bank 的 ch05-power-series-analytic-01。
+      L3: 本定理各步的真实规范证明关键行见各步骤的分层提示与参考解析。
       L4: 独立证明幂级数逐项可导。
     exit_check:
       is_L1_self_contained: true
       L1: 能说明一致收敛保证逐项求导合法并写出导数级数形式（系数降阶乘、幂次 n−k、半径仍 R）即通过。
       L2: 能补全三步句式『构造 HasFPowerSeriesOnBall → analyticAt → iteratedDeriv』并说出每步对应的形式化对象。
-      L3: 在完整原型题面中补全单个代码洞；声明、假设和结论必须保持本次核验的真实语义，编译通过且无 sorry/Hole。
+      L3: 在完整原型题面中补全单个代码洞；声明、假设和结论必须保持本次核验的真实语义，编译通过且无未证占位/留空。
       L4: 独立解释并重建规范证明的主路线；不以引用定理的一行答案替代独立推导要求。
 
   # ── 定理 5.2 推论：逐项积分 ──────────────────────────────────────
@@ -250,14 +256,13 @@ theorems:
     layers:
       L1: 问『逐项积分的合法性由什么保证』；选项：一致收敛 / 逐点收敛 / 不需要额外条件
       L2: 有限 s..t 与紧曲线像集 → γ′ 有界与绝对级数主控 → 逐项围道积分；积分体包含 γ′。
-      L3: 填写真实规范证明关键行：`exact ComplexToolkit.power_series_curve_integral hR hsum (contDiffOn_univ.mp hγ) hγ_range`；完整题面见
-        quiz-bank 的 ch05-power-series-integral-01。
+      L3: 填写真实规范证明关键行：`exact ComplexToolkit.power_series_curve_integral hR hsum (contDiffOn_univ.mp hγ) hγ_range`。
       L4: 独立证明幂级数逐项积分。
     exit_check:
       is_L1_self_contained: true
       L1: 能说明『一致收敛 ⇒ 积分与求和可交换』即通过。
       L2: 能补全句式『幂级数在紧子集上一致收敛（Weierstrass M-判别法）⇒ 积分与求和可交换』并指出“γ 的像含于收敛圆盘”这一前提。
-      L3: 在完整原型题面中补全单个代码洞；声明、假设和结论必须保持本次核验的真实语义，编译通过且无 sorry/Hole。
+      L3: 在完整原型题面中补全单个代码洞；声明、假设和结论必须保持本次核验的真实语义，编译通过且无未证占位/留空。
       L4: 独立解释并重建规范证明的主路线；不以引用定理的一行答案替代独立推导要求。
 
   # ── 定理 5.3：解析 ⇔ 局部 Taylor ───────────────────────────────
@@ -273,12 +278,12 @@ theorems:
     - id: ch05-analytic-iff-taylor-01
       kind: reference
       lemma: Ch05Proof.analytic_iff_taylor
-      intent: 通过 Mathlib 的规范 Taylor HasSum 与 ofScalars 实际证明解析等价
+      intent: 通过标准数学库的规范 Taylor HasSum 与 ofScalars 实际证明解析等价
       difficulty: 3
       depends:
       - ch05-power-series-analytic-02
       hints:
-      - 上方辅助引理复制已验 Taylor 规范证明的实际 Mathlib 桥接，完整证明两个方向。
+      - 上方辅助引理复制已验 Taylor 规范证明的实际标准数学库桥接，完整证明两个方向。
       - 本题的等价两侧分别为解析性与实际系数 HasSum。
       distractors:
       - 重新证明等价性（冗余）
@@ -309,13 +314,13 @@ theorems:
     layers:
       L1: 问『全纯与解析的关系』；选项：等价 / 全纯更强 / 解析更强
       L2: 全纯 → 圆盘 Taylor HasSum；反向由局部 HasSum 注册 ofScalars 形式幂级数 → AnalyticAt。
-      L3: 填写真实规范证明关键行：`exact ch05TeachingTaylorEquiv hΩ`；完整题面见 quiz-bank 的 ch05-analytic-iff-taylor-01。
+      L3: 填写真实规范证明关键行：`exact ch05TeachingTaylorEquiv hΩ`。
       L4: 独立证明解析 ⇔ 局部 Taylor。
     exit_check:
       is_L1_self_contained: true
       L1: 能说明全纯与解析在复分析中的等价性，并各指认一个方向的关键引理即通过。
       L2: 能补全句式『全纯 ⇔ 局部有幂级数展开 ⇔ 系数 = f⁽ⁿ⁾(z₀)/n!』并指认 (⇒)/(⇐) 两方向各用哪条引理。
-      L3: 在完整原型题面中补全单个代码洞；声明、假设和结论必须保持本次核验的真实语义，编译通过且无 sorry/Hole。
+      L3: 在完整原型题面中补全单个代码洞；声明、假设和结论必须保持本次核验的真实语义，编译通过且无未证占位/留空。
       L4: 独立解释并重建规范证明的主路线；不以引用定理的一行答案替代独立推导要求。
 
   # ── Taylor 系数公式 ──────────────────────────────────────────────
@@ -343,7 +348,7 @@ theorems:
     layers:
       L1: "问『Taylor 系数公式中几何级数展开的条件是什么』；选项：|z-z₀|<|ζ-z₀| / |z-z₀|>|ζ-z₀| / 无条件"
       L2: "用『Cauchy 积分公式 → 几何级数展开 → 逐项积分 → 比较系数』句式补全。"
-      L3: "填 `exact ComplexToolkit.Hole`（待 Mathlib 桥接）。"
+      L3: "填入本课程证明库的桥接引理（待标准数学库桥接）。"
       L4: "独立推导 Taylor 系数公式。"
     exit_check:
       is_L1_self_contained: true
@@ -375,6 +380,8 @@ theorems:
       distractors:
       - 忽略『不恒为零』条件
       - 重新用 Taylor 展开证明（可桥接）
+      layers:
+        L3: 填写真实规范证明关键行：`exact ch05TeachingIsolatedZeros hΩ hconn hf h_nonzero z₀ hz₀_mem hz₀`。
     - id: ch05-isolated-zeros-02
       kind: construction
       lemma: ComplexToolkit.order_of_zero_connected
@@ -388,16 +395,18 @@ theorems:
       distractors:
       - 忘记 g(z₀) ≠ 0 的条件
       - 混淆零点阶数与极点阶数
+      layers:
+        L3: 填写真实规范证明关键行：`exact ComplexToolkit.order_of_zero_connected hΩ hconn hf z₀ hz₀_mem hz₀ h_nonzero`。
     layers:
       L1: 问『为什么全纯函数的零点必然孤立』；选项：Taylor 展开首项非零 + 连续性 / 实分析也成立 / 不需要条件
       L2: 连通开区域与非零点 → 排除局部恒零 → 提取去心非零的正半径圆盘。
-      L3: 填写真实规范证明关键行：`exact ch05TeachingIsolatedZeros hΩ hconn hf h_nonzero z₀ hz₀_mem hz₀`；完整题面见 quiz-bank 的 ch05-isolated-zeros-01。
+      L3: 本定理各步的真实规范证明关键行见各步骤的分层提示与参考解析。
       L4: 独立证明零点孤立性。
     exit_check:
       is_L1_self_contained: true
       L1: 能说明提取 (z-z₀)^m g(z) 因子并用 g 连续性证明孤立性即通过。
       L2: 能补全句式『Taylor 展开提取 (z-z₀)^m g(z)，g(z₀)≠0，由连续性得孤立』并说出“不恒为零”用于排除恒为零分支。
-      L3: 在完整原型题面中补全单个代码洞；声明、假设和结论必须保持本次核验的真实语义，编译通过且无 sorry/Hole。
+      L3: 在完整原型题面中补全单个代码洞；声明、假设和结论必须保持本次核验的真实语义，编译通过且无未证占位/留空。
       L4: 独立解释并重建规范证明的主路线；不以引用定理的一行答案替代独立推导要求。
 
   # ── 定理 5.5：恒等定理 ──────────────────────────────────────────
@@ -439,13 +448,13 @@ theorems:
     layers:
       L1: 问『恒等定理中聚点必须在区域内部还是边界上』；选项：内部 / 边界 / 都可以
       L2: 内部聚点与 EqOn → 去心 Frequently 相等 → 开集的 AnalyticOnNhd 桥接 → 连通区域恒等。
-      L3: 填写真实规范证明关键行：`exact ch05TeachingIdentity hΩ hconn hf hg s hs hs_acc heq`；完整题面见 quiz-bank 的 ch05-identity-thm-01。
+      L3: 填写真实规范证明关键行：`exact ch05TeachingIdentity hΩ hconn hf hg s hs hs_acc heq`。
       L4: 独立证明恒等定理。
     exit_check:
       is_L1_self_contained: true
       L1: 能区分内部聚点与边界聚点的不同并说明证明思路即通过。
       L2: 能补全句式『令 h=f-g，h 全纯且在有聚点的集合上为零 ⇒ h≡0』并说明 h 的全纯性由减法封闭性保证。
-      L3: 在完整原型题面中补全单个代码洞；声明、假设和结论必须保持本次核验的真实语义，编译通过且无 sorry/Hole。
+      L3: 在完整原型题面中补全单个代码洞；声明、假设和结论必须保持本次核验的真实语义，编译通过且无未证占位/留空。
       L4: 独立解释并重建规范证明的主路线；不以引用定理的一行答案替代独立推导要求。
 
   # ── 恒等定理（序列版） ──────────────────────────────────────────
@@ -471,7 +480,7 @@ theorems:
     layers:
       L1: "问『序列版恒等定理与集合版的关系』；选项：等价 / 序列版更强 / 序列版更弱"
       L2: "用『构造 s = {z_seq n}，z₀ 是聚点 ⇒ 用集合版』句式补全。"
-      L3: "填 `exact ComplexToolkit.Hole`（待 Mathlib 桥接）。"
+      L3: "填入本课程证明库的桥接引理（待标准数学库桥接）。"
       L4: "独立证明序列版恒等定理。"
     exit_check:
       is_L1_self_contained: true
@@ -506,13 +515,13 @@ theorems:
     layers:
       L1: 问『Laurent 展开中负幂次项的负号来自哪里』；选项：ζ-z = -(z-ζ) / 来自积分方向 / 无负号
       L2: 用『挖洞圆环 → 内外圆积分 → 几何级数展开 → 逐项积分』句式补全。
-      L3: 填写真实规范证明关键行：`exact ComplexToolkit.laurent_expansion hr hR hf`；完整题面见 quiz-bank 的 ch05-laurent-exp-01。
+      L3: 填写真实规范证明关键行：`exact ComplexToolkit.laurent_expansion hr hR hf`。
       L4: 独立证明 Laurent 展开存在性（选读）。
     exit_check:
       is_L1_self_contained: true
       L1: 能说明挖洞圆环技巧和正负幂次展开的不同条件即通过。
       L2: 能补全句式『挖洞圆环 → 内外圆积分 → 几何级数展开 → 逐项积分』并区分内外圆的展开方向。
-      L3: 在完整原型题面中补全单个代码洞；声明、假设和结论必须保持本次核验的真实语义，编译通过且无 sorry/Hole。
+      L3: 在完整原型题面中补全单个代码洞；声明、假设和结论必须保持本次核验的真实语义，编译通过且无未证占位/留空。
       L4: 独立解释并重建规范证明的主路线；不以引用定理的一行答案替代独立推导要求。
 
   # ── Laurent 系数公式 ─────────────────────────────────────────────
@@ -540,13 +549,13 @@ theorems:
     layers:
       L1: 问『Laurent 系数公式与 Cauchy 积分公式的关系』；选项：推广 / 无关 / 相同
       L2: 用『逐项积分 + 圆周积分基本结果』句式补全。
-      L3: 填写真实规范证明关键行：`exact ComplexToolkit.laurent_coeff_formula hr hR hf a ha n hrρ hρR`；完整题面见 quiz-bank 的 ch05-laurent-coeff-01。
+      L3: 填写真实规范证明关键行：`exact ComplexToolkit.laurent_coeff_formula hr hR hf a ha n hrρ hρR`。
       L4: 独立推导 Laurent 系数公式。
     exit_check:
       is_L1_self_contained: true
       L1: 能说明 Laurent 系数公式是 Cauchy 积分公式的推广即通过。
       L2: 能补全句式『逐项积分 + 圆周积分基本结果（∮(ζ-z₀)^k dζ=2πi 当且仅当 k=-1）』并写出 k=-1 的特殊地位（留数 a₋₁ 预告，第 6 章）。
-      L3: 在完整原型题面中补全单个代码洞；声明、假设和结论必须保持本次核验的真实语义，编译通过且无 sorry/Hole。
+      L3: 在完整原型题面中补全单个代码洞；声明、假设和结论必须保持本次核验的真实语义，编译通过且无未证占位/留空。
       L4: 独立解释并重建规范证明的主路线；不以引用定理的一行答案替代独立推导要求。
 
   # ── Laurent 唯一性 ───────────────────────────────────────────────
@@ -574,13 +583,13 @@ theorems:
     layers:
       L1: 问『Laurent 展开是否唯一』；选项：唯一 / 不唯一 / 仅 Taylor 唯一
       L2: 用『系数公式唯一决定系数』句式补全。
-      L3: 填写真实规范证明关键行：`exact ComplexToolkit.laurent_unique hr hR hf ha hb`；完整题面见 quiz-bank 的 ch05-laurent-unique-01。
+      L3: 填写真实规范证明关键行：`exact ComplexToolkit.laurent_unique hr hR hf ha hb`。
       L4: 独立证明 Laurent 展开唯一性。
     exit_check:
       is_L1_self_contained: true
       L1: 能用系数公式说明唯一性即通过。
       L2: 能补全句式『系数公式唯一决定系数 ⇒ 同环域两展开系数相等』并解释“不同环域不同展开”为何不与唯一性矛盾。
-      L3: 在完整原型题面中补全单个代码洞；声明、假设和结论必须保持本次核验的真实语义，编译通过且无 sorry/Hole。
+      L3: 在完整原型题面中补全单个代码洞；声明、假设和结论必须保持本次核验的真实语义，编译通过且无未证占位/留空。
       L4: 独立解释并重建规范证明的主路线；不以引用定理的一行答案替代独立推导要求。
 
   # ── 定理 5.7：孤立奇点分类 ──────────────────────────────────────
@@ -609,13 +618,13 @@ theorems:
     layers:
       L1: 问『三类孤立奇点的 Laurent 主部分别有什么特征』；选项：零/有限项/无穷多项 / 零/无穷多项/有限项
       L2: 用『主部项数：零→可去，有限→极点，无穷→本质』句式补全。
-      L3: 填写真实规范证明关键行：`exact ComplexToolkit.isolated_singularity_classification hr hf`；完整题面见 quiz-bank 的 ch05-singularity-class-01。
+      L3: 填写真实规范证明关键行：`exact ComplexToolkit.isolated_singularity_classification hr hf`。
       L4: 独立证明孤立奇点分类定理（选读）。
     exit_check:
       is_L1_self_contained: true
       L1: 能根据 Laurent 主部项数正确分类三类孤立奇点即通过。
       L2: 能补全句式『主部项数：零→可去，有限→极点，无穷→本质』并各配一例（sin z/z 型、1/z² 型、e^{1/z} 型）。
-      L3: 在完整原型题面中补全单个代码洞；声明、假设和结论必须保持本次核验的真实语义，编译通过且无 sorry/Hole。
+      L3: 在完整原型题面中补全单个代码洞；声明、假设和结论必须保持本次核验的真实语义，编译通过且无未证占位/留空。
       L4: 独立解释并重建规范证明的主路线；不以引用定理的一行答案替代独立推导要求。
 
   # ── 可去奇点判别 ────────────────────────────────────────────────
@@ -641,7 +650,7 @@ theorems:
     layers:
       L1: "问『有界穿孔圆盘上的全纯函数有什么性质』；选项：可去奇点 / 极点 / 本质奇点"
       L2: "用『有界 ⇒ 负幂系数趋于零 ⇒ 主部恒为零 ⇒ 可去』句式补全。"
-      L3: "填 `exact ComplexToolkit.Hole`（statement-only）。"
+      L3: "填入本课程证明库的占位引理（statement-only）。"
       L4: "独立证明 Riemann 可去奇点定理（选读）。"
     exit_check:
       is_L1_self_contained: true
@@ -690,14 +699,13 @@ theorems:
     layers:
       L1: 问『零点的阶 m 怎么定义』；选项：Taylor 展开第一个非零系数的下标 / 零点个数 / 导数值
       L2: 连通开区域内的非零点 → 排除零点附近恒零 → 提取正幂因子与非零解析剩余因子。
-      L3: 填写真实规范证明关键行：`exact ComplexToolkit.order_of_zero_connected hΩ hconn hf z₀ hz₀_mem hz₀ h_nonzero`；完整题面见 quiz-bank
-        的 ch05-order-zero-01。
+      L3: 填写真实规范证明关键行：`exact ComplexToolkit.order_of_zero_connected hΩ hconn hf z₀ hz₀_mem hz₀ h_nonzero`。
       L4: 独立证明零点阶数定理。
     exit_check:
       is_L1_self_contained: true
       L1: 能写出零点阶的定义（m=min{n:aₙ≠0}≥1）并说明提取因子后 g 连续性的作用即通过。
       L2: 能补全句式『Taylor 展开找第一个非零系数 → 提取 (z-z₀)^m → g 连续性』并对 f(z)=(z-1)²(z+2)³ 指认 ord₁ f=2。
-      L3: 在完整原型题面中补全单个代码洞；声明、假设和结论必须保持本次核验的真实语义，编译通过且无 sorry/Hole。
+      L3: 在完整原型题面中补全单个代码洞；声明、假设和结论必须保持本次核验的真实语义，编译通过且无未证占位/留空。
       L4: 独立解释并重建规范证明的主路线；不以引用定理的一行答案替代独立推导要求。
 
   # ── 极点的阶 ────────────────────────────────────────────────────
@@ -725,13 +733,13 @@ theorems:
     layers:
       L1: 问『m 阶极点的 Laurent 特征是什么』；选项：a₋ₘ≠0, aₙ=0(n<-m) / aₘ≠0, aₙ=0(n>m) / 无穷多项
       L2: 原实指数增长上界 → 深负系数为零 → norm→∞ 排除可去 → 有限非零主部给出正极点阶。
-      L3: 填写真实规范证明关键行：`exact ComplexToolkit.order_of_pole_nonremovable hr hf h_pole h_infty`；完整题面见 quiz-bank 的 ch05-order-pole-01。
+      L3: 填写真实规范证明关键行：`exact ComplexToolkit.order_of_pole_nonremovable hr hf h_pole h_infty`。
       L4: 独立证明极点阶数定理（选读）。
     exit_check:
       is_L1_self_contained: true
       L1: 能写出极点阶数的定义（主部有限项、最高负幂 m、ord 记 -m）即通过。
       L2: 能补全句式『主部有限项非零，最高负幂次为 m』并对 1/(z²+1) 在 z=i 指认 m=1。
-      L3: 在完整原型题面中补全单个代码洞；声明、假设和结论必须保持本次核验的真实语义，编译通过且无 sorry/Hole。
+      L3: 在完整原型题面中补全单个代码洞；声明、假设和结论必须保持本次核验的真实语义，编译通过且无未证占位/留空。
       L4: 独立解释并重建规范证明的主路线；不以引用定理的一行答案替代独立推导要求。
 
   # ── 零极点阶的运算 ──────────────────────────────────────────────
@@ -758,7 +766,7 @@ theorems:
     layers:
       L1: "问『ord(fg) 与 ord(f)、ord(g) 的关系』；选项：相加 / 相乘 / 取最大"
       L2: "用『零极点阶数带符号相加』句式补全。"
-      L3: "填 `exact ComplexToolkit.Hole`（statement-only）。"
+      L3: "填入本课程证明库的占位引理（statement-only）。"
       L4: "独立证明阶数运算公式。"
     exit_check:
       is_L1_self_contained: true

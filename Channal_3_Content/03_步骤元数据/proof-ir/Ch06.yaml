@@ -57,7 +57,7 @@ theorems:
     hints:
     - Res(f,z₀) 即 Laurent 展开中 (z-z₀)⁻¹ 项的系数
     - 等价定义：(2πi)⁻¹∮_{∂D(z₀,r)} f，与 r 的选取无关
-    - lean 良构回归：`ComplexToolkit.residue f z₀ = ComplexToolkit.residue f z₀` 由 rfl 给出
+    - lean 良构回归：留数定义满足自反等式（由 rfl 给出）
     distractors:
     - 把留数记成 a₀ 或其他 Laurent 系数（应为 (z-z₀)⁻¹ 项系数）
     - 以为留数依赖小圆半径 r 的选取
@@ -115,7 +115,7 @@ theorems:
     L1: 能逐个验证 2、π、i 非零并说明乘积非零即通过。
     L2: 能用『逐因子非零 → 乘积非零 → 可约去』句式补全推理链，并指认两句各对应哪个 step。
     L3: 关卡 C6-1 编译通过＋复盘题达成（习题 6.28）。
-    L4: 独立给出与 Chapters/Ch06.lean 同构的证明。
+    L4: 独立给出与课程形式化实现同构的证明。
 - id: ch06-residue-thm
   name: 留数定理
   label: 定理 6.2（留数定理）
@@ -142,7 +142,7 @@ theorems:
   layers:
     L1: 问『留数定理的结论形式』；选项：2πi·ΣRes / ΣRes / 2πi·f
     L2: 用『Laurent 展开 → 提取 a₋₁ → 围道积分求和』句式补全。
-    L3: 正式桥接题；按现有 step 使用规范 SSOT 声明，见题库。
+    L3: 正式桥接题；按现有步骤使用课程统一声明，见题库。
     L4: 已证定理的独立证明练习；完成接口桥接不等于独立构造。
   exit_check:
     is_L1_self_contained: true
@@ -177,7 +177,7 @@ theorems:
   layers:
     L1: 问『简单极点留数的计算公式』；选项：lim(z-z₀)f / f'(z₀) / f(z₀)
     L2: 用『提取 (z-z₀) 因子后取极限』句式补全。
-    L3: 正式桥接题；按现有 step 使用规范 SSOT 声明，见题库。
+    L3: 正式桥接题；按现有步骤使用课程统一声明，见题库。
     L4: 已证定理的独立证明练习；完成接口桥接不等于独立构造。
   exit_check:
     is_L1_self_contained: true
@@ -212,7 +212,7 @@ theorems:
   layers:
     L1: 问『m 阶极点留数公式中求导的阶数』；选项：m-1 / m / m+1
     L2: 用『消去负幂 → 求导 → 取极限 → 除以 (m-1)!』句式补全。
-    L3: 正式桥接题；按现有 step 使用规范 SSOT 声明，见题库。
+    L3: 正式桥接题；按现有步骤使用课程统一声明，见题库。
     L4: 已证定理的独立证明练习；完成接口桥接不等于独立构造。
   exit_check:
     is_L1_self_contained: true
@@ -247,7 +247,7 @@ theorems:
   layers:
     L1: 问『所有留数之和』；选项：0 / 2πi / 取决于 f
     L2: 用『大矩形围道 + 令围道→∞』句式补全。
-    L3: 正式桥接题；按现有 step 使用规范 SSOT 声明，见题库。
+    L3: 正式桥接题；按现有步骤使用课程统一声明，见题库。
     L4: 已证定理的独立证明练习；完成接口桥接不等于独立构造。
   exit_check:
     is_L1_self_contained: true
@@ -282,7 +282,7 @@ theorems:
   layers:
     L1: 问『辐角原理的结论中零点与极点的符号』；选项：+N, -P / +N, +P / -N, -P
     L2: 用『对数导数分解 → 留数求和 → 留数定理』句式补全。
-    L3: 正式桥接题；按现有 step 使用规范 SSOT 声明，见题库。
+    L3: 正式桥接题；按现有步骤使用课程统一声明，见题库。
     L4: 已证定理的独立证明练习；完成接口桥接不等于独立构造。
   exit_check:
     is_L1_self_contained: true
@@ -317,7 +317,7 @@ theorems:
   layers:
     L1: 问『Rouché 定理的边界条件』；选项：|f-g| < |f| / |f-g| < |g| / |f| < |g|
     L2: 用『边界比值单值 log → FTC → 辐角原理 → 同零点数』补全，并比较纸笔同伦路线。
-    L3: 正式桥接题；按现有 step 使用规范 SSOT 声明，见题库。
+    L3: 正式桥接题；按现有步骤使用课程统一声明，见题库。
     L4: 已证定理的独立证明练习；完成接口桥接不等于独立构造。
   exit_check:
     is_L1_self_contained: true
@@ -352,7 +352,7 @@ theorems:
   layers:
     L1: 问『用 Rouché 证明代数基本定理的关键比较对象』；选项：z^n / 1 / 0
     L2: 用『充分大圆盘 + 主导项支配 + Rouché』句式补全。
-    L3: 正式桥接题；按现有 step 使用规范 SSOT 声明，见题库。
+    L3: 正式桥接题；按现有步骤使用课程统一声明，见题库。
     L4: 已证定理的独立证明练习；完成接口桥接不等于独立构造。
   exit_check:
     is_L1_self_contained: true

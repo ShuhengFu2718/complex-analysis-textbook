@@ -21,7 +21,7 @@ steps:
       - key: "2"
         prompt: 闭合数值计算（tactic，等效候选皆可）
         match: candidates
-        candidates: ["norm_num", "simp"]
+        candidates: ["norm_num"]
   - stepId: ch03-goursat-rect-04
     title: 关卡：矩形 Goursat 桥接引理核对
     skeleton: |
@@ -60,7 +60,7 @@ steps:
         example : (1 : ℂ) + 1 = 2 := by norm_num
       walkthrough:
         - "Cauchy 矩形版与 Goursat 矩形版等价：kind=reference，直接复用（不重新证明）。"
-        - "对应 proof-ir 依赖链：ch03-cauchy-rect-01 依赖 ch03-goursat-rect-04（四等分 + ML 估计桥接）。"
+        - "对应依赖链：本步（Cauchy 矩形版）依赖同章的 Goursat 矩形版步骤（四等分 + ML 估计桥接）。"
     blanks:
       - layer: L2
         slotKey: relation
@@ -194,7 +194,7 @@ steps:
       walkthrough:
         - "Cauchy 圆盘版 kind=reference：圆盘内（除可数奇点）解析、闭圆盘连续时，圆周积分为零。"
         - "真实证明为一行桥接：exact Complex.circleIntegral_eq_zero_of_differentiable_on_off_countable hR hs hc hd。"
-        - "对应 proof-ir 依赖链：ch03-cauchy-disk-05 依赖 ch03-disk-hasPrimitives-05。"
+        - "对应依赖链：本步（Cauchy 圆盘版）依赖同章的「圆盘内原函数存在」步骤。"
     blanks:
       - layer: L1
         slotKey: disk-cond

@@ -103,7 +103,7 @@ theorems:
     exit_check:
       L1: "能说明『交换律是环恒等式，交给 `ring`』即通过"
       L3: "编译通过；复盘题：『`ring` 在什么结构上判定恒等式？』（细则 §3.4 四件套）"
-      L4: "独立写出 `by ring`；陈述类型匹配、零 `sorry`、命名不与 Mathlib 冲突（自研名 `add_comm_c` 以 `_c` 后缀避让 Mathlib `add_comm`）"
+      L4: "独立写出 `by ring`；陈述类型匹配、证明完整无未证占位、命名不与标准数学库冲突（自研名 `add_comm_c` 以 `_c` 后缀避让标准库 `add_comm`）"
       is_L1_self_contained: true
 
   # ── 定理 0.2 ─────────────────────────────────────────────────────
@@ -412,12 +412,12 @@ theorems:
       - id: ch00-normsq-nonneg-01
         kind: exact
         lemma: Complex.normSq_nonneg
-        intent: "直接复用 Mathlib 现成引理"
+        intent: "直接复用标准数学库现成引理"
         difficulty: 1
         depends: []
         hints:
           - "`normSq` 是两个实数平方和"
-          - "Mathlib 已提供 `Complex.normSq_nonneg`"
+          - "标准数学库已提供 `Complex.normSq_nonneg`"
         distractors:
           - linarith
           - ring

@@ -23,7 +23,7 @@ steps:
         example {f : ℂ → ℂ} {z : ℂ} (h : DifferentiableAt ℂ f z) : ContinuousAt f z := by
           exact h.continuousAt
       walkthrough:
-        - "在 Mathlib 中，DifferentiableAt 结构自带 continuousAt 字段，复可微自动给出在点连续。"
+        - "在标准数学库中，DifferentiableAt 结构自带 continuousAt 字段，复可微自动给出在点连续。"
         - "无需 ε-δ 展开，也无需先证实可微；直接由 h 取字段即闭合。"
     blanks:
       - layer: L1
@@ -32,7 +32,7 @@ steps:
         answer: "复可微 ⇒ 在点连续（DifferentiableAt ℂ f z → ContinuousAt f z）"
       - layer: L2
         slotKey: by-lemma
-        prompt: 用受控句式补全：本结论由 Mathlib 的哪条引理直接给出？
+        prompt: 用受控句式补全：本结论由标准数学库的哪条引理直接给出？
         answer: "由 Mathlib 引理 DifferentiableAt.continuousAt 直接得"
     l2check:
       type: keywords
@@ -160,7 +160,7 @@ steps:
           exact hf.add hg
       walkthrough:
         - "复导数满足与实导数相同的线性法则：全纯函数对加法封闭。"
-        - "直接桥接 Mathlib 的 DifferentiableAt.add，无需手动展开导数加法法则。"
+        - "直接桥接标准数学库的 DifferentiableAt.add，无需手动展开导数加法法则。"
     blanks:
       - layer: L1
         slotKey: conclusion
@@ -168,7 +168,7 @@ steps:
         answer: "复可微对加法封闭：f、g 在 z 复可微 ⇒ f + g 在 z 复可微"
       - layer: L2
         slotKey: by-lemma
-        prompt: 用受控句式补全：本结论由哪条 Mathlib 引理给出？
+        prompt: 用受控句式补全：本结论由哪条标准数学库引理给出？
         answer: "由 Mathlib 引理 DifferentiableAt.add 得"
     l2check:
       type: keywords
@@ -196,7 +196,7 @@ steps:
           exact hf.mul hg
       walkthrough:
         - "复导数满足 Leibniz 法则：全纯函数对乘法封闭。"
-        - "直接桥接 Mathlib 的 DifferentiableAt.mul，无需手动展开乘积导数。"
+        - "直接桥接标准数学库的 DifferentiableAt.mul，无需手动展开乘积导数。"
     blanks:
       - layer: L1
         slotKey: conclusion
@@ -204,7 +204,7 @@ steps:
         answer: "复可微对乘法封闭（Leibniz 法则）：f、g 复可微 ⇒ f·g 复可微"
       - layer: L2
         slotKey: by-lemma
-        prompt: 用受控句式补全：本结论由哪条 Mathlib 引理给出？
+        prompt: 用受控句式补全：本结论由哪条标准数学库引理给出？
         answer: "由 Mathlib 引理 DifferentiableAt.mul 得"
     l2check:
       type: keywords
@@ -241,7 +241,7 @@ steps:
         answer: "复可微对复合封闭（链式法则）：g 在 z 可微、f 在 g z 可微 ⇒ f∘g 在 z 可微"
       - layer: L2
         slotKey: by-lemma
-        prompt: 用受控句式补全：本结论由哪条 Mathlib 引理给出？
+        prompt: 用受控句式补全：本结论由哪条标准数学库引理给出？
         answer: "由 Mathlib 引理 DifferentiableAt.comp 得"
     l2check:
       type: keywords
@@ -269,7 +269,7 @@ steps:
           exact hf.div hg hz
       walkthrough:
         - "复导数满足商法则：分母在该点非零时，商全纯。"
-        - "hz : g z ≠ 0 是必需参数；直接桥接 Mathlib 的 DifferentiableAt.div。"
+        - "hz : g z ≠ 0 是必需参数；直接桥接标准数学库的 DifferentiableAt.div。"
     blanks:
       - layer: L1
         slotKey: conclusion
@@ -277,7 +277,7 @@ steps:
         answer: "复可微对除法封闭：分母在该点非零（g z ≠ 0）时，f/g 在 z 复可微"
       - layer: L2
         slotKey: by-lemma
-        prompt: 用受控句式补全：本结论由哪条 Mathlib 引理给出？
+        prompt: 用受控句式补全：本结论由哪条标准数学库引理给出？
         answer: "由 Mathlib 引理 DifferentiableAt.div 得（分母非零）"
     l2check:
       type: keywords
@@ -326,7 +326,7 @@ steps:
         ⟦HOLE:1⟧
     holes:
       - key: "1"
-        prompt: 直接引用复指数可微的 Mathlib 全局引理（填 tactic）
+        prompt: 直接引用复指数可微的标准数学库全局引理（填 tactic）
         match: exact
         answer: "exact Complex.differentiable_exp"
     reference:
@@ -334,7 +334,7 @@ steps:
         example : Differentiable ℂ Complex.exp := by
           exact Complex.differentiable_exp
       walkthrough:
-        - "Mathlib 已给出复指数函数在全平面可微的全局引理。"
+        - "标准数学库已给出复指数函数在全平面可微的全局引理。"
         - "exp 是整函数（处处全纯），(e^z)' = e^z；无需级数展开。"
     blanks:
       - layer: L1
@@ -343,7 +343,7 @@ steps:
         answer: "exp 是整函数（处处全纯），(e^z)' = e^z"
       - layer: L2
         slotKey: by-lemma
-        prompt: 用受控句式补全：本结论由哪条 Mathlib 引理给出？
+        prompt: 用受控句式补全：本结论由哪条标准数学库引理给出？
         answer: "由 Mathlib 引理 Complex.differentiable_exp 得"
     l2check:
       type: keywords
@@ -358,7 +358,7 @@ steps:
         ⟦HOLE:1⟧
     holes:
       - key: "1"
-        prompt: 引用倒数在非零点可微的 Mathlib 引理（带上 hz；填 tactic）
+        prompt: 引用倒数在非零点可微的标准数学库引理（带上 hz；填 tactic）
         match: exact
         answer: "exact differentiableAt_inv hz"
     reference:
@@ -366,7 +366,7 @@ steps:
         example {z : ℂ} (hz : z ≠ 0) : DifferentiableAt ℂ (fun w : ℂ => w⁻¹) z := by
           exact differentiableAt_inv hz
       walkthrough:
-        - "Mathlib 已给出倒数映射在非零点可微的引理。"
+        - "标准数学库已给出倒数映射在非零点可微的引理。"
         - "hz : z ≠ 0 是必需参数；f'(z) = -1/z²。"
     blanks:
       - layer: L1
@@ -375,7 +375,7 @@ steps:
         answer: "1/z 在 z ≠ 0 处全纯，f'(z) = -1/z²"
       - layer: L2
         slotKey: by-lemma
-        prompt: 用受控句式补全：本结论由哪条 Mathlib 引理给出？
+        prompt: 用受控句式补全：本结论由哪条标准数学库引理给出？
         answer: "由 Mathlib 引理 differentiableAt_inv 得（hz : z ≠ 0 为必需参数）"
     l2check:
       type: keywords

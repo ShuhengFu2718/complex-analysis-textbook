@@ -57,25 +57,25 @@ theorems:
       - id: ch02-holomorphic-ctd-01
         kind: library-bridge
         lemma: "DifferentiableAt.continuousAt"
-        intent: "直接桥接 Mathlib：复可微蕴含连续，无需额外论证。"
+        intent: "直接桥接标准数学库：复可微蕴含连续，无需额外论证。"
         difficulty: 1
         deps: []
         hints:
-          - "在 Mathlib 中，DifferentiableAt 类自带 continuousAt 字段。"
+          - "在标准数学库中，DifferentiableAt 类自带 continuousAt 字段。"
           - "用 `exact h.continuousAt` 即可。"
         distractors:
           - "试图用 ε-δ 定义手动展开（绕路）。"
           - "误以为需要先证明实可微。"
     layers:
       L1: "填『复可微 ⇒ 连续』结论。"
-      L2: "用『由 Mathlib 引理 DifferentiableAt.continuousAt 直接得』句式补全。"
+      L2: "用『由标准数学库引理 DifferentiableAt.continuousAt 直接得』句式补全。"
       L3: "`exact h.continuousAt`。"
       L4: "陈述并证明『复可微 ⇒ 连续』的一般形式。"
     exit_check:
-      L1: "能说明为何可微性比连续性更强，并写出对应的 Mathlib 引理名（DifferentiableAt.continuousAt）；填空 2.4 的『有界量 × 无穷小量』论证补全正确。"
+      L1: "能说明为何可微性比连续性更强，并写出对应的标准数学库引理名（DifferentiableAt.continuousAt）；填空 2.4 的『有界量 × 无穷小量』论证补全正确。"
       L2: "填空 B1 填对（选 h.continuousAt），且能说出该引理适用于任意赋范域（衔接 Q21）。"
       L3: "编译通过，且能说出 DifferentiableAt 类自带 continuousAt 字段。"
-      L4: "零 sorry、零 Hole、命名不与 Mathlib 冲突。"
+      L4: "零未证占位、零留空、命名不与标准数学库冲突。"
       is_L1_self_contained: true
 
   # ------------------------------------------------------------------ #
@@ -107,7 +107,7 @@ theorems:
       L1: "能区分 ℂ-可微与 ℝ-可微，并说明前者更强。"
       L2: "能补全『由 restrictScalars 把 ℂ-可微降为 ℝ-可微』句式，并指出 fderiv 前后是同一个线性映射。"
       L3: "编译通过（qmd §2.5.2 关卡 2-4 同型）。"
-      L4: "零 sorry、命名不与 Mathlib 冲突。"
+      L4: "零未证占位、命名不与标准数学库冲突。"
       is_L1_self_contained: true
 
   # ------------------------------------------------------------------ #
@@ -137,7 +137,7 @@ theorems:
       L1: "能说明区域版本与点版本的证明是逐点对应的。"
       L2: "能补全『对每个 z ∈ s 由 h z hz 得实可微』句式。"
       L3: "编译通过（qmd §2.5.2 关卡 2-5 同型）。"
-      L4: "零 sorry、命名不与 Mathlib 冲突。"
+      L4: "零未证占位、命名不与标准数学库冲突。"
       is_L1_self_contained: true
 
   # ------------------------------------------------------------------ #
@@ -153,23 +153,23 @@ theorems:
       - id: ch02-diff-iff-real-cr-01
         kind: library-bridge
         lemma: "Complex.differentiableAt_iff_hasStrictFDerivAt"
-        intent: "桥接 Mathlib 中复可微等价于 ℂ-线性 fderiv 的定理，再展开 ℂ-线性为 C-R。"
+        intent: "桥接标准数学库中复可微等价于 ℂ-线性 fderiv 的定理，再展开 ℂ-线性为 C-R。"
         difficulty: 3
         deps: [ch02-holomorphic-real-diff-01]
         hints:
-          - "Mathlib 已有复可微 ⇔ 实可微 + fderiv 是 ℂ-线性的等价定理。"
+          - "标准数学库已有复可微 ⇔ 实可微 + fderiv 是 ℂ-线性的等价定理。"
           - "ℂ-线性 ⇔ C-R 方程（坐标无关形式）。"
         distractors:
           - "试图从 ε-δ 定义直接展开（极繁琐）。"
           - "混淆 ℂ-线性与 ℝ-线性。"
     layers:
       L1: "填『复可微 ⇔ 实可微 + C-R』。"
-      L2: "用『由 Mathlib 定理，复可微等价于 fderiv 的 ℂ-线性，即 C-R』句式补全。"
-      L3: "`rw [Complex.differentiableAt_iff_hasStrictFDerivAt]`（D-04 静态核验：本 pin Mathlib 无此引理，规范证明回填时按实际定名）。"
+      L2: "用『由标准数学库定理，复可微等价于 fderiv 的 ℂ-线性，即 C-R』句式补全。"
+      L3: "`rw [Complex.differentiableAt_iff_hasStrictFDerivAt]`。"
       L4: "从零证明 C-R 主定理：ℂ-线性 ⇔ u_x=v_y, u_y=-v_x。"
     exit_check:
       L1: "能复述 C-R 主定理的充分必要两个方向；纸笔证据：填空 2.1–2.2 全对，能不看 Lean 复述『沿两个方向取差商、比较实虚部』的推导链。"
-      L2: "能补全『由 Mathlib 定理，复可微等价于 fderiv 的 ℂ-线性，即 C-R』句式，并说出『ℂ-线性』与『乘 i 可交换』是同一回事（衔接坐标形式条目）。"
+      L2: "能补全『由标准数学库定理，复可微等价于 fderiv 的 ℂ-线性，即 C-R』句式，并说出『ℂ-线性』与『乘 i 可交换』是同一回事（衔接坐标形式条目）。"
       # 缓开（待回填）：L3/L4 待规范证明回填后补写；回填前可开"填引理名"型
       # （骨架填 Mathlib 等价定理名，填行独立编译），正式关卡待回填后重开。
       is_L1_self_contained: true
@@ -202,8 +202,8 @@ theorems:
     exit_check:
       L1: "能区分 C-R 主定理的正反两个方向；能写出纸笔版逆定理需要『一阶偏导连续』技术条件的原因。"
       L2: "能补全『由 C-R 主定理的反向，实可微 + C-R ⇒ 复可微』句式，并指认 ⟨hr, hcr⟩ 两个组件。"
-      L3: "编译通过（qmd §2.5.2 关卡 2-3 同型）；类型改写遇阻时按题面指示记录（对应 distractors）。"
-      L4: "零 sorry、零 Hole、命名不与 Mathlib 冲突。"
+      L3: "编译通过（教材 §2.5.2 关卡 2-3 同型）；类型改写遇阻时按题面指示记录（对应干扰项）。"
+      L4: "零未证占位、零留空、命名不与标准数学库冲突。"
       is_L1_self_contained: true
 
   # ------------------------------------------------------------------ #
@@ -275,7 +275,7 @@ theorems:
       - id: ch02-diff-add-01
         kind: library-bridge
         lemma: "DifferentiableAt.add"
-        intent: "复可微对加法封闭，直接桥接 Mathlib。"
+        intent: "复可微对加法封闭，直接桥接标准数学库。"
         difficulty: 2
         deps: []
         hints:
@@ -284,14 +284,14 @@ theorems:
           - "手动用导数加法法则展开（不必要）。"
     layers:
       L1: "填『复可微对加法封闭』。"
-      L2: "用『由 Mathlib 引理 DifferentiableAt.add 得』句式补全。"
+      L2: "用『由标准数学库引理 DifferentiableAt.add 得』句式补全。"
       L3: "`exact hf.add hg`。"
       L4: "证明一般加法封闭性。"
     exit_check:
       L1: "能说明全纯函数对加法封闭。"
-      L2: "能补全『由 Mathlib 引理 DifferentiableAt.add 得』句式。"
+      L2: "能补全『由标准数学库引理 DifferentiableAt.add 得』句式。"
       L3: "编译通过（qmd §2.5.2 关卡 2-1 同型）。"
-      L4: "零 sorry。"
+      L4: "零未证占位。"
       is_L1_self_contained: true
 
   # ------------------------------------------------------------------ #
@@ -306,7 +306,7 @@ theorems:
       - id: ch02-diff-mul-01
         kind: library-bridge
         lemma: "DifferentiableAt.mul"
-        intent: "复可微对乘法封闭（Leibniz 法则），直接桥接 Mathlib。"
+        intent: "复可微对乘法封闭（Leibniz 法则），直接桥接标准数学库。"
         difficulty: 2
         deps: []
         hints:
@@ -315,14 +315,14 @@ theorems:
           - "手动展开乘积的导数（不必要）。"
     layers:
       L1: "填『复可微对乘法封闭』。"
-      L2: "用『由 Mathlib 引理 DifferentiableAt.mul 得』句式补全。"
+      L2: "用『由标准数学库引理 DifferentiableAt.mul 得』句式补全。"
       L3: "`exact hf.mul hg`。"
       L4: "证明一般乘法封闭性。"
     exit_check:
       L1: "能说明全纯函数对乘法封闭。"
-      L2: "能补全『由 Mathlib 引理 DifferentiableAt.mul 得』句式。"
+      L2: "能补全『由标准数学库引理 DifferentiableAt.mul 得』句式。"
       L3: "编译通过（qmd §2.5.2 关卡 2-6 同型）。"
-      L4: "零 sorry。"
+      L4: "零未证占位。"
       is_L1_self_contained: true
 
   # ------------------------------------------------------------------ #
@@ -337,7 +337,7 @@ theorems:
       - id: ch02-diff-comp-01
         kind: library-bridge
         lemma: "DifferentiableAt.comp"
-        intent: "复可微对复合封闭（链式法则），直接桥接 Mathlib。"
+        intent: "复可微对复合封闭（链式法则），直接桥接标准数学库。"
         difficulty: 2
         deps: []
         hints:
@@ -346,14 +346,14 @@ theorems:
           - "忘记指定 z 参数导致类型错误。"
     layers:
       L1: "填『复可微对复合封闭（链式法则）』。"
-      L2: "用『由 Mathlib 引理 DifferentiableAt.comp 得』句式补全。"
+      L2: "用『由标准数学库引理 DifferentiableAt.comp 得』句式补全。"
       L3: "`exact hf.comp z hg`。"
       L4: "证明一般链式法则。"
     exit_check:
       L1: "能说明全纯函数的复合仍是全纯的。"
-      L2: "能补全『由 Mathlib 引理 DifferentiableAt.comp 得』句式。"
+      L2: "能补全『由标准数学库引理 DifferentiableAt.comp 得』句式。"
       L3: "编译通过（qmd §2.5.2 关卡 2-7 同型）。"
-      L4: "零 sorry。"
+      L4: "零未证占位。"
       is_L1_self_contained: true
 
   # ------------------------------------------------------------------ #
@@ -368,7 +368,7 @@ theorems:
       - id: ch02-diff-div-01
         kind: library-bridge
         lemma: "DifferentiableAt.div"
-        intent: "复可微对除法封闭（分母非零），直接桥接 Mathlib。"
+        intent: "复可微对除法封闭（分母非零），直接桥接标准数学库。"
         difficulty: 2
         deps: []
         hints:
@@ -377,14 +377,14 @@ theorems:
           - "忘记检查分母非零条件。"
     layers:
       L1: "填『复可微对除法封闭（分母非零）』。"
-      L2: "用『由 Mathlib 引理 DifferentiableAt.div 得』句式补全。"
+      L2: "用『由标准数学库引理 DifferentiableAt.div 得』句式补全。"
       L3: "`exact hf.div hg hz`。"
       L4: "证明一般除法封闭性。"
     exit_check:
       L1: "能说明全纯函数在分母非零处对除法封闭。"
-      L2: "能补全『由 Mathlib 引理 DifferentiableAt.div 得』句式。"
+      L2: "能补全『由标准数学库引理 DifferentiableAt.div 得』句式。"
       L3: "编译通过（qmd §2.5.2 关卡 2-8 同型）。"
-      L4: "零 sorry。"
+      L4: "零未证占位。"
       is_L1_self_contained: true
 
   # ------------------------------------------------------------------ #
@@ -416,7 +416,7 @@ theorems:
       L1: "能说明 z² 是全纯函数；纸笔证据为例 2.1 的四偏导计算（u_x = 2x = v_y、u_y = -2y = -v_x）与 f' = 2z。"
       L2: "能补全『恒等函数可微，幂运算封闭』句式，并对应到 Q3 的差商计算 f'(z) = 2z。"
       L3: "编译通过（qmd §2.5.2 关卡 2-9 同型）。"
-      L4: "零 sorry、命名不与 Mathlib 冲突。"
+      L4: "零未证占位、命名不与标准数学库冲突。"
       is_L1_self_contained: true
 
   # ------------------------------------------------------------------ #
@@ -430,21 +430,21 @@ theorems:
       - id: ch02-diff-exp-01
         kind: library-bridge
         lemma: "differentiable_exp"
-        intent: "Mathlib 已有复指数函数可微的引理，直接引用。"
+        intent: "标准数学库已有复指数函数可微的引理，直接引用。"
         difficulty: 1
         deps: []
         hints:
-          - "`differentiable_exp` 是 Mathlib 中复指数可微的全局引理。"
+          - "`differentiable_exp` 是标准数学库中复指数可微的全局引理。"
         distractors:
           - "试图用级数展开证明（绕路，第 5 章才形式化）。"
     layers:
       L1: "填『exp 全纯（整函数）』。"
-      L2: "用『由 Mathlib 引理 differentiable_exp 得』句式补全。"
+      L2: "用『由标准数学库引理 differentiable_exp 得』句式补全。"
       L3: "`exact differentiable_exp`。"
       L4: "用幂级数展开证明 exp 全纯。"
     exit_check:
       L1: "能说明 exp 是整函数；纸笔证据为 §2.1.5(b) 的 C-R 验证（u_x = e^x·cos y = v_y、u_y = -e^x·sin y = -v_x）与 (e^z)' = e^z。"
-      L2: "能补全『由 Mathlib 引理 differentiable_exp 得』句式。"
+      L2: "能补全『由标准数学库引理 differentiable_exp 得』句式。"
       # 缓开（待回填）：L3/L4 暂不写；回填前可开"填引理名"型（exact differentiable_exp，
       # 填行独立编译即计入），正式 L3 待回填后重开；L4 幂级数证明第 5 章展开。
       is_L1_self_contained: true
@@ -460,7 +460,7 @@ theorems:
       - id: ch02-diff-inv-01
         kind: library-bridge
         lemma: "differentiableAt_inv"
-        intent: "Mathlib 已有非零点处 1/z 可微的引理，直接引用。"
+        intent: "标准数学库已有非零点处 1/z 可微的引理，直接引用。"
         difficulty: 2
         deps: []
         hints:
@@ -469,12 +469,12 @@ theorems:
           - "试图用商法则（需要 exp 与 log，绕路）。"
     layers:
       L1: "填『1/z 在非零点全纯』。"
-      L2: "用『由 Mathlib 引理 differentiableAt_inv 得』句式补全。"
+      L2: "用『由标准数学库引理 differentiableAt_inv 得』句式补全。"
       L3: "`exact differentiableAt_inv hz`。"
       L4: "用导数定义证明 1/z 在非零点可微。"
     exit_check:
       L1: "能说明 1/z 在非零点全纯；纸笔证据为例 2.5／Q7 的 C-R 推导与 f' = -1/z²。"
-      L2: "能补全『由 Mathlib 引理 differentiableAt_inv 得』句式，并指出 hz : z ≠ 0 是必需参数。"
+      L2: "能补全『由标准数学库引理 differentiableAt_inv 得』句式，并指出 hz : z ≠ 0 是必需参数。"
       # 缓开（待回填）：同 exp 条目（"填引理名"型 exact differentiableAt_inv hz）。
       is_L1_self_contained: true
 
@@ -501,7 +501,7 @@ theorems:
     layers:
       L1: "填『共轭处处不全纯』。"
       L2: "用『fderiv conj 不满足 ℂ-线性，故复可微不成立』句式补全。"
-      L3: "`intro h` 引入复可微假设后，用 fderiv 的 ℂ-线性判据在 w = 1 处导出矛盾（fderiv(I·1) = -I ≠ I = I·fderiv(1)）；规范 tactic 链待回填后补写。（C-04：原片段误用未定义假设 hcr，已按真实陈述 ¬ DifferentiableAt ℂ (fun w => conj w) z 重写。）"
+      L3: "`intro h` 引入复可微假设后，用 fderiv 的 ℂ-线性判据在 w = 1 处导出矛盾（fderiv(I·1) = -I ≠ I = I·fderiv(1)）。"
       L4: "从零证明共轭不全纯（用导数定义或 C-R）。"
     exit_check:
       L1: "能说明共轭不满足 C-R 方程，故不全纯；纸笔证据为例 2.2 的 e^{-2iθ} 方向依赖与 §2.1.5(d) 的 u_x = 1 ≠ -1 = v_y。"

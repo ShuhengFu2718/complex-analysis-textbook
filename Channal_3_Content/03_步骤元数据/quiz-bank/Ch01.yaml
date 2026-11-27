@@ -13,7 +13,7 @@ steps:
         ⟦HOLE:1⟧
     holes:
       - key: "1"
-        prompt: 由 Mathlib 现成引理直接闭合该模平方等式（exact 引理全名带参）
+        prompt: 由标准数学库现成引理直接闭合该模平方等式（exact 引理全名带参）
         match: exact
         answer: "exact Complex.normSq_mul z w"
     reference:
@@ -21,7 +21,7 @@ steps:
         example (z w : ℂ) : Complex.normSq (z * w) = Complex.normSq z * Complex.normSq w := by
           exact Complex.normSq_mul z w
       walkthrough:
-        - "目标是 |zw|² = |z|²|w|²，Mathlib 已封装为 Complex.normSq_mul。"
+        - "目标是 |zw|² = |z|²|w|²，标准数学库已封装为 Complex.normSq_mul。"
         - "用 exact 直接引用该引理（带参 z w），无需拆实虚部。"
         - "代数根源：由共轭对乘法分配，(zw)(conj zw) = (z z̄)(w w̄)。"
     blanks:
@@ -317,7 +317,7 @@ steps:
         ⟦HOLE:1⟧
     holes:
       - key: "1"
-        prompt: 引用 Mathlib 一般范数三角不等式闭合（exact 引理全名带参）
+        prompt: 引用标准数学库一般范数三角不等式闭合（exact 引理全名带参）
         match: exact
         answer: "exact norm_add_le z w"
     reference:
@@ -350,7 +350,7 @@ steps:
         ⟦HOLE:1⟧
     holes:
       - key: "1"
-        prompt: 引用 Mathlib 逆三角不等式闭合（exact 引理全名带参）
+        prompt: 引用标准数学库逆三角不等式闭合（exact 引理全名带参）
         match: exact
         answer: "exact abs_norm_sub_norm_le z w"
     reference:

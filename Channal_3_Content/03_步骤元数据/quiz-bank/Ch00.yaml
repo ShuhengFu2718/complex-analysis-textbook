@@ -318,7 +318,7 @@ steps:
         ⟦HOLE:1⟧
     holes:
       - key: "1"
-        prompt: 引用 Mathlib 现成非负引理（精确匹配，需带参数）
+        prompt: 引用标准数学库现成非负引理（精确匹配，需带参数）
         answer: "exact Complex.normSq_nonneg z"
         match: exact
     reference:
@@ -326,7 +326,7 @@ steps:
         example (z : ℂ) : 0 ≤ Complex.normSq z := Complex.normSq_nonneg z
       walkthrough:
         - "normSq z = z.re² + z.im²，是两个实数的平方和。"
-        - "Mathlib 已提供 Complex.normSq_nonneg z : 0 ≤ normSq z。"
+        - "标准数学库已提供 Complex.normSq_nonneg z : 0 ≤ normSq z。"
         - "直接 exact Complex.normSq_nonneg z 复用即可。"
     blanks:
       - layer: L1

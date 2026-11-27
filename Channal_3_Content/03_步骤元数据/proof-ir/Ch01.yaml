@@ -76,7 +76,7 @@ theorems:
     layers:
       L1: "直接填 |z|²。"
       L2: "用『z z̄ = |z|²，故 z⁻¹ = z̄/|z|²』句式补全。"
-      L3: "填空 `z * conj z = (↑(normSq z) : ℂ)`（见关卡 ch01-mul-conj-01）。"
+      L3: "填空 `z * conj z = (↑(normSq z) : ℂ)`。"
       L4: "自行陈述并证明 `Complex.normSq_eq_zero`。"
     exit_check:
       is_L1_self_contained: true
@@ -139,7 +139,7 @@ theorems:
     layers:
       L1: "填 overline{zw} = z̄w̄（由共轭对乘法分配、定理 1.2；即填空 1.3 的空位）。"
       L2: "用『模平方分解』句式补全乘法性证明。"
-      L3: "填 `ext <;> simp [...] <;> ring`（关卡 ch01-mul-conj-01）。"
+      L3: "填 `ext <;> simp [...] <;> ring`。"
       L4: "陈述并证明 `Complex.normSq_mul`。"
     exit_check:
       is_L1_self_contained: true
@@ -184,8 +184,8 @@ theorems:
     exit_check:
       is_L1_self_contained: true
       L1: "学习者能独立写出共轭乘法分配的两行实虚部验证。"
-      L2: "学习者按『展开实虚部比较』分实部段、虚部段两段补全且全对，并能说出每个空对应 ch01-conj-mul-01 / ch01-conj-mul-02。"
-      L3: "学习者完成依正文示范代码抽行改 `ComplexToolkit.Hole` 的挖空版并编译通过。"
+      L2: "学习者按『展开实虚部比较』分实部段、虚部段两段补全且全对，并能说出每个空与两个证明步骤的对应关系。"
+      L3: "学习者完成依正文示范代码抽行改本课程证明库占位引理的挖空版并编译通过。"
       L4: "学习者由 conj_mul 推出 |zw| = |z||w|。"
 
   # ------------------------------------------------------------------ #
@@ -260,7 +260,7 @@ theorems:
       is_L1_self_contained: true
       L1: "学习者完成步骤排序且与 steps 拓扑序（-01 → -02）一致；能独立写出 |z+w|² 的完整展开并指出需估计的交叉项。"
       L2: "学习者能用『展开—估计—开方』三段句式补全证明，并说出等号 ⇔ z、w 同向。"
-      L3: "学习者完成一行引用关 `exact norm_add_le z w` 并编译通过，且能说明『引用 Mathlib 一般引理』与『自证』的分工。"
+      L3: "学习者完成一行引用关 `exact norm_add_le z w` 并编译通过，且能说明『引用标准数学库一般引理』与『自证』的分工。"
       L4: "学习者独立自证三角不等式并刻画等号条件。"
 
   # ------------------------------------------------------------------ #
@@ -318,7 +318,7 @@ theorems:
     layers:
       L1: "填『无界（不含于任何有界圆盘）』。"
       L2: "用『闭 + 有界 = 紧；反例不有界』句式补全。"
-      L3: "`exact isCompact_closedBall c r`。已核验（静态）：`isCompact_closedBall`（`ProperSpace` 类字段，经 `export ProperSpace (isCompact_closedBall)` 出根命名空间，`Mathlib/Topology/MetricSpace/ProperSpace.lean`；ℂ 为 ProperSpace，签名 `IsCompact (Metric.closedBall x r)`）。"
+      L3: "`exact isCompact_closedBall c r`。"
       L4: "陈述并证明『紧集闭且有界』的另一方向。"
     exit_check:
       is_L1_self_contained: true
@@ -348,7 +348,7 @@ theorems:
     layers:
       L1: "填 1。"
       L2: "用『实虚部—模平方—三角恒等式』句式补全。"
-      L3: "`rw [Complex.exp_ofReal_mul_I]`。已核验（静态）：`Complex.exp_ofReal_mul_I`（Mathlib `Analysis/Complex/Trigonometric.lean`，namespace `Complex`，签名 `exp (x * I) = Real.cos x + Real.sin x * I`）。"
+      L3: "`rw [Complex.exp_ofReal_mul_I]`。"
       L4: "由欧拉公式推 de Moivre 与倍角公式。"
     exit_check:
       is_L1_self_contained: true
@@ -398,7 +398,7 @@ theorems:
       - id: ch01-normSq-mul-01
         kind: computation
         lemma: "Complex.normSq_mul"
-        intent: "直接引用 Mathlib 的模平方乘法性。"
+        intent: "直接引用标准数学库的模平方乘法性。"
         difficulty: 1
         deps: []
         hints:

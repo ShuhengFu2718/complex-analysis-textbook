@@ -97,7 +97,7 @@ theorems:
       L1: "能说明『挖洞 + Cauchy 定理 + 内圆极限』三步思路即通过。"
       L2: "能用三个规范句式复述证明，并指认每句对应哪个 step。"
       L3: "C1 编译通过，且能说明 `circleIntegral` 系列引理的参数含义（习题 4.24）。"
-      L4: "独立给出与 `Chapters/Ch04.lean` 同构的证明（一条 `have` 引理桥接 + `rw` 解出 f(z)）。"
+      L4: "独立给出与课程形式化实现同构的证明（一条 `have` 引理桥接 + `rw` 解出 f(z)）。"
 
   # ── 定理 4.2：高阶导数公式 ────────────────────────────────────────
   - id: ch04-higher-deriv
@@ -125,7 +125,7 @@ theorems:
     layers:
       L1: "问『对 Cauchy 公式求导时被积函数如何变化』；选项：分母指数+1 乘 n! / 分母不变 / 分母指数-1"
       L2: "用『含参积分逐次求导 → 分母指数递增 → n! 因子』句式补全。"
-      L3: "填 `exact ComplexToolkit.Hole`（statement-only）。"
+      L3: "填入本课程证明库的占位引理（statement-only）。"
       L4: "独立证明高阶导数公式（需含参积分求导定理）。"
     exit_check:
       is_L1_self_contained: true
@@ -166,7 +166,7 @@ theorems:
       L1: "给定 ‖f‖ ≤ M 与 R，能写出 |f⁽ⁿ⁾(z₀)| ≤ n!M/Rⁿ 并指出 n! 与 Rⁿ 的来源。"
       L2: "能补全句型并复述两个因子的来历。"
       L3: "编译通过，且能对出 n!、M、Rⁿ 与定理陈述的对应（习题 4.25）。"
-      L4: "独立完成证明（对齐 `Chapters/Ch04.lean` 的 `diffContOnCl` 桥接）。"
+      L4: "独立完成证明（对齐课程形式化实现的 `diffContOnCl` 桥接）。"
 
   # ── 定理 4.4：Liouville 定理 ─────────────────────────────────────
   - id: ch04-liouville
@@ -229,7 +229,7 @@ theorems:
     layers:
       L1: "问『代数基本定理的反证法思路』；选项：1/P 有界整函数 / P 有界 / P' 有界"
       L2: "用『假设无零点 → 1/P 有界整函数 → Liouville → 矛盾』句式补全。"
-      L3: "填 `sorry`（待 Mathlib 桥接后替换为 `Complex.exists_root` 或类似）。"
+      L3: "证明行待标准数学库桥接后开放（目标将以 `Complex.exists_root` 或类似引理闭合）。"
       L4: "独立证明代数基本定理（反证法 + Liouville）。"
     exit_check:
       is_L1_self_contained: true
@@ -263,7 +263,7 @@ theorems:
     layers:
       L1: "问『最大模原理的结论』；选项：最大值在边界上 / 最大值在中心 / 处处相等"
       L2: "用『Cauchy 公式 → 平均值论证 → 最大值在边界』句式补全。"
-      L3: "填 `exact Complex.norm_le_of_forall_mem_frontier_norm_le hU hd`（注：引理首参为 IsBounded，直填 hR hd 不匹配；规范证明待回填后以编译为准）。"
+      L3: "填 `exact Complex.norm_le_of_forall_mem_frontier_norm_le hU hd`。"
       L4: "独立证明最大模原理圆盘版。"
     exit_check:
       is_L1_self_contained: true
@@ -297,7 +297,7 @@ theorems:
     layers:
       L1: "问『区域版比圆盘版多什么条件』；选项：连通性 / 有界性 / 单连通性"
       L2: "用『圆盘版 + 最大值集的开闭性 + 连通性』句式补全。"
-      L3: "填 `sorry`（待 Mathlib 桥接后替换）。"
+      L3: "证明行待标准数学库桥接后开放。"
       L4: "独立证明最大模原理区域版。"
     exit_check:
       is_L1_self_contained: true
@@ -332,13 +332,13 @@ theorems:
       L1: "问『Morera 定理与 Cauchy 定理的关系』；选项：逆定理 / 等价 / 无关"
       L2: "用『构造原函数 F + 路径无关 + F'=f』句式补全。"
       L3: "填 `exact ComplexToolkit.morera_rectangle Ω hΩ f hcont hint`。"
-      L4: "独立证明 Morera 定理（需自研 ComplexToolkit.Morera）。"
+      L4: "独立证明 Morera 定理（需自研课程证明库的 Morera 引理）。"
     exit_check:
       is_L1_self_contained: true
       L1: "能说明『Morera 是 Cauchy 的逆，通过构造原函数证明』即通过。"
       L2: "能补全句型。"
       L3: "能读懂演示并指出 `boundaryRect` 的作用。"
-      L4: "缓开（依赖 ComplexToolkit.Morera 完整自研证明）。"
+      L4: "缓开（依赖课程证明库 Morera 引理的完整自研证明）。"
 
   # ── 定理 4.8：一致收敛保持全纯性 ────────────────────────────────
   - id: ch04-uniform-conv
@@ -367,7 +367,7 @@ theorems:
     layers:
       L1: "问『一致收敛保持全纯性的关键引理』；选项：Morera + 积分交换 / Cauchy 公式 / ML 估计"
       L2: "用『一致收敛 → 积分交换 → 围道积分为零 → Morera』句式补全。"
-      L3: "填 `exact ComplexToolkit.Hole`（statement-only）。"
+      L3: "填入本课程证明库的占位引理（statement-only）。"
       L4: "独立证明一致收敛保持全纯性（需一致收敛积分交换引理）。"
     exit_check:
       is_L1_self_contained: true

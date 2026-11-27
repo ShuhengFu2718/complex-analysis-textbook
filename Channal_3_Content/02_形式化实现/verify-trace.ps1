@@ -1,4 +1,4 @@
-# verify-trace.ps1 - Channel 3 / Channel 4 five-dimension bridge check (v2, 2026-10-07)
+﻿# verify-trace.ps1 - Channel 3 / Channel 4 five-dimension bridge check (v2, 2026-10-07)
 #
 # Dimensions:
 #   (1) Naming   : every step id referenced by qmd / lean / teaching-design / chapter-plan must be registered in proof-ir

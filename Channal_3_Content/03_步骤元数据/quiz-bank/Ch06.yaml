@@ -67,7 +67,7 @@ steps:
         inv_mul_cancel₀ h
     walkthrough:
     - 目标：(2πi)⁻¹ · (2πi) = 1。
-    - 在可除环（域 ℂ）中，非零元 a 满足 a⁻¹ · a = 1，对应 Mathlib 引理 inv_mul_cancel₀，其唯一前提正是 a ≠ 0。
+    - 在可除环（域 ℂ）中，非零元 a 满足 a⁻¹ · a = 1，对应标准数学库引理 inv_mul_cancel₀，其唯一前提正是 a ≠ 0。
     - '把上一步证得的 h : 2πi ≠ 0 作为参数传入 inv_mul_cancel₀ h，即得结论；这正是后续『约去 2πi』推理的依据。'
   blanks:
   - layer: L1
@@ -109,7 +109,7 @@ steps:
     - m 阶极点留数公式在 m=1 时应退化为简单极点公式 Res = g(z₀)，本步做这个边界一致性检查。
     - '代入 m=1：m-1 = 0，左端成为 iteratedDeriv 0 g z₀ / (Nat.factorial 0 : ℂ)。'
     - iteratedDeriv 0 g z₀ = g z₀（0 阶导即函数自身），Nat.factorial 0 = 1，故 g z₀ / 1 = g z₀；simp 一步同时完成这三处化简。
-    - 一般 m≥1 公式已由 ComplexToolkit.residue_pole_order 证明；本微题仅考 m=1 化简。
+    - 一般 m≥1 公式已由本课程证明库的 residue_pole_order 引理证明；本微题仅考 m=1 化简。
   blanks:
   - layer: L1
     slotKey: l1
@@ -141,7 +141,7 @@ steps:
       ⟦HOLE:1⟧
   holes:
   - key: '1'
-    prompt: 指出正向矩形与严格内部有限集合两个必要条件。填调用正式 SSOT 定理的一行 tactic。
+    prompt: 指出正向矩形与严格内部有限集合两个必要条件。填调用课程统一声明正式定理的一行 tactic。
     match: exact
     answer: exact ComplexToolkit.rectangle_residue_theorem f z w S hz hw hf hS
   reference:
@@ -187,7 +187,7 @@ steps:
       ⟦HOLE:1⟧
   holes:
   - key: '1'
-    prompt: 将实际 logDeriv 与有符号阶数求和配对，删除自由导数。填调用正式 SSOT 定理的一行 tactic。
+    prompt: 将实际 logDeriv 与有符号阶数求和配对，删除自由导数。填调用课程统一声明正式定理的一行 tactic。
     match: exact
     answer: exact ComplexToolkit.argument_principle f z w hz hw hf hb
   reference:
@@ -233,7 +233,7 @@ steps:
       ⟦HOLE:1⟧
   holes:
   - key: '1'
-    prompt: 核对开邻域全纯，严格不等式只在真实边界。填调用正式 SSOT 定理的一行 tactic。
+    prompt: 核对开邻域全纯，严格不等式只在真实边界。填调用课程统一声明正式定理的一行 tactic。
     match: exact
     answer: exact ComplexToolkit.rouche f g z w V hV hz hw hKV hf hg hsmall
   reference:
@@ -276,7 +276,7 @@ steps:
       ⟦HOLE:1⟧
   holes:
   - key: '1'
-    prompt: 使用原有限非复可微点覆盖，不增加无穷远亚纯假设。填调用正式 SSOT 定理的一行 tactic。
+    prompt: 使用原有限非复可微点覆盖，不增加无穷远亚纯假设。填调用课程统一声明正式定理的一行 tactic。
     match: exact
     answer: exact ComplexToolkit.sum_residues_add_infinity f S hf hS
   reference:

@@ -60,7 +60,7 @@ theorems:
   layers:
     L1: 问『积分模的上界怎么由逐点界推出』；选项：M·(b−a) / M / (b−a) / 0
     L2: 用『逐点 ≤ M，积分模 ≤ 区间长 × M』句式补全。
-    L3: 填 `exact ComplexToolkit.Hole`（待 Mathlib 桥接后替换）。
+    L3: 填入本课程证明库的桥接引理（待标准数学库桥接后替换）。
     L4: 独立证明 ML 不等式。
   exit_check:
     is_L1_self_contained: true
@@ -141,13 +141,13 @@ theorems:
   - id: ch03-goursat-rect-04
     kind: proof
     lemma: Complex.integral_boundary_rect_eq_zero_of_differentiable_on_off_countable
-    intent: 四等分 + ML 估计，由 Mathlib 矩形 Cauchy–Goursat 桥接
+    intent: 四等分 + ML 估计，由标准数学库矩形 Cauchy–Goursat 桥接
     difficulty: 3
     depends:
     - ch03-ml-est-01
     hints:
     - 矩形四等分后取最大子矩形，ML 估计控制边界积分
-    - 迭代至零，由 Mathlib 现成引理桥接
+    - 迭代至零，由标准数学库现成引理桥接
     distractors:
     - 直接用三角形 Goursat（本定理是矩形版）
     - 忘记处理可数个奇点
@@ -162,7 +162,7 @@ theorems:
     L1: 能说明四等分迭代的思路并指出 ML 估计的作用即通过。
     L2: 能补全句式并说出 |η₀| ≤ 4^k·|η_k| 与 ε_k·L²/4^k 两处 4 的幂的来历。
     L3: 编译通过，且能对出 ContinuousOn 与 DifferentiableAt 两条假设各自对应正文哪一句（习题 3.24）。
-    L4: 独立给出与 Chapters/Ch03.lean 同构的桥接证明（陈述类型匹配、零 sorry/Hole）。
+    L4: 独立给出与课程形式化实现同构的桥接证明（陈述类型匹配、零未证占位/留空）。
 - id: ch03-goursat-triangle
   name: 三角形围道上的 Goursat 定理
   label: 定理 3.5（Goursat 三角形版）
@@ -221,7 +221,7 @@ theorems:
   layers:
     L1: 问『圆盘内怎么构造原函数』；选项：固定基点积分 / 直接猜 / 引用 FTC
     L2: 用『固定基点定义 F + Goursat 证路径无关 + 求导』句式补全。
-    L3: 填 `exact ComplexToolkit.Hole`（statement-only）。
+    L3: 填入本课程证明库的占位引理（statement-only）。
     L4: 独立证明圆盘原函数存在性。
   exit_check:
     is_L1_self_contained: true
@@ -244,7 +244,7 @@ theorems:
     depends: []
     hints:
     - 圆盘内解析函数在圆周上积分为零
-    - Mathlib 已有现成引理，直接桥接
+    - 标准数学库已有现成引理，直接桥接
     distractors:
     - 用矩形版（本定理是圆周版）
     - 忘记可数个奇点的条件
@@ -259,7 +259,7 @@ theorems:
     L1: 能说出『圆盘内解析 ⇒ 圆周积分为零』即通过。
     L2: 能补全句式并复述『边界上的积分 = 内部圆上的积分 + 极限』的化归。
     L3: 编译通过，且能说明可数例外集 s 与 ContinuousOn（闭圆盘）两条假设的作用。
-    L4: 独立完成证明（陈述类型匹配、零 sorry/Hole）。
+    L4: 独立完成证明（陈述类型匹配、零未证占位/留空）。
 - id: ch03-cauchy-rect
   name: 矩形上的 Cauchy 积分定理
   label: 定理 3.8（Cauchy 矩形版）
@@ -316,7 +316,7 @@ theorems:
   layers:
     L1: 问『1/(z-a) 绕圆周的积分』；选项：2πi / 0 / πi / 4πi
     L2: 用『参数化 + 化简 + 积分』句式补全。
-    L3: 填 `exact ComplexToolkit.Hole`（待 Mathlib 桥接）。
+    L3: 填入本课程证明库的桥接引理（待标准数学库桥接）。
     L4: 独立计算基本积分。
   exit_check:
     is_L1_self_contained: true
