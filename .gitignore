@@ -57,6 +57,7 @@ Text/
 .codeartsdoer/webui-material/assets/
 .codeartsdoer/specs/lena_formalization_attempt/
 .zcode/
+.mimosa/
 
 # ---- 编辑器与系统文件 ----
 .vscode/
