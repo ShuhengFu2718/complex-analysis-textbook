@@ -25,8 +25,8 @@ export function UnitOutline({ units, currentUnitId, onSelect }) {
       <Collapse in={open}>
         <List dense disablePadding>
           {units.map(u => (
-            <ListItemButton key={u.unitKey} sx={{ pl: 4, minHeight: 44 }}
-              selected={u.unitKey === currentUnitId} onClick={() => onSelect(u.unitKey)}>
+            <ListItemButton key={u.key} sx={{ pl: 4, minHeight: 44 }}
+              selected={u.key === currentUnitId} onClick={() => onSelect(u.key)}>
               <ListItemText primary={<Typography variant="body2">{u.order}. {u.title}</Typography>} />
               {u.hasVisualization && <Chip size="small" variant="outlined" label={COPY.viz.sectionLabel} sx={{ height: 18, fontSize: 11 }} />}
             </ListItemButton>

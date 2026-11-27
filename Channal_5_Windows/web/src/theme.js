@@ -77,7 +77,13 @@ const components = {
   MuiChip: { styleOverrides: { root: { fontWeight: 500 } } },
   MuiCard: { defaultProps: { variant: 'outlined' }, styleOverrides: { root: { borderRadius: RADIUS.l } } },
   MuiOutlinedInput: { styleOverrides: { root: { borderRadius: RADIUS.s } } },
-  MuiDialog: { styleOverrides: { paper: { borderRadius: RADIUS.xl } } }
+  MuiDialog: { styleOverrides: { paper: { borderRadius: RADIUS.xl } } },
+  /* 触控 44px 命中区（design FE-4，验收 A4）：按钮 / 图标按钮 / 页签统一最小命中框。
+     双主题共用本 const（base.components 与 darkTheme 均 spread 此对象），一处生效。
+     刻意紧凑的例外（TaskCard 层签 34px 等）按 design §FE-4 例外登记表在触控 QA 脚本豁免。 */
+  MuiButton: { styleOverrides: { root: { minHeight: 44 } } },
+  MuiIconButton: { styleOverrides: { root: { minWidth: 44, minHeight: 44 } } },
+  MuiTab: { styleOverrides: { root: { minHeight: 44 } } }
 };
 
 /* T10 动效 token（保持不变） */

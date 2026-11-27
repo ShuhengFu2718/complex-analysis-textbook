@@ -16,9 +16,12 @@ export const COPY = {
     unitLabel: '教材内容',
     loadFailed: '教材内容加载失败，请稍后重试',
     empty: '本章教材内容正在整理中',
+    emptyUnit: '本单元正文正在整理中，暂时没有可阅读的内容',
     partialNote: '本单元部分内容暂未就绪，其余内容可正常阅读',
     outlineEmpty: '本章暂无教材单元',
-    readGoal: '阅读目标'
+    readGoal: '阅读目标',
+    parseFailed: '本段内容暂时无法排版，以下保留原始文本',
+    formulaFailed: '部分公式暂时无法显示，已保留原始符号，请对照文字说明理解'
   },
 
   /* ---- 2. 教学可视化 ---- */
@@ -58,8 +61,6 @@ export const COPY = {
     nextSegment: '接下来',
     enterNext: '进入下一阶段',
     notBlocking: '前置阶段未完成不影响继续学习',
-    orderHintTitle: '学习顺序建议',
-    orderHintBody: '先阅读教材内容，再同步完成形式化学习，两者相互印证。',
     logicPrimer: '逻辑入门无需编写代码，阅读后完成练习即可',
     /** 逻辑入门 → Lean 入门的衔接说明（教学语言，不含技术表述） */
     logicToLeanBridge: '至此你已掌握命题与证明的基本观念。接下来，我们将把这些观念交给计算机逐条检验——'
@@ -97,7 +98,9 @@ export const COPY = {
     commonMistakes: '常见错误辨析',
     taskLabel: '学习任务',
     noTasks: '本知识点以阅读与理解为目标，无形式化学习任务',
-    layerUnavailable: '该方式暂不可用'
+    layerUnavailable: '该方式暂不可用',
+    envBanner: '判卷环境未配置——判卷功能暂时不可用，请参阅《环境配置指南》完成配置。',
+    envGuideLink: '环境配置指南'
   },
 
   /* ---- 6. 发行版与数据说明 ---- */

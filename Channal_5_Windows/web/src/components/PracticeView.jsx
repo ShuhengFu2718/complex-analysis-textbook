@@ -111,39 +111,45 @@ export function PracticeView() {
 
           <Divider sx={{ my: 3 }} />
 
-          {/* 证明任务 */}
+          {/* 证明任务（design FE-5：gate-formal=形式化关卡锚点、gate-quiz=理解检查关卡锚点；
+              proof-tasks 锚点供 chapterTaskGates 既有消费方使用，保持不变） */}
           <Box id="proof-tasks">
-            <Typography variant="h6" sx={{ mb: 1 }}>{COPY.chapter.proofTasksLabel}</Typography>
+            <Box id="gate-formal" sx={{ scrollMarginTop: '8px' }}>
+              <Typography variant="h6" sx={{ mb: 1 }}>{COPY.chapter.proofTasksLabel}</Typography>
+            </Box>
 
             <Box sx={{ mb: 2 }}>
               <TeachingModeSwitch value={mode} onChange={setMode} availableLayers={['L1', 'L2', 'L3']} autoOption />
             </Box>
 
-            {tasks.length === 0 ? (
-              <Paper variant="outlined" sx={{ p: 3, textAlign: 'center', color: 'text.secondary', borderRadius: `${RADIUS.l}px` }}>
-                {COPY.chapter.noTasks}
-              </Paper>
-            ) : (
-              <Stack spacing={2}>
-                {tasks.map((t, i) => (
-                  <React.Fragment key={t.taskKey}>
-                    <Stack direction="row" spacing={1} alignItems="center" sx={{ flexWrap: 'wrap', rowGap: 0.5 }}>
-                      <Chip size="small" variant="outlined" label={COPY.chapter.layerNames[t.designatedLayer] || t.designatedLayer} />
-                      <Chip size="small" variant="outlined" color="default"
-                        label={`${COPY.chapter.difficultyLabel} ${t.difficulty}`} />
-                      {t.unitTitle && (
-                        <Button size="small" variant="text" startIcon={<ArrowBackIcon />}
-                          onClick={() => { setFocusUnitKey(t.unitKey); setView('study'); }}>
-                          {COPY.chapter.backToUnit}
-                        </Button>
-                      )}
-                    </Stack>
-                    <TaskCard step={t} index={i + 1} fs={fs} focusLayer={mode === 'auto' ? t.designatedLayer : mode}
-                      locked={lockedMap.get(t.taskKey)} />
-                  </React.Fragment>
-                ))}
-              </Stack>
-            )}
+            {/* 理解检查与形式化判卷同在任务卡作答区（L1/L2 页签与 L3 页签） */}
+            <Box id="gate-quiz" sx={{ scrollMarginTop: '8px' }}>
+              {tasks.length === 0 ? (
+                <Paper variant="outlined" sx={{ p: 3, textAlign: 'center', color: 'text.secondary', borderRadius: `${RADIUS.l}px` }}>
+                  {COPY.chapter.noTasks}
+                </Paper>
+              ) : (
+                <Stack spacing={2}>
+                  {tasks.map((t, i) => (
+                    <React.Fragment key={t.taskKey}>
+                      <Stack direction="row" spacing={1} alignItems="center" sx={{ flexWrap: 'wrap', rowGap: 0.5 }}>
+                        <Chip size="small" variant="outlined" label={COPY.chapter.layerNames[t.designatedLayer] || t.designatedLayer} />
+                        <Chip size="small" variant="outlined" color="default"
+                          label={`${COPY.chapter.difficultyLabel} ${t.difficulty}`} />
+                        {t.unitTitle && (
+                          <Button size="small" variant="text" startIcon={<ArrowBackIcon />}
+                            onClick={() => { setFocusUnitKey(t.unitKey); setView('study'); }}>
+                            {COPY.chapter.backToUnit}
+                          </Button>
+                        )}
+                      </Stack>
+                      <TaskCard step={t} index={i + 1} fs={fs} focusLayer={mode === 'auto' ? t.designatedLayer : mode}
+                        locked={lockedMap.get(t.taskKey)} />
+                    </React.Fragment>
+                  ))}
+                </Stack>
+              )}
+            </Box>
           </Box>
         </>
       )}

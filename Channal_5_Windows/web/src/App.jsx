@@ -1,6 +1,7 @@
 import React, { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import Box from '@mui/material/Box';
 import Alert from '@mui/material/Alert';
+import Button from '@mui/material/Button';
 import CircularProgress from '@mui/material/CircularProgress';
 import Typography from '@mui/material/Typography';
 import Drawer from '@mui/material/Drawer';
@@ -8,6 +9,8 @@ import Snackbar from '@mui/material/Snackbar';
 import CssBaseline from '@mui/material/CssBaseline';
 import { ThemeProvider } from '@mui/material/styles';
 import { CourseProvider, useCourse, useView } from './course-store.jsx';
+import { api } from './api.js';
+import { COPY } from './content/copy.js';
 import { useSizeClass } from './hooks/useSizeClass.js';
 import { TopBar } from './components/TopBar.jsx';
 import { ToolRail } from './components/ToolRail.jsx';
@@ -25,6 +28,37 @@ const HIDDEN_LAYER = {
   position: 'absolute', top: 0, left: 0, right: 0,
   visibility: 'hidden', pointerEvents: 'none'
 };
+
+/* 判卷环境降级指引条（design FE-7，配合 D2 载荷裁剪）：
+   /api/health 的 compiler.mode='legacy' 且降级原因指向环境未配置（含「环境 / LEAN / 依赖」）
+   —— 无 .lake 装机即此态 —— 时，在 TopBar 下方展示中性指引条，链接随包《环境配置指南》。
+   不弹错误、不阻断阅读与逻辑段；health 不可达时不展示（后端不可用另有 Snackbar 呈现）。 */
+function EnvBanner() {
+  const [degraded, setDegraded] = useState(false);
+  React.useEffect(() => {
+    let alive = true;
+    api.health()
+      .then(h => {
+        if (!alive) return;
+        const c = h && h.compiler;
+        /* QA-06-frontend-002：只匹配「环境未配置」专属短语——宽匹配（LEAN/环境）会把
+           「按配置未启用（C5_LEAN_WORKERS=0）」等工作池管理态误判成装机缺环境。 */
+        setDegraded(!!c && c.mode === 'legacy' && /环境未配置|缺少 \.lake|判卷不可用/.test(c.reason || ''));
+      })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, []);
+  if (!degraded) return null;
+  return (
+    <Alert severity="info" sx={{ mx: { xs: 2, md: 3 }, mt: 1, alignItems: 'center' }}>
+      {COPY.tools.envBanner}
+      <Button size="small" variant="outlined" component="a" href="docs/环境配置.md" target="_blank" rel="noreferrer"
+        sx={{ ml: 1.5, flexShrink: 0 }}>
+        {COPY.tools.envGuideLink}
+      </Button>
+    </Alert>
+  );
+}
 
 function Shell() {
   const { error, setError, chapter, learningEntry, flash, setFlash, plan } = useCourse();
@@ -73,6 +107,7 @@ function Shell() {
   return (
     <Box sx={{ height: '100vh', display: 'flex', flexDirection: 'column', bgcolor: 'background.default', overflowX: 'hidden' }}>
       <TopBar compact={compact} onOpenRail={() => setRailOpen(true)} onOpenOutline={() => setOutlineOpen(true)} />
+      <EnvBanner />
       <Box sx={{ flex: 1, display: 'flex', minHeight: 0 }}>
         {!compact && <ToolRail />}
         <Box component="main" ref={scrollRef} onScroll={handleScroll}

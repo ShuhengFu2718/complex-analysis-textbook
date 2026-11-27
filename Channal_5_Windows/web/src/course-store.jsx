@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useMemo, useState, useCallback } from 'react';
 import { api } from './api.js';
 import { COPY } from './content/copy.js';
+import { ALLOW, ALIAS, project, projectList } from './content/purify.js';
 
 const Ctx = createContext(null);
 export const useCourse = () => useContext(Ctx);
@@ -57,7 +58,10 @@ export function CourseProvider({ children }) {
   }, [dark, fontScale, prefsLoaded]);
 
   const refreshOutline = useCallback(() => api.viewOutline().then(o => setOutline(o)).catch(() => setError(COPY.common.unknownError)), []);
-  const refreshPath = useCallback(() => api.learningPath().then(setPath).catch(() => setPath(null)), []);
+  /* 第二道前端防线：学习路径段按视图字段白名单投影后再进入渲染 */
+  const refreshPath = useCallback(() => api.learningPath()
+    .then(p => setPath(p ? { ...p, segments: projectList(p.segments, ALLOW.segment) } : null))
+    .catch(() => setPath(null)), []);
   const refreshLearnerData = useCallback(() => {
     api.viewProgressRead().then(setProgress).catch(() => {});   // v1.5 视图化：taskKey 键，与 completeStep 本地写入/卡片读取一致
     api.viewBookmarks().then(setBookmarks).catch(() => {});
@@ -72,22 +76,34 @@ export function CourseProvider({ children }) {
   const refreshPlan = useCallback((key = null) => {
     const k = key || chapterKey;
     if (!k) return Promise.resolve();
-    return api.viewChapterPlan(k).then(setPlan).catch(() => setPlan(null));
+    /* 第二道前端防线（design FE-6）：章节任务清单按视图字段白名单投影后再进入状态 */
+    return api.viewChapterPlan(k).then(p => setPlan(project(p, ALLOW.plan))).catch(() => setPlan(null));
   }, [chapterKey]);
 
   const openChapter = useCallback((key, entry = null, step = null, targetView = null) => {
     setChapterKey(key);
     if (targetView) setPendingView(targetView);
     api.viewChapter(key).then(c => {
-      setChapter(c);
-      const e = entry && c.entries.find(x => x.entryKey === entry) ? entry : c.entries[0]?.entryKey;
+      /* 第二道前端防线（design FE-6）：章节/条目/任务按视图字段白名单投影后再进入渲染。
+         project 为浅投影，tasks 数组按 task 域二次投影；entryKey/taskKey 是登记在案的
+         不透明键契约载体（purify.js 头部登记表），投影后仍可用于反查与定位。 */
+      const pc = c ? {
+        ...project(c, ALLOW.chapter),
+        entries: projectList(c.entries, ALLOW.entry).map(e => ({ ...e, tasks: projectList(e.tasks, ALLOW.task) }))
+      } : c;
+      setChapter(pc);
+      const e = entry && pc.entries.find(x => x.entryKey === entry) ? entry : pc.entries[0]?.entryKey;
       setEntryId(e);
-      const entry0 = c.entries.find(x => x.entryKey === e);
+      const entry0 = pc.entries.find(x => x.entryKey === e);
       const s = step && entry0?.tasks.find(x => x.taskKey === step) ? step : entry0?.tasks[0]?.taskKey;
       setStepId(s);
     }).catch(() => setError(COPY.common.unknownError));
-    api.unitList(key).then(u => setUnits(prev => ({ ...prev, [key]: u }))).catch(() => {});
-    api.viewChapterPlan(key).then(setPlan).catch(() => setPlan(null));
+    /* 第二道前端防线：单元清单按视图字段白名单投影后再进入渲染 */
+    api.unitList(key).then(u => setUnits(prev => ({
+      ...prev,
+      [key]: { ...project(u, ALLOW.unitList), units: projectList(u?.units, ALLOW.unit, ALIAS.unit) }
+    }))).catch(() => {});
+    api.viewChapterPlan(key).then(p => setPlan(project(p, ALLOW.plan))).catch(() => setPlan(null));
   }, []);
 
   useEffect(() => {

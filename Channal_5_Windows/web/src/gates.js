@@ -6,15 +6,24 @@
  * 软门禁：关卡仅记过程态，任何情况下不阻断作答。
  */
 
-/** 知识点（entry）关卡清单。tasks 项需含 { taskKey, done?, hasQuiz? }；progress 为 taskKey 键（null 时用 tasks 自带 done）。 */
-export function entryGates({ tasks, progress, gates, scopeKey }) {
+/** 知识点（entry）关卡清单。tasks 项需含 { taskKey, done?, hasQuiz? }；progress 为 taskKey 键（null 时用 tasks 自带 done）。
+ *
+ * 「已读」双作用域口径（与后端 unitRead 对齐）：单元已读 = 单元键 `${scopeKey}::read` 关卡，
+ * 或该单元 entryRefs 指向的知识点键 `${entryKey}::read` 关卡。视图层拿不到内部 entryRefs，
+ * 故第二条路径由调用方二选一传入：
+ *   · entryKeys —— 单元所含知识点的 entryKey 清单（逐键查 gates，供能列出知识点键的场景）；
+ *   · unitRead  —— 调用方预判的单元已读（服务端 unit.read 已并入双口径后下发）。
+ * 二者均缺省时回落单元键单一作用域（既有调用方语义不变）。 */
+export function entryGates({ tasks, progress, gates, scopeKey, entryKeys = null, unitRead = null }) {
   const isDone = t => (progress ? !!progress[t.taskKey]?.done : !!t.done);
+  const readDone = unitRead !== null ? !!unitRead
+    : !!gates[`${scopeKey}::read`] || (Array.isArray(entryKeys) && entryKeys.some(ek => !!gates[`${ek}::read`]));
   const quizTasks = (tasks || []).filter(t => t.hasQuiz);
   const list = [
-    { key: 'read', label: '阅读讲解', done: !!gates[`${scopeKey}::read`], anchor: 'gate-read', confirm: true }
+    { key: 'read', label: '阅读讲解', done: readDone, anchor: 'gate-read', confirm: true }
   ];
   if (quizTasks.length) {
-    list.push({ key: 'quiz', label: '理解检查', done: quizTasks.every(isDone), anchor: 'gate-formal', confirm: false });
+    list.push({ key: 'quiz', label: '理解检查', done: quizTasks.every(isDone), anchor: 'gate-quiz', confirm: false });
   }
   if ((tasks || []).length) {
     list.push({ key: 'formal', label: '形式化关卡', done: tasks.every(isDone), anchor: 'gate-formal', confirm: false });
@@ -23,9 +32,10 @@ export function entryGates({ tasks, progress, gates, scopeKey }) {
   return { gates: list, done: list.filter(g => g.done).length, total: list.length, entryDone: list.every(g => g.done) };
 }
 
-/** 逻辑入门单元关卡清单（unit 项需含 { unitId, unitKey, gradableCount, exerciseDoneCount }）。 */
+/** 逻辑入门单元关卡清单（unit 项需含 { id, key, gradableCount, exerciseDoneCount }；
+ *  id / key 为视图字段名，线格式字段名由 purify 的别名表转换而来）。 */
 export function logicUnitGates({ unit, gates }) {
-  const readDone = !!(unit.unitKey && gates[`${unit.unitKey}::read`]);
+  const readDone = !!(unit.key && gates[`${unit.key}::read`]);
   const exDone = unit.gradableCount > 0 && (unit.exerciseDoneCount || 0) >= unit.gradableCount;
   const list = [
     { key: 'read', label: '阅读讲解', done: readDone, anchor: 'gate-read', confirm: true },

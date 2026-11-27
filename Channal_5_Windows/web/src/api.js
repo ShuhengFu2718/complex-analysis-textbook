@@ -1,5 +1,7 @@
 // 课程数据库 API 封装（对应 Express /api/*）
 // 后端不可用（网络异常 / 5xx）时广播全局事件，由 App 层 Snackbar 可见化，避免「按键无反应」静默黑洞
+// 约束（QA-01-frontend-016）：只保留已接线的入口；v1.2/v1.3 旧版接口（路径/请求体带内部主键
+// stepId / entryId / slotKey）已移除 —— 一旦接线即违反 v1.5「内部标识不下发」契约。
 const notifyBackendDown = () => { try { window.dispatchEvent(new CustomEvent('c5-backend-down')); } catch { /* ignore */ } };
 const F = (...a) => fetch(...a).catch(err => { notifyBackendDown(); throw err; });
 const j = r => (r.ok ? r.json() : r.text().then(t => {
@@ -14,40 +16,21 @@ const post = (path, body) => F(path, { method: 'POST', headers: { 'Content-Type'
 
 export const api = {
   me: () => F('/api/me').then(j),
-  outline: () => F('/api/outline').then(j),
-  chapter: key => F(`/api/chapters/${key}`).then(j),
-  textbook: key => F(`/api/textbook/${key}`).then(j),
-  progress: () => F('/api/progress').then(j),
-  setProgress: (stepId, done) => post('/api/progress', { stepId, done }),
-  notes: (stepId = '') => F(`/api/notes${stepId ? `?stepId=${encodeURIComponent(stepId)}` : ''}`).then(j),
-  addNote: (stepId, text) => post('/api/notes', { stepId, text }),
-  delNote: id => F(`/api/notes/${id}`, { method: 'DELETE' }).then(j),
+  health: () => F('/api/health').then(j),   /* 判卷环境状态（design FE-7 降级横幅消费） */
   discussions: (chapterKey = '') => F(`/api/discussions${chapterKey ? `?chapterKey=${encodeURIComponent(chapterKey)}` : ''}`).then(j),
   addDiscussion: (chapterKey, text) => post('/api/discussions', { chapterKey, text }),
-  bookmarks: () => F('/api/bookmarks').then(j),
-  toggleBookmark: entryId => post('/api/bookmarks', { entryId }),
-  /* v1.2 关卡级判卷 */
-  quiz: stepId => F(`/api/quiz/${encodeURIComponent(stepId)}`).then(j),
-  judge: (stepId, code) => post('/api/judge', { stepId, code }),
-  judgeLevel: (stepId, fills) => post('/api/judge', { stepId, fills }),
-  /* v1.3 实时审查 / 参考解析 / 填空作答 / L2 判定 / 学习模式 */
-  review: (stepId, code) => post('/api/review', { stepId, code }),
-  reveal: stepId => post(`/api/quiz/${encodeURIComponent(stepId)}/reveal`, {}),
-  answers: () => F('/api/answers').then(j),
-  saveAnswer: (stepId, layer, slotKey, text) => post('/api/answers', { stepId, layer, slotKey, text }),
-  l2check: (stepId, text) => post('/api/l2check', { stepId, text }),
+  /* v1.3 学习方式偏好 */
   learnmode: () => F('/api/learnmode').then(j),
   setLearnmode: learnMode => post('/api/learnmode', { learnMode }),
   /* v1.4 发行版与数据清除 */
   edition: () => F('/api/edition').then(j),
   purge: categories => post('/api/purge', { categories }),
-  /* v1.5 学习起点 / 学习路径 / 教材单元 / 可视化 / 逻辑入门 */
+  /* v1.5 学习起点 / 学习路径 / 教材单元 / 逻辑入门 */
   learnEntry: () => F('/api/view/learnentry').then(j),
   setLearnEntry: learningEntry => post('/api/view/learnentry', { learningEntry }),
   learningPath: () => F('/api/view/path').then(j),
   unitList: chapterKey => F(`/api/view/units/${encodeURIComponent(chapterKey)}`).then(j),
   unitDetail: (chapterKey, unitKey) => F(`/api/view/units/${encodeURIComponent(chapterKey)}/${encodeURIComponent(unitKey)}`).then(j),
-  visualizations: () => F('/api/view/visualizations').then(j),
   logicUnits: () => F('/api/view/logic/units').then(j),
   logicExercises: unitId => F(`/api/view/logic/units/${encodeURIComponent(unitId)}/exercises`).then(j),
   logicJudge: (unitId, exerciseId, submitted) => post('/api/view/logic/judge', { unitId, exerciseId, submitted }),

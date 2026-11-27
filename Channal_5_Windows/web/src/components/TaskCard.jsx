@@ -24,6 +24,7 @@ import { api } from '../api.js';
 import { useLiveReview } from '../hooks/useLiveReview.js';
 import { LAYER_TONE, LOCKED_TONE, RADIUS } from '../theme.js';
 import { COPY } from '../content/copy.js';
+import { stableKeys } from '../utils/stable-key.js';
 import { BlankAnswer } from './BlankAnswer.jsx';
 
 const LAYERS = ['L1', 'L2', 'L3', 'L4'];
@@ -62,6 +63,9 @@ export const TaskCard = React.memo(function TaskCard({ step, index, fs, focusLay
   const layers = step.layers || {};
   const ec = useEc(step.taskKey);
   const chapterL2Enabled = (step.availableLayers || ['L1', 'L2', 'L3', 'L4']).includes('L2');
+  /* 列表键取条目内容（与排序无关），不用数组下标 */
+  const hintKeys = stableKeys(step.hints, h => String(h));
+  const distractorKeys = stableKeys(step.distractors, d => String(d));
 
   /* 教学方式（StudyPane mode）驱动卡片切层：仅在切换到可用层时同步（P1-3 单源联动） */
   useEffect(() => {
@@ -78,7 +82,12 @@ export const TaskCard = React.memo(function TaskCard({ step, index, fs, focusLay
 
   const reviewCode = useMemo(() => {
     if (tab !== 'L3') return '';
-    if (quiz?.mode === 'level') return assemble(quiz.skeleton, fills);
+    if (quiz?.mode === 'level') {
+      /* QA-05-frontend-002 收口（design FE-3）：挂载时的空骨架不是「用户输入」——
+         level 卡打开 L3 时所有挖空为空 ⇒ reviewCode 喂空串（≠骨架），与 hook 的骨架基线
+         共同保证「零输入零审查」；首次真实输入后 reviewCode 非空且 ≠ 基线 ⇒ 正常触发。 */
+      return Object.values(fills).some(v => v && v.trim()) ? assemble(quiz.skeleton, fills) : '';
+    }
     return code;
   }, [tab, quiz, fills, code]);
   const { review, state: reviewState } = useLiveReview(step.taskKey, reviewCode, tab === 'L3');
@@ -155,7 +164,7 @@ export const TaskCard = React.memo(function TaskCard({ step, index, fs, focusLay
             </Button>
             <Collapse in={showHints}>
               <Box component="ol" sx={{ m: 0.5, pl: 3, fontSize: Math.round(16 * fs * 0.85), color: 'text.secondary' }}>
-                {step.hints.map((h, i) => <Box component="li" key={i} sx={{ mt: 0.5 }}>{h}</Box>)}
+                {step.hints.map((h, i) => <Box component="li" key={hintKeys[i]} sx={{ mt: 0.5 }}>{h}</Box>)}
               </Box>
             </Collapse>
           </>
@@ -169,7 +178,7 @@ export const TaskCard = React.memo(function TaskCard({ step, index, fs, focusLay
             </Typography>
             <Stack spacing={0.5} sx={{ mt: 0.5 }}>
               {step.distractors.map((d, i) => (
-                <Typography key={i} variant="body2" sx={{ pl: 1, borderLeft: 2, borderColor: 'warning.main', color: 'text.secondary', fontSize: Math.round(14 * fs * 0.82) }}>
+                <Typography key={distractorKeys[i]} variant="body2" sx={{ pl: 1, borderLeft: 2, borderColor: 'warning.main', color: 'text.secondary', fontSize: Math.round(14 * fs * 0.82) }}>
                   {d}
                 </Typography>
               ))}
@@ -210,6 +219,8 @@ function useEc(taskKey) {
   for (const e of chapter.entries) {
     const s = e.tasks.find(x => x.taskKey === taskKey);
     if (s) {
+      /* 达成标准即该知识点的通过条件（exit_check 派生）：随任务卡展示在关卡作答区内，
+         与 entryGates 步进器的完成态互补——软门禁记过程态，达成标准说明「学到这里应能做什么」。 */
       const criterion = e.goal;
       return criterion ? `达成标准：${criterion}` : null;
     }
@@ -261,11 +272,19 @@ function L2CheckArea({ fs, l2, setL2, l2check }) {
   );
 }
 
-/* L3 判卷区：关卡（骨架挖空逐位填写）/ 自由实验 双模式 + 实时审查结果 + 参考解析揭示 */
-const SCRATCH_TEMPLATE = '-- 自由实验：编译通过即判卷通过\nexample : (1 : ℂ) + 1 = 2 := by norm_num\n';
+/* L3 判卷区：关卡（骨架挖空逐位填写）/ 自由实验 双模式 + 实时审查结果 + 参考解析揭示
+ *
+ * 自由实验模板（design FE-2，QA-05-frontend-003 同源撞车收口）：`example : True := True.intro`
+ * —— Lean core 恒可编译，且与题库全部挖空答案 / 候选项 / 参考答案零逐字重合
+ * （旧模板的 `by norm_num` 是 4 道题的挖空答案；防回归守卫见
+ *   tools/qa/lanes/frontend/qa-frontend-scratch-template-guard.mjs）。 */
+const SCRATCH_TEMPLATE = '-- 自由实验：编译通过即判卷通过\nexample : True := True.intro\n';
 
 function JudgeBox({ fs, quiz, fills, setFills, code, setCode, judging, result, judge, review, reviewState, reference, setReference, revealAvailable, judgeDone, taskKey }) {
   const reveal = () => api.viewReveal(taskKey).then(r => setReference(r.reference)).catch(() => {});
+  /* 列表键取条目内容（与顺序无关），不用数组下标 */
+  const diagnosticKeys = stableKeys((review?.diagnostics || []).slice(0, 12), d => `${d.line}-${d.column}-${d.message}`);
+  const walkthroughKeys = stableKeys(reference?.walkthrough || [], w => String(w));
   if (!quiz) {
     return <Typography variant="caption" sx={{ display: 'block', mt: 1.5, color: 'text.secondary' }}>{COPY.common.loading}</Typography>;
   }
@@ -346,7 +365,7 @@ function JudgeBox({ fs, quiz, fills, setFills, code, setCode, judging, result, j
       {review && review.diagnostics?.length > 0 && (
         <Box sx={{ mt: 1, p: 1, bgcolor: 'code.panelBg', borderRadius: 1, fontSize: 12, fontFamily: 'Consolas, monospace', overflowX: 'auto' }}>
           {review.diagnostics.slice(0, 12).map((d, i) => (
-            <div key={i} style={{ color: d.level === 'error' ? 'var(--code-err)' : d.level === 'warning' ? 'var(--code-warn)' : 'inherit' }}>
+            <div key={diagnosticKeys[i]} style={{ color: d.level === 'error' ? 'var(--code-err)' : d.level === 'warning' ? 'var(--code-warn)' : 'inherit' }}>
               {d.level === 'error' ? '✖' : '▲'} 第 {d.line} 行第 {d.column} 列：{d.message.slice(0, 160)}
             </div>
           ))}
@@ -372,7 +391,7 @@ function JudgeBox({ fs, quiz, fills, setFills, code, setCode, judging, result, j
           </Box>
           <Typography variant="caption" sx={{ fontWeight: 600, display: 'block', mt: 1, mb: 0.5 }}>逐段解析：</Typography>
           <Box component="ol" sx={{ m: 0, pl: 3, fontSize: 12, color: 'text.secondary' }}>
-            {reference.walkthrough.map((w, i) => <li key={i} style={{ marginTop: 2 }}>{w}</li>)}
+            {reference.walkthrough.map((w, i) => <li key={walkthroughKeys[i]} style={{ marginTop: 2 }}>{w}</li>)}
           </Box>
         </Collapse>
       )}

@@ -15,6 +15,8 @@ import { LogicExercise } from './LogicExercise.jsx';
 import { GateStepper } from './GateStepper.jsx';
 import { logicUnitGates } from '../gates.js';
 import { COPY } from '../content/copy.js';
+import { ALLOW, ALIAS, projectList } from '../content/purify.js';
+import { stableKeys } from '../utils/stable-key.js';
 
 /* 逻辑入门段（v1.6 起独立成页）
  *
@@ -27,30 +29,35 @@ export function LogicPane() {
   const [detail, setDetail] = React.useState(null);
   const [loadingUnit, setLoadingUnit] = React.useState(false);
 
-  const reloadUnits = React.useCallback(() => api.logicUnits().then(setUnitsData).catch(() => setUnitsData({ units: [] })), []);
+  /* 第二道前端防线：逻辑单元清单按视图字段白名单投影后再进入渲染 */
+  const reloadUnits = React.useCallback(() => api.logicUnits()
+    .then(d => setUnitsData({ units: projectList(d?.units, ALLOW.logicUnit, ALIAS.logicUnit) }))
+    .catch(() => setUnitsData({ units: [] })), []);
   useEffect(() => { reloadUnits(); }, [reloadUnits]);
   useEffect(() => {
-    if (unitsData?.units?.length && !current) setCurrent(unitsData.units[0].unitId);
+    if (unitsData?.units?.length && !current) setCurrent(unitsData.units[0].id);
   }, [unitsData]);  // eslint-disable-line
 
-  const unit = unitsData?.units?.find(u => u.unitId === current);
+  const unit = unitsData?.units?.find(u => u.id === current);
   const nextSeg = path?.segments?.find(s => s.key === 'lean');
 
   useEffect(() => {
-    if (!unit?.unitKey) { setDetail(null); return; }
+    if (!unit?.key) { setDetail(null); return; }
     setLoadingUnit(true);
-    api.unitDetail('logic', unit.unitKey).then(setDetail).catch(() => setDetail(null)).finally(() => setLoadingUnit(false));
-  }, [unit?.unitKey]);
+    api.unitDetail('logic', unit.key).then(setDetail).catch(() => setDetail(null)).finally(() => setLoadingUnit(false));
+  }, [unit?.key]);
 
   const gs = unit ? logicUnitGates({ unit, gates }) : null;
   const readGate = gs?.gates.find(g => g.key === 'read');
   const jumpGate = g => document.getElementById(g.anchor)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  /* 目标列表键取目标文案（与排序无关），不用数组下标 */
+  const objectiveKeys = stableKeys(unit?.objectives || [], o => String(o));
 
   const gotoUnit = delta => {
     const list = unitsData?.units || [];
-    const i = list.findIndex(u => u.unitId === current);
+    const i = list.findIndex(u => u.id === current);
     const j = i + delta;
-    if (j >= 0 && j < list.length) setCurrent(list[j].unitId);
+    if (j >= 0 && j < list.length) setCurrent(list[j].id);
   };
 
   return (
@@ -63,10 +70,10 @@ export function LogicPane() {
         {(unitsData?.units || []).map(u => {
           const ust = logicUnitGates({ unit: u, gates });
           return (
-            <Chip key={u.unitId} label={`${u.order}. ${u.title}${ust.unitDone ? ' ✓' : ''}`}
-              variant={u.unitId === current ? 'filled' : 'outlined'}
-              color={ust.unitDone ? 'success' : u.unitId === current ? 'primary' : 'default'}
-              onClick={() => setCurrent(u.unitId)} sx={{ height: 30 }} />
+            <Chip key={u.id} label={`${u.order}. ${u.title}${ust.unitDone ? ' ✓' : ''}`}
+              variant={u.id === current ? 'filled' : 'outlined'}
+              color={ust.unitDone ? 'success' : u.id === current ? 'primary' : 'default'}
+              onClick={() => setCurrent(u.id)} sx={{ minHeight: 44 }} />
           );
         })}
       </Stack>
@@ -76,17 +83,17 @@ export function LogicPane() {
           <Typography variant="h6" sx={{ mb: 1 }}>{unit.title}</Typography>
           {unit.objectives?.length > 0 && (
             <Box component="ul" sx={{ m: 0, mb: 2, pl: 3 }}>
-              {unit.objectives.map((o, i) => <Typography component="li" variant="body2" key={i} color="text.secondary">{o}</Typography>)}
+              {unit.objectives.map((o, i) => <Typography component="li" variant="body2" key={objectiveKeys[i]} color="text.secondary">{o}</Typography>)}
             </Box>
           )}
           {/* 讲解阅读区（五部分正文，与章节页同一呈现） */}
-          {unit.unitKey && (
+          {unit.key && (
             <Box id="gate-read" sx={{ mb: 2, scrollMarginTop: '8px' }}>
               <UnitReader detail={detail} loading={loadingUnit} error={false}
                 onPrev={() => gotoUnit(-1)} onNext={() => gotoUnit(1)} />
               <Stack direction="row" spacing={1} alignItems="center" sx={{ mt: 1.5 }}>
                 <Button size="small" variant={readGate?.done ? 'outlined' : 'contained'}
-                  onClick={() => unit.unitKey && confirmGate(unit.unitKey, 'read', !readGate?.done)}>
+                  onClick={() => unit.key && confirmGate(unit.key, 'read', !readGate?.done)}>
                   {readGate?.done ? '已确认阅读（点击撤销）' : '我已读完本单元讲解'}
                 </Button>
                 {!readGate?.done && <Typography variant="caption" color="text.secondary">建议先阅读讲解再作答，不强制阻断</Typography>}
@@ -96,7 +103,7 @@ export function LogicPane() {
           {/* 练习区 */}
           <Box id="gate-exercises" sx={{ scrollMarginTop: '8px' }}>
             <Typography variant="subtitle2" sx={{ mb: 1 }}>练习</Typography>
-            <LogicExercise unitId={unit.unitId} onJudged={() => { refreshLogicProgress(); reloadUnits(); }} />
+            <LogicExercise unitId={unit.id} onJudged={() => { refreshLogicProgress(); reloadUnits(); }} />
           </Box>
         </>
       )}
