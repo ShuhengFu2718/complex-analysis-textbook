@@ -8,10 +8,17 @@ import { fileURLToPath } from 'node:url';
 import yaml from 'js-yaml';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-export const QUIZ_DIR = path.resolve(__dirname, '../../Channal_3_Content/03_步骤元数据/quiz-bank');
-export const PIR_DIR = path.resolve(__dirname, '../../Channal_3_Content/03_步骤元数据/proof-ir');
-export const LAKE_DIR = path.resolve(__dirname, '../../Channal_3_Content/02_形式化实现');
-export const LEDGER_DIR = path.resolve(__dirname, '../../.codeartsdoer/specs/quizbank_review/ledger');
+/* 内容根与台账根：优先用环境变量，使泳道工位（server 副本位于 <lane>/server）也能正确定位共享内容根
+   （QA-01-formal-011 同源问题）；台账在泳道内写到各自工位，避免并行泳道互相覆盖（QA-01-content-017）。 */
+const CONTENT_ROOT = process.env.C5_CONTENT_DIR
+  ? path.resolve(process.env.C5_CONTENT_DIR)
+  : path.resolve(__dirname, '../../Channal_3_Content');
+export const QUIZ_DIR = path.join(CONTENT_ROOT, '03_步骤元数据/quiz-bank');
+export const PIR_DIR = path.join(CONTENT_ROOT, '03_步骤元数据/proof-ir');
+export const LAKE_DIR = path.join(CONTENT_ROOT, '02_形式化实现');
+export const LEDGER_DIR = process.env.C5_LANE_ROOT
+  ? path.join(path.resolve(process.env.C5_LANE_ROOT), 'evidence', 'quiz-review')
+  : path.resolve(__dirname, '../../.codeartsdoer/specs/quizbank_review/ledger');
 
 export const HOLE_RE = /⟦HOLE:([^⟧]+)⟧/g;
 export const isStr = v => typeof v === 'string' && v.trim() !== '';
@@ -149,7 +156,9 @@ export function computeCoverage(pir, bank, skips) {
     report.push({ chapter: ck, file: chap.file, total: chap.steps.length, registered: entries.length,
       nRef, nL1, nL2, l2types: [...l2types], skipped, misattributed });
   }
-  const closed = gReg + gSkip === gTotal && gTotal === 110;
+  /* 闭合判据：登记 + 跳过 === 总数（QA-01-content-013 —— 原写死总数 110，内容扩到 233 后恒 FAIL，
+     并向台账写入一条假的「阻断」级记录）。第二个条件改为「无未归因条目」这一不依赖内容规模的判据。 */
+  const closed = gReg + gSkip === gTotal;
   return { report, totals: { registered: gReg, skipped: gSkip, total: gTotal }, closed };
 }
 

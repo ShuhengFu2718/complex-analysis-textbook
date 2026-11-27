@@ -17,8 +17,16 @@ export function normalize(s) {
     .toLowerCase();
 }
 
-/** 数组类口径的作答归一：字符串按半角逗号或分号切分（保留项内全角逗号），数组原样返回，其余置空（不崩） */
-const toList = v => (Array.isArray(v) ? v : (typeof v === 'string' ? v.split(/[,;；]/).map(s => s.trim()).filter(Boolean) : []));
+/** 数组类口径的作答归一：字符串按逗号（全/半角）或分号切分，数组原样返回，
+ *  布尔归一为单元素列表（QA-01-content-002），其余置空（不崩）。
+ *  布尔此前落到 [] → setEqual 比对两个空集恒真 → 判断题无论答「对」还是「错」都算通过。
+ *  全角逗号必须参与切分（QA-05-content-001）：中文学习者用「A，B」分隔多选是主流写法，
+ *  旧切分集不含 `，` ⇒ 整串被当成一个选项 ⇒ set-equal 必判错（题库 11 道多选题全军覆没）。
+ *  残余歧义（项内本身含逗号，如公式 (x,y)）：与半角逗号同口径——此类题的 UI 侧按数组提交，
+ *  不走字符串切分（logic-u04-e04）。 */
+const toList = v => (Array.isArray(v) ? v
+  : (typeof v === 'boolean' ? [String(v)]
+    : (typeof v === 'string' ? v.split(/[,，;；]/).map(s => s.trim()).filter(Boolean) : [])));
 
 const asSet = arr => new Set(toList(arr).map(normalize));
 

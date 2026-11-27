@@ -91,9 +91,11 @@ function loadChapter(chapterKey) {
         supportLayers: u.supportLayers || ['L1', 'L2', 'L3', 'L4'],
         entryRefs: u.entryRefs || [],
         markdown: body,
-        sections,
-        visualizationRefs: u.visualizations || [],
-        hasVisualization: !!(u.visualizations && u.visualizations.length)
+        sections
+        /* 可视化绑定**不在此声明**（QA-01-content-014）：单元索引 YAML 里从来没有 `visualizations` 字段，
+           这里读出来的恒为空 —— 真正的绑定来自可视化登记（server/viz.js 的 vizIdsForUnit），
+           下发侧（index.js 的 /api/view/units/*）也一律用登记口径。
+           保留这两个字段会形成「第二个事实源」且恒为假，故移除。 */
       };
     });
   return { chapterKey: idx.chapterKey || chapterKey, title: idx.title || '', segment: idx.segment || null, order: idx.order ?? null, units };

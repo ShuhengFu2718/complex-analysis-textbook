@@ -1,5 +1,10 @@
 /* 判定引擎（全部确定性比对，零 AI 参与）：关卡挖空匹配（v1.2）+ L2 受控自然语言纯规则判定（v1.3） */
 
+import { stripLibNames } from './view-projector.js';
+
+/** 库名别名归一：与视图下发层（view-projector.js 的 stripLibNames）保持同一套替换。 */
+const libAlias = s => stripLibNames(s);
+
 const HOLE_RE = /⟦HOLE:([^⟧]+)⟧/g;
 const trim = v => String(v ?? '').trim();
 
@@ -38,8 +43,13 @@ export function normalizeL2(t) {
 export function checkL2(spec, text) {
   const t = normalizeL2(text);
   if (spec.type === 'keywords') {
-    const missing = spec.mustInclude.filter(k => !t.includes(normalizeL2(k)));
-    const excluded = (spec.mustExclude || []).filter(k => t.includes(normalizeL2(k)));
+    /* 库名别名归一（QA-02-api-005 的残留面）：视图下发层会把库名中性化（Mathlib → 标准数学库），
+       而 L2 判定口径的必含关键词是**原始字面量** ⇒ 学习者照题面作答会因关键词对不上而被判错。
+       故**只在本分支**把两侧都过同一套中性化，使「照脱敏题面作答」与「照原始口径作答」等价。
+       （template / candidates 分支是字面全等，不得引入别名归一，否则会改变既有判定。） */
+    const ta = libAlias(t);
+    const missing = spec.mustInclude.filter(k => !ta.includes(libAlias(normalizeL2(k))));
+    const excluded = (spec.mustExclude || []).filter(k => ta.includes(libAlias(normalizeL2(k))));
     return { passed: missing.length === 0 && excluded.length === 0, missing, excluded };
   }
   if (spec.type === 'template') {

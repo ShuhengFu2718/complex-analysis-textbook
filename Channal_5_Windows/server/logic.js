@@ -71,7 +71,10 @@ setInterval(() => {
 
 export const listUnits = () => units;
 export const getUnit = unitId => units.find(u => u.unitId === unitId) || null;
-export const allExerciseIds = () => new Set(units.flatMap(u => u.exercises.map(e => e.id)));
+/* 练习标识一律用复合键 `unitId::exerciseId`（QA-01-content-016）：原实现 allExerciseIds 用裸 id、
+   gradableExerciseIds 用复合键 —— 两套键空间不一致，任何按其中一个去查另一个的地方都会静默查不到。
+   allExerciseIds 目前无调用方（保留导出供外部使用），统一为复合键即可。 */
+export const allExerciseIds = () => new Set(units.flatMap(u => u.exercises.map(e => `${u.unitId}::${e.id}`)));
 export const gradableExerciseIds = () => new Set(units.flatMap(u => u.exercises.filter(e => e.gradable !== false).map(e => `${u.unitId}::${e.id}`)));
 export const getExercise = (unitId, exerciseId) => getUnit(unitId)?.exercises.find(e => e.id === exerciseId) || null;
 export const bankErrorList = () => bankErrors.slice();

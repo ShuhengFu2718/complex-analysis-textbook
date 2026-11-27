@@ -7,11 +7,11 @@ import yaml from 'js-yaml';
 import { initQuiz, getQuiz, reloadQuiz } from './quiz.js';
 import { runLean, busy, parseDiagnostics, parseGoal, initCompiler, compilerStats } from './compile.js';
 import { checkFills, assembleSkeleton, checkL2 } from './verify-engine.js';
-import { readLearner, writeLearner, readDiscussions, writeDiscussions } from './store.js';
+import { readLearner, updateLearner, SKIP_WRITE, readDiscussions, updateDiscussions } from './store.js';
 import { loadEdition } from './edition.js';
 import { createIdentityMiddleware } from './identity.js';
 import { purge, PURGE_CATEGORIES } from './purge.js';
-import { rebuildTaskKeys, fromTaskKey, toTaskKey, toEntryKey, fromEntryKey, taskKeysReady, neutralMessage, learnerText, stripLibNames } from './view-projector.js';
+import { rebuildTaskKeys, fromTaskKey, toTaskKey, toEntryKey, fromEntryKey, taskKeysReady, neutralMessage, learnerText, learnerProse, learnerReference, learnerSkeleton, stripLibNames } from './view-projector.js';
 import { buildPath, ENTRY_VALUES } from './path.js';
 import * as pathMod from './path.js';
 import { logicPathContext, listUnits, getUnit, getExercise } from './logic.js';
@@ -50,8 +50,14 @@ function loadCourse() {
       chapter: y.chapter,
       key: y.chapter_key || y.chapterKey,
       title: y.title,
-      entryLayer: y.entry_layer || y.entryLayer || null,
-      source: y.source || null,
+      /* v1.6.1 BE-4（A10，qa-content-schema-fallback 期望断言口径）：两套章级 schema 的跨名回落。
+         B 套（Ch01/Ch02）无 entry_layer ⇒ 回落 layers_legend 存在时取 'L3'；
+         B 套无 source ⇒ 回落 statements_file/chapters_file 组装同构对象
+         （键序 textbook/statements/proofs 与断言的期望值一致）。 */
+      entryLayer: y.entry_layer ?? y.entryLayer ?? (y.layers_legend ? 'L3' : null),
+      source: y.source ?? (y.statements_file
+        ? { textbook: null, statements: y.statements_file, proofs: y.chapters_file ?? null }
+        : null),
       entries: (y.theorems || []).map(t => ({
         id: t.id,
         name: t.name || null,
@@ -64,7 +70,10 @@ function loadCourse() {
         exitCheck: t.exit_check || t.exitCheck || null,
         steps: (t.steps || []).map(s => ({
           id: s.id, kind: s.kind || null, role: s.role || null, lemma: s.lemma || null,
-          intent: s.intent || '', difficulty: s.difficulty ?? null, deps: s.deps || [],
+          intent: s.intent || '', difficulty: s.difficulty ?? null,
+          /* 步骤依赖字段名兼容（QA-01-content-001）：proof-ir 中 13/15 章用 depends、
+             2 章用 deps；只读 deps 会让 13 章的步骤依赖图恒为空。优先取非空 deps，否则回退 depends。 */
+          deps: (Array.isArray(s.deps) && s.deps.length) ? s.deps : (Array.isArray(s.depends) ? s.depends : []),
           hints: s.hints || [], distractors: s.distractors || [], layers: s.layers || null
         }))
       }))
@@ -166,74 +175,115 @@ app.get('/api/chapters/:key', (req, res) => {
 
 app.get('/api/progress', (req, res) => res.json(readLearner(req.learnerId).progress));
 
-/* 既有写入处理逻辑（具名函数，供既有路由与视图化路由共用；语义零变化） */
-const handleProgress = (req, res) => {
+/* 既有写入处理逻辑（具名函数，供既有路由与视图化路由共用；语义零变化）。
+   v1.6.1 BE-1：全部写处理改为 async + updateLearner 互斥（锁内 read→改→write），
+   同一学习者的并发写不再互相覆盖（A7 丢失更新根治）。响应体与错误码逐字节不变；
+   Express 4 不接住 async 拒绝 ⇒ 写盘异常经 next(err) 交给统一错误体（与旧同步抛错同路径）。 */
+const handleProgress = async (req, res, next) => {
   const { stepId, done } = req.body || {};
-  if (!allSteps().some(s => s.id === stepId)) return res.status(400).json({ error: 'unknown stepId' });
-  const data = readLearner(req.learnerId);
-  if (done) data.progress[stepId] = { done: true, at: new Date().toISOString() };
-  else delete data.progress[stepId];
-  writeLearner(req.learnerId, data);
-  res.json({ stepId, done: !!done });
+  /* done 必须是布尔（QA-01-api-001）：字符串 "false" 是真值会被当作「已完成」；
+     缺字段会静默清除既有完成态（学习数据丢失）。两者一律 400。 */
+  if (typeof done !== 'boolean') return res.status(400).json({ error: 'done must be boolean' });
+  if (typeof stepId !== 'string' || !allSteps().some(s => s.id === stepId)) return res.status(400).json({ error: 'unknown stepId' });
+  try {
+    await updateLearner(req.learnerId, data => {
+      if (done) data.progress[stepId] = { done: true, at: new Date().toISOString() };
+      else delete data.progress[stepId];
+    });
+  } catch (e) { return next(e); }
+  res.json({ stepId, done });
 };
 app.post('/api/progress', handleProgress);
 
 app.get('/api/notes', (req, res) => {
   const list = readLearner(req.learnerId).notes;
-  res.json((req.query.stepId ? list.filter(n => n.stepId === req.query.stepId) : list).slice().sort((a, b) => b.at.localeCompare(a.at)));
+  /* 空值过滤参数按「有过滤」处理（QA-05-api-003）：`?stepId=` 是显式过滤但值为空，
+     旧实现把它当 falsy ⇒ 全量下发，学习者以为过滤生效了。 */
+  const f = req.query.stepId;
+  res.json((f !== undefined && f !== null ? list.filter(n => n.stepId === f) : list).slice().sort((a, b) => b.at.localeCompare(a.at)));
 });
 
-app.post('/api/notes', (req, res) => {
+app.post('/api/notes', async (req, res, next) => {
   const { stepId = null, text } = req.body || {};
-  if (!text || !String(text).trim()) return res.status(400).json({ error: 'text required' });
-  const data = readLearner(req.learnerId);
-  const note = { id: crypto.randomUUID(), stepId, text: String(text).trim(), at: new Date().toISOString() };
-  data.notes.push(note);
-  writeLearner(req.learnerId, data);
+  /* 类型/长度/归属校验（QA-01-api-005 / -006 / -009）：
+     与 /api/answers、/api/l2check 同口径 —— 文本必须是字符串、上限 2000 字；
+     携带的 stepId 必须真实存在，否则笔记挂在不存在的步骤上（视图层 taskKey 变 null，无法寻址/删除）。 */
+  if (typeof text !== 'string' || !text.trim()) return res.status(400).json({ error: 'text required' });
+  const t = text.trim();
+  if (t.length > 2000) return res.status(400).json({ error: 'text too long (max 2000)' });
+  if (stepId !== null && stepId !== undefined && stepId !== '') {
+    if (typeof stepId !== 'string' || !allSteps().some(s => s.id === stepId)) {
+      return res.status(400).json({ error: 'unknown stepId' });
+    }
+  }
+  let note;
+  try {
+    await updateLearner(req.learnerId, data => {
+      note = { id: crypto.randomUUID(), stepId, text: t, at: new Date().toISOString() };
+      data.notes.push(note);
+    });
+  } catch (e) { return next(e); }
   res.status(201).json(note);
 });
 
-app.delete('/api/notes/:id', (req, res) => {
-  const data = readLearner(req.learnerId);
-  const i = data.notes.findIndex(n => n.id === req.params.id);
-  if (i < 0) return res.status(404).json({ error: 'not found' });
-  const [removed] = data.notes.splice(i, 1);
-  writeLearner(req.learnerId, data);
+app.delete('/api/notes/:id', async (req, res, next) => {
+  let removed = null, notFound = false;
+  try {
+    await updateLearner(req.learnerId, data => {
+      const i = data.notes.findIndex(n => n.id === req.params.id);
+      if (i < 0) { notFound = true; return SKIP_WRITE; }
+      [removed] = data.notes.splice(i, 1);
+    });
+  } catch (e) { return next(e); }
+  if (notFound) return res.status(404).json({ error: 'not found' });
   res.json(removed);
 });
 
 app.get('/api/bookmarks', (req, res) => res.json(readLearner(req.learnerId).bookmarks));
 
-app.post('/api/bookmarks', (req, res) => {
+app.post('/api/bookmarks', async (req, res, next) => {
   const { entryId } = req.body || {};
   if (!course.some(c => c.entries.some(e => e.id === entryId))) return res.status(400).json({ error: 'unknown entryId' });
-  const data = readLearner(req.learnerId);
-  const i = data.bookmarks.indexOf(entryId);
-  if (i >= 0) data.bookmarks.splice(i, 1); else data.bookmarks.push(entryId);
-  writeLearner(req.learnerId, data);
+  let data;
+  try {
+    data = await updateLearner(req.learnerId, d => {
+      const i = d.bookmarks.indexOf(entryId);
+      if (i >= 0) d.bookmarks.splice(i, 1); else d.bookmarks.push(entryId);
+    });
+  } catch (e) { return next(e); }
   res.json({ bookmarks: data.bookmarks });
 });
 
 app.get('/api/discussions', (req, res) => {
   const list = readDiscussions();
-  res.json((req.query.chapterKey ? list.filter(d => d.chapterKey === req.query.chapterKey) : list)
+  /* 空值过滤参数按「有过滤」处理（QA-05-api-003）：与 /api/notes 同口径 */
+  const f = req.query.chapterKey;
+  res.json((f !== undefined && f !== null ? list.filter(d => d.chapterKey === f) : list)
     .slice().sort((a, b) => b.at.localeCompare(a.at)));
 });
 
-app.post('/api/discussions', (req, res) => {
+/* v1.6.1 BE-1：讨论区是全局单文件的读-改-写，同样走互斥（并发发帖不丢帖，A7 断言面） */
+app.post('/api/discussions', async (req, res, next) => {
   const { chapterKey = null, text } = req.body || {};
-  if (!text || !String(text).trim()) return res.status(400).json({ error: 'text required' });
-  const list = readDiscussions();
-  if (!list.length) {
-    course.forEach(c => list.push({
-      id: crypto.randomUUID(), chapterKey: c.key, author: '课程助手',
-      text: `欢迎来到「${c.title}」讨论区。提问时请说明卡住的知识点与你的思路，便于同学定位上下文。`,
-      at: new Date().toISOString()
-    }));
+  /* 类型校验（QA-01-api-009）：数字等非字符串此前被 String() 强转后落库 */
+  if (typeof text !== 'string' || !text.trim()) return res.status(400).json({ error: 'text required' });
+  if (chapterKey !== null && chapterKey !== undefined && chapterKey !== '' && typeof chapterKey !== 'string') {
+    return res.status(400).json({ error: 'chapterKey must be string' });
   }
-  const post = { id: crypto.randomUUID(), chapterKey, author: `学生-${req.learnerId.slice(0, 4)}`, text: String(text).trim(), at: new Date().toISOString() };
-  list.push(post);
-  writeDiscussions(list);
+  let post;
+  try {
+    await updateDiscussions(list => {
+      if (!list.length) {
+        course.forEach(c => list.push({
+          id: crypto.randomUUID(), chapterKey: c.key, author: '课程助手',
+          text: `欢迎来到「${c.title}」讨论区。提问时请说明卡住的知识点与你的思路，便于同学定位上下文。`,
+          at: new Date().toISOString()
+        }));
+      }
+      post = { id: crypto.randomUUID(), chapterKey, author: `学生-${req.learnerId.slice(0, 4)}`, text: String(text).trim(), at: new Date().toISOString() };
+      list.push(post);
+    });
+  } catch (e) { return next(e); }
   res.status(201).json(post);
 });
 
@@ -243,6 +293,9 @@ app.post('/api/discussions', (req, res) => {
 
 app.get('/api/textbook/:key', (req, res) => {
   const key = req.params.key;
+  /* 键位白名单（QA-05-api-002）：穿越/编码形态（`..`、`%2e%2e%2f` 等）先于任何回退逻辑拒绝，
+     否则「剥数字回退 Ch00」会把不存在的资源当 200 下发。 */
+  if (!/^[a-z0-9-]{1,32}$/i.test(key)) return res.status(404).json({ error: neutralMessage(404) });
   const agg = aggregateChapterMarkdown(key);
   if (agg) return res.json({ key, file: `${key}-units`, markdown: agg });
   const n = key.replace(/[^0-9]/g, '').padStart(2, '0');
@@ -264,13 +317,13 @@ app.get('/api/quiz/:stepId', (req, res) => {
   const entry = course.flatMap(c => c.entries).find(e => e.steps.some(s => s.id === stepId));
   res.json({
     stepId, mode: 'level',
-    title: q.title || undefined,
-    taskText: entry?.layers?.L3 || undefined,
-    skeleton: q.skeleton,
-    holes: q.holes.map(h => ({ key: h.key, prompt: h.prompt || undefined })),
+    title: learnerProse(q.title) || undefined,
+    taskText: learnerProse(entry?.layers?.L3) || undefined,
+    skeleton: learnerSkeleton(q.skeleton),
+    holes: q.holes.map(h => ({ key: h.key, prompt: learnerProse(h.prompt) || undefined })),
     hasReference: !!q.reference,
     /* v1.3：L1/L2 填空槽位（prompt 下发，answer 永不下发）与 L2 判定口径存在性（口径明细不下发） */
-    blanks: q.blanks.map(b => ({ layer: b.layer, slotKey: b.slotKey, prompt: b.prompt })),
+    blanks: q.blanks.map(b => ({ layer: b.layer, slotKey: b.slotKey, prompt: learnerProse(b.prompt) })),
     hasL2check: !!q.l2check
   });
 });
@@ -281,7 +334,7 @@ app.post('/api/quiz/:stepId/reveal', (req, res) => {
   if (!allSteps().some(s => s.id === stepId)) return res.status(404).json({ error: 'unknown stepId' });
   const q = getQuiz(stepId);
   if (!q?.reference) return res.status(404).json({ error: 'no reference for this step' });
-  res.json({ stepId, reference: q.reference });
+  res.json({ stepId, reference: learnerReference(q.reference) });
 });
 
 /* ---------------- L3 判卷 / 实时审查（共用单并发会话，120s 超时，编译+题库确定性判定） ---------------- */
@@ -290,12 +343,19 @@ const handleJudge = async (req, res) => {
   const { stepId = null, code, fills } = req.body || {};
   const hasFills = fills !== undefined && fills !== null && typeof fills === 'object';
 
+  /* 未知 stepId 一律 400（QA-01-api-002）：该校验原先被关在 hasFills 分支内，
+     不带 fills 时会一路走到真实编译并返回 200，与 progress/answers/l2check 口径不一致。 */
+  if (stepId !== null && stepId !== undefined && stepId !== '') {
+    if (typeof stepId !== 'string' || !allSteps().some(s => s.id === stepId)) {
+      return res.status(400).json({ error: 'unknown stepId' });
+    }
+  }
+
   let submitCode = code;
   let quiz = null;
   let match = null;
   if (hasFills) {
     if (!stepId) return res.status(400).json({ error: 'stepId required' });
-    if (!allSteps().some(s => s.id === stepId)) return res.status(400).json({ error: 'unknown stepId' });
     quiz = getQuiz(stepId);
     if (quiz) {
       match = checkFills(quiz, fills);
@@ -315,19 +375,39 @@ const handleJudge = async (req, res) => {
   } catch (e) {
     return res.status(e.status || 500).json({ error: e.message || '编译失败' });
   }
-  if (!quiz) return res.json(r);   /* 自由实验：响应与 v1.1 一致（无 level 字段） */
+  /* 自由实验模式也要带「未完成」信号（QA-02-formal-001）：否则未完成证明只能显示为「编译失败」，
+     学习者无法区分「写错了」与「用 sorry 蒙混过关」。goal 与 /api/review 的口径同源（parseGoal）。 */
+  if (!quiz) return res.json({ ...r, goal: parseGoal(r.raw) });   /* 自由实验：无 level 字段，但带 goal */
+  /* 关卡判定：编译失败时也保留「哪些挖空位没过口径」的定位信息（QA-01-formal-010）。
+     既有不变量「reason=compile ⇒ failedHoles 为空数组」保持不变（failedHoles 仍为空），
+     定位信息另放 unfilledHoles：每项含挖空位键、口径类型，以及该位是否根本没填。 */
   const level = r.ok
     ? { passed: match.passed, reason: match.passed ? null : 'mismatch', failedHoles: match.failedHoles }
-    : { passed: false, reason: 'compile', failedHoles: [] };
-  res.json({ ok: r.ok, output: r.output, ms: r.ms, level });
+    : {
+        passed: false,
+        reason: 'compile',
+        failedHoles: [],
+        unfilledHoles: (match.failedHoles || []).map(h => ({
+          key: h.key,
+          type: h.type,
+          filled: !!(fills && String(fills[h.key] ?? '').trim())
+        }))
+      };
+  res.json({ ok: r.ok, output: r.output, ms: r.ms, level, goal: parseGoal(r.raw) });
 };
 app.post('/api/judge', handleJudge);
 
 /* 实时审查（v1.3）：纯编译器信号（诊断/目标状态），不产生关卡结论（无 level 字段），结果不持久化 */
 const handleReview = async (req, res) => {
   const { stepId = null, code } = req.body || {};
-  if (!code || !String(code).trim()) return res.status(400).json({ error: 'code required' });
-  if (busy()) return res.status(429).json({ busy: true });
+  /* 未知 stepId 一律 400（QA-01-api-002，与 judge 同口径） */
+  if (stepId !== null && stepId !== undefined && stepId !== '') {
+    if (typeof stepId !== 'string' || !allSteps().some(s => s.id === stepId)) {
+      return res.status(400).json({ error: 'unknown stepId' });
+    }
+  }
+  if (typeof code !== 'string' || !code.trim()) return res.status(400).json({ error: 'code required' });
+  if (busy()) return res.status(429).json({ busy: true, error: '判卷排队已满，请稍后重试' });
   let r;
   try {
     r = await runLean({ kind: 'review', tag: `review ${req.learnerId.slice(0, 4)} | step ${stepId || 'scratch'}`, code });
@@ -342,7 +422,7 @@ app.post('/api/review', handleReview);
 
 app.get('/api/answers', (req, res) => res.json(readLearner(req.learnerId).answers));
 
-const handleAnswers = (req, res) => {
+const handleAnswers = async (req, res, next) => {
   const { stepId, layer, slotKey, text } = req.body || {};
   if (!allSteps().some(s => s.id === stepId)) return res.status(400).json({ error: 'unknown stepId' });
   if (layer !== 'L1' && layer !== 'L2') return res.status(400).json({ error: 'layer must be L1|L2' });
@@ -351,10 +431,13 @@ const handleAnswers = (req, res) => {
   const t = String(text ?? '').trim();
   if (!t) return res.status(400).json({ error: 'text required' });
   if (t.length > 2000) return res.status(400).json({ error: 'text too long (max 2000)' });
-  const data = readLearner(req.learnerId);
   const key = `${stepId}::${layer}::${slotKey}`;
-  data.answers[key] = { text: t, submittedAt: new Date().toISOString() };
-  writeLearner(req.learnerId, data);
+  let data;
+  try {
+    data = await updateLearner(req.learnerId, d => {
+      d.answers[key] = { text: t, submittedAt: new Date().toISOString() };
+    });
+  } catch (e) { return next(e); }
   res.status(201).json({ key, ...data.answers[key] });
 };
 app.post('/api/answers', handleAnswers);
@@ -378,12 +461,12 @@ app.post('/api/l2check', handleL2Check);
 
 app.get('/api/learnmode', (req, res) => res.json({ learnMode: readLearner(req.learnerId).learnMode }));
 
-app.post('/api/learnmode', (req, res) => {
+app.post('/api/learnmode', async (req, res, next) => {
   const { learnMode } = req.body || {};
   if (!['L1', 'L2', 'L3', 'L4'].includes(learnMode)) return res.status(400).json({ error: 'learnMode must be one of L1|L2|L3|L4' });
-  const data = readLearner(req.learnerId);
-  data.learnMode = learnMode;
-  writeLearner(req.learnerId, data);
+  try {
+    await updateLearner(req.learnerId, data => { data.learnMode = learnMode; });
+  } catch (e) { return next(e); }
   res.json({ learnMode });
 });
 
@@ -437,13 +520,11 @@ app.get('/api/view/learnentry', (req, res) => {
   res.json({ learningEntry: readLearner(req.learnerId).learningEntry });
 });
 
-app.post('/api/view/learnentry', (req, res) => {
+app.post('/api/view/learnentry', async (req, res) => {
   const { learningEntry } = req.body || {};
   if (!ENTRY_VALUES.includes(learningEntry)) return res.status(400).json({ error: neutralMessage(400) });
   try {
-    const data = readLearner(req.learnerId);
-    data.learningEntry = learningEntry;
-    writeLearner(req.learnerId, data);
+    await updateLearner(req.learnerId, data => { data.learningEntry = learningEntry; });
     res.json({ learningEntry });
   } catch { res.status(500).json({ error: neutralMessage(500) }); }
 });
@@ -499,22 +580,31 @@ app.get('/api/view/logic/units/:unitId/exercises', (req, res) => {
   });
 });
 
-app.post('/api/view/logic/judge', (req, res) => {
+app.post('/api/view/logic/judge', async (req, res, next) => {
   const { unitId, exerciseId, submitted } = req.body || {};
+  /* 错误码契约（QA-02-api-004）：标识符缺失 → 404；标识符类型错 → 400；标识符未知 → 404 */
+  if (unitId === undefined || unitId === null) return res.status(404).json({ error: neutralMessage(404) });
+  if (exerciseId === undefined || exerciseId === null) return res.status(404).json({ error: neutralMessage(404) });
+  if (typeof unitId !== 'string' || typeof exerciseId !== 'string') return res.status(400).json({ error: neutralMessage(400) });
   const ex = getExercise(unitId, exerciseId);
   if (!ex) return res.status(404).json({ error: neutralMessage(404) });
   if (submitted === undefined || submitted === null) return res.status(400).json({ error: neutralMessage(400) });
+  /* submitted 只能是字符串 / 布尔 / 数组（QA-02-api-003）：数字与普通对象此前被接受并记为一次作答。 */
+  const subType = typeof submitted;
+  if (!(subType === 'string' || subType === 'boolean' || Array.isArray(submitted))) return res.status(400).json({ error: neutralMessage(400) });
   const r = judgeExercise(ex, submitted);
   if (r.gradable) {
-    const data = readLearner(req.learnerId);
-    const key = `${unitId}::${exerciseId}`;
-    const prev = data.logicAnswers[key];
-    data.logicAnswers[key] = {
-      correct: r.correct,
-      attempts: (prev?.attempts || 0) + 1,
-      at: new Date().toISOString()
-    };
-    writeLearner(req.learnerId, data);
+    try {
+      await updateLearner(req.learnerId, data => {
+        const key = `${unitId}::${exerciseId}`;
+        const prev = data.logicAnswers[key];
+        data.logicAnswers[key] = {
+          correct: r.correct,
+          attempts: (prev?.attempts || 0) + 1,
+          at: new Date().toISOString()
+        };
+      });
+    } catch (e) { return next(e); }
   }
   res.json(r);
 });
@@ -666,7 +756,13 @@ function viewTask(s, progress) {
 }
 
 function viewEntry(e, progress) {
-  const stmt = learnerText(e.statement);
+  /* 不得整段抹除条目陈述（QA-02-api-006）：投影层自身约束「禁止删除承载教学内容的字段」，
+     而 learnerText 会把含 `∀` / `: ℂ` 的数学陈述整段清空（152 条中 39 条受影响）。
+     改用 learnerProse：只中性化内部标识，不删除教学内容。
+     statement 之上再叠 stripLibNames 中性化库名（QA-05-e2e-004）：statement 是数学陈述本身、
+     不参与任何判卷口径（checkFills/checkL2 只消费题库，不消费 statement），
+     只走 learnerProse 会把 `ComplexToolkit.…` 原样下发 ⇒ verify-v15 的 FORBIDDEN 命中（34/1）。 */
+  const stmt = stripLibNames(learnerProse(e.statement));
   const name = String(e.name || '').trim() || stmt;
   return {
     entryKey: toEntryKey(e.id),
@@ -690,9 +786,10 @@ app.get('/api/view/outline', (req, res) => {
       entries
     });
   };
-  for (const c of course) {
+    for (const c of course) {
     push(c.key, c.chapter, c.title, c.entries.map(e => {
-      const stmt = learnerText(e.statement);
+      /* 与 viewEntry 同口径：learnerProse 保教学内容 + stripLibNames 中性化库名（QA-05-e2e-004） */
+      const stmt = stripLibNames(learnerProse(e.statement));
       return {
         entryKey: toEntryKey(e.id),
         name: String(e.name || '').trim() || stmt || '本知识点',
@@ -750,12 +847,12 @@ app.get('/api/view/quiz/:taskKey', (req, res) => {
   const entry = course.flatMap(c => c.entries).find(e => e.steps.some(s => s.id === stepId));
   res.json({
     mode: 'level',
-    title: q.title || undefined,
-    taskText: entry?.layers?.L3 || undefined,
-    skeleton: q.skeleton,
-    holes: q.holes.map(h => ({ key: h.key, prompt: h.prompt || undefined })),
+    title: learnerProse(q.title) || undefined,
+    taskText: learnerProse(entry?.layers?.L3) || undefined,
+    skeleton: learnerSkeleton(q.skeleton),
+    holes: q.holes.map(h => ({ key: h.key, prompt: learnerProse(h.prompt) || undefined })),
     hasReference: !!q.reference,
-    blanks: q.blanks.map(b => ({ layer: b.layer, slotKey: b.slotKey, prompt: b.prompt })),
+    blanks: q.blanks.map(b => ({ layer: b.layer, slotKey: b.slotKey, prompt: learnerProse(b.prompt) })),
     hasL2check: !!q.l2check
   });
 });
@@ -765,7 +862,7 @@ app.post('/api/view/quiz/:taskKey/reveal', (req, res) => {
   if (!stepId) return res.status(404).json({ error: neutralMessage(404) });
   const q = getQuiz(stepId);
   if (!q?.reference) return res.status(404).json({ error: neutralMessage(404) });
-  res.json({ reference: q.reference });
+  res.json({ reference: learnerReference(q.reference) });
 });
 
 /* ---------------- v1.5 视图化个人数据（收藏 / 笔记）：以不透明键承载，内部标识不下发 ---------------- */
@@ -785,14 +882,17 @@ app.get('/api/view/answers', (req, res) => {
   res.json(out);
 });
 
-app.post('/api/view/bookmarks', (req, res) => {
+app.post('/api/view/bookmarks', async (req, res, next) => {
   const { entryKey } = req.body || {};
   const entryId = fromEntryKey(entryKey);
   if (!entryId) return res.status(400).json({ error: neutralMessage(400) });
-  const data = readLearner(req.learnerId);
-  const i = data.bookmarks.indexOf(entryId);
-  if (i >= 0) data.bookmarks.splice(i, 1); else data.bookmarks.push(entryId);
-  writeLearner(req.learnerId, data);
+  let data;
+  try {
+    data = await updateLearner(req.learnerId, d => {
+      const i = d.bookmarks.indexOf(entryId);
+      if (i >= 0) d.bookmarks.splice(i, 1); else d.bookmarks.push(entryId);
+    });
+  } catch (e) { return next(e); }
   res.json({ bookmarks: data.bookmarks.map(toEntryKey).filter(Boolean) });
 });
 
@@ -802,24 +902,34 @@ app.get('/api/view/notes', (req, res) => {
     .map(n => ({ id: n.id, taskKey: n.stepId ? toTaskKey(n.stepId) : null, text: n.text, at: n.at })));
 });
 
-app.post('/api/view/notes', (req, res) => {
+app.post('/api/view/notes', async (req, res, next) => {
   const { taskKey = null, text } = req.body || {};
-  if (!text || !String(text).trim()) return res.status(400).json({ error: neutralMessage(400) });
+  /* 与 /api/notes 同口径（QA-01-api-005 / -009） */
+  if (typeof text !== 'string' || !text.trim()) return res.status(400).json({ error: neutralMessage(400) });
+  const t = text.trim();
+  if (t.length > 2000) return res.status(400).json({ error: neutralMessage(400) });
   let stepId = null;
   if (taskKey) { stepId = fromTaskKey(taskKey); if (!stepId) return res.status(400).json({ error: neutralMessage(400) }); }
-  const data = readLearner(req.learnerId);
-  const note = { id: crypto.randomUUID(), stepId, text: String(text).trim(), at: new Date().toISOString() };
-  data.notes.push(note);
-  writeLearner(req.learnerId, data);
+  let note;
+  try {
+    await updateLearner(req.learnerId, data => {
+      note = { id: crypto.randomUUID(), stepId, text: t, at: new Date().toISOString() };
+      data.notes.push(note);
+    });
+  } catch (e) { return next(e); }
   res.status(201).json({ id: note.id, taskKey, text: note.text, at: note.at });
 });
 
-app.delete('/api/view/notes/:id', (req, res) => {
-  const data = readLearner(req.learnerId);
-  const i = data.notes.findIndex(n => n.id === req.params.id);
-  if (i < 0) return res.status(404).json({ error: neutralMessage(404) });
-  const [removed] = data.notes.splice(i, 1);
-  writeLearner(req.learnerId, data);
+app.delete('/api/view/notes/:id', async (req, res, next) => {
+  let removed = null, notFound = false;
+  try {
+    await updateLearner(req.learnerId, data => {
+      const i = data.notes.findIndex(n => n.id === req.params.id);
+      if (i < 0) { notFound = true; return SKIP_WRITE; }
+      [removed] = data.notes.splice(i, 1);
+    });
+  } catch (e) { return next(e); }
+  if (notFound) return res.status(404).json({ error: neutralMessage(404) });
   res.json({ id: removed.id });
 });
 
@@ -831,28 +941,67 @@ const GATE_VALUES = ['read', 'summary'];
 
 app.get('/api/view/gates', (req, res) => res.json(readLearner(req.learnerId).gates));
 
-app.post('/api/view/gates', (req, res) => {
+app.post('/api/view/gates', async (req, res, next) => {
   const { scopeKey, gate, done } = req.body || {};
+  /* 错误码契约与既有五条 view 写路由一致（QA-02-api-004）：
+     · 关联键（标识符）**缺失或未知** → 404（与 /api/view/progress 缺 taskKey 同口径）
+     · 关联键**类型错** → 400；其它字段（枚举/类型/必填）缺失或错 → 400 */
+  if (scopeKey === undefined || scopeKey === null) return res.status(404).json({ error: neutralMessage(404) });
+  if (typeof scopeKey !== 'string') return res.status(400).json({ error: neutralMessage(400) });
+  const validScope = /^u-[0-9a-f]{8}$/.test(scopeKey) || fromEntryKey(scopeKey);
+  if (!validScope) return res.status(404).json({ error: neutralMessage(404) });
   if (!GATE_VALUES.includes(gate)) return res.status(400).json({ error: neutralMessage(400) });
-  const validScope = (typeof scopeKey === 'string' && /^u-[0-9a-f]{8}$/.test(scopeKey)) || fromEntryKey(scopeKey);
-  if (!validScope) return res.status(400).json({ error: neutralMessage(400) });
-  const data = readLearner(req.learnerId);
+  /* done 必须是布尔（QA-02-api-001，与 /api/progress 同族）：字符串 "false" 是真值会被当作完成；
+     缺字段会删掉已有的门禁完成态（学习数据丢失）。 */
+  if (typeof done !== 'boolean') return res.status(400).json({ error: neutralMessage(400) });
   const key = `${scopeKey}::${gate}`;
-  if (done) data.gates[key] = { at: new Date().toISOString() }; else delete data.gates[key];
-  writeLearner(req.learnerId, data);
-  res.json({ key, done: !!done });
+  try {
+    await updateLearner(req.learnerId, data => {
+      if (done) data.gates[key] = { at: new Date().toISOString() }; else delete data.gates[key];
+    });
+  } catch (e) { return next(e); }
+  res.json({ key, done });
 });
 
 /* ---------------- 静态托管前端（生产形态） ---------------- */
+
+/* 未注册的 /api 路径兜底为 JSON 404（QA-01-api-004 / QA-01-e2e-003）：
+   此前落到 Express 默认 finalhandler，返回 HTML 错误页（前端拿不到 error 字段）。
+   位置必须在全部 /api 路由之后 —— 已注册路由会先自行响应，不会被此处截断。 */
+app.use('/api', (_req, res) => res.status(404).json({ error: '接口不存在' }));
 
 if (fs.existsSync(WEB_DIST)) {
   app.use(express.static(WEB_DIST, {
     setHeaders: (res, fp) => { if (fp.endsWith('index.html')) res.setHeader('Cache-Control', 'no-cache'); }
   }));
-  app.get(/^(?!\/api\/).*/, (_req, res) => res.setHeader('Cache-Control', 'no-cache').sendFile(path.join(WEB_DIST, 'index.html')));
+  /* SPA 深链接回落：排除 /assets/（QA-01-api-007 / QA-01-e2e-004）。
+     缺失的静态资源此前被回落成 200 + index.html，浏览器侧表现为 MIME 错误，真实 404 被掩盖。
+     另外：带文件扩展名的请求不是导航深链接（如 /foo.css），一律 404（QA-01-api-008），
+     否则「根目录下资源缺失」仍会被回落成 200 + HTML。 */
+  app.get(/^(?!\/api\/|\/assets\/).*/, (req, res) => {
+    if (path.extname(req.path)) return res.status(404).type('txt').send('Not Found');
+    res.setHeader('Cache-Control', 'no-cache').sendFile(path.join(WEB_DIST, 'index.html'));
+  });
 }
+
+/* ---------------- 统一错误体：JSON + 不泄露堆栈与绝对路径（QA-01-api-003） ----------------
+ * 此前 express.json() 之后没有任何错误中间件，非法 JSON 体与超大体都落到 Express 默认
+ * finalhandler：返回 HTML，且响应体里带 <pre>SyntaxError: …</pre> 的完整堆栈与盘符绝对路径
+ * （含 node_modules 路径与仓库目录名）。此处接管为结构化 JSON，堆栈只落服务端日志。 */
+app.use((err, req, res, next) => {
+  if (res.headersSent) return next(err);
+  const status = Number.isInteger(err?.status) && err.status >= 400 && err.status < 600 ? err.status : 500;
+  if (status >= 500) console.error('[api] 内部错误：', err?.stack || err);
+  else console.warn(`[api] 请求被拒（${status}）：${err?.type || err?.message || '未知'}`);
+  const message = status === 400 ? '请求格式错误'
+    : status === 413 ? '提交内容过大，请精简后重试'
+    : status === 404 ? '接口不存在'
+    : status >= 500 ? '服务内部错误'
+    : '请求未通过校验';
+  res.status(status).json({ error: message });
+});
 
 /* 编译工作池常驻启动：首次冷启约 23 s（Mathlib import），期间请求进入队列 */
 initCompiler();
 
-app.listen(PORT, () => console.log(`[server] Channel 5 API + Web on http://localhost:${PORT}（cookie 身份，学习者数据按 id 分桶）`));
+app.listen(PORT, () => console.log(`[server] Channel 5 API + Web on http://localhost:${PORT}（${EDITION.identity === 'cookie' ? 'cookie 身份' : '本地标识文件身份'}，学习者数据按 id 分桶）`));

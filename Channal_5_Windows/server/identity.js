@@ -12,7 +12,14 @@ function parseCookies(header = '') {
   const out = {};
   header.split(';').forEach(p => {
     const i = p.indexOf('=');
-    if (i > 0) out[p.slice(0, i).trim()] = decodeURIComponent(p.slice(i + 1).trim());
+    if (i > 0) {
+      const raw = p.slice(i + 1).trim();
+      // 畸形百分号编码（learner=% / %zz）会让 decodeURIComponent 抛 URIError，一个请求头即可让全部 API 500（QA-05-api-001）。
+      // 解不开就原样保留：非法值过不了 UUID 校验，走下方「重新签发学习者」分支。
+      let v = raw;
+      try { v = decodeURIComponent(raw); } catch { /* keep raw */ }
+      out[p.slice(0, i).trim()] = v;
+    }
   });
   return out;
 }
