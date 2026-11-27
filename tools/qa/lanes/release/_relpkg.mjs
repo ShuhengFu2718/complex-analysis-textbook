@@ -76,8 +76,10 @@ export function bumpVersion(target) {
   const base = readVersion();
   const noteSrc = path.join(NOTES_DIR, `v${base}.md`);
   const noteDst = path.join(NOTES_DIR, `v${target}.md`);
+  // target === base（根版本即「待发布」版本，发布记录尚未追加）时，v<target>.md 就是既有的
+  // 说明文件 —— 不得当作临时产物，否则 restore() 会把它删掉，导致后续所有打包报 E_NOTES_MISSING。
   let created = false;
-  if (fs.existsSync(noteSrc)) {
+  if (noteSrc !== noteDst && fs.existsSync(noteSrc)) {
     const txt = fs.readFileSync(noteSrc, 'utf8').split(base).join(target);
     fs.writeFileSync(noteDst, txt, 'utf8');
     created = true;
