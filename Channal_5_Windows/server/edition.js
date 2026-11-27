@@ -31,7 +31,7 @@ export function loadEdition() {
     identity,
     dataManagement,
     about: {
-      version: about?.version || 'v1.4',
+      version: about?.version || '1.6.1',
       editionLabel: about?.editionLabel || (edition === 'local' ? '本地版' : '网页版'),
       dataLocations: about?.dataLocations || (edition === 'local'
         ? ['server/data/learners/<id>.json（本机分桶文件）']

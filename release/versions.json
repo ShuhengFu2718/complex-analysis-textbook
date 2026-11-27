@@ -1,4 +1,22 @@
 {
   "schemaVersion": 1,
-  "versions": []
+  "versions": [
+    {
+      "version": "1.6.0",
+      "date": "2026-10-18",
+      "tag": "v1.6.0",
+      "summary": "新增“逻辑学入门”完整段落：命题与联结词、真值表与重言式、论证有效性与推理规则、谓词与量词、常用证明方法，共 5 个单元，配套 35 道练习。",
+      "notes": "release/notes/v1.6.0.md",
+      "manifest": "checksums.sha256",
+      "package": "Channel5-Local-v1.6.0.zip",
+      "selfCheck": {
+        "purity": false,
+        "content": true,
+        "capability": true,
+        "regression": true
+      },
+      "status": "已发布",
+      "note": "2026-10-22（round-01 QA）补录：1.6.0 的发布物仍在库（build/Channel5-Local-v1.6.0.zip + build/checksums.sha256，Channel5-Local/VERSION = 1.6.0），但版本台账为空，导致发布单调性校验失效、verify-release.mjs 恒以退出码 2 结束（缺陷 QA-01-release-004）。补录时按修正后的门禁复验：purity 实测未通过 —— 净化门禁的扫描面此前结构性为空（QA-01-content-003），修正后暴露 188 处内容层内部术语泄漏（QA-01-content-019，内容修改须研判留痕，见 U-002），故 purity 记为 false；content / capability / regression 三项复验通过。历史发布清单（1.6.0 之前的版本）待维护者补全，见 U-006。"
+    }
+  ]
 }

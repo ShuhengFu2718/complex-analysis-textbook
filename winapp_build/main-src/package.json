@@ -1,6 +1,6 @@
 {
   "name": "course-app",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "description": "复分析形式化互动教材 —— Windows 桌面应用（Electron 主进程）",
   "productName": "CourseApp",
   "main": "main.js",
