@@ -149,9 +149,21 @@ if ($port -eq 0) {
         # 启动一个服务端实例并等待健康检查就绪；返回 Process 对象或 $null
         $startServer = {
             param([string]$Dir, [string]$OutLog, [string]$ErrLog)
-            $proc = Start-Process -FilePath $nodeCmd.Source -ArgumentList 'index.js' -WorkingDirectory $Dir `
-                -NoNewWindow -PassThru -RedirectStandardOutput $OutLog -RedirectStandardError $ErrLog
-            $deadline = (Get-Date).AddSeconds(40)
+            # 把选中的断言端口交给服务端（index.js 读 PORT，缺省 5175）：5175 被占而回退到 5176.. 时，
+            # 若不注入 PORT，服务端仍绑 5175 并以 EADDRINUSE 退出，而健康检查轮询的是回退端口，必然超时。
+            # 与 C5_DATA_DIR 同样的做法：启动前注入、启动后立即还原，不泄漏到后续子进程（verify-e2e 自行固定端口）。
+            $savedPort = [Environment]::GetEnvironmentVariable('PORT', 'Process')
+            [Environment]::SetEnvironmentVariable('PORT', [string]$port, 'Process')
+            try {
+                $proc = Start-Process -FilePath $nodeCmd.Source -ArgumentList 'index.js' -WorkingDirectory $Dir `
+                    -NoNewWindow -PassThru -RedirectStandardOutput $OutLog -RedirectStandardError $ErrLog
+            } finally {
+                if ($null -eq $savedPort) { [Environment]::SetEnvironmentVariable('PORT', $null, 'Process') }
+                else { [Environment]::SetEnvironmentVariable('PORT', $savedPort, 'Process') }
+            }
+            # 就绪窗口 90 s：安静机器上冷启动约 6 s，但机器负载高时（Lean 工作池冷启、杀毒扫描）实测可达 37 s，
+            # 原先的 40 s 余量太紧，会把「慢」误判成「起不来」。超时后仍如实返回 $null → 断言失败。
+            $deadline = (Get-Date).AddSeconds(90)
             while ((Get-Date) -lt $deadline) {
                 try {
                     $r = Invoke-WebRequest -Uri ('http://localhost:' + $port + '/api/health') -UseBasicParsing -TimeoutSec 3
@@ -230,8 +242,15 @@ if ($port -eq 0) {
         }
 
         # 端到端脚本自带启动与停止
-        $e2eOutput = & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $appRoot 'verify-e2e.ps1') 2>&1
-        $e2eCode = $LASTEXITCODE
+        # 在 $ErrorActionPreference = 'Stop' 下，子进程写到 stderr 的内容经 2>&1 会被包装成终止性错误，
+        # 使 publish 在写出检查报告之前就中断（例如服务端未就绪时 verify-e2e 的连接错误）。
+        # 此处与 Invoke-NodeScript 一致：调用期间降为 Continue，仅以退出码判定该项。
+        $savedEap = $ErrorActionPreference
+        $ErrorActionPreference = 'Continue'
+        try {
+            $e2eOutput = & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $appRoot 'verify-e2e.ps1') 2>&1
+            $e2eCode = $LASTEXITCODE
+        } finally { $ErrorActionPreference = $savedEap }
         $e2eTail = ($e2eOutput | Where-Object { $_ -match '硬指标失败项' } | Select-Object -Last 1)
         Add-Result '端到端回归' ($e2eCode -eq 0) ([string]$e2eTail)
     }

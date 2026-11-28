@@ -23,7 +23,19 @@ $p = $null
 
 try {
 $p = Start-Process node -ArgumentList 'index.js' -WorkingDirectory $wd -PassThru -WindowStyle Hidden -RedirectStandardOutput $out -RedirectStandardError $err
-Start-Sleep 3
+# 等服务端就绪（最多 60 s）再发第一个请求。固定等待 3 s 在机器负载高时不够：服务端尚未监听时，
+# 第一个请求就以连接错误中止整个脚本，发布前检查的端到端回归随之失据。
+$readyDeadline = (Get-Date).AddSeconds(60)
+$srvReady = $false
+while ((Get-Date) -lt $readyDeadline -and -not $p.HasExited) {
+    try {
+        $health0 = Invoke-WebRequest -Uri "$base/api/health" -UseBasicParsing -TimeoutSec 3
+        # 必须是本服务端（/api/health 返回 {"ok":true,...}），而不是恰好占用 5175 的无关监听者
+        if ($health0.StatusCode -eq 200 -and $health0.Content -match '"ok"\s*:\s*true') { $srvReady = $true; break }
+    } catch { }
+    Start-Sleep -Milliseconds 400
+}
+if (-not $srvReady) { Write-Output "服务端未在 60 s 内就绪（$base），端到端回归无法进行" }
 
 Write-Output '== 1. health + cookie 身份 =='
 Write-Output "health: $((Invoke-WebRequest -Uri "$base/api/health" -UseBasicParsing).Content)"
@@ -156,6 +168,11 @@ if ($v16fail -gt 0) { Write-Output '  FAIL v1.6 验收脚本存在失败项'; $h
 Write-Output "硬指标失败项：$hardFail"
 if ($hardFail -gt 0) { exit 1 }
 exit 0
+} catch {
+    # 未捕获的异常（如服务端未就绪或端口被占时的连接错误）曾使脚本提前结束而退出码仍为 0，
+    # 发布前检查据此把端到端回归登记为通过。这里统一按失败收尾，并在汇总行写明原因。
+    Write-Output "硬指标失败项：1（端到端脚本异常中止，后续步骤未执行：$($_.Exception.Message)）"
+    exit 1
 } finally {
     # ---- 现场清理（REL-3）：杀服务端 + 清临时目录 + 还原环境变量 ----
     if ($null -ne $p -and -not $p.HasExited) {
