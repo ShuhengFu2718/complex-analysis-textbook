@@ -20,7 +20,9 @@ param(
     [string]$NotesPath = '',
     [string]$OutDir = '',
     [switch]$SkipBuild,
-    [string]$SourceDataDir = ''
+    [string]$SourceDataDir = '',
+    [string]$RuntimeNodePath = '',
+    [switch]$WithoutRuntime
 )
 
 $ErrorActionPreference = 'Stop'
@@ -192,6 +194,60 @@ if (-not (Test-Path -LiteralPath $readmeTemplate)) {
 }
 Copy-Item -LiteralPath $readmeTemplate -Destination (Join-Path $stageDir 'README.md') -Force
 
+# ---------------- ⑤b 随行运行时（解压即可用） ----------------
+#
+# 发行包默认自带 node 运行时：解压到任意 Windows 10+ 机器即可启动，不依赖系统是否装了 node。
+# 关闭方式：-WithoutRuntime（回退系统 PATH 中的 node，体积小但不再"随行可用"，publish ⑪ 会拦下）。
+$runtimeDir = Join-Path $stageDir 'runtime'
+if (-not (Test-Path -LiteralPath $runtimeDir)) { New-Item -ItemType Directory -Force -Path $runtimeDir | Out-Null }
+$runtimeInfo = [ordered]@{ included = $false; version = ''; source = ''; sizeBytes = 0 }
+if ($WithoutRuntime) {
+    Write-Host '      随行运行时：已按 -WithoutRuntime 跳过（启动将依赖系统 PATH 中的 node）'
+} else {
+    $runtimeNodeSrc = ''
+    if (-not [string]::IsNullOrWhiteSpace($RuntimeNodePath)) {
+        if (-not (Test-Path -LiteralPath $RuntimeNodePath)) { throw ('E_RUNTIME_MISSING: 指定的运行时不存在：' + $RuntimeNodePath) }
+        $runtimeNodeSrc = (Resolve-Path -LiteralPath $RuntimeNodePath).Path
+    } else {
+        foreach ($cand in @((Join-Path $env:ProgramFiles 'nodejs\node.exe'), (Join-Path ${env:ProgramFiles(x86)} 'nodejs\node.exe'))) {
+            if ($cand -and (Test-Path -LiteralPath $cand)) { $runtimeNodeSrc = $cand; break }
+        }
+        if (-not $runtimeNodeSrc) {
+            $nodeCmd = Get-Command node -ErrorAction SilentlyContinue
+            if ($nodeCmd -and $nodeCmd.Source -and (Test-Path -LiteralPath $nodeCmd.Source)) { $runtimeNodeSrc = $nodeCmd.Source }
+        }
+    }
+    if (-not $runtimeNodeSrc) {
+        throw 'E_RUNTIME_MISSING: 未找到 node 运行时；请用 -RuntimeNodePath 指定，或用 -WithoutRuntime 打小包'
+    }
+    # node --version 只写 stdout；不用 2>&1，避免在 $ErrorActionPreference = 'Stop' 下被 stderr 中断
+    $runtimeVersion = [string](& $runtimeNodeSrc --version)
+    if ([string]::IsNullOrWhiteSpace($runtimeVersion)) { throw ('E_RUNTIME_MISSING: 无法读取运行时版本：' + $runtimeNodeSrc) }
+    $runtimeMajor = 0
+    try { $runtimeMajor = [int]([regex]::Match($runtimeVersion, '\d+').Value) } catch { }
+    if ($runtimeMajor -lt 18) { throw ('E_RUNTIME_VERSION: 运行时版本过低（需要 >=18）：' + $runtimeVersion) }
+
+    Copy-Item -LiteralPath $runtimeNodeSrc -Destination (Join-Path $runtimeDir 'node.exe') -Force
+    $runtimeSize = (Get-Item -LiteralPath (Join-Path $runtimeDir 'node.exe')).Length
+
+    $runtimeNote = @(
+        ('本发行包自带 node 运行时（node.exe ' + $runtimeVersion + '），解压即可离线启动，无需另行安装。'),
+        '',
+        ('来源：' + $runtimeNodeSrc),
+        '许可：Node.js 采用 MIT 许可（https://nodejs.org）。此处仅随附未经修改的官方二进制；',
+        '完整许可文本与第三方组件声明见 Node.js 官方发行物（https://nodejs.org）。',
+        '',
+        '删除本目录下的 node.exe 后，启动脚本会回退使用系统 PATH 中的 node（需要 >=18）。'
+    ) -join [Environment]::NewLine
+    [System.IO.File]::WriteAllText((Join-Path $runtimeDir 'README-runtime.txt'), $runtimeNote, (New-Object System.Text.UTF8Encoding $false))
+
+    $runtimeInfo.included = $true
+    $runtimeInfo.version = $runtimeVersion
+    $runtimeInfo.source = $runtimeNodeSrc
+    $runtimeInfo.sizeBytes = $runtimeSize
+    Write-Host ('      随行运行时：node ' + $runtimeVersion + '（' + [Math]::Round($runtimeSize / 1MB, 1) + ' MB）')
+}
+
 # 包内不得含更新器
 foreach ($forbidden in @('tools\apply-update.ps1', 'tools\pack-release.ps1', 'tools\publish.ps1', 'tools\verify-notes.mjs', 'tools\verify-release.mjs', 'tools\version-lib.ps1')) {
     if (Test-Path -LiteralPath (Join-Path $stageDir $forbidden)) {
@@ -293,16 +349,45 @@ try {
 # 于是同一份源码连续两次打包的 zip 字节不同（实测 1077 条目中 4 条时间戳不同）⇒ 字节级不可复现。
 # 归一化到固定时刻后，同一份源码两次打包产出**逐字节一致**，清单也随之可复现。
 $zipFixedTime = (Get-Date '2000-01-01 00:00:00')
+# 在副本上归一化：即使中途被占用或中断，正式 zip 也不会写到一半。
+# 实测刚生成的 zip 会被其他进程短暂持有（"being used by another process"），故带重试。
+$normalized = $false
+$tmpZip = $zipPath + '.norm.tmp'
 try {
-    $zipArchive = [System.IO.Compression.ZipFile]::Open($zipPath, [System.IO.Compression.ZipArchiveMode]::Update)
-    try {
-        foreach ($entry in $zipArchive.Entries) { $entry.LastWriteTime = $zipFixedTime }
-    } finally { $zipArchive.Dispose() }
+    Copy-Item -LiteralPath $zipPath -Destination $tmpZip -Force
+    for ($attempt = 1; $attempt -le 3; $attempt++) {
+        try {
+            $zipArchive = [System.IO.Compression.ZipFile]::Open($tmpZip, [System.IO.Compression.ZipArchiveMode]::Update)
+            try {
+                foreach ($entry in $zipArchive.Entries) { $entry.LastWriteTime = $zipFixedTime }
+            } finally { $zipArchive.Dispose() }
+            $normalized = $true
+            break
+        } catch {
+            if ($attempt -ge 3) { throw }
+            Start-Sleep -Seconds 2
+        }
+    }
+    Move-Item -LiteralPath $tmpZip -Destination $zipPath -Force
 } catch {
     Write-Warning ('[pack-release] 条目时间戳归一化失败（功能不受影响，但字节级可复现性会退化）：' + $_.Exception.Message)
+} finally {
+    Remove-Item -LiteralPath $tmpZip -Force -ErrorAction SilentlyContinue
 }
 $zipSize = (Get-Item -LiteralPath $zipPath).Length
 Write-Host ('      ' + $zipName + '（' + [Math]::Round($zipSize / 1MB, 2) + ' MB）')
+
+# 打包事实报告：运行时是否随包、zip 体积、时间戳是否归一化（publish ⑪ 的依据）
+$packReport = [pscustomobject]@{
+    version             = $Version
+    at                  = [DateTime]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ssZ')
+    runtime             = $runtimeInfo
+    zipName             = $zipName
+    zipSizeBytes        = $zipSize
+    timestampNormalized = $normalized
+}
+New-Item -ItemType Directory -Force -Path $reportDir | Out-Null
+$packReport | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $reportDir ('pack-' + $Version + '.json')) -Encoding UTF8
 
 # ---------------- ⑧ 生成清单 ----------------
 

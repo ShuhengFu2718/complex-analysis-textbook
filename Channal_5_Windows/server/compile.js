@@ -555,6 +555,11 @@ let legacyBusy = false;
    `/api/health` 的 `compiler.mode="legacy"` 一个线索。
    回退方案：`lake env <解释器>` 在 lake 设置好的环境里打印变量，跨平台可用。 */
 function resolveLeanPath() {
+  /* 随行可用（v1.6.1）：发行包不携带 .lake（Mathlib 约 6 GB 构建产物）。
+     只有 .lake/build 存在时（完成过一次 lake build）才可能取得 LEAN_PATH；否则直接判「判卷环境未配置」。
+     旧实现在此仍以 60 s 为超时做 spawnSync('lake env printenv LEAN_PATH', { cwd: LAKE_DIR })：
+     包内目录在但 .lake 缺失，探测要耗掉约半分钟，解压即用的启动被硬生生拖慢。 */
+  if (!LAKE_DIR || !fs.existsSync(path.join(LAKE_DIR, '.lake', 'build'))) return null;
   const attempts = [
     ['lake', ['env', 'printenv', 'LEAN_PATH']],
     ['lake', ['env', 'node', '-e', 'console.log(process.env.LEAN_PATH||"")']]
@@ -562,7 +567,7 @@ function resolveLeanPath() {
   for (const [cmd, args] of attempts) {
     try {
       const r = spawnSync(cmd, args, {
-        cwd: LAKE_DIR, encoding: 'utf8', windowsHide: true, timeout: 60000
+        cwd: LAKE_DIR, encoding: 'utf8', windowsHide: true, timeout: 15000
       });
       const out = String(r.stdout || '').trim();
       /* LEAN_PATH 是一串以 ; / : 分隔的目录列表；长度与形态都做基本校验，避免取到噪声 */
@@ -774,7 +779,7 @@ export function compilerStats() {
   let reason = null;
   if (effectiveMode === 'legacy') {
     if (process.env.C5_LEAN_WORKERS === '0') reason = '按配置未启用常驻工作池（C5_LEAN_WORKERS=0）';
-    else if (!fs.existsSync(LAKE_DIR)) reason = 'Lean 环境未配置（缺少 .lake）：判卷不可用，请参阅「docs/环境配置.md」完成安装';
+    else if (!LAKE_DIR || !fs.existsSync(path.join(LAKE_DIR, '.lake', 'build'))) reason = 'Lean 环境未配置（缺少 .lake/build）：判卷不可用，请参阅「docs/环境配置.md」完成安装';
     else if (!leanPath) reason = '未取得 LEAN_PATH，无法启用常驻工作池';
     else if (poolDead) reason = '工作池不可用，已降级为串行编译路径';
     else reason = '工作池不可用，已降级为串行编译路径';

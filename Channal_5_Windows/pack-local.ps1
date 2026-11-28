@@ -245,7 +245,8 @@ Write-Host '[4/6] 启动脚本与说明（沿用目录内既有文件）'
 Write-Host '[5/6] runtime 说明（便携 node.exe 位置预留）'
 New-Item -ItemType Directory -Force -Path (Join-Path $out 'runtime') | Out-Null
 $runtimeNote = @'
-将便携版 node.exe（>=18，https://nodejs.org）放置于此目录可离线启动；
+本目录用于存放 node 运行时。正式发行包内已自带 node.exe（>=18，https://nodejs.org），
+解压即可离线启动，无需另行安装。
 若此处无 node.exe，启动脚本将回退使用系统 PATH 中的 node。
 '@
 [System.IO.File]::WriteAllText((Join-Path $out 'runtime\放置说明.txt'), $runtimeNote, (New-Object System.Text.UTF8Encoding $false))

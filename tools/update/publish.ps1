@@ -11,6 +11,7 @@
 #   ⑧ 校验值清单可二次复核
 #   ⑨ 四项附件齐备
 #   ⑩ 许可证文件存在
+#   ⑪ 随行可用（包内自带运行时 + 启动脚本；依据 build\reports\pack-<版本>.json 与 zip 条目）
 #
 # 用法：
 #   powershell -File tools\update\publish.ps1 [-Version <X.Y.Z>] [-Publish] [-Repo <owner/name>]
@@ -299,6 +300,52 @@ if ((Test-Path -LiteralPath $licensePath) -and ((Get-Item -LiteralPath $licenseP
 } else {
     Add-Result '许可证文件存在' $false '许可证待指定（阻塞首次发布）'
 }
+
+# ---------------- ⑪ 随行可用 ----------------
+
+Write-Host '⑪ 随行可用'
+Add-Type -AssemblyName System.IO.Compression.FileSystem -ErrorAction SilentlyContinue
+$packReport = Join-Path $reportDir ('pack-' + $Version + '.json')
+$portableOk = $true
+$portableParts = @()
+if (-not (Test-Path -LiteralPath $packReport)) {
+    $portableOk = $false
+    $portableParts += '缺少打包事实报告，请先运行打包脚本'
+} else {
+    $pk = Get-Content -LiteralPath $packReport -Raw -Encoding UTF8 | ConvertFrom-Json
+    if ($null -eq $pk.runtime -or -not $pk.runtime.included) {
+        $portableOk = $false
+        $portableParts += '包内未随附运行时（-WithoutRuntime 打出的包不能开箱即用）'
+    } else {
+        $runtimeMajor = 0
+        try { $runtimeMajor = [int]([regex]::Match([string]$pk.runtime.version, '\d+').Value) } catch { }
+        if ($runtimeMajor -lt 18) {
+            $portableOk = $false
+            $portableParts += ('运行时版本过低：' + $pk.runtime.version)
+        } else {
+            $portableParts += ('node ' + $pk.runtime.version)
+        }
+    }
+}
+if ($portableOk) {
+    if (-not (Test-Path -LiteralPath $zipPath)) {
+        $portableOk = $false
+        $portableParts += '缺少发布包'
+    } else {
+        try {
+            $zipRead = [System.IO.Compression.ZipFile]::OpenRead($zipPath)
+            try {
+                $entryNames = @($zipRead.Entries | ForEach-Object { $_.FullName })
+                if (-not ($entryNames -contains 'runtime/node.exe')) { $portableOk = $false; $portableParts += '包内缺少 runtime/node.exe' }
+                if (-not ($entryNames -contains 'start.ps1')) { $portableOk = $false; $portableParts += '包内缺少 start.ps1' }
+            } finally { $zipRead.Dispose() }
+        } catch {
+            $portableOk = $false
+            $portableParts += ('读取发布包失败：' + $_.Exception.Message)
+        }
+    }
+}
+Add-Result '随行可用（自带运行时 + 启动脚本）' $portableOk ($portableParts -join '；')
 
 # ---------------- 报告 ----------------
 
