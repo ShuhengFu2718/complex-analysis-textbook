@@ -234,13 +234,17 @@ if ($WithoutRuntime) {
     $runtimeNote = @(
         ('本发行包自带 node 运行时（node.exe ' + $runtimeVersion + '），解压即可离线启动，无需另行安装。'),
         '',
-        ('来源：' + $runtimeNodeSrc),
-        '许可：Node.js 采用 MIT 许可（https://nodejs.org）。此处仅随附未经修改的官方二进制；',
-        '完整许可文本与第三方组件声明见 Node.js 官方发行物（https://nodejs.org）。',
+        ('来源：Node.js 官方发行版（https://nodejs.org，' + $runtimeVersion + '）'),
+        '许可：Node.js 采用 MIT 许可，完整许可文本与第三方组件声明见同目录 LICENSE-node.txt。',
         '',
         '删除本目录下的 node.exe 后，启动脚本会回退使用系统 PATH 中的 node（需要 >=18）。'
     ) -join [Environment]::NewLine
     [System.IO.File]::WriteAllText((Join-Path $runtimeDir 'README-runtime.txt'), $runtimeNote, (New-Object System.Text.UTF8Encoding $false))
+
+    # 随附 Node.js 官方许可文本：MIT 要求「随副本提供许可」，二进制分发必须带。
+    $nodeLicenseSrc = Join-Path $repoRoot 'Channal_5_Windows\packaging\node-LICENSE.txt'
+    if (-not (Test-Path -LiteralPath $nodeLicenseSrc)) { throw 'E_RUNTIME_LICENSE: 缺少 packaging\node-LICENSE.txt（运行时许可文本），拒绝打包' }
+    Copy-Item -LiteralPath $nodeLicenseSrc -Destination (Join-Path $runtimeDir 'LICENSE-node.txt') -Force
 
     $runtimeInfo.included = $true
     $runtimeInfo.version = $runtimeVersion

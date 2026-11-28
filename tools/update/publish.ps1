@@ -357,6 +357,7 @@ if ($portableOk) {
                 $entryNames = @($zipRead.Entries | ForEach-Object { $_.FullName.Replace('\','/') })
                 if (-not ($entryNames -contains 'runtime/node.exe')) { $portableOk = $false; $portableParts += '包内缺少 runtime/node.exe' }
                 if (-not ($entryNames -contains 'start.ps1')) { $portableOk = $false; $portableParts += '包内缺少 start.ps1' }
+                if (-not ($entryNames -contains 'runtime/LICENSE-node.txt')) { $portableOk = $false; $portableParts += '包内缺少 runtime/LICENSE-node.txt' }
             } finally { $zipRead.Dispose() }
         } catch {
             $portableOk = $false

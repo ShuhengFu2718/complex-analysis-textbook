@@ -235,7 +235,7 @@
 |---|---|---|
 | core4 | **19 红 / 105** | 与 round-08 的 19 红**逐脚本完全同集**（无新增、无消失）⇒ 本轮仓库改动零回归 |
 | formal | 14 项绿（exit 0）/ level-fills **43 断言 0 失败** / path-redaction 卡死 / 其余 6 项未跑 | 核心判卷语义（incomplete-escape 29/0、judge-semantics 41/0、diag-subtypes 87/0、cache-parity 26/0、concurrency-timeout 21/0、degrade-chain 18/0）全部保持绿 |
-| 发布链 | **打包 1.6.1 成功**（首轮 1077 文件 / 3.61 MB；随行轮后 1080 文件 / 38.02 MB，二次复核通过）→ **`publish.ps1` 十一项全过** | 十一项 = 版本递增、更新说明、净化门禁、内容核验、能力断言（接口 17/0、cookie、发行版 2/0、全集 v35/0、本地版 13/0）、端到端回归（硬指标失败 0）、包边界、清单复核、四项附件、许可证、**随行可用**（自带运行时 + 启动脚本） |
+| 发布链 | **打包 1.6.1 成功**（首轮 1077 文件 / 3.61 MB；随行轮后 1081 文件 / 38.05 MB，二次复核通过）→ **`publish.ps1` 十一项全过** | 十一项 = 版本递增、更新说明、净化门禁、内容核验、能力断言（接口 17/0、cookie、发行版 2/0、全集 v35/0、本地版 13/0）、端到端回归（硬指标失败 0）、包边界、清单复核、四项附件、许可证、**随行可用**（自带运行时 + 启动脚本） |
 
 ### 本轮修的（4 条发布链缺陷 + 5 项裁定）
 
@@ -263,17 +263,18 @@
 4. `compile.js`：无 `.lake/build` 时直接判「判卷环境未配置」，不再让 `spawnSync('lake env printenv LEAN_PATH')` 以 60 s 超时拖住启动。
 5. `packaging\README.md`：前置要求改「无需安装运行环境」，新增「随行使用」节。
 6. 新增 `tools/qa/lanes/e2e/qa-e2e-portable.mjs`（27 断言 / 0 失败）。
+7. 包内另附 `runtime\LICENSE-node.txt`（Node.js v24.21.0 官方 LICENSE 全文 157609 B）；`README-runtime.txt` 不再写本机路径（原为 `C:\Program Files\nodejs\node.exe`），门禁 ⑪ 一并断言该许可条目（缺失即 `E_RUNTIME_LICENSE` 拒绝打包）。
 
 **实测证据**
 
 | 检查 | 结果 |
 |---|---|
-| 打包（主仓） | 1080 文件 / **38.02 MB** / node v24.21.0（89.2 MB）/ 清单 1080 条 / `timestampNormalized=true` |
-| 解压 | **1.1 s** / 1080 文件 |
-| 零环境启动（PATH 只有 System32+Windows，无 node/lake/elan） | **2.5 s 监听**、`/api/health` `ok=true`、`mode=legacy`、首页 200 —— 修复前同一条件 **~30 s** |
+| 打包（主仓） | 1081 文件 / **38.05 MB** / node v24.21.0（89.2 MB）/ 清单 1081 条 / `timestampNormalized=true` |
+| 解压 | **1.1 s** / 1081 文件 |
+| 零环境启动（PATH 只有 System32+Windows，无 node/lake/elan） | **0.6–2.5 s 监听**（热/冷缓存）、`/api/health` `ok=true`、`mode=legacy`、首页 200 —— 修复前同一条件 **~30 s** |
 | 发布门禁（工位真跑 11 项） | **全部检查通过**；第 ⑪ 项 `node v24.21.0`；端到端 `硬指标失败项 0`；全程 120 s |
 | `qa-e2e-portable.mjs` | **27 passed / 0 failed** |
 
 **这一轮又修了 2 条门禁缺陷**（`QA-09-release-005/006`）：⑪ 项拿反斜杠 zip 条目名比对正斜杠常量；端到端前不等端口释放（抢不到 5175 时 `verify-e2e` 抛 `Cannot index into a null array`，实测误红还耗 8 分钟）。
 
-**代价**：包从 3.61 MB 涨到 38.02 MB（+89.2 MB 未压缩运行时）；`-WithoutRuntime` 留了小包出口，但那种包不会通过 ⑪ 项 —— 有意为之，已写进 `docs/已知限制.md` 第 10 条。
+**代价**：包从 3.61 MB 涨到 38.05 MB（+89.2 MB 未压缩运行时）；`-WithoutRuntime` 留了小包出口，但那种包不会通过 ⑪ 项 —— 有意为之，已写进 `docs/已知限制.md` 第 10 条。
