@@ -242,7 +242,14 @@ if ($port -eq 0) {
             Add-Result '断言服务端启动（本地版）' $false '缺少发行目录，请先运行打包脚本'
         }
 
+        # 上一轮服务刚被 Stop-Process，端口可能仍被占用；verify-e2e 用同一端口自行起服务，
+        # 抢不到端口会把整段断言打成「脚本异常中止（Cannot index into a null array）」（round-09 实测）。
         # 端到端脚本自带启动与停止
+        for ($ws = 0; $ws -lt 24; $ws++) {
+            $stillUp = Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue
+            if (-not $stillUp) { break }
+            Start-Sleep -Milliseconds 500
+        }
         # 在 $ErrorActionPreference = 'Stop' 下，子进程写到 stderr 的内容经 2>&1 会被包装成终止性错误，
         # 使 publish 在写出检查报告之前就中断（例如服务端未就绪时 verify-e2e 的连接错误）。
         # 此处与 Invoke-NodeScript 一致：调用期间降为 Continue，仅以退出码判定该项。
@@ -335,7 +342,8 @@ if ($portableOk) {
         try {
             $zipRead = [System.IO.Compression.ZipFile]::OpenRead($zipPath)
             try {
-                $entryNames = @($zipRead.Entries | ForEach-Object { $_.FullName })
+                # zip 条目名在 Windows 侧压缩时是反斜杠（runtime\node.exe），统一成 / 再比对
+                $entryNames = @($zipRead.Entries | ForEach-Object { $_.FullName.Replace('\','/') })
                 if (-not ($entryNames -contains 'runtime/node.exe')) { $portableOk = $false; $portableParts += '包内缺少 runtime/node.exe' }
                 if (-not ($entryNames -contains 'start.ps1')) { $portableOk = $false; $portableParts += '包内缺少 start.ps1' }
             } finally { $zipRead.Dispose() }
