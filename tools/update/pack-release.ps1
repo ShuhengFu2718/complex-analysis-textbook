@@ -170,6 +170,7 @@ $assets = @(
     @{ Src = (Join-Path $PSScriptRoot 'selfcheck.ps1'); Dst = 'tools\selfcheck.ps1' },
     @{ Src = (Join-Path $repoRoot 'release\registry.json'); Dst = 'release\registry.json' },
     @{ Src = (Join-Path $appRoot 'v15-registry.json'); Dst = 'v15-registry.json' },
+    @{ Src = (Join-Path $repoRoot 'LICENSE'); Dst = 'LICENSE' },
     @{ Src = (Join-Path $appRoot 'verify-v15.mjs'); Dst = 'verify-v15.mjs' },
     @{ Src = $NotesPath; Dst = 'UPDATE-NOTES.md' }
 )

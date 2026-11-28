@@ -301,12 +301,23 @@ Add-Result '四项附件齐备' ($missingAttachments.Count -eq 0) ($missingAttac
 # ---------------- ⑩ 许可证 ----------------
 
 Write-Host '⑩ 许可证'
+Add-Type -AssemblyName System.IO.Compression.FileSystem -ErrorAction SilentlyContinue
 $licensePath = Join-Path $repoRoot 'LICENSE'
-if ((Test-Path -LiteralPath $licensePath) -and ((Get-Item -LiteralPath $licensePath).Length -gt 0)) {
-    Add-Result '许可证文件存在' $true
-} else {
-    Add-Result '许可证文件存在' $false '许可证待指定（阻塞首次发布）'
+$licenseOk = (Test-Path -LiteralPath $licensePath) -and ((Get-Item -LiteralPath $licensePath).Length -gt 0)
+# 开源分发要求「随副本提供许可证」：仓库里有还不够，发行包里也得有一份。
+$zipLicenseOk = $false
+if (Test-Path -LiteralPath $zipPath) {
+    try {
+        $zipLic = [System.IO.Compression.ZipFile]::OpenRead($zipPath)
+        try { $zipLicenseOk = @($zipLic.Entries | Where-Object { $_.FullName.Replace('\','/') -eq 'LICENSE' }).Count -gt 0 }
+        finally { $zipLic.Dispose() }
+    } catch { $zipLicenseOk = $false }
 }
+$licenseDetail = @(
+    $(if ($licenseOk) { '仓库 LICENSE 存在' } else { '仓库缺少 LICENSE' }),
+    $(if (-not (Test-Path -LiteralPath $zipPath)) { '尚未打包' } elseif ($zipLicenseOk) { '发行包内含 LICENSE' } else { '发行包缺少 LICENSE' })
+) -join '；'
+Add-Result '许可证（仓库 + 发行包）' ($licenseOk -and $zipLicenseOk) $licenseDetail
 
 # ---------------- ⑪ 随行可用 ----------------
 
