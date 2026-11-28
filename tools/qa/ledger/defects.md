@@ -11,15 +11,15 @@
 | 状态 | 数量 |
 |---|---|
 | OPEN | 27 |
-| FIXED | 13 |
+| FIXED | 15 |
 | VERIFIED | 20 |
 | CLOSED | 1 |
 | WONT_FIX | 0 |
 | DEFERRED | 4 |
-| **合计** | **65** |
+| **合计** | **67** |
 
-> 级别分布（round-09 后）：P0 × 10 ｜ P1 × 42 ｜ P2 × 11 ｜ P3 × 2。
-> - **round-09 新增 6 条**：`QA-09-release-001/002/003`（publish 端口回退 / EAP 中断 / verify-e2e 假绿，FIXED 待 release 组复核）＋ `QA-09-release-004`（就绪窗口预算，FIXED）＋ `QA-09-e2e-001`（FE-7 环境指引条死链，VERIFIED 15/0）＋ `QA-09-frontend-001`（purity 探针自相矛盾，OPEN）。
+> 级别分布（round-09 后）：P0 × 10 ｜ P1 × 44 ｜ P2 × 11 ｜ P3 × 2。
+> - **round-09 新增 8 条**：`QA-09-release-001/002/003`（publish 端口回退 / EAP 中断 / verify-e2e 假绿，FIXED 待 release 组复核）＋ `QA-09-release-004`（就绪窗口预算，FIXED）＋ `QA-09-release-005/006`（第 ⑪ 项 zip 条目分隔符误判 / 端到端前不等端口释放，均 FIXED 并实测）＋ `QA-09-e2e-001`（FE-7 环境指引条死链，VERIFIED 15/0）＋ `QA-09-frontend-001`（purity 探针自相矛盾，OPEN）。
 > - **CLOSED 1 条**：`QA-04-formal-001`（`olean.private` 读失败 ⇒ 根因是**`lake env` 依赖刷新失败**（被伪装成 olean 读失败）+ 整机 commit charge 98%）
 > - **VERIFIED 19 条**：`QA-01-comp-001`（sorry/admit 逃逸，round-05 formal 复验 41/0 保持）＋ round-04 修复经 round-05 泳道复验 9 条（`QA-04-api-001/002/004/005`、`QA-04-formal-004/005/007`、`QA-04-frontend-001`、`QA-04-harness-010`）＋ round-05 当轮修复并当轮验证 9 条（`QA-05-api-001/002/003`、`QA-05-content-001`、`QA-05-formal-001`、`QA-05-e2e-001/002/003/004`）
 > - **FIXED 9 条**：harness 7 条（`QA-04-harness-001/002/003/006/007/008/009`，round-04 逐条实跑验证）＋ `QA-05-frontend-001/002`（**源码已修、bundle 级验证被环境阻塞**：`useLiveReview.js` 已改，但本机 `npm run build` 因 esbuild %TEMP% 权限缺陷必败 ⇒ dist 无法重建 ⇒ 浏览器级哨兵仍测旧产物 ⇒ unresolved U-013）
@@ -1112,7 +1112,7 @@
 
 ---
 
-## round-09 新增缺陷（6 条）
+## round-09 新增缺陷（8 条）
 
 > 本轮为**开源前收口轮**：只修「阻断发布」与「对外可交付性」两类问题；证据见 `tmp/qa-harness/09/<lane>/evidence/` 与 `tmp/release-prep/logs-round09/`。
 > round-09 core4 全量回归 19/105 红，与 round-08 的 19 条**逐脚本完全同集**（无新增红、无消失红、无未登记红），证明本轮的仓库改动未引入回归。
@@ -1156,6 +1156,20 @@
 
 - **状态**：OPEN（本轮审查发现、未修：改它等于改门禁判据，属「不削弱测试」红线内的待裁定项；已记入本轮已知限制）
 - **说明**：同一门禁内部对「`norm_num` 是否算内部术语」自相矛盾，会让该脚本的红/绿取决于探针命中顺序而非真实纯度。
+
+#### QA-09-release-005 [P1] `publish.ps1` 第 ⑪ 项拿反斜杠 zip 条目名比对正斜杠常量 ⇒ 合格包被判「缺少 runtime/node.exe」 —— **已修并实测**
+
+- **发现方式**：第 ⑪ 项首次真跑即红（`publish3` 日志），而 `build\reports\pack-1.6.1.json` 明确 `runtime.included=true`、stage 内 `node.exe` 89.2 MB 真实存在 —— 门禁在正确的包上误报。
+- **根因**：Windows 侧压缩把条目名写成 `runtime\node.exe`；`$entryNames -contains 'runtime/node.exe'` 恒假。误报方向会把「随行可用」直接判死。
+- **修复**：读条目时 `$_.FullName.Replace('\','/')` 归一化后再比对。
+- **验证**：工位 11 项全过，第 ⑪ 项 detail 为 `node v24.21.0`（`publish4`）。
+
+#### QA-09-release-006 [P1] `publish.ps1` 端到端回归前不等端口释放 ⇒ 抢不到 5175 时 `verify-e2e` 抛「Cannot index into a null array」，整段记为脚本异常中止 —— **已修并实测**
+
+- **发现方式**：工位 publish 第 3 次真跑，端到端一项耗时 **8 分钟**后红，detail 为 `硬指标失败项：1（端到端脚本异常中止…Cannot index into a null array.）`；单独跑同一脚本（端口干净）**90 s / 硬指标失败项 0** 通过。
+- **根因**：前一轮「本地版」服务刚 `Stop-Process`，端口未释放；`verify-e2e` 自起服务 bind 失败，请求拿到空响应，`$un.units[0]` 对 null 取下标。
+- **修复**：调用 `verify-e2e` 前轮询端口至空闲（24×500ms，最多 12 s）。
+- **验证**：工位复跑，端到端 PASS（`硬指标失败项：0`），全程 120 s（原 8 分钟+）。
 
 ### 本轮审查发现（未登记为缺陷，仅备忘）
 
