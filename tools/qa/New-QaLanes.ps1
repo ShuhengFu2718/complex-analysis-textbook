@@ -206,6 +206,13 @@ foreach ($lane in $Lanes) {
         Copy-Item -LiteralPath $srcEnvGuide -Destination (Join-Path $laneRoot 'docs\环境配置.md') -Force
     }
 
+    # 许可证文件。`publish.ps1` ⑩ 的判据是「<仓库根>\LICENSE 存在且非空」，
+    # 工位不带它会让发布门禁永远卡在第十项（前九项都通过也没有意义）。
+    $srcLicense = Join-Path $RepoRoot 'LICENSE'
+    if (Test-Path -LiteralPath $srcLicense) {
+        Copy-Item -LiteralPath $srcLicense -Destination (Join-Path $laneRoot 'LICENSE') -Force
+    }
+
     # 发行泳道需要仓库布局（tools/update 与 winapp_build 依赖 ../.. 解析仓库根）
     if ($lane -eq 'release') {
         foreach ($d in @('tools\update', 'winapp_build')) {
