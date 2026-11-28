@@ -1,8 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import yaml from 'js-yaml';
 const isStr = v => typeof v === 'string' && v.trim() !== '';
-const dir = String.raw`C:\Users\fushu\Documents\Physical Mathematics with Lean\Channal_3_Content\03_步骤元数据\proof-ir`;
+const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');   // server → Channal_5_Windows → 仓库根
+const dir = path.join(REPO, 'Channal_3_Content', '03_步骤元数据', 'proof-ir');
 let total = 0;
 for (const f of fs.readdirSync(dir).filter(x => x.endsWith('.yaml')).sort()) {
   const doc = yaml.load(fs.readFileSync(path.join(dir, f), 'utf8'));

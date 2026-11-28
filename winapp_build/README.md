@@ -81,15 +81,15 @@ winapp_build/
 后续所有命令与脚本以此为准（脚本内以 `param()` 显式接收，不硬编码）：
 
 ```powershell
-$repo    = 'C:\Users\fushu\Documents\Physical Mathematics with Lean'
+$repo    = 'D:\path\to\Physical Mathematics with Lean'   # 换成本机仓库根
 $b2      = Join-Path $repo 'Output_Beta2'        # 只读上游（禁改；172878 文件 / 8193676622 字节）
 $dist    = Join-Path $repo 'Dist_Windows'        # 交付产物根（便携目录）
 $wab     = Join-Path $repo 'winapp_build'        # 开发侧装配脚本（不随包分发）
 $mainSrc = Join-Path $wab  'main-src'            # 主进程源码开发位
 $dbg     = Join-Path $wab  'debug'               # 调试脚本集（不随包分发）
 $ev      = Join-Path $dist 'docs\debug-evidence' # 调试与验收证据落位（随包）
-$leanSrc = 'C:\Users\fushu\AppData\Local\Microsoft\WinGet\Packages\Lean.Lean_Microsoft.Winget.Source_8wekyb3d8bbwe\lean-4.34.1-windows'
-$gitSrc  = 'C:\Users\fushu\MinGit'
+$leanSrc = Join-Path $env:LOCALAPPDATA 'Microsoft\WinGet\Packages\Lean.Lean_Microsoft.Winget.Source_8wekyb3d8bbwe\lean-4.34.1-windows'
+$gitSrc  = Join-Path $env:USERPROFILE 'MinGit'
 $mirror  = 'https://npmmirror.com/mirrors/electron/'
 $nodeExe = 'C:\Program Files\nodejs\node.exe'
 ```
@@ -120,7 +120,7 @@ stage-electron  →  stage-runtime  →  stage-payload（内含 build-frontend�
 | 平台 | Windows 10/11 x64，PowerShell 5.1 |
 | 系统 Node | `C:\Program Files\nodejs\node.exe` v24.21.0（Electron 内置 Node 同版本） |
 | 便携 Lean 源 | WinGet `lean-4.34.1-windows`（3.02 GB / 17747 文件） |
-| 便携 git 源 | `C:\Users\fushu\MinGit`（90 MB / 365 文件） |
+| 便携 git 源 | `%USERPROFILE%\MinGit`（90 MB / 365 文件） |
 | Electron | `electron@44.7.2`，二进制需镜像 `https://npmmirror.com/mirrors/electron/` |
 ## 七、脚本编码口径（重要，与 tasks T-1 表述的偏离说明）
 

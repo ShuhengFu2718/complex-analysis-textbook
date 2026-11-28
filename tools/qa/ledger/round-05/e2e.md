@@ -144,7 +144,7 @@
 
 | 本轮红灯 | 映射 | 证据要点 |
 |---|---|---|
-| abs-path-guard 6 红 | **QA-04-api-005** | repo-root 仓库名 / content-root 内容根 / UNC 共享 / UNC 深层 / UNC 无扩展名 / 短根盘符 `fushu`——与 round-04 六形态逐一一致，**未修复** |
+| abs-path-guard 6 红 | **QA-04-api-005** | repo-root 仓库名 / content-root 内容根 / UNC 共享 / UNC 深层 / UNC 无扩展名 / 短根盘符 `<用户名>`——与 round-04 六形态逐一一致，**未修复** |
 | view-forbidden 25 红 | **QA-04-content-002**（quiz Mathlib×40+23+17+15+9、reveal Mathlib×2、chapters statement→QA-05-e2e-004）+ **U-006/QA-04-frontend-005**（logic-u01..05 `unitId` ×20）+ 1 条活体样本 taskKey=null（取材问题，round-04 同） | 25 红集合与 round-04 **逐条相同**（脚本断言名比对一致） |
 | journey 1 红（泄露关卡数=42，Mathlib） | **QA-04-content-002 族** | 「全部关卡题干零内部术语」断言**首次完整执行**（round-04 该脚本 302 s 崩溃未达此段）；命中面=quiz 下发 taskText/prompt，与 view-forbidden 同根 |
 | samesource-guard 8 红 | **QA-04-content-008** | 判定层 5 红（同源不变式 + ch05-power-series-analytic-02/-03 + ch05-isolated-zeros-02 逐字 mismatch + 可抄性 3 缺库名）+ 端到端 3 红；口径修正后归因从 ENV 升级为 **DEFECT(对照写法通过，下发写法不可用)**——B 路真值答案 `passed:true`、A 路下发写法 `Unknown identifier hq/hqR/ch05TeachingIsolatedZeros` 编译失败，**学习者照题面填答必然失败有了编译级证据** |

@@ -1,7 +1,10 @@
 /* _probe-env.mjs —— 临时探针（round-03 环境诊断用，非测试用例；交付前删除） */
 import { spawn, spawnSync } from 'node:child_process';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const LAKE = 'C:/Users/fushu/Documents/Physical Mathematics with Lean/Channal_3_Content/02_形式化实现';
+const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '..');   // lanes/e2e → tools/qa/lanes → … → 仓库根
+const LAKE = path.join(REPO, 'Channal_3_Content', '02_形式化实现');
 
 /* ① node 子进程能否 spawn git（lake 的依赖检查走的就是这条路） */
 {

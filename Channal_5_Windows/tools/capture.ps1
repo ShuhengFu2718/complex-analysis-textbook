@@ -4,7 +4,7 @@
   [string]$OutDir = ''
 )
 $ErrorActionPreference = 'Continue'
-if (-not $OutDir) { $OutDir = 'C:\Users\fushu\Documents\Physical Mathematics with Lean\.codeartsdoer\shots' }
+if (-not $OutDir) { $OutDir = Join-Path (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent) '.codeartsdoer\shots' }   # <仓库根>\.codeartsdoer\shots
 New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
 $edge = 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
 $ud = Join-Path $env:TEMP ('edge-cdp-' + (Get-Date -Format 'HHmmss'))

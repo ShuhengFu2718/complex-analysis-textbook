@@ -22,6 +22,7 @@
  * 运行：node qa-api-error-envelope.mjs（需泳道服务，基址来自 ../_ctx.mjs）
  */
 import http from 'node:http';
+import os from 'node:os';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -76,7 +77,10 @@ const H = { 'Content-Type': 'application/json', Cookie: `learner=${LEARNER}` };
 /* 敏感内容判据：root: 行 / 盘符绝对路径 / 仓库名 / 用户名。
    盘符正则必须带 lookbehind 排除「字母:」是 URL 协议一部分的情形（http://、svg xmlns 等），
    否则 `http://www.w3.org/2000/svg` 里的 `p:/` 会误报（round-05 首轮实测踩坑）。 */
-const SENSITIVE = /root:|(?<![A-Za-z0-9])[A-Za-z]:[\\/][^\s"'`]{2,}|Physical Mathematics with Lean|fushu/i;
+/* 用户名取本机真实值（os.homedir() 的末段），不写进仓库；正则元字符做转义。 */
+const USER = path.basename(os.homedir());
+const USER_RE = USER.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const SENSITIVE = new RegExp(`root:|(?<![A-Za-z0-9])[A-Za-z]:[\\\\/][^\\s"'\`]{2,}|Physical Mathematics with Lean|${USER_RE}`, 'i');
 const hasStack = t => /at \S+ \(/.test(t) || /node_modules/.test(t);
 
 /* ================== ① 畸形 Cookie 头不得 5xx ================== */

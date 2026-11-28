@@ -36,6 +36,8 @@ const DEGRADED_DATA = path.join(LANE_ROOT, 'data-degraded');
 
 /* 服务端本机路径（不得出现在响应里） */
 const HOME = os.homedir();
+/* 学习者自述路径里的用户名取本机真实值（不把用户名写进仓库）；Lean 源码里的反斜杠是成对转义的。 */
+const OWN_LIT = `C:\\\\Users\\\\${path.basename(HOME)}\\\\secret-note.txt`;
 const SERVER_PATHS = [
   { name: '用户主目录', p: HOME },
   { name: '内容根', p: CONTENT },
@@ -55,10 +57,10 @@ const PROBES = [
   { id: 'unknown-option', kind: 'server', code: 'set_option noSuchOptionXyz true\nexample : True := by trivial' },
   {
     id: 'learner-own-path', kind: 'learner',
-    code: 'example : True := by exact (show True from "C:\\\\Users\\\\fushu\\\\secret-note.txt")',
+    code: `example : True := by exact (show True from "${OWN_LIT}")`,
     /* 学习者自己写进代码的路径字面量：Lean 原样回显属正常，不算服务端泄露；
        校验盘符时先剔除该字面量（及其被 redactPaths 折叠后的形态）。 */
-    ownLiterals: ['C:\\\\Users\\\\fushu\\\\secret-note.txt', 'Users\\\\fushu\\\\secret-note.txt'],
+    ownLiterals: [OWN_LIT, OWN_LIT.slice(4)],   // 第二个 = 去掉盘符 "C:\\" 后的形态
   },
 ];
 

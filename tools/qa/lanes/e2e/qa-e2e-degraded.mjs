@@ -21,6 +21,8 @@
  * 运行：node qa-e2e-degraded.mjs（基址取 C5_BASE_URL，默认 http://localhost:5216）
  * 退出码：0 = 全通过；1 = 有失败
  */
+import os from 'node:os';
+import path from 'node:path';
 import { BASE, REPO, LANE_ROOT, EVIDENCE_DIR, CONTENT, dumpEvidence, makeAsserter } from '../_ctx.mjs';
 import { newClient, waitHealthy } from './qa-e2e-lib.mjs';
 import { isObj, isArr, isStr, uuid, makeRecorder } from './_qa-e2e-kit.mjs';
@@ -127,7 +129,7 @@ console.log('\n② 判卷排队背压（并发 60 个判卷请求）');
       isObj(j) && isStr(j.error) && !/\bat\s+\w+\s+\(|Error:|at Object\./.test(j.error) && j.error.length < 200,
       j?.error);
     A.ok('429 响应体不含绝对路径/主目录',
-      !/[A-Za-z]:[\\/]/.test(r.text) && !/Users|fushu/.test(r.text), r.text?.slice(0, 120));
+      !/[A-Za-z]:[\\/]/.test(r.text) && !/Users/.test(r.text) && !r.text.includes(path.basename(os.homedir())), r.text?.slice(0, 120));
   }
 
   /* ②b 队列深度可观测 */

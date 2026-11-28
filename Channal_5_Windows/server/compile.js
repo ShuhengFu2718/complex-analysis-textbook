@@ -103,7 +103,7 @@ function redactPaths(text, knownAbsPath, knownDirs = []) {
   s = s.replace(/([A-Za-z]:[\\/][^\r\n]*?[\\/][^\r\n\\/:]+\.[A-Za-z0-9]{1,8})/g, (m, p) => lastSeg(p));
   s = s.replace(new RegExp(ABSL + '(\\/(?:[^\\r\\n\\/]+\\/)+[^\\r\\n\\/:]+\\.[A-Za-z0-9]{1,8})', 'g'), (m, p) => lastSeg(p));
   /* ③′ 盘符绝对路径、无扩展名（含含空格形态）→ 整条折叠为 `<路径>`（QA-04-api-005）。
-     不能只保留最后一段：最后一段本身可能是用户名（`C:\Users\fushu`）、仓库名或内容根
+     不能只保留最后一段：最后一段本身可能是用户名（`C:\Users\<用户名>`）、仓库名或内容根
      （`…\Physical Mathematics with Lean` / `…\Channal_3_Content`）。带扩展名的已被 ③ 处理。
      含空格段只在「其后仍跟新的路径分隔符」或「整条路径到干净边界为止」时并入匹配，
      使 `…\Physical Mathematics with Lean\Channal_3_Content` 完整折叠而不在首个空格截断。 */

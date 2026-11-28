@@ -25,7 +25,7 @@
     便携 Lean 源目录。默认本机 WinGet 安装的 lean-4.34.1-windows。
 
 .PARAMETER GitSource
-    便携 git（MinGit）源目录。默认 C:\Users\fushu\MinGit。
+    便携 git（MinGit）源目录。默认 %USERPROFILE%\MinGit。
 
 .PARAMETER PayloadProfile
     载荷剖面：beta2（默认，Output_Beta2）或 v16（Channal_5_Windows + Channal_3_Content）。
@@ -56,8 +56,9 @@ param(
     [string]$RepoRoot = (Get-Location).Path,
     [string]$OutputDir = '',
     [string]$ElectronMirror = 'https://npmmirror.com/mirrors/electron/',
-    [string]$LeanSource = 'C:\Users\fushu\AppData\Local\Microsoft\WinGet\Packages\Lean.Lean_Microsoft.Winget.Source_8wekyb3d8bbwe\lean-4.34.1-windows',
-    [string]$GitSource = 'C:\Users\fushu\MinGit',
+    # 两个默认值都按环境变量推导（不写死个人目录）：WinGet 包目录在 %LOCALAPPDATA% 下，MinGit 约定放在用户主目录
+    [string]$LeanSource = (Join-Path $env:LOCALAPPDATA 'Microsoft\WinGet\Packages\Lean.Lean_Microsoft.Winget.Source_8wekyb3d8bbwe\lean-4.34.1-windows'),
+    [string]$GitSource = (Join-Path $env:USERPROFILE 'MinGit'),
     [ValidateSet('beta2', 'v16')][string]$PayloadProfile = 'beta2',
     [switch]$SkipElectron,
     [switch]$SkipRuntime,

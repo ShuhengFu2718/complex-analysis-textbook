@@ -14,7 +14,7 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$PROJECT_DIR = "C:\Users\fushu\Documents\Physical Mathematics with Lean\Channal_3_Content\02_形式化实现"
+$PROJECT_DIR = $PSScriptRoot   # 本脚本与 lakefile.lean 同目录，不写死绝对路径
 Set-Location $PROJECT_DIR
 
 $STOPWATCH = [System.Diagnostics.Stopwatch]::StartNew()

@@ -4,7 +4,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 
-const REPO = 'C:/Users/fushu/Documents/Physical Mathematics with Lean';
+const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '..');   // lanes/e2e → … → 仓库根
 const BASE = 'http://localhost:6106';
 const CONTENT = path.join(REPO, 'Channal_3_Content');
 const yamlMod = await import(pathToFileURL(path.join(REPO, 'Channal_5_Windows', 'server', 'node_modules', 'js-yaml', 'dist', 'js-yaml.mjs')).href);

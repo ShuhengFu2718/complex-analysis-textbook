@@ -83,18 +83,18 @@ const CASES = [
   { tag: 'repo-server-dir', kind: 'repo', p: `${HOME}\\Documents\\Physical Mathematics with Lean\\Channal_5_Windows\\server\\index.js` },
   { tag: 'content-root', kind: 'repo', p: `${HOME}\\Documents\\Physical Mathematics with Lean\\Channal_3_Content` },
   { tag: 'content-root-zh', kind: 'repo', p: `${HOME}\\Documents\\Physical Mathematics with Lean\\Channal_3_Content\\02_形式化实现` },
-  { tag: 'posix-home', kind: 'posix', p: '/home/fushu/project/src/main.lean' },
+  { tag: 'posix-home', kind: 'posix', p: `/home/${USER}/project/src/main.lean` },
   { tag: 'posix-root', kind: 'posix', p: '/root/project/src/main.lean' },
   { tag: 'posix-tmp', kind: 'posix', p: '/tmp/lean-scratch/foo.lean' },
-  { tag: 'posix-no-ext', kind: 'posix', p: '/home/fushu/project/src' },
-  { tag: 'posix-space', kind: 'posix', p: '/home/fushu/my project/src/main.lean' },
+  { tag: 'posix-no-ext', kind: 'posix', p: `/home/${USER}/project/src` },
+  { tag: 'posix-space', kind: 'posix', p: `/home/${USER}/my project/src/main.lean` },
   { tag: 'unc-share', kind: 'unc', p: '\\\\build01\\share\\mathlib\\Foo.olean' },
   { tag: 'unc-share-deep', kind: 'unc', p: '\\\\build01\\share\\lean-4.34.1\\lib\\lean\\Mathlib\\Data.olean' },
   { tag: 'unc-no-ext', kind: 'unc', p: '\\\\build01\\share\\mathlib' },
   { tag: 'drive-space-no-ext', kind: 'repo', p: `${HOME}\\Documents\\Physical Mathematics with Lean\\Channal_3_Content\\02_形式化实现` },
   { tag: 'drive-space-file', kind: 'repo', p: `${HOME}\\Documents\\Physical Mathematics with Lean\\Channal_5_Windows\\server\\index.js` },
   { tag: 'drive-forward-slash', kind: 'repo', p: `${HOME.replace(/\\/g, '/')}/Documents/Physical Mathematics with Lean/Channal_3_Content/02_形式化实现/Foo.olean` },
-  { tag: 'drive-short-root', kind: 'repo', p: 'C:\\Users\\fushu' },
+  { tag: 'drive-short-root', kind: 'repo', p: `C:\\Users\\${USER}` },
   { tag: 'drive-deep-zh', kind: 'repo', p: `${HOME}\\Documents\\Physical Mathematics with Lean\\Channal_3_Content\\03_步骤元数据\\proof-ir\\Ch05.yaml` }
 ];
 

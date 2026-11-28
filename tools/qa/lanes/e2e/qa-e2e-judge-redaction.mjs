@@ -42,8 +42,8 @@ const get = p => call('GET', p);
 const post = (p, b) => call('POST', p, b);
 
 /* ---------------- 敏感片段清单（本机真实路径） ---------------- */
-const HOME = os.homedir();                                   /* C:\Users\fushu */
-const USER = path.basename(HOME);                           /* fushu */
+const HOME = os.homedir();                                   /* C:\Users\<用户名> */
+const USER = path.basename(HOME);                           /* <用户名> */
 const DATA_DIR = path.join(LANE_ROOT, 'data').replace(/\\/g, '\\');
 const REPO_ABS = REPO.replace(/\\/g, '\\');
 

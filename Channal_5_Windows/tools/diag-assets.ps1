@@ -1,5 +1,5 @@
 ﻿$ErrorActionPreference = 'Continue'
-$root = 'C:\Users\fushu\Documents\Physical Mathematics with Lean\Channal_5_Windows'
+$root = Split-Path $PSScriptRoot -Parent   # 本脚本在 Channal_5_Windows\tools 下
 $wd = Join-Path $root 'server'
 $p = Start-Process node -ArgumentList 'index.js' -WorkingDirectory $wd -PassThru -WindowStyle Hidden
 Start-Sleep 3
