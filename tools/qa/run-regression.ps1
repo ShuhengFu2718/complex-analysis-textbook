@@ -27,6 +27,14 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Continue'
 try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
 
+# 重脚本的回归预算单列（round-05/06 台账建议，round-08 因 3600 s 超时再次假红）：
+#   qa-formal-latency-matrix = 10 档真实 Lean 重计算（0.1 s ~ 300 s），LSP 与 CLI 各跑一遍，
+#   实测 1614 s（round-06）/ 1952 s（round-05）；默认 1800 s 会稳定超时。
+#   取 max($TimeoutSeconds, 下限)：调用方给了更大的预算时不被这里压小。
+$ScriptTimeoutFloor = @{
+    'qa-formal-latency-matrix' = 2700
+}
+
 # ⚠ 归一化 -Lanes：PowerShell 的 `-File` 调用**不拆分**逗号列表，
 #   `powershell -File run-regression.ps1 -Lanes api,content` 会把整个字符串当成一条泳道
 #   ⇒ `$Plan.ContainsKey($lane)` 恒假 ⇒ 一条都不跑却报「成功」= 假绿。
@@ -371,8 +379,13 @@ foreach ($lane in $Lanes) {
             continue
         }
         $name = [System.IO.Path]::GetFileNameWithoutExtension($it.script)
+        $scriptTimeout = $TimeoutSeconds
+        if ($ScriptTimeoutFloor.ContainsKey($name) -and $ScriptTimeoutFloor[$name] -gt $scriptTimeout) {
+            $scriptTimeout = $ScriptTimeoutFloor[$name]
+            Write-Output ("[regression] lane={0} 重脚本预算单列：{1} → {2} s" -f $lane, $name, $scriptTimeout)
+        }
         Write-Output ("[regression] lane={0} ▶ {1}" -f $lane, $it.script)
-        $rc = Invoke-Native -Exe 'powershell' -Arguments @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $qaRoot 'Invoke-LaneScript.ps1'), '-Round', $Round, '-Lane', $lane, '-Script', $it.script, '-Name', $name, '-Kind', $it.kind, '-TimeoutSeconds', [string]$TimeoutSeconds) -WorkDir $repoRoot
+        $rc = Invoke-Native -Exe 'powershell' -Arguments @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $qaRoot 'Invoke-LaneScript.ps1'), '-Round', $Round, '-Lane', $lane, '-Script', $it.script, '-Name', $name, '-Kind', $it.kind, '-TimeoutSeconds', [string]$scriptTimeout) -WorkDir $repoRoot
         $summary += [ordered]@{ lane = $lane; script = $it.script; exitCode = $rc; summary = '' }
         if ($rc -ne 0) { $failedTotal++ }
     }

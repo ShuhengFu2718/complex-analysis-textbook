@@ -10,15 +10,16 @@
 
 | 状态 | 数量 |
 |---|---|
-| OPEN | 26 |
-| FIXED | 9 |
-| VERIFIED | 19 |
+| OPEN | 27 |
+| FIXED | 13 |
+| VERIFIED | 20 |
 | CLOSED | 1 |
 | WONT_FIX | 0 |
 | DEFERRED | 4 |
-| **合计** | **59** |
+| **合计** | **65** |
 
-> 级别分布（round-05 后）：P0 × 10 ｜ P1 × 38 ｜ P2 × 9 ｜ P3 × 2。
+> 级别分布（round-09 后）：P0 × 10 ｜ P1 × 42 ｜ P2 × 11 ｜ P3 × 2。
+> - **round-09 新增 6 条**：`QA-09-release-001/002/003`（publish 端口回退 / EAP 中断 / verify-e2e 假绿，FIXED 待 release 组复核）＋ `QA-09-release-004`（就绪窗口预算，FIXED）＋ `QA-09-e2e-001`（FE-7 环境指引条死链，VERIFIED 15/0）＋ `QA-09-frontend-001`（purity 探针自相矛盾，OPEN）。
 > - **CLOSED 1 条**：`QA-04-formal-001`（`olean.private` 读失败 ⇒ 根因是**`lake env` 依赖刷新失败**（被伪装成 olean 读失败）+ 整机 commit charge 98%）
 > - **VERIFIED 19 条**：`QA-01-comp-001`（sorry/admit 逃逸，round-05 formal 复验 41/0 保持）＋ round-04 修复经 round-05 泳道复验 9 条（`QA-04-api-001/002/004/005`、`QA-04-formal-004/005/007`、`QA-04-frontend-001`、`QA-04-harness-010`）＋ round-05 当轮修复并当轮验证 9 条（`QA-05-api-001/002/003`、`QA-05-content-001`、`QA-05-formal-001`、`QA-05-e2e-001/002/003/004`）
 > - **FIXED 9 条**：harness 7 条（`QA-04-harness-001/002/003/006/007/008/009`，round-04 逐条实跑验证）＋ `QA-05-frontend-001/002`（**源码已修、bundle 级验证被环境阻塞**：`useLiveReview.js` 已改，但本机 `npm run build` 因 esbuild %TEMP% 权限缺陷必败 ⇒ dist 无法重建 ⇒ 浏览器级哨兵仍测旧产物 ⇒ unresolved U-013）
@@ -738,11 +739,11 @@
   | UNC 共享 | `\\build01\share\mathlib\Foo.olean` |
   | UNC 深层 | `\\build01\share\lean-4.34.1\lib\lean\Mathlib\Data.olean` |
   | UNC 无扩展名 | `\\build01\share\mathlib` |
-  | 短根盘符 | `fushu`（**用户名泄露**） |
+  | 短根盘符 | `<用户名>`（**用户名泄露**） |
 - **根因**：`compile.js` 的兜底脱敏正则只覆盖「盘符 + 至少一段目录 + 扩展名」形态：
   - **不含 UNC**（`\\server\share\...` 没有盘符 ⇒ 整条不匹配）
   - **不含无扩展名**的路径
-  - 「短根路径」（如 `C:\fushu`）被剥到只剩最后一段 ⇒ 反而把**用户名**留了下来
+  - 「短根路径」（如 `C:\<用户名>`）被剥到只剩最后一段 ⇒ 反而把**用户名**留了下来
   - 含空格的路径走的是「取最后一段」分支 ⇒ 仓库名/内容根这种**目录名**留在输出里
 - **影响**：判卷输出会泄露服务端本机目录结构与**用户名**（`QA-01-api-003` 的同族问题，但形态未被覆盖）
 - **修复方案**：兜底脱敏补三类形态 —— ① UNC（`\\host\share\...`）整条折叠；
@@ -1108,6 +1109,58 @@
 #### QA-05-api-003 [P3] 空值查询参数被当「无过滤」：`/api/notes?stepId=`、`/api/discussions?chapterKey=` 全量下发 —— **已修并验证**
 
 - **状态**：**VERIFIED**（修复：参数「存在但为空串」按有过滤处理（返回空集），仅「参数不存在」才全量；`qa-api-error-envelope` 全绿覆盖）
+
+---
+
+## round-09 新增缺陷（6 条）
+
+> 本轮为**开源前收口轮**：只修「阻断发布」与「对外可交付性」两类问题；证据见 `tmp/qa-harness/09/<lane>/evidence/` 与 `tmp/release-prep/logs-round09/`。
+> round-09 core4 全量回归 19/105 红，与 round-08 的 19 条**逐脚本完全同集**（无新增红、无消失红、无未登记红），证明本轮的仓库改动未引入回归。
+
+### P1
+
+#### QA-09-release-001 [P1] `publish.ps1` 的端口回退没有传给服务端 ⇒ 回退端口上起的服务与门禁探测的端口不是同一个 —— **已修，待 release 组复核**
+
+- **状态**：FIXED（修复：启动前注入 `PORT` 环境变量、`finally` 还原；验证待 `qa-release-publish-gate` 在 round-09 release 工位复核）
+- **根因**：`$startServer` 在 5175 被占时会回退到范围内其它端口，但**只改了本地变量**去拼 URL，子进程仍按默认/硬编码端口监听 ⇒ 「服务起来了」与「门禁在探它」是两条不同的通道，门禁可能对着空白端口超时。
+- **影响**：端口被占的机器上，publish 十项会给出误导性的失败（看起来像功能坏了，实际是探错了端口）。
+
+#### QA-09-release-002 [P1] `publish.ps1` 调 `verify-e2e.ps1` 时 `2>&1` 在 `$ErrorActionPreference='Stop'` 下被 stderr 中断 —— **已修，待 release 组复核**
+
+- **状态**：FIXED（修复：调用期间把 `$ErrorActionPreference` 降为 `Continue`，调用后还原；不改变退出码判据）
+- **根因**：PowerShell 在 `Stop` 偏好下会把**重定向到 stdout 的 stderr 行**当成终止性错误抛出，于是子脚本即使正常输出告警也会把父脚本打断在半路。
+- **影响**：e2e 门禁在「有告警但通过」的情况下被误判为 publish 失败。
+
+#### QA-09-release-003 [P1] `verify-e2e.ps1` 固定 `sleep 3` 后直接请求，且失败仍 `exit 0` ⇒ **永久假绿** —— **已修，已实测**
+
+- **状态**：FIXED（修复：最多 60 s 的 `/api/health` 轮询 + `catch` → `exit 1`）
+- **根因**：两个缺陷叠加：（a）冷启时间不可预测（安静机器 6.1 s、高负载实测 37 s），固定 3 s 必然在慢机上打空；（b）脚本没有把「请求失败」翻译成非零退出码 ⇒ 回归入口只会看到 exit 0。
+- **实测**：负例（服务不起）exit=1 / 62 s；正例 exit=0 / 38 s。**假绿面已封**。
+
+#### QA-09-release-004 [P2] `publish.ps1` 的就绪窗口预算（40 s）低于高负载实测冷启（37 s）—— **已修**
+
+- **状态**：FIXED（40 s → 90 s，注释写明「安静机器冷启约 6 s，高负载实测 37 s」）
+- **说明**：这与 QA-09-release-003 的 60 s 轮询是**两层预算**：内层（verify-e2e 自身轮询）负责判死，外层（publish 等待窗口）负责不起冲突。两者都放宽后，慢机不再把「慢」误报成「坏」。
+
+#### QA-09-e2e-001 [P1] FE-7 环境指引条的 `href="docs/环境配置.md"` 在服务端托管形态下**恒 404** —— **已修并验证**
+
+- **状态**：VERIFIED（修复：`server/index.js` 在 `/api` 兜底 404 之后加单文件路由 `app.get('/docs/:file')`，仅放行 `环境配置.md`，其余 404 文本；`sendFile` 带 `Cache-Control: no-cache`）
+- **根因**：`web/src/App.jsx:55` 用的是**相对路径**，而相对路径在「服务端托管 dist」形态下会解析成 `/docs/...`，服务端没有这个静态目录 ⇒ 用户点「参阅《环境配置指南》」必落地到 404 页。
+- **关键教训（写进门禁注释）**：Express 4.22.3 的**字符串字面量路由**匹配的是**未解码**路径，`app.get('/docs/环境配置.md')` 永远不命中（浏览器发百分号编码）⇒ 必须用参数路由再比对参数值。
+- **验证**：新增 `tools/qa/lanes/e2e/qa-e2e-env-guide-route.mjs` **15/0**；round-09 e2e 泳道实跑 PASS；`node --check` 通过。
+- **配套**：`tools/qa/New-QaLanes.ps1` 在建工位时把 `docs\环境配置.md` 复制进每条泳道（否则工位内没有该文件，路由测的是 404 分支）。
+
+### P2
+
+#### QA-09-frontend-001 [P2] `qa-frontend-purity-leak.mjs` 的 `functionalProbes` 硬编码含 `norm_num`，与 `QA-04-frontend-004` 的判定相反 —— OPEN
+
+- **状态**：OPEN（本轮审查发现、未修：改它等于改门禁判据，属「不削弱测试」红线内的待裁定项；已记入本轮已知限制）
+- **说明**：同一门禁内部对「`norm_num` 是否算内部术语」自相矛盾，会让该脚本的红/绿取决于探针命中顺序而非真实纯度。
+
+### 本轮审查发现（未登记为缺陷，仅备忘）
+
+- 回归入口**没有独立 lint 步骤**：语法级问题只能靠各脚本自己 `node --check` 兜住。
+- `tmp/` 下有 5 个 0 字节垃圾文件（`$null`、`{const`、`{try{const`、`console.log('---'`、`x.taskKey`）与 `probe-leak7.mjs`：均为历史误重定向产物，已被 `.gitignore` 覆盖，删除属破坏性操作，本轮未动。
 
 ---
 
