@@ -197,6 +197,15 @@ foreach ($lane in $Lanes) {
     $verFile = Join-Path $RepoRoot 'VERSION'
     if (Test-Path -LiteralPath $verFile) { Copy-Item -LiteralPath $verFile -Destination (Join-Path $laneRoot 'VERSION') -Force }
 
+    # 随包《环境配置指南》（FE-7 降级指引条的链接目标）。服务端按 <工位根>/docs/环境配置.md 定位它
+    # （与安装目录布局 webapp/server + docs/ 一致）；工位不带这份文件时 qa-e2e-env-guide-route.mjs
+    # 测到的是「文件缺失 ⇒ 404」而不是路由本身。
+    $srcEnvGuide = Join-Path $RepoRoot 'docs\环境配置.md'
+    if (Test-Path -LiteralPath $srcEnvGuide) {
+        New-Item -ItemType Directory -Path (Join-Path $laneRoot 'docs') -Force | Out-Null
+        Copy-Item -LiteralPath $srcEnvGuide -Destination (Join-Path $laneRoot 'docs\环境配置.md') -Force
+    }
+
     # 发行泳道需要仓库布局（tools/update 与 winapp_build 依赖 ../.. 解析仓库根）
     if ($lane -eq 'release') {
         foreach ($d in @('tools\update', 'winapp_build')) {

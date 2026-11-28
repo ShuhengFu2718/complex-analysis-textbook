@@ -970,6 +970,28 @@ app.post('/api/view/gates', async (req, res, next) => {
    位置必须在全部 /api 路由之后 —— 已注册路由会先自行响应，不会被此处截断。 */
 app.use('/api', (_req, res) => res.status(404).json({ error: '接口不存在' }));
 
+/* ---------------- 随包《环境配置指南》（FE-7 降级指引条的链接目标） ----------------
+ * 指引条的链接是相对路径 docs/环境配置.md。在由本服务端托管的形态（网页版 / 本地版的 node 服务）
+ * 下它是一个 HTTP 请求，此前没有对应路由，而带扩展名的路径又不做 SPA 回落 ⇒ 恒 404。
+ * 这里只放行**这一个文件**，按两种布局定位：本地版安装目录（<根>/docs，服务端在 <根>/webapp/server）
+ * 与仓库（docs/ 在仓库根，服务端在 Channal_5_Windows/server）。不做目录托管，不暴露其它磁盘文件。 */
+const ENV_GUIDE_CANDIDATES = [
+  path.resolve(__dirname, '..', 'docs', '环境配置.md'),
+  path.resolve(__dirname, '..', '..', 'docs', '环境配置.md')
+];
+const envGuidePath = ENV_GUIDE_CANDIDATES.find(p => { try { return fs.statSync(p).isFile(); } catch { return false; } });
+/* 路由写成参数形式而不是字面量 '/docs/环境配置.md'：Express 4 用字符串路由去匹配**未解码**的请求路径，
+   而浏览器与 fetch 发出的中文路径都是百分号编码（/docs/%E7%8E%AF…md）⇒ 非 ASCII 字面量路由永远不命中。
+   参数值是解码后的，这里对它做全等比较，只放行这一个文件。 */
+const ENV_GUIDE_FILE = '环境配置.md';
+app.get('/docs/:file', (req, res) => {
+  if (req.params.file !== ENV_GUIDE_FILE) return res.status(404).type('txt').send('Not Found');
+  if (!envGuidePath) return res.status(404).type('txt').send('Not Found');
+  res.setHeader('Cache-Control', 'no-cache').sendFile(envGuidePath, err => {
+    if (err && !res.headersSent) res.status(404).type('txt').send('Not Found');
+  });
+});
+
 if (fs.existsSync(WEB_DIST)) {
   app.use(express.static(WEB_DIST, {
     setHeaders: (res, fp) => { if (fp.endsWith('index.html')) res.setHeader('Cache-Control', 'no-cache'); }
